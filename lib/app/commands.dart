@@ -51,7 +51,7 @@ class Commands {
     await app.askAi(fusion ? 'fusion' : (app.settings.getString('chatStrategy') ?? 'auto'));
   }
 
-  static final _connectWord = RegExp(r'연동|연결|설치|붙여|등록|connect|install|link|로그인|login', caseSensitive: false);
+  static final _connectWord = RegExp(r'연동|연결|설치|깔아|깔기|붙여|등록|connect|install|link|로그인|login', caseSensitive: false);
   static final _localWord =
       RegExp(r'오프라인|로컬|offline|\blocal\b|ollama|오라마|lm ?studio|llama\.?cpp|localai|gpt4all|kobold|vllm|jan\b', caseSensitive: false);
   static final _apiWord = RegExp(r'\bapi\b|키|key', caseSensitive: false);
@@ -81,15 +81,19 @@ class Commands {
       return true;
     }
 
-    // 2. 멈춤
-    if (RegExp(r'^(멈춰|중지|그만|정지|stop)\b').hasMatch(low) || low.contains('작업 멈춰') || low.contains('작업 중지')) {
+    // 2. 멈춤 — "멈춰/멈춰줘/중지/중지해줘/그만/그만해/정지/스톱" 같은 자연스러운 말도 다 받음
+    //    (한글 뒤에는 ASCII 기준 \b 가 안 걸리므로 접두사 매칭 + stop 만 단어경계)
+    if (RegExp(r'^(멈춰|멈춤|중지|그만|정지|스톱)').hasMatch(low) ||
+        RegExp(r'^stop\b', caseSensitive: false).hasMatch(low) ||
+        low.contains('작업 멈춰') ||
+        low.contains('작업 중지')) {
       if (app.remoteMode) return _remote(t);
       out('작업 ${app.cli.stopAll()}개를 멈췄습니다.');
       return true;
     }
 
     // 3. 대화 지우기 / 도움말 / 상태 / 업데이트
-    if (low.contains('대화 지우') || low == '/clear') {
+    if (RegExp(r'(대화|채팅|기록|히스토리)\s*(지우|지워|삭제|비우|클리어)').hasMatch(low) || low == '/clear') {
       app.clearChat();
       return true;
     }
@@ -101,7 +105,10 @@ class Commands {
       out(app.setupGuide);
       return true;
     }
-    if (RegExp(r'^(상태|사용량|status)').hasMatch(low) || low.contains('지금 어떤 ai')) {
+    if (RegExp(r'^(상태|사용량|status)').hasMatch(low) ||
+        RegExp(r'상태\s*(어때|보여|알려|확인|좀)').hasMatch(low) ||
+        low.contains('지금 상태') ||
+        low.contains('지금 어떤 ai')) {
       out(statusText());
       return true;
     }
@@ -260,13 +267,30 @@ class Commands {
       out('테마를 ${themes[n].name}(으)로 바꿨습니다.');
       return true;
     }
+    // 이름(영문/한글 별칭)으로 테마 지정: "로얄로 바꿔", "민트 테마", "royal theme" 등
+    final wantsTheme = low.contains('테마') || low.contains('theme');
+    final wantsChange = wantsTheme || RegExp(r'바꿔|바꾸|변경|적용|로 해|으로 해').hasMatch(low);
     for (var i = 0; i < themes.length; i++) {
-      if (low.contains(themes[i].name.toLowerCase()) && low.contains('테마')) {
+      final name = themes[i].name.toLowerCase();
+      // 영문명은 'sand/sky/rose' 처럼 흔한 단어라 오작동 막게 '테마/theme' 가 있을 때만,
+      // 한글 별칭은 뚜렷하므로 바꾼다는 뜻만 있으면 받는다.
+      final byName = low.contains(name) && wantsTheme;
+      final byAlias = (themeAliases[themes[i].name] ?? const []).any((a) => low.contains(a.toLowerCase())) && wantsChange;
+      if (byName || byAlias) {
         s.theme = i;
         await s.save();
         out('테마를 ${themes[i].name}(으)로 바꿨습니다.');
         return true;
       }
+    }
+    // 글자 크기를 절대값으로 ("글자 120%", "폰트 크기 90%")
+    final fpct = RegExp(r'(?:글자|글씨|폰트|font)\D*(\d{2,3})\s*%').firstMatch(low) ??
+        RegExp(r'(\d{2,3})\s*%\D*(?:글자|글씨|폰트|font)').firstMatch(low);
+    if (fpct != null) {
+      s.fontScale = (int.parse(fpct.group(1)!) / 100).clamp(0.85, 1.45);
+      await s.save();
+      out('글자 크기 ${(s.fontScale * 100).round()}%');
+      return true;
     }
     if (RegExp(r'글자|글씨|폰트|font').hasMatch(low) && RegExp(r'크게|작게|키워|줄여|bigger|smaller|기본').hasMatch(low)) {
       final up = RegExp(r'크게|키워|bigger').hasMatch(low);

@@ -35,6 +35,31 @@ const themes = <RbTheme>[
   RbTheme('High Contrast', false, Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0xFF000000), Color(0xFF0000EE)),
 ];
 
+/// 테마를 한글/짧은 이름으로도 고를 수 있게 한 별칭표 (영문명 → 사용자들이 실제로 칠 말).
+/// "로얄로 바꿔", "민트 테마" 처럼 말해도 알아듣게 한다.
+const themeAliases = <String, List<String>>{
+  'Royal': ['로얄', '로열', '골드', '골드테마'],
+  'Onyx': ['오닉스', '플래티넘'],
+  'Midnight': ['미드나잇', '미드나이트', '한밤'],
+  'Noir Emerald': ['느와르', '에메랄드', '누아르'],
+  'Obsidian': ['옵시디언', '흑요석', '순검정'],
+  'Nord': ['노드'],
+  'Dracula': ['드라큘라'],
+  'Tokyo Night': ['도쿄', '토쿄', '도쿄나잇'],
+  'Sapphire': ['사파이어'],
+  'Copper': ['코퍼', '구리'],
+  'Porcelain': ['포슬린', '포세린', '자기'],
+  'Snow': ['스노우', '스노', '눈'],
+  'Sand': ['샌드', '모래'],
+  'Solarized Light': ['솔라라이즈드', '솔라라이즈', '솔라'],
+  'GitHub Light': ['깃허브', '깃헙', 'github'],
+  'Mint': ['민트'],
+  'Sky': ['스카이', '하늘'],
+  'Rose': ['로즈', '장미'],
+  'Champagne': ['샴페인', '샴페인골드'],
+  'High Contrast': ['고대비', '하이콘트라스트', '하이 콘트라스트'],
+};
+
 /// 색을 살짝 띄운(elevated) 표면 — near-black 위에 아주 옅은 포인트 틴트를 얹어 깊이를 준다.
 Color _tint(Color base, Color accent, double amt) => Color.lerp(base, accent, amt) ?? base;
 

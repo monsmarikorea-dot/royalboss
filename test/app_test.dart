@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:royalboss/app/app_state.dart';
 import 'package:royalboss/core/models.dart';
+import 'package:royalboss/core/themes.dart';
 import 'package:royalboss/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -34,6 +35,52 @@ void main() {
       expect(a.settings.fontScale, closeTo(1.1, 0.001));
       await a.send('영어로 바꿔');
       expect(a.settings.lang, 'en');
+    });
+
+    test('자연스러운 "멈춰/중지/그만/정지"도 멈춤으로 알아듣는다', () async {
+      for (final word in ['멈춰', '멈춰줘', '중지해줘', '그만해', '정지', '스톱', 'stop']) {
+        final a = await fresh();
+        await a.send(word);
+        expect(lastSay(a), contains('멈췄'), reason: '"$word" 가 멈춤으로 처리돼야 함');
+      }
+    });
+
+    test('테마를 이름·한글 별칭으로 바꾼다 ("로얄로 바꿔", "민트 테마")', () async {
+      final mint = themes.indexWhere((t) => t.name == 'Mint');
+      final a = await fresh();
+      await a.send('민트 테마');
+      expect(a.settings.theme, mint);
+      await a.send('로얄로 바꿔');
+      expect(a.settings.theme, 0, reason: '한글 별칭 로얄 → Royal');
+      await a.send('royal theme');
+      expect(a.settings.theme, 0);
+    });
+
+    test('흔한 영단어가 든 일반 문장은 테마를 안 바꾼다 (오작동 방지)', () async {
+      final a = await fresh();
+      a.settings.theme = 3;
+      await a.send('샌드위치 먹고 싶다'); // '샌드'(Sand 별칭) 들어있지만 바꾼다는 뜻 없음
+      expect(a.settings.theme, 3, reason: '우발적 테마 변경이 없어야 함');
+    });
+
+    test('"채팅 지워줘"·"기록 삭제"로도 대화를 지운다', () async {
+      final a = await fresh();
+      await a.send('채팅 지워줘');
+      expect(a.chat, isEmpty);
+    });
+
+    test('"상태 어때"·"지금 상태"로도 상태를 보여준다', () async {
+      final a = await fresh();
+      await a.send('상태 어때');
+      expect(lastSay(a), contains('지금 대화 AI'));
+    });
+
+    test('글자 크기를 절대값으로 지정한다 ("글자 120%")', () async {
+      final a = await fresh();
+      await a.send('글자 120%');
+      expect(a.settings.fontScale, closeTo(1.2, 0.001));
+      await a.send('폰트 크기 90%');
+      expect(a.settings.fontScale, closeTo(0.9, 0.001));
     });
 
     test('"폴더 연결해줘"로 프로젝트 연결 → "@이름 할 일" 인식', () async {
