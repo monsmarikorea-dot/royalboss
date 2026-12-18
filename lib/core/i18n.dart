@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// 간단한 다국어 사전. 키가 없으면 한국어로, 그것도 없으면 키 그대로.
 class T {
-  static const supported = <Locale>[Locale('ko'), Locale('en'), Locale('ja'), Locale('zh')];
-  static const names = {'ko': '한국어', 'en': 'English', 'ja': '日本語', 'zh': '中文'};
+  static const supported = <Locale>[Locale('ko'), Locale('en'), Locale('ja'), Locale('zh'), Locale('de')];
+  static const names = {'ko': '한국어', 'en': 'English', 'ja': '日本語', 'zh': '中文', 'de': 'Deutsch'};
   static String lang = 'ko';
 
   static String of(String key) => _d[lang]?[key] ?? _d['ko']![key] ?? key;
@@ -54,6 +54,13 @@ class T {
       'language': '语言', 'theme': '主题', 'fontSize': '字体大小', 'background': '背景',
       'refreshNow': '立即更新', 'checkUpdate': '检查更新', 'updateAvailable': '有新版本',
       'getKey': '获取密钥', 'connected': '已连接', 'keyless': '无需密钥', 'notConnected': '需要密钥',
+    },
+    'de': {
+      'chat': 'Chat', 'projects': 'Projekte', 'keys': 'Schlüssel & Modelle', 'settings': 'Einstellungen', 'feedback': 'Wünsche', 'admin': 'Verwaltung',
+      'send': 'Senden', 'typeHere': 'Befehl oder Frage eingeben', 'nowUsing': 'Aktiv', 'next': 'Nächster Wechsel',
+      'language': 'Sprache', 'theme': 'Design', 'fontSize': 'Schriftgröße', 'background': 'Hintergrund',
+      'refreshNow': 'Jetzt aktualisieren', 'checkUpdate': 'Nach Update suchen', 'updateAvailable': 'Eine neue Version ist verfügbar',
+      'getKey': 'Schlüssel holen', 'connected': 'Verbunden', 'keyless': 'Ohne Schlüssel verbunden', 'notConnected': 'Schlüssel nötig',
     },
   };
 }

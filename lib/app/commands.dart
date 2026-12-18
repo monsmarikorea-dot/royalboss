@@ -299,7 +299,11 @@ class Commands {
       out('글자 크기 ${(s.fontScale * 100).round()}%');
       return true;
     }
-    const langs = {'한국어': 'ko', 'korean': 'ko', '영어': 'en', 'english': 'en', '일본어': 'ja', 'japanese': 'ja', '중국어': 'zh', 'chinese': 'zh'};
+    const langs = {
+      '한국어': 'ko', 'korean': 'ko', '영어': 'en', 'english': 'en',
+      '일본어': 'ja', 'japanese': 'ja', '중국어': 'zh', 'chinese': 'zh',
+      '독일어': 'de', 'german': 'de', 'deutsch': 'de'
+    };
     if (RegExp(r'언어|language|로 바꿔|로 해줘').hasMatch(low)) {
       for (final e in langs.entries) {
         if (low.contains(e.key)) {
