@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:royalboss/app/app_state.dart';
 import 'package:royalboss/core/models.dart';
 import 'package:royalboss/core/themes.dart';
+import 'package:royalboss/core/i18n.dart';
 import 'package:royalboss/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -59,6 +60,7 @@ void main() {
     test('흔한 영단어가 든 일반 문장은 테마를 안 바꾼다 (오작동 방지)', () async {
       final a = await fresh();
       a.settings.theme = 3;
+      a.catalog.providers.clear(); // 명령이 아니면 일반 대화로 넘어가 네트워크를 타므로, 업체를 비워 즉시 반환되게 함
       await a.send('샌드위치 먹고 싶다'); // '샌드'(Sand 별칭) 들어있지만 바꾼다는 뜻 없음
       expect(a.settings.theme, 3, reason: '우발적 테마 변경이 없어야 함');
     });
@@ -81,6 +83,16 @@ void main() {
       expect(a.settings.fontScale, closeTo(1.2, 0.001));
       await a.send('폰트 크기 90%');
       expect(a.settings.fontScale, closeTo(0.9, 0.001));
+    });
+
+    test('언어 5종(한·영·중·일·독) 선택 + 독일어로 전환', () async {
+      expect(T.names.keys.toSet(), {'ko', 'en', 'ja', 'zh', 'de'});
+      final a = await fresh();
+      await a.send('독일어로 바꿔');
+      expect(a.settings.lang, 'de');
+      expect(T.of('settings'), 'Einstellungen');
+      expect(T.of('safeMode'), '안전 모드로 시작했습니다', reason: '독일어에 없는 키는 한국어로 폴백');
+      T.lang = 'ko';
     });
 
     test('"폴더 연결해줘"로 프로젝트 연결 → "@이름 할 일" 인식', () async {
