@@ -243,6 +243,7 @@ class LlmRouter {
     }
     final log = <String>[];
     var hardCapped = false;
+    var hops = 0; // 실제로 시도한 업체 수 (건너뛴 업체는 세지 않음)
     for (final p in ordered(strategy)) {
       final why = skipReason(p);
       if (why != null) {
@@ -250,6 +251,12 @@ class LlmRouter {
         log.add('${p.name}: 건너뜀 ($why)');
         continue;
       }
+      // 죽은 업체로 이어진 긴 폴백 사슬이 지연을 폭주시키지 않도록 시도 횟수를 제한.
+      if (settings.maxFallbackHops > 0 && hops >= settings.maxFallbackHops) {
+        log.add('폴백 상한(${settings.maxFallbackHops}개 업체 시도)에 도달해 멈췄습니다.');
+        break;
+      }
+      hops++;
       // 개인정보 차단
       var msgs = history.where((m) => !m.system).toList();
       final found = <PiiFinding>[];
@@ -557,7 +564,7 @@ class LlmRouter {
       final key = _activeKey(p);
       final r = await client
           .post(Uri.parse('${p.baseUrl}$path'), headers: _headers(p, key), body: payload)
-          .timeout(const Duration(minutes: 3), onTimeout: () => throw _ApiError(0, '시간 초과'));
+          .timeout(Duration(seconds: settings.requestTimeoutSec), onTimeout: () => throw _ApiError(0, '시간 초과'));
       _readLimits(p, r.headers);
       final text = utf8.decode(r.bodyBytes);
       if (r.statusCode == 200) return _parse(p, text);

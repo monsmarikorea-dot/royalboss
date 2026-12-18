@@ -40,6 +40,8 @@ class Settings extends ChangeNotifier {
   Map<String, List<String>> profiles = {}; // 이름 → 업체 순서 (auto:이름 으로 사용)
   int cooldownSec = 300;
   bool returnToPreferred = true;
+  int requestTimeoutSec = 90; // 한 번의 API 호출 제한 시간. 짧게 잡아야 폴백이 빠름(경쟁앱 "폴백 30초+" 불만 대응)
+  int maxFallbackHops = 6; // 한 요청에서 실제로 시도할 업체 수 상한(죽은 업체 긴 사슬로 지연 폭주 방지). 0 = 무제한
 
   // 프로젝트·자원 (윈도우)
   int cpuLimitPercent = 50; // 0 = 끄기
@@ -100,6 +102,7 @@ class Settings extends ChangeNotifier {
         'dailyTokenHardCap': dailyTokenHardCap, 'monthlyTokenHardCap': monthlyTokenHardCap,
         'maxRequestsPerSession': maxRequestsPerSession, 'maxRequestsPerMinute': maxRequestsPerMinute,
         'rpmLimit': rpmLimit, 'profiles': profiles, 'cooldownSec': cooldownSec,
+        'requestTimeoutSec': requestTimeoutSec, 'maxFallbackHops': maxFallbackHops,
         'returnToPreferred': returnToPreferred, 'cpuLimitPercent': cpuLimitPercent,
         'memLimitGb': memLimitGb, 'maxConcurrentJobs': maxConcurrentJobs,
         'efficiencyMode': efficiencyMode, 'permissionMode': permissionMode,
@@ -131,6 +134,8 @@ class Settings extends ChangeNotifier {
     rpmLimit = (j['rpmLimit'] as Map?)?.cast<String, int>() ?? rpmLimit;
     profiles = (j['profiles'] as Map?)?.map((k, v) => MapEntry('$k', (v as List).cast<String>())) ?? profiles;
     cooldownSec = j['cooldownSec'] as int? ?? cooldownSec;
+    requestTimeoutSec = j['requestTimeoutSec'] as int? ?? requestTimeoutSec;
+    maxFallbackHops = j['maxFallbackHops'] as int? ?? maxFallbackHops;
     returnToPreferred = j['returnToPreferred'] as bool? ?? returnToPreferred;
     cpuLimitPercent = j['cpuLimitPercent'] as int? ?? cpuLimitPercent;
     memLimitGb = j['memLimitGb'] as int? ?? memLimitGb;
@@ -209,6 +214,8 @@ class Settings extends ChangeNotifier {
     maxConcurrentJobs = maxConcurrentJobs.clamp(1, 8);
     if (maxRequestsPerSession < 0) maxRequestsPerSession = 0;
     if (maxRequestsPerMinute < 0) maxRequestsPerMinute = 0;
+    requestTimeoutSec = requestTimeoutSec.clamp(10, 600);
+    if (maxFallbackHops < 0) maxFallbackHops = 0;
     await save();
   }
 

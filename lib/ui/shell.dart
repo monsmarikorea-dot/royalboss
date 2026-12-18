@@ -17,6 +17,17 @@ import 'status_bar.dart';
 ///  - 중간(600~839, 접은 폴더블·태블릿 세로): 왼쪽 레일
 ///  - 넓음(≥840, PC·펼친 폴더블): 레일 + 오른쪽 상태 패널
 ///  - 폴더블 힌지가 세로로 있으면 힌지를 피해서 두 화면으로 나눔
+enum NavMode { phone, foldable, medium, desktop }
+
+/// 폭(+세로 힌지 유무)만으로 레이아웃 구간을 고르는 순수 함수.
+/// 위젯을 렌더하지 않고도 해상도 적응 로직을 회귀 테스트할 수 있게 분리.
+NavMode navModeFor(double width, {bool verticalHinge = false}) {
+  if (width < 600) return NavMode.phone;
+  if (verticalHinge) return NavMode.foldable;
+  if (width >= 840) return NavMode.desktop;
+  return NavMode.medium;
+}
+
 class Shell extends StatefulWidget {
   const Shell(this.app, {super.key});
   final AppState app;
@@ -62,6 +73,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
     final w = mq.size.width;
     final hinge = mq.displayFeatures.where((f) =>
         (f.type == DisplayFeatureType.hinge || f.type == DisplayFeatureType.fold) && f.bounds.height > f.bounds.width && f.bounds.left > 0);
+    final mode = navModeFor(w, verticalHinge: hinge.isNotEmpty);
     final body = RbBackground(kind: app.settings.background, child: SafeArea(child: page()));
 
     final appBar = AppBar(
@@ -109,7 +121,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
             ),
     );
 
-    if (w < 600) {
+    if (mode == NavMode.phone) {
       return Scaffold(
         appBar: appBar,
         body: Column(children: [StatusBar(app), Expanded(child: body)]),
@@ -131,7 +143,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
     );
 
     Widget content;
-    if (hinge.isNotEmpty) {
+    if (mode == NavMode.foldable) {
       // 펼친 폴더블: 힌지 왼쪽 = 화면, 오른쪽 = 상태 패널
       final h = hinge.first.bounds;
       content = Row(children: [
@@ -139,7 +151,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
         SizedBox(width: h.width),
         Expanded(child: StatusPanel(app)),
       ]);
-    } else if (w >= 840) {
+    } else if (mode == NavMode.desktop) {
       content = Row(children: [
         Expanded(child: body),
         const VerticalDivider(width: 1),

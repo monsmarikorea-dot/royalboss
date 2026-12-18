@@ -149,6 +149,24 @@ void main() {
       expect(res.text, 'from B');
       expect(r.skipReason(r.catalog.byId('a')!), isNotNull);
     });
+    test('폴백 상한: 죽은 업체 사슬에서 maxFallbackHops 만큼만 시도(지연 폭주 방지)', () async {
+      final (s, _, r, a, b) = await setup();
+      a.status = 500;
+      b.status = 500;
+      s.maxFallbackHops = 1; // 첫 업체 하나만 시도하고 멈춤
+      await expectLater(r.chat([ChatMessage('user', 'hi')]), throwsA(isA<NoProviderError>()));
+      expect(a.got.length, 1, reason: '품질 높은 Alpha 한 번만 시도');
+      expect(b.got, isEmpty, reason: '상한에 걸려 Beta 는 시도조차 안 함');
+    });
+    test('폴백 상한 0이면 모든 업체 시도', () async {
+      final (s, _, r, a, b) = await setup();
+      a.status = 500;
+      b.status = 500;
+      s.maxFallbackHops = 0;
+      await expectLater(r.chat([ChatMessage('user', 'hi')]), throwsA(isA<NoProviderError>()));
+      expect(a.got.length, 1);
+      expect(b.got.length, 1, reason: '상한 없음 → 둘 다 시도');
+    });
     test('한도 헤더가 기준(90%) 넘게 쓰였으면 미리 전환', () async {
       final (s, _, r, a, b) = await setup();
       a.remaining = '50'; // 1000 중 50 남음 = 95% 사용
