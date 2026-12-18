@@ -1,0 +1,572 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
+
+import '../core/catalog.dart';
+import '../core/discovery.dart';
+import '../core/totp.dart';
+import '../core/trust.dart';
+import 'web_console.dart';
+
+/// ROYALBOSS 원격 관리 서버.
+/// 계정을 만들고, 개인정보 허용·프로젝트 실행·앱 업데이트 같은 권한을 승인한다.
+/// 모든 변경은 감사 로그에 남는다.
+class AdminServer {
+  AdminServer(this.dataFile);
+  final File dataFile;
+  HttpServer? _server;
+  Map<String, dynamic> db = {};
+  final Map<String, DateTime> _adminSessions = {};
+  final Map<String, int> _failures = {};
+  final _changes = StreamController<void>.broadcast();
+  Stream<void> get changes => _changes.stream;
+  int port = 31600;
+
+  // ───── 데이터 ─────
+  Future<void> load() async {
+    if (await dataFile.exists()) {
+      try {
+        db = jsonDecode(await dataFile.readAsString()) as Map<String, dynamic>;
+      } catch (_) {
+        final bak = File('${dataFile.path}.bak');
+        if (await bak.exists()) db = jsonDecode(await bak.readAsString()) as Map<String, dynamic>;
+      }
+    }
+    db.putIfAbsent('accounts', () => <String, dynamic>{});
+    db.putIfAbsent('requests', () => <dynamic>[]);
+    db.putIfAbsent('audit', () => <dynamic>[]);
+    db.putIfAbsent('admin', () => <String, dynamic>{});
+    db.putIfAbsent('devices', () => <String, dynamic>{});
+    db.putIfAbsent('commands', () => <dynamic>[]);
+    db.putIfAbsent('policyVersion', () => 1);
+    db.putIfAbsent('feedback', () => <dynamic>[]);
+    db.putIfAbsent('serverId', () => randomToken(12));
+    db.putIfAbsent('serverKey', () => randomToken(32));
+    db.putIfAbsent('publicUrl', () => '');
+    db.putIfAbsent('rendezvous', () => <String, dynamic>{'gistId': '', 'token': '', 'readUrl': ''});
+    await _ensureIdentity();
+  }
+
+  // ───── 관리자 PC 신원 (안티-스푸핑) ─────
+  AdminIdentity? identity;
+  String get rootPub => identity?.rootPub ?? '';
+  Set<String> get revoked => identity?.revoked ?? const {};
+
+  /// 신원이 없으면 이 PC를 루트 CA로 만들어 키쌍·인증서를 생성한다.
+  Future<void> _ensureIdentity() async {
+    if (db['identity'] != null) {
+      identity = AdminIdentity.fromJson((db['identity'] as Map));
+      return;
+    }
+    identity = await AdminIdentity.createRoot(serverId, 'ROYALBOSS Admin ($serverId)');
+    db['identity'] = identity!.toJson();
+    _log('system', '관리자 신원(루트 CA) 생성: ${keyFingerprint(rootPub)}');
+    await _save();
+  }
+
+  /// 다른 관리자 PC를 등록한다: 그 PC의 공개키에 루트가 서명한 인증서를 발급.
+  Future<Map<String, dynamic>> issueCert(String adminId, String label, String pub,
+      {List<String> caps = const ['update', 'command'], int days = 1825, String by = 'admin'}) async {
+    final cert = await identity!.issue(adminId, label, pub, caps: caps, days: days);
+    _log(by, '관리자 PC 인증서 발급: $label ($adminId)');
+    await _save();
+    return cert.toJson();
+  }
+
+  /// 관리자 PC를 폐기(탈취 대비)하거나 복구한다.
+  Future<void> setRevoked(String adminId, bool revoke, {String by = 'admin'}) async {
+    final set = {...revoked};
+    revoke ? set.add(adminId) : set.remove(adminId);
+    identity!.revoked = set;
+    db['identity'] = identity!.toJson();
+    db['policyVersion'] = (db['policyVersion'] as int? ?? 1) + 1;
+    _log(by, '관리자 PC ${revoke ? '폐기' : '복구'}: $adminId');
+    await _save();
+  }
+
+  /// 빌드된 version.json 에 이 관리자 PC(인증서)의 서명을 붙인다.
+  /// 서명 없는/위조된 업데이트는 앱이 거부하므로, 배포 전 한 번 서명해야 한다.
+  Future<Map<String, dynamic>> signManifest(Map<String, dynamic> m) async {
+    final base = {...m}..remove('sig');
+    base['cert'] = identity!.cert!.toJson();
+    final sig = await identity!.signPayload(utf8.encode(canonicalJson(base)));
+    return {...base, 'sig': sig};
+  }
+
+  /// D:\TEMP\APP\version.json 같은 파일을 읽어 서명해서 다시 쓴다.
+  Future<String> signVersionFile(String path) async {
+    final f = File(path);
+    if (!await f.exists()) throw StateError('version.json 이 없습니다: $path');
+    final m = (jsonDecode(await f.readAsString()) as Map).cast<String, dynamic>();
+    final signed = await signManifest(m);
+    await f.writeAsString(const JsonEncoder.withIndent(' ').convert(signed));
+    _log('admin', '업데이트 서명: $path (v${signed['version']})');
+    await _save();
+    return '서명 완료: ${signed['version']} — 발급자 ${identity!.cert!.label}';
+  }
+
+  // ───── 새 API 업체 정기 리서치 ─────
+  Timer? _scoutTimer;
+  List<dynamic> get providerNews => db.putIfAbsent('providerNews', () => <dynamic>[]) as List;
+
+  /// 12시간마다 무료 API 목록을 다시 읽고, 처음 보는 업체를 소식으로 남긴다.
+  /// 앱은 하트비트로 이 소식을 받아 키 연결 화면에 알림을 띄운다.
+  void startScout({Duration every = const Duration(hours: 12)}) {
+    _scoutTimer?.cancel();
+    Future<void>.delayed(const Duration(seconds: 20), scoutOnce);
+    _scoutTimer = Timer.periodic(every, (_) => scoutOnce());
+  }
+
+  Future<int> scoutOnce() async {
+    try {
+      final r = await http.get(Uri.parse(Catalog.sourceUrl)).timeout(const Duration(seconds: 30));
+      if (r.statusCode != 200) return 0;
+      final found = Catalog.parse(utf8.decode(r.bodyBytes));
+      if (found.length < 5) return 0; // 형식이 바뀌면 건너뜀
+      final known = ((db['knownProviders'] as List?) ?? []).cast<String>().toSet();
+      final first = known.isEmpty;
+      var added = 0;
+      for (final p in found) {
+        if (known.add(p.id) && !first) {
+          // 관리자가 승인해야 앱에 알림이 간다
+          providerNews.insert(0, {...p.toJson(), 'found': DateTime.now().toIso8601String(), 'status': 'pending'});
+          added++;
+        }
+      }
+      db['knownProviders'] = known.toList();
+      db['scoutAt'] = DateTime.now().toIso8601String();
+      if (providerNews.length > 200) providerNews.removeRange(200, providerNews.length);
+      if (added > 0) _log('system', '새 API 업체 $added곳 발견 (승인 대기)');
+      await _save();
+      return added;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  /// [since] 이후에 관리자가 승인한 업체 소식 (앱은 'found' 대신 승인 시각을 기준으로 받는다).
+  List<dynamic> newsSince(String since) => providerNews
+      .cast<Map>()
+      .where((n) => n['status'] == 'approved' && (since.isEmpty || '${n['approvedAt']}'.compareTo(since) > 0))
+      .map((n) => {...n, 'found': n['approvedAt']})
+      .toList();
+
+  /// 새 업체 승인/거절. 승인하면 다음 하트비트에 모든 앱의 "키 미등록" 탭에 알림이 뜬다.
+  Future<void> decideProvider(String id, bool approve, {String by = 'admin'}) async {
+    final n = providerNews.cast<Map>().firstWhere((x) => x['id'] == id && x['status'] == 'pending', orElse: () => {});
+    if (n.isEmpty) throw StateError('대기 중인 업체가 아닙니다: $id');
+    n['status'] = approve ? 'approved' : 'denied';
+    n['approvedAt'] = DateTime.now().toIso8601String();
+    _log(by, '새 업체 ${approve ? '승인' : '거절'}: ${n['name']}');
+    await _save();
+  }
+
+  // ───── 기능 개선 요청 ─────
+  List<dynamic> get feedback => db['feedback'] as List;
+  int get newFeedback => feedback.cast<Map>().where((f) => f['status'] == 'new').length;
+  static const feedbackStatus = {'new': '새 요청', 'seen': '확인함', 'planned': '반영 예정', 'done': '반영 완료', 'declined': '보류'};
+
+  Future<Map<String, dynamic>> addFeedback(String account, String device, String text) async {
+    final f = {'id': randomToken(10), 'account': account, 'device': device, 'text': text.trim(), 'status': 'new',
+      'created': DateTime.now().toIso8601String(), 'reply': ''};
+    feedback.insert(0, f);
+    if (feedback.length > 1000) feedback.removeLast();
+    _log(account, '개선 요청 접수');
+    await _save();
+    return f;
+  }
+
+  Future<void> setFeedback(String id, {String? status, String? reply, String by = 'admin'}) async {
+    final f = feedback.cast<Map>().firstWhere((x) => x['id'] == id, orElse: () => {});
+    if (f.isEmpty) throw StateError('요청이 없습니다');
+    if (status != null) {
+      if (!feedbackStatus.containsKey(status)) throw StateError('모르는 상태');
+      f['status'] = status;
+    }
+    if (reply != null) f['reply'] = reply;
+    f['updated'] = DateTime.now().toIso8601String();
+    _log(by, '개선 요청 ${feedbackStatus[f['status']]}');
+    await _save();
+  }
+
+  /// 관리 메뉴를 열면 새 요청을 "확인함"으로 (알림 배지가 사라짐).
+  Future<void> markFeedbackSeen() async {
+    var n = 0;
+    for (final f in feedback.cast<Map>()) {
+      if (f['status'] == 'new') {
+        f['status'] = 'seen';
+        n++;
+      }
+    }
+    if (n > 0) await _save();
+  }
+
+  String get serverId => db['serverId'] as String;
+  String get serverKey => db['serverKey'] as String;
+  DiscoveryResponder? _responder;
+
+  /// 공개 주소(터널)가 바뀌면 기록하고 랑데부 위치에 올린다 → 밖에 있는 앱도 새 주소를 찾음.
+  Future<void> setPublicUrl(String url) async {
+    if (db['publicUrl'] == url) return;
+    db['publicUrl'] = url;
+    final rv = (db['rendezvous'] as Map).cast<String, dynamic>();
+    final ok = await RendezvousPublisher.publishGist(
+        gistId: '${rv['gistId']}', token: '${rv['token']}', url: url, serverId: serverId, key: serverKey);
+    _log('system', '공개 주소 변경: $url${ok ? ' (랑데부 갱신)' : ''}');
+    await _save();
+  }
+
+  Map<String, dynamic> get devices => (db['devices'] as Map).cast<String, dynamic>();
+  List<dynamic> get commands => db['commands'] as List;
+
+  /// 원격 명령: stop_jobs, restart_app, lock, unlock, sync, set (설정 원격 적용), message, start_update
+  static const commandNames = {
+    'stop_jobs': '실행 중 작업 모두 중지', 'restart_app': '앱 다시 시작', 'lock': '앱 잠금', 'unlock': '잠금 해제',
+    'sync': '권한 즉시 동기화', 'set': '설정 원격 적용', 'message': '알림 보내기', 'start_update': '업데이트 시작',
+  };
+
+  Future<Map<String, dynamic>> queueCommand(String device, String cmd, Map<String, dynamic> args, {String by = 'admin'}) async {
+    if (!commandNames.containsKey(cmd)) throw StateError('모르는 명령: $cmd');
+    // 충돌 방지: 같은 기기에 같은 명령이 이미 대기 중이면 새로 만들지 않고 인자만 갱신
+    final dup = commands.cast<Map>().where((c) => c['device'] == device && c['cmd'] == cmd && c['status'] == 'queued');
+    if (dup.isNotEmpty) {
+      dup.first['args'] = args;
+      await _save();
+      return dup.first.cast<String, dynamic>();
+    }
+    final c = {'id': randomToken(10), 'device': device, 'cmd': cmd, 'args': args, 'status': 'queued',
+      'created': DateTime.now().toIso8601String(), 'policyVersion': db['policyVersion']};
+    commands.insert(0, c);
+    if (commands.length > 1000) commands.removeLast();
+    _log(by, '원격 명령: ${commandNames[cmd]} → $device ${args.isEmpty ? '' : jsonEncode(args)}');
+    await _save();
+    return c;
+  }
+
+  Future<void> _save() async {
+    await dataFile.parent.create(recursive: true);
+    if (await dataFile.exists()) await dataFile.copy('${dataFile.path}.bak');
+    await dataFile.writeAsString(const JsonEncoder.withIndent(' ').convert(db));
+    _changes.add(null);
+  }
+
+  Map<String, dynamic> get accounts => (db['accounts'] as Map).cast<String, dynamic>();
+  List<dynamic> get requests => db['requests'] as List;
+  List<dynamic> get audit => db['audit'] as List;
+  Map<String, dynamic> get admin => (db['admin'] as Map).cast<String, dynamic>();
+  bool get isSetUp => admin['hash'] != null;
+
+  void _log(String who, String what) {
+    audit.insert(0, {'at': DateTime.now().toIso8601String(), 'who': who, 'what': what});
+    if (audit.length > 2000) audit.removeLast();
+  }
+
+  /// 처음 설치할 때 관리자 비밀번호와 2단계 비밀키를 만든다.
+  Future<String> setupAdmin(String password, {String? secret}) async {
+    final salt = randomToken(16);
+    secret ??= Totp.newSecret();
+    admin
+      ..['salt'] = salt
+      ..['hash'] = hashPassword(password, salt)
+      ..['totp'] = secret;
+    _log('admin', '관리자 설정');
+    await _save();
+    return secret;
+  }
+
+  bool checkAdmin(String password, String code) =>
+      isSetUp && hashPassword(password, admin['salt'] as String) == admin['hash'] && Totp.verify(admin['totp'] as String, code);
+
+  // ───── 계정·권한 ─────
+  static Map<String, dynamic> defaultPerms() => {
+        'piiProviders': <String>[], // 개인정보를 받아도 되는 API 업체 id
+        'runProjects': false, // false면 프로젝트 실행·변경마다 승인 필요
+        'appUpdate': false, // 앱 업데이트는 관리자가 "업데이트 시작"을 눌러야 진행
+        'disabled': false,
+      };
+
+  Future<Map<String, dynamic>> createAccount(String name, String password, {String by = 'admin'}) async {
+    final id = name.trim().toLowerCase().replaceAll(RegExp(r'\s+'), '_');
+    if (id.isEmpty || accounts.containsKey(id)) throw StateError('이미 있거나 잘못된 계정 이름입니다');
+    final salt = randomToken(16);
+    accounts[id] = {
+      'id': id, 'name': name.trim(), 'salt': salt, 'hash': hashPassword(password, salt),
+      'token': randomToken(), 'perms': defaultPerms(), 'created': DateTime.now().toIso8601String(),
+    };
+    _log(by, '계정 생성: $id');
+    await _save();
+    return accounts[id] as Map<String, dynamic>;
+  }
+
+  Future<void> deleteAccount(String id, {String by = 'admin'}) async {
+    accounts.remove(id);
+    _log(by, '계정 삭제: $id');
+    await _save();
+  }
+
+  Future<void> setPerm(String id, String key, Object value, {String by = 'admin'}) async {
+    final a = accounts[id] as Map?;
+    if (a == null) throw StateError('계정이 없습니다: $id');
+    (a['perms'] as Map)[key] = value;
+    db['policyVersion'] = (db['policyVersion'] as int? ?? 1) + 1;
+    _log(by, '권한 변경: $id.$key = $value');
+    await _save();
+  }
+
+  Future<void> allowPii(String id, String provider, bool allow, {String by = 'admin'}) async {
+    final a = accounts[id] as Map?;
+    if (a == null) throw StateError('계정이 없습니다: $id');
+    final list = ((a['perms'] as Map)['piiProviders'] as List).cast<String>().toList();
+    allow ? (list.contains(provider) ? null : list.add(provider)) : list.remove(provider);
+    (a['perms'] as Map)['piiProviders'] = list;
+    db['policyVersion'] = (db['policyVersion'] as int? ?? 1) + 1;
+    _log(by, '개인정보 ${allow ? '허용' : '차단'}: $id → $provider');
+    await _save();
+  }
+
+  Map<String, dynamic>? _accountByToken(String? token) {
+    if (token == null) return null;
+    for (final a in accounts.values) {
+      if ((a as Map)['token'] == token && (a['perms'] as Map)['disabled'] != true) return a.cast<String, dynamic>();
+    }
+    return null;
+  }
+
+  // ───── 승인 요청 ─────
+  Future<Map<String, dynamic>> addRequest(String account, String type, String detail) async {
+    final r = {
+      'id': randomToken(10), 'account': account, 'type': type, 'detail': detail,
+      'status': 'pending', 'created': DateTime.now().toIso8601String(),
+    };
+    requests.insert(0, r);
+    _log(account, '승인 요청: $type $detail');
+    await _save();
+    return r;
+  }
+
+  Future<void> decide(String requestId, bool approve, {String by = 'admin'}) async {
+    final r = requests.cast<Map>().firstWhere((x) => x['id'] == requestId, orElse: () => {});
+    if (r.isEmpty) throw StateError('요청이 없습니다');
+    r['status'] = approve ? 'approved' : 'denied';
+    r['decided'] = DateTime.now().toIso8601String();
+    if (approve && r['type'] == 'pii') await allowPii(r['account'] as String, r['detail'] as String, true, by: by);
+    _log(by, '${approve ? '승인' : '거절'}: ${r['type']} ${r['detail']} (${r['account']})');
+    await _save();
+  }
+
+  List<Map> get pending => requests.cast<Map>().where((r) => r['status'] == 'pending').toList();
+
+  // ───── HTTP ─────
+  Future<void> start({int port = 31600}) async {
+    this.port = port;
+    _server = await HttpServer.bind(InternetAddress.anyIPv4, port);
+    this.port = _server!.port;
+    _server!.listen(_handle, onError: (_) {});
+    _responder = DiscoveryResponder('admin', serverId, port)..start();
+  }
+
+  Future<void> stop() async {
+    _scoutTimer?.cancel();
+    _responder?.stop();
+    await _server?.close(force: true);
+  }
+
+  Future<void> _handle(HttpRequest req) async {
+    final res = req.response;
+    res.headers
+      ..set('x-content-type-options', 'nosniff')
+      ..set('x-frame-options', 'DENY')
+      ..set('cache-control', 'no-store');
+    try {
+      final path = req.uri.path;
+      final ip = req.connectionInfo?.remoteAddress.address ?? '?';
+      if (req.method == 'GET' && (path == '/' || path == '/admin')) {
+        res.headers.contentType = ContentType.html;
+        res.write(webConsoleHtml);
+        return;
+      }
+      if (path == '/hello') {
+        // 앱이 IP가 바뀐 뒤 서버를 다시 찾을 때 진짜인지 확인 (토큰 없이, 비밀은 노출 안 함)
+        final nonce = req.uri.queryParameters['nonce'] ?? '';
+        return _json(res, 200, {
+          'service': 'admin',
+          'serverId': serverId,
+          'proof': Discovery.sign(serverKey, '$nonce:$serverId'),
+          // 관리자 PC 신원 증명: 루트가 서명한 인증서 + 이 PC가 개인키로 한 nonce 서명
+          'cert': identity?.cert?.toJson(),
+          'certProof': identity == null ? null : await identity!.proof(nonce),
+        });
+      }
+      final body = (req.method == 'POST' || req.method == 'PATCH')
+          ? (jsonDecode(await utf8.decodeStream(req).timeout(const Duration(seconds: 10))) as Map? ?? {})
+          : <String, dynamic>{};
+      final auth = req.headers.value('authorization')?.replaceFirst('Bearer ', '');
+
+      // 클라이언트(ROYALBOSS 앱) API
+      if (path == '/api/login' && req.method == 'POST') {
+        final id = (body['account'] ?? '').toString().toLowerCase();
+        final a = accounts[id] as Map?;
+        if (a == null || hashPassword('${body['password']}', a['salt'] as String) != a['hash'] || (a['perms'] as Map)['disabled'] == true) {
+          return _json(res, 401, {'error': '계정 또는 비밀번호가 틀렸습니다'});
+        }
+        _log(id, '앱 로그인 ($ip)');
+        await _save();
+        return _json(res, 200, {'token': a['token'], 'perms': a['perms'], 'name': a['name'],
+          'serverId': serverId, 'serverKey': serverKey, 'rootKey': rootPub,
+          'publicUrl': db['publicUrl'], 'rendezvous': (db['rendezvous'] as Map)['readUrl']});
+      }
+      if (path.startsWith('/api/')) {
+        final a = _accountByToken(auth);
+        if (a == null) return _json(res, 401, {'error': '로그인이 필요합니다'});
+        if (path == '/api/me') {
+          return _json(res, 200, {'perms': a['perms'], 'name': a['name'], 'policyVersion': db['policyVersion'],
+            'publicUrl': db['publicUrl'], 'rendezvous': (db['rendezvous'] as Map)['readUrl']});
+        }
+        if (path == '/api/heartbeat' && req.method == 'POST') {
+          final dev = '${body['device']}';
+          devices[dev] = {
+            'device': dev, 'account': a['id'], 'platform': body['platform'], 'version': body['version'],
+            'current': body['current'], 'running': body['running'], 'cpu': body['cpu'], 'mem': body['mem'],
+            'seen': DateTime.now().toIso8601String(), 'ip': ip,
+          };
+          final mine = commands.cast<Map>().where((c) => c['device'] == dev && c['status'] == 'queued').toList();
+          for (final c in mine) {
+            c['status'] = 'sent';
+          }
+          await _save();
+          return _json(res, 200, {'commands': mine, 'perms': a['perms'], 'policyVersion': db['policyVersion'],
+            'providerNews': newsSince('${body['newsSince'] ?? ''}'), 'publicUrl': db['publicUrl'],
+            'rootKey': rootPub, 'revoked': revoked.toList(),
+            'feedback': feedback.cast<Map>().where((f) => f['account'] == a['id']).take(50).toList()});
+        }
+        if (path == '/api/ack' && req.method == 'POST') {
+          final c = commands.cast<Map>().firstWhere((x) => x['id'] == body['id'], orElse: () => {});
+          if (c.isNotEmpty) {
+            c['status'] = body['ok'] == true ? 'done' : 'failed';
+            c['result'] = body['result'];
+            await _save();
+          }
+          return _json(res, 200, {'ok': true});
+        }
+        if (path == '/api/feedback') {
+          if (req.method == 'POST') {
+            final t = '${body['text'] ?? ''}'.trim();
+            if (t.isEmpty || t.length > 4000) return _json(res, 400, {'error': '내용을 1~4000자로 적어 주세요'});
+            return _json(res, 200, await addFeedback(a['id'] as String, '${body['device'] ?? ''}', t));
+          }
+          return _json(res, 200, {'items': feedback.cast<Map>().where((f) => f['account'] == a['id']).take(200).toList()});
+        }
+        if (path == '/api/requests' && req.method == 'POST') {
+          final r = await addRequest(a['id'] as String, '${body['type']}', '${body['detail']}');
+          return _json(res, 200, r);
+        }
+        if (path.startsWith('/api/requests/')) {
+          final id = path.split('/').last;
+          final r = requests.cast<Map>().firstWhere((x) => x['id'] == id && x['account'] == a['id'], orElse: () => {});
+          return r.isEmpty ? _json(res, 404, {'error': '없음'}) : _json(res, 200, r);
+        }
+        return _json(res, 404, {'error': '없는 주소'});
+      }
+
+      // 관리자 API
+      if (path == '/admin/api/login' && req.method == 'POST') {
+        if ((_failures[ip] ?? 0) >= 5) return _json(res, 429, {'error': '잠시 후 다시 시도하세요'});
+        if (!checkAdmin('${body['password']}', '${body['code']}')) {
+          _failures[ip] = (_failures[ip] ?? 0) + 1;
+          Timer(const Duration(minutes: 10), () => _failures.remove(ip));
+          _log('?', '관리자 로그인 실패 ($ip)');
+          await _save();
+          return _json(res, 401, {'error': '비밀번호 또는 2단계 코드가 틀렸습니다'});
+        }
+        final t = randomToken();
+        _adminSessions[t] = DateTime.now().add(const Duration(hours: 8));
+        _log('admin', '관리자 로그인 ($ip)');
+        await _save();
+        return _json(res, 200, {'token': t});
+      }
+      if (path.startsWith('/admin/api/')) {
+        final exp = auth == null ? null : _adminSessions[auth];
+        if (exp == null || DateTime.now().isAfter(exp)) return _json(res, 401, {'error': '관리자 로그인이 필요합니다'});
+        final seg = path.substring('/admin/api/'.length).split('/');
+        switch ((req.method, seg.first)) {
+          case ('POST', 'command'):
+            final c = await queueCommand('${body['device']}', '${body['cmd']}', (body['args'] as Map? ?? {}).cast<String, dynamic>());
+            return _json(res, 200, c);
+          case ('GET', 'state'):
+            return _json(res, 200, {
+              'devices': devices.values.toList(),
+              'commands': commands.take(100).toList(),
+              'accounts': accounts.values.map((a) => {'id': (a as Map)['id'], 'name': a['name'], 'perms': a['perms'], 'created': a['created']}).toList(),
+              'requests': requests.take(200).toList(),
+              'audit': audit.take(200).toList(),
+              'feedback': feedback.take(200).toList(), 'newFeedback': newFeedback,
+              'providerNews': providerNews.take(50).toList(), 'scoutAt': db['scoutAt'], 'publicUrl': db['publicUrl'],
+              'identity': {
+                'adminId': serverId,
+                'rootPub': rootPub,
+                'fingerprint': keyFingerprint(rootPub),
+                'isRoot': identity?.isRoot ?? false,
+                'cert': identity?.cert?.toJson(),
+                'revoked': revoked.toList(),
+              },
+            });
+          case ('POST', 'accounts'):
+            await createAccount('${body['name']}', '${body['password']}');
+            return _json(res, 200, {'ok': true});
+          case ('POST', 'perm'):
+            await setPerm('${body['account']}', '${body['key']}', body['value'] as Object);
+            return _json(res, 200, {'ok': true});
+          case ('POST', 'pii'):
+            await allowPii('${body['account']}', '${body['provider']}', body['allow'] == true);
+            return _json(res, 200, {'ok': true});
+          case ('POST', 'decide'):
+            await decide('${body['id']}', body['approve'] == true);
+            return _json(res, 200, {'ok': true});
+          case ('POST', 'provider'):
+            await decideProvider('${body['id']}', body['approve'] == true);
+            return _json(res, 200, {'ok': true});
+          case ('POST', 'feedback'):
+            await setFeedback('${body['id']}', status: body['status'] as String?, reply: body['reply'] as String?);
+            return _json(res, 200, {'ok': true});
+          case ('POST', 'feedback_seen'):
+            await markFeedbackSeen();
+            return _json(res, 200, {'ok': true});
+          case ('POST', 'scout'):
+            return _json(res, 200, {'added': await scoutOnce()});
+          case ('POST', 'rendezvous'):
+            db['rendezvous'] = {'gistId': '${body['gistId'] ?? ''}', 'token': '${body['token'] ?? ''}', 'readUrl': '${body['readUrl'] ?? ''}'};
+            _log('admin', '랑데부 위치 설정');
+            await _save();
+            return _json(res, 200, {'ok': true});
+          case ('POST', 'delete'):
+            await deleteAccount('${body['account']}');
+            return _json(res, 200, {'ok': true});
+          case ('POST', 'issue_cert'):
+            final cert = await issueCert('${body['adminId']}', '${body['label']}', '${body['pub']}',
+                caps: ((body['caps'] as List?) ?? const ['update', 'command']).map((e) => '$e').toList(),
+                days: (body['days'] as num?)?.toInt() ?? 1825);
+            return _json(res, 200, {'cert': cert});
+          case ('POST', 'revoke'):
+            await setRevoked('${body['adminId']}', body['revoke'] != false);
+            return _json(res, 200, {'ok': true});
+          case ('POST', 'sign_update'):
+            return _json(res, 200, {'message': await signVersionFile('${body['path']}')});
+        }
+        return _json(res, 404, {'error': '없는 주소'});
+      }
+      return _json(res, 404, {'error': '없는 주소'});
+    } catch (e) {
+      _json(res, 400, {'error': '$e'});
+    } finally {
+      await res.close();
+    }
+  }
+
+  void _json(HttpResponse res, int code, Object body) {
+    res.statusCode = code;
+    res.headers.contentType = ContentType.json;
+    res.write(jsonEncode(body));
+  }
+}

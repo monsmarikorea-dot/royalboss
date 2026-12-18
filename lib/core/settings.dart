@@ -1,0 +1,220 @@
+import 'dart:convert';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'i18n.dart';
+
+/// 모든 설정. 바꿀 때마다 저장하고, 직전 정상본을 백업해 깨지면 자동 복구한다.
+class Settings extends ChangeNotifier {
+  Settings._(this._p);
+  final SharedPreferences _p;
+
+  static Future<Settings> load() async {
+    final p = await SharedPreferences.getInstance();
+    final s = Settings._(p);
+    s._read();
+    return s;
+  }
+
+  // 화면
+  String lang = 'ko';
+  int theme = 0;
+  double fontScale = 1.0; // 0.85 ~ 1.45
+  int background = 0;
+
+  // 자동 전환
+  int switchAtPercent = 90;
+  Map<String, int> priority = {}; // 업체 id → 순서 (작을수록 먼저)
+  Map<String, bool> enabled = {}; // 업체 id → 켜짐
+  Map<String, int> dailyTokenBudget = {}; // 업체 id → 하루 토큰 예산 (0 = 제한 없음)
+  Map<String, String> model = {}; // 업체 id → 사용할 모델
+  Map<String, int> monthlyTokenBudget = {}; // 업체 id → 한 달 토큰 예산 (0 = 제한 없음)
+  // 하드 상한: 전환이 아니라 "중지". 비용 폭주/도난키 거액 청구 방지 (경쟁앱 최대 불만).
+  Map<String, int> dailyTokenHardCap = {}; // 업체 id → 하루 토큰 하드 상한 (0 = 없음)
+  Map<String, int> monthlyTokenHardCap = {}; // 업체 id → 월 토큰 하드 상한 (0 = 없음)
+  // 폭주/루프 가드: 한 작업이 무한 호출로 과금 폭주하는 것 방지.
+  int maxRequestsPerSession = 0; // 0 = 제한 없음
+  int maxRequestsPerMinute = 0; // 전체 분당 호출 상한, 0 = 제한 없음
+  Map<String, int> rpmLimit = {}; // 업체 id → 분당 요청 수 상한 (0 = 업체가 알려준 값만)
+  Map<String, List<String>> profiles = {}; // 이름 → 업체 순서 (auto:이름 으로 사용)
+  int cooldownSec = 300;
+  bool returnToPreferred = true;
+
+  // 프로젝트·자원 (윈도우)
+  int cpuLimitPercent = 50; // 0 = 끄기
+  int memLimitGb = 0; // 0 = 끄기
+  int maxConcurrentJobs = 2;
+  bool efficiencyMode = true;
+  String permissionMode = 'acceptEdits';
+  List<String> projectRoots = [];
+
+  // 연결
+  bool allowLan = false;
+  String hubUrl = ''; // 안드로이드: 허브 주소
+  String hubToken = '';
+  String adminUrl = ''; // 관리 서버 주소
+  String account = '';
+  String accountToken = '';
+  // 관리 서버 자동 찾기 (IP가 바뀌어도 재연결)
+  String adminServerId = ''; // 처음 연결한 관리 서버의 고유 ID (가짜 서버 차단용)
+  String adminKey = ''; // 관리 서버 확인용 공유 키 (HMAC)
+  List<String> adminKnownUrls = []; // 최근에 성공한 주소들
+  String adminRendezvous = ''; // 관리 서버가 현재 공개 주소를 올려두는 고정 위치 (선택)
+  String hubServerId = '';
+  // 관리자 PC 신원 검증(안티-스푸핑): 조직 루트 공개키를 핀닝해 둔다.
+  // 가짜 관리자 PC가 보내는 업데이트·명령을 서명 검증으로 막는다. 원격으로는 못 바꾼다.
+  String adminRootKey = ''; // 핀닝된 루트 공개키 (base64url). 비면 아직 신뢰 기준점 없음.
+  List<String> adminRevoked = []; // 폐기된 관리자 PC(adminId) 목록
+
+  // 업데이트
+  String updateSource = r'D:\TEMP\APP\version.json';
+
+  // 안정성
+  bool autoRestart = true;
+  bool selfCheck = true;
+
+  // 추론(생각) 강도: off=업체 기본값, low/medium/high/max.
+  // 켜면 추론형 모델에 맞는 파라미터를 업체별로 넣는다
+  // (Anthropic thinking.effort, OpenAI reasoning_effort). 기본은 off(안전).
+  String thinkingEffort = 'off';
+
+  // 구조화 출력(JSON) 모드: 켜면 OpenAI 계열에 response_format=json_object를 넣는다.
+  // 기본 off(안전). 호출자가 extra로 직접 지정하면 그 값이 우선.
+  bool jsonMode = false;
+
+  // 오프라인/로컬 AI (Ollama·LM Studio·llama.cpp 등) 자동 연결.
+  // 로컬 모델은 PC(허브)에서만 돌리므로 안드로이드에서는 기본 꺼짐.
+  // (폰 사양상 로컬 구동 불가 — 플래그 하나로만 뒤집음.)
+  bool localAiOnAndroid = false;
+
+  // 개인정보: 관리 서버가 허용한 업체 id 목록 (서버 승인으로만 바뀜)
+  List<String> piiAllowed = [];
+
+  int crashCount = 0;
+
+  Map<String, dynamic> toJson() => {
+        'lang': lang, 'theme': theme, 'fontScale': fontScale, 'background': background,
+        'switchAtPercent': switchAtPercent, 'priority': priority, 'enabled': enabled,
+        'dailyTokenBudget': dailyTokenBudget, 'model': model, 'monthlyTokenBudget': monthlyTokenBudget,
+        'dailyTokenHardCap': dailyTokenHardCap, 'monthlyTokenHardCap': monthlyTokenHardCap,
+        'maxRequestsPerSession': maxRequestsPerSession, 'maxRequestsPerMinute': maxRequestsPerMinute,
+        'rpmLimit': rpmLimit, 'profiles': profiles, 'cooldownSec': cooldownSec,
+        'returnToPreferred': returnToPreferred, 'cpuLimitPercent': cpuLimitPercent,
+        'memLimitGb': memLimitGb, 'maxConcurrentJobs': maxConcurrentJobs,
+        'efficiencyMode': efficiencyMode, 'permissionMode': permissionMode,
+        'projectRoots': projectRoots, 'allowLan': allowLan, 'hubUrl': hubUrl,
+        'hubToken': hubToken, 'adminUrl': adminUrl, 'account': account,
+        'accountToken': accountToken, 'adminServerId': adminServerId, 'adminKey': adminKey,
+        'adminKnownUrls': adminKnownUrls, 'adminRendezvous': adminRendezvous, 'hubServerId': hubServerId,
+        'adminRootKey': adminRootKey, 'adminRevoked': adminRevoked,
+        'updateSource': updateSource,
+        'autoRestart': autoRestart, 'selfCheck': selfCheck, 'piiAllowed': piiAllowed,
+        'localAiOnAndroid': localAiOnAndroid, 'thinkingEffort': thinkingEffort, 'jsonMode': jsonMode,
+      };
+
+  void _apply(Map<String, dynamic> j) {
+    lang = j['lang'] as String? ?? lang;
+    theme = j['theme'] as int? ?? theme;
+    fontScale = (j['fontScale'] as num?)?.toDouble() ?? fontScale;
+    background = j['background'] as int? ?? background;
+    switchAtPercent = j['switchAtPercent'] as int? ?? switchAtPercent;
+    priority = (j['priority'] as Map?)?.cast<String, int>() ?? priority;
+    enabled = (j['enabled'] as Map?)?.cast<String, bool>() ?? enabled;
+    dailyTokenBudget = (j['dailyTokenBudget'] as Map?)?.cast<String, int>() ?? dailyTokenBudget;
+    model = (j['model'] as Map?)?.cast<String, String>() ?? model;
+    monthlyTokenBudget = (j['monthlyTokenBudget'] as Map?)?.cast<String, int>() ?? monthlyTokenBudget;
+    dailyTokenHardCap = (j['dailyTokenHardCap'] as Map?)?.cast<String, int>() ?? dailyTokenHardCap;
+    monthlyTokenHardCap = (j['monthlyTokenHardCap'] as Map?)?.cast<String, int>() ?? monthlyTokenHardCap;
+    maxRequestsPerSession = j['maxRequestsPerSession'] as int? ?? maxRequestsPerSession;
+    maxRequestsPerMinute = j['maxRequestsPerMinute'] as int? ?? maxRequestsPerMinute;
+    rpmLimit = (j['rpmLimit'] as Map?)?.cast<String, int>() ?? rpmLimit;
+    profiles = (j['profiles'] as Map?)?.map((k, v) => MapEntry('$k', (v as List).cast<String>())) ?? profiles;
+    cooldownSec = j['cooldownSec'] as int? ?? cooldownSec;
+    returnToPreferred = j['returnToPreferred'] as bool? ?? returnToPreferred;
+    cpuLimitPercent = j['cpuLimitPercent'] as int? ?? cpuLimitPercent;
+    memLimitGb = j['memLimitGb'] as int? ?? memLimitGb;
+    maxConcurrentJobs = j['maxConcurrentJobs'] as int? ?? maxConcurrentJobs;
+    efficiencyMode = j['efficiencyMode'] as bool? ?? efficiencyMode;
+    permissionMode = j['permissionMode'] as String? ?? permissionMode;
+    projectRoots = (j['projectRoots'] as List?)?.cast<String>() ?? projectRoots;
+    allowLan = j['allowLan'] as bool? ?? allowLan;
+    hubUrl = j['hubUrl'] as String? ?? hubUrl;
+    hubToken = j['hubToken'] as String? ?? hubToken;
+    adminUrl = j['adminUrl'] as String? ?? adminUrl;
+    account = j['account'] as String? ?? account;
+    accountToken = j['accountToken'] as String? ?? accountToken;
+    adminServerId = j['adminServerId'] as String? ?? adminServerId;
+    adminKey = j['adminKey'] as String? ?? adminKey;
+    adminKnownUrls = (j['adminKnownUrls'] as List?)?.cast<String>() ?? adminKnownUrls;
+    adminRendezvous = j['adminRendezvous'] as String? ?? adminRendezvous;
+    hubServerId = j['hubServerId'] as String? ?? hubServerId;
+    adminRootKey = j['adminRootKey'] as String? ?? adminRootKey;
+    adminRevoked = (j['adminRevoked'] as List?)?.cast<String>() ?? adminRevoked;
+    updateSource = j['updateSource'] as String? ?? updateSource;
+    autoRestart = j['autoRestart'] as bool? ?? autoRestart;
+    selfCheck = j['selfCheck'] as bool? ?? selfCheck;
+    piiAllowed = (j['piiAllowed'] as List?)?.cast<String>() ?? piiAllowed;
+    localAiOnAndroid = j['localAiOnAndroid'] as bool? ?? localAiOnAndroid;
+    thinkingEffort = j['thinkingEffort'] as String? ?? thinkingEffort;
+    jsonMode = j['jsonMode'] as bool? ?? jsonMode;
+  }
+
+  void _read() {
+    crashCount = _p.getInt('crashCount') ?? 0;
+    for (final key in ['settings', 'settings.backup']) {
+      final raw = _p.getString(key);
+      if (raw == null) continue;
+      try {
+        _apply(jsonDecode(raw) as Map<String, dynamic>);
+        T.lang = lang;
+        return;
+      } catch (_) {
+        // 깨진 설정 → 다음(백업)으로
+      }
+    }
+    T.lang = lang;
+  }
+
+  /// 안전 모드: 시작 중 2번 연속 꺼졌으면 기본 화면으로.
+  bool get safeMode => crashCount >= 2;
+  Future<void> markStarting() async => _p.setInt('crashCount', crashCount + 1);
+  Future<void> markStarted() async => _p.setInt('crashCount', 0);
+
+  Future<void> save() async {
+    final old = _p.getString('settings');
+    if (old != null) await _p.setString('settings.backup', old);
+    await _p.setString('settings', jsonEncode(toJson()));
+    T.lang = lang;
+    notifyListeners();
+  }
+
+  /// 원격 설정 적용: 형식이 틀린 값은 무시하고 기존 값을 지킨다.
+  /// 신뢰 기준점(루트 공개키)과 폐기목록은 원격 설정으로 바꿀 수 없다(가짜 서버가
+  /// 자기 루트 키를 심지 못하게). 이 둘은 로그인/서명된 경로로만 바뀐다.
+  Future<void> replaceFrom(Map<String, dynamic> j) async {
+    final before = toJson();
+    final pinnedRoot = adminRootKey, pinnedRevoked = adminRevoked;
+    try {
+      _apply(j);
+    } catch (_) {
+      _apply(before);
+    }
+    adminRootKey = pinnedRoot;
+    adminRevoked = pinnedRevoked;
+    fontScale = fontScale.clamp(0.85, 1.45);
+    theme = theme.clamp(0, 19);
+    switchAtPercent = switchAtPercent.clamp(50, 99);
+    cpuLimitPercent = cpuLimitPercent.clamp(0, 100);
+    maxConcurrentJobs = maxConcurrentJobs.clamp(1, 8);
+    if (maxRequestsPerSession < 0) maxRequestsPerSession = 0;
+    if (maxRequestsPerMinute < 0) maxRequestsPerMinute = 0;
+    await save();
+  }
+
+  int priorityOf(String id, int fallback) => priority[id] ?? fallback;
+  bool isEnabled(String id) => enabled[id] ?? true;
+
+  String? getString(String k) => _p.getString(k);
+  Future<void> setString(String k, String v) => _p.setString(k, v);
+}

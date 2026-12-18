@@ -1,0 +1,427 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+import 'package:url_launcher/url_launcher.dart';
+
+import '../core/catalog.dart';
+import '../core/errors.dart';
+import '../core/guard.dart';
+import '../core/heartbeat.dart';
+import '../core/keys.dart';
+import '../core/links.dart';
+import '../core/models.dart';
+import '../core/policy.dart';
+import '../core/router.dart';
+import '../core/settings.dart';
+import '../core/totp.dart';
+import '../core/updates.dart';
+import '../core/discovery.dart';
+import '../hub/cli.dart';
+import '../hub/gateway.dart';
+import '../hub/limits.dart';
+import 'commands.dart';
+
+/// 앱 전체 상태. 화면은 이것만 보고 그린다.
+class AppState extends ChangeNotifier {
+  AppState._(this.settings)
+      : catalog = Catalog(settings),
+        policy = Policy(settings) {
+    router = LlmRouter(catalog, settings);
+    links = LinkResolver(catalog);
+    updates = Updates(settings, policy);
+    commands = Commands(this);
+  }
+
+  final Settings settings;
+  final Catalog catalog;
+  final Policy policy;
+  late final LlmRouter router;
+  late final LinkResolver links;
+  late final Updates updates;
+  late final Commands commands;
+  final CliManager cli = CliManager();
+  Gateway? gateway;
+  Heartbeat? heartbeat;
+
+  final List<ChatMessage> chat = [];
+  final List<Project> projects = [];
+  final Map<String, List<JobEvent>> jobLog = {};
+  bool busy = false;
+  bool locked = false;
+  String? notice; // 관리자가 보낸 알림 등
+  String? pendingKeyProvider; // "XXX 연동해줘" 뒤 붙여넣을 키를 기다리는 업체
+
+  /// 허브(PC) 여부. 윈도우·리눅스 데스크톱은 허브, 안드로이드는 원격 + 단독 채팅.
+  bool get isHub => !Platform.isAndroid && !Platform.isIOS;
+  bool get remoteMode => Platform.isAndroid && settings.hubUrl.isNotEmpty;
+
+  static Future<AppState> create() async {
+    final s = await Settings.load();
+    await ErrorLog.init();
+    await KeyStore.loadAll();
+    final a = AppState._(s);
+    await a.catalog.load();
+    a._loadLocal();
+    a.router.onRecord = a._saveRecordsSoon;
+    return a;
+  }
+
+  // ───── 시작 ─────
+  Future<void> start() async {
+    await settings.markStarting();
+    await Guard.I.rememberSelf();
+    if (Guard.I.debuggerPresent) notice = '보안: 디버거가 감지되었습니다. 키·프로젝트 실행이 잠깁니다.';
+    catalog.startAutoRefresh(notifyListeners); // 최초 실행 1분 안 + 하루 1회
+    if (isHub) {
+      JobLimits.instance.registerRestart();
+      JobLimits.instance.configure(cpuPercent: settings.cpuLimitPercent, memGb: settings.memLimitGb);
+      await cli.detect();
+      await startGateway();
+    } else if (settings.hubUrl.isNotEmpty) {
+      unawaited(findHub());
+    }
+    unawaited(policy.sync().then((_) => notifyListeners()));
+    heartbeat = Heartbeat(settings, policy, catalog, onCommand: _remoteCommand, status: _status, onNews: (n) {
+      notice = '새 API 업체 $n곳이 승인되었습니다. 키·모델 → 키 미등록 탭에서 확인하세요';
+      notifyListeners();
+    })
+      ..start();
+    if (await updates.check()) notifyListeners();
+    // 주기적 키 상태 점검 (시작 1분 뒤 + 6시간마다)
+    Timer(const Duration(minutes: 1), () => router.healthCheck().then((_) => notifyListeners()));
+    Timer.periodic(const Duration(hours: 6), (_) => router.healthCheck().then((_) => notifyListeners()));
+    Timer(const Duration(seconds: 20), settings.markStarted); // 20초 버티면 정상 시작으로 봄
+  }
+
+  Future<void> startGateway() async {
+    try {
+      gateway?.stop();
+      var id = settings.getString('hubId');
+      if (id == null || id.isEmpty) {
+        id = randomToken(12);
+        await settings.setString('hubId', id);
+      }
+      gateway = Gateway(router, cli, () => projects, () => unifiedKey, updateInfo: updates.infoForHub)
+        ..runProject = ((p, prompt, sink) => runProject(p, prompt, sink: sink))
+        ..runCommand = commands.handleCollect;
+      await gateway!.start(lan: settings.allowLan, serverId: id);
+    } catch (e, st) {
+      // 포트 사용 중 = 이미 실행 중인 ROYALBOSS (중복 실행 방지)
+      ErrorLog.add('게이트웨이 시작 실패: $e', st);
+    }
+  }
+
+  String get unifiedKey {
+    var k = settings.getString('unifiedKey');
+    if (k == null || k.isEmpty) {
+      k = 'rb-${randomToken(32)}';
+      settings.setString('unifiedKey', k);
+    }
+    return k;
+  }
+
+  /// 휴대폰: 허브 PC의 IP가 바뀌었으면 같은 와이파이에서 다시 찾는다.
+  Future<void> findHub() async {
+    final ok = await Discovery.verify(settings.hubUrl, key: settings.hubToken, expectId: settings.hubServerId, service: 'hub');
+    if (ok != null) return;
+    final u = await Discovery.find(current: '', known: const [], key: settings.hubToken, serverId: settings.hubServerId, service: 'hub');
+    if (u != null) {
+      settings.hubUrl = u;
+      await settings.save();
+      notifyListeners();
+    }
+  }
+
+  /// 휴대폰 ↔ 허브 연결 코드: "허브주소|통합키|허브ID"
+  String get pairCode {
+    final ip = _lanIp ?? '127.0.0.1';
+    return 'http://$ip:${gateway?.port ?? 31415}|$unifiedKey|${settings.getString('hubId') ?? ''}';
+  }
+
+  String? _lanIp;
+  Future<void> detectLanIp() async {
+    for (final ni in await NetworkInterface.list(type: InternetAddressType.IPv4)) {
+      for (final a in ni.addresses) {
+        if (a.address.startsWith('192.168.') || a.address.startsWith('10.') || a.address.startsWith('172.')) {
+          _lanIp = a.address;
+          notifyListeners();
+          return;
+        }
+      }
+    }
+  }
+
+  Future<String> pairWithHub(String code) async {
+    final p = code.trim().split('|');
+    if (p.length < 2) return '연결 코드 형식이 아닙니다';
+    final id = await Discovery.verify(p[0], key: p[1], service: 'hub');
+    if (id == null) return '허브를 확인하지 못했습니다 (같은 와이파이인지, PC에서 휴대폰 연결 허용이 켜져 있는지 확인)';
+    settings
+      ..hubUrl = p[0]
+      ..hubToken = p[1]
+      ..hubServerId = id;
+    await settings.save();
+    notifyListeners();
+    return '허브에 연결했습니다';
+  }
+
+  // ───── 저장 ─────
+  Timer? _recTimer;
+  void _saveRecordsSoon() {
+    _recTimer?.cancel();
+    _recTimer = Timer(const Duration(seconds: 5), () {
+      final keep = router.records.length > 3000 ? router.records.sublist(router.records.length - 3000) : router.records;
+      settings.setString('records', jsonEncode(keep.map((r) => r.toJson()).toList()));
+    });
+  }
+
+  void _loadLocal() {
+    try {
+      final rj = jsonDecode(settings.getString('records') ?? '[]') as List;
+      router.records.addAll(rj.map((e) => RequestRecord.fromJson(e as Map)));
+    } catch (_) {}
+    try {
+      final pj = jsonDecode(settings.getString('projects') ?? '[]') as List;
+      projects
+        ..clear()
+        ..addAll(pj.map((e) => Project.fromJson((e as Map).cast<String, dynamic>())));
+      final cj = jsonDecode(settings.getString('chat') ?? '[]') as List;
+      chat
+        ..clear()
+        ..addAll(cj.map((e) => ChatMessage.fromJson((e as Map).cast<String, dynamic>())));
+    } catch (e) {
+      ErrorLog.add('저장된 대화·프로젝트 복구 실패: $e');
+    }
+  }
+
+  Future<void> saveLocal() async {
+    await settings.setString('projects', jsonEncode(projects.map((p) => p.toJson()).toList()));
+    final keep = chat.length > 400 ? chat.sublist(chat.length - 400) : chat;
+    await settings.setString('chat', jsonEncode(keep.map((m) => m.toJson()).toList()));
+  }
+
+  void refresh() => notifyListeners();
+
+  void say(String text) {
+    chat.add(ChatMessage('assistant', text, system: true));
+    notifyListeners();
+  }
+
+  void clearChat() {
+    chat.clear();
+    saveLocal();
+    notifyListeners();
+  }
+
+  // ───── 채팅 입력 ─────
+  Future<void> send(String text) async {
+    if (text.trim().isEmpty || busy) return;
+    if (locked) {
+      say('관리자가 이 앱을 잠갔습니다. 관리자에게 잠금 해제를 요청하세요.');
+      return;
+    }
+    chat.add(ChatMessage('user', text.trim()));
+    busy = true;
+    notifyListeners();
+    try {
+      await commands.handle(text.trim());
+    } catch (e, st) {
+      ErrorLog.add(e, st);
+      say('오류: ${ErrorLog.redact('$e')}');
+    } finally {
+      busy = false;
+      await saveLocal();
+      notifyListeners();
+    }
+  }
+
+  /// 일반 대화: 휴대폰이 허브에 연결돼 있으면 허브를 통해, 아니면 직접 라우팅.
+  Future<void> askAi(String strategy) async {
+    if (remoteMode) {
+      final r = await http
+          .post(Uri.parse('${settings.hubUrl}/api/remote/chat'),
+              headers: {'authorization': 'Bearer ${settings.hubToken}', 'content-type': 'application/json'},
+              body: jsonEncode({'messages': [for (final m in chat.where((m) => !m.system)) {'role': m.role, 'content': m.content}]}))
+          .timeout(const Duration(minutes: 3));
+      final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map;
+      if (r.statusCode != 200) throw Exception(j['error']);
+      chat.add(ChatMessage('assistant', '${j['text']}', via: '${j['via']}'));
+      return;
+    }
+    final hist = chat.where((m) => !m.system).toList();
+    final r = strategy == 'fusion' ? await router.fusion(hist) : await router.chat(hist, strategy: strategy);
+    if (r.masked.isNotEmpty) {
+      say('개인정보 ${r.masked.length}건(${r.masked.map((f) => f.kind).toSet().join(', ')})을 가리고 ${r.provider.name}에 보냈습니다.');
+    }
+    chat.add(ChatMessage('assistant', r.text, via: '${r.provider.name} · ${r.model} · ${(r.ms / 1000).toStringAsFixed(1)}초'));
+  }
+
+  /// 코딩 도구가 ROYALBOSS를 쓰도록 설정하는 방법 (FreeLLMAPI의 setup 명령 대응).
+  String get setupGuide {
+    final base = 'http://127.0.0.1:${gateway?.port ?? 31415}';
+    return 'ROYALBOSS 로컬 API 연결 방법\n'
+        '· OpenAI 호환 도구 (Cursor, Continue, Aider, Open WebUI 등): Base URL $base/v1 · API 키 = 통합 키\n'
+        '· Codex CLI: 환경 변수 OPENAI_BASE_URL=$base/v1, OPENAI_API_KEY=통합 키\n'
+        '· Anthropic SDK: ANTHROPIC_BASE_URL=$base · ANTHROPIC_API_KEY=통합 키 (Claude Code는 본인 Claude 계정 사용 권장)\n'
+        '· MCP(ChatGPT·Claude 데스크톱 등): $base/mcp\n'
+        '· 모델 이름: auto, auto:fast, auto:free, auto:smart, auto:reliable, fusion, auto:업체id\n'
+        '통합 키는 설정 → 허브 연결에서 복사하세요.';
+  }
+
+  // ───── 키 ─────
+  /// 키 발급 링크: 누를 때만 확인, 깨졌으면 새 주소를 찾아 연다.
+  Future<void> openKeyPage(Provider p) async {
+    final url = await links.resolve(p);
+    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+  }
+
+  Future<String> saveKey(Provider p, String key) async {
+    await KeyStore.put(p.id, key);
+    await catalog.markSeen(p.id);
+    notifyListeners();
+    if (key.trim().isEmpty) return '${p.name} 키를 지웠습니다';
+    try {
+      final r = await router.testKey(p);
+      return '${p.name} 연결 성공: $r';
+    } catch (e) {
+      return '${p.name} 키를 저장했지만 확인에 실패했습니다: ${ErrorLog.redact('$e')}';
+    }
+  }
+
+  // ───── 프로젝트 ─────
+  Future<void> runProject(Project p, String prompt, {void Function(JobEvent)? sink}) async {
+    if (cli.running >= settings.maxConcurrentJobs) {
+      sink?.call(JobEvent('동시 실행 한도(${settings.maxConcurrentJobs}개)에 걸려 대기합니다', kind: 'info'));
+      while (cli.running >= settings.maxConcurrentJobs) {
+        await Future<void>.delayed(const Duration(seconds: 3));
+      }
+    }
+    if (!policy.canRunProjects) {
+      // 관리 서버 허가가 없으면 프로젝트 실행(변경)마다 승인을 받는다
+      sink?.call(JobEvent('관리자 승인을 요청했습니다 (${p.name})', kind: 'info'));
+      final ok = await policy.requestAndWait('project_run', '${p.name}: ${prompt.length > 120 ? prompt.substring(0, 120) : prompt}',
+          onStatus: (s) => sink?.call(JobEvent(s, kind: 'info')));
+      if (!ok) {
+        sink?.call(JobEvent('관리자가 승인하지 않아 실행하지 않았습니다', kind: 'error'));
+        return;
+      }
+    }
+    final log = jobLog.putIfAbsent(p.name, () => []);
+    await for (final e in cli.run(p, prompt, permission: settings.permissionMode, switchAt: settings.switchAtPercent)) {
+      log.add(e);
+      if (log.length > 2000) log.removeAt(0);
+      sink?.call(e);
+      notifyListeners();
+    }
+    await saveLocal();
+  }
+
+  Project addProject(String path) {
+    final norm = path.replaceAll(RegExp(r'[\\/]+$'), '');
+    for (final p in projects) {
+      if (p.path.toLowerCase() == norm.toLowerCase()) return p;
+    }
+    final name = norm.split(RegExp(r'[\\/]')).last;
+    final order = [
+      for (final t in cliTools)
+        if (cli.installed[t.id] ?? false) t.id,
+    ];
+    final p = Project(name, norm, order: order.isEmpty ? ['claude', 'gemini', 'codex'] : order);
+    projects.add(p);
+    saveLocal();
+    notifyListeners();
+    return p;
+  }
+
+  void removeProject(Project p) {
+    projects.remove(p);
+    saveLocal();
+    notifyListeners();
+  }
+
+  // ───── 기능 개선 요청 ─────
+  /// 보내는 중(오프라인 대기) + 관리 서버가 돌려준 내 요청(상태·답변).
+  List<Map<String, dynamic>> get feedbackPending =>
+      (jsonDecode(settings.getString('feedback.pending') ?? '[]') as List).cast<Map>().map((m) => m.cast<String, dynamic>()).toList();
+  List<Map<String, dynamic>> get feedbackServer =>
+      (jsonDecode(settings.getString('feedback.server') ?? '[]') as List).cast<Map>().map((m) => m.cast<String, dynamic>()).toList();
+
+  Future<String> sendFeedback(String text) async {
+    final t = text.trim();
+    if (t.isEmpty) return '내용을 적어 주세요';
+    await settings.setString('feedback.pending', jsonEncode([...feedbackPending, {'text': t, 'created': DateTime.now().toIso8601String()}]));
+    notifyListeners();
+    if (!policy.connected) return '저장했습니다. 관리 서버에 연결되면 자동으로 보냅니다';
+    await heartbeat?.flushFeedback();
+    await heartbeat?.beat();
+    notifyListeners();
+    return feedbackPending.isEmpty ? '관리자에게 보냈습니다' : '저장했습니다. 연결되면 자동으로 보냅니다';
+  }
+
+  // ───── 원격 명령 (관리 서버 → 이 기기) ─────
+  Map<String, dynamic> _status() => {
+        'version': appVersion,
+        'current': router.current?.name,
+        'running': cli.running,
+        'locked': locked,
+      };
+
+  Future<String> _remoteCommand(String cmd, Map<String, dynamic> args) async {
+    switch (cmd) {
+      case 'stop_jobs':
+        return '작업 ${cli.stopAll()}개 중지';
+      case 'restart_app':
+        if (isHub && Platform.isWindows) {
+          await Process.start(Platform.resolvedExecutable, [], mode: ProcessStartMode.detached);
+          Timer(const Duration(seconds: 1), () => exit(0));
+          return '다시 시작합니다';
+        }
+        return '이 기기에서는 다시 시작을 지원하지 않습니다';
+      case 'lock':
+        locked = true;
+        cli.stopAll();
+        notifyListeners();
+        return '잠금';
+      case 'unlock':
+        locked = false;
+        notifyListeners();
+        return '잠금 해제';
+      case 'sync':
+        await policy.sync();
+        notifyListeners();
+        return '권한 동기화: ${policy.status}';
+      case 'set':
+        return applyRemoteSettings(args);
+      case 'message':
+        notice = '관리자: ${args['text']}';
+        notifyListeners();
+        return '표시함';
+      case 'start_update':
+        return updates.install(onStatus: (s) {
+          notice = s;
+          notifyListeners();
+        });
+    }
+    throw StateError('모르는 명령 $cmd');
+  }
+
+  /// 원격으로 바꿀 수 있는 설정만 허용 (개인정보 허용 목록은 여기로 못 바꿈 → 권한으로만).
+  Future<String> applyRemoteSettings(Map<String, dynamic> a) async {
+    const allowed = {'switchAtPercent', 'cpuLimitPercent', 'memLimitGb', 'maxConcurrentJobs', 'efficiencyMode', 'theme', 'lang', 'fontScale', 'cooldownSec'};
+    final cur = settings.toJson();
+    final changed = <String>[];
+    for (final e in a.entries) {
+      if (allowed.contains(e.key)) {
+        cur[e.key] = e.value;
+        changed.add(e.key);
+      }
+    }
+    await settings.replaceFrom(cur);
+    JobLimits.instance.configure(cpuPercent: settings.cpuLimitPercent, memGb: settings.memLimitGb);
+    notifyListeners();
+    return changed.isEmpty ? '바꿀 수 있는 설정이 없음' : '적용: ${changed.join(', ')}';
+  }
+}

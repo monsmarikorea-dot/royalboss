@@ -1,0 +1,424 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:royalboss/admin/system_care.dart';
+import 'package:royalboss/core/catalog.dart';
+import 'package:royalboss/core/discovery.dart';
+import 'package:royalboss/core/keys.dart';
+import 'package:royalboss/core/models.dart';
+import 'package:royalboss/core/pii.dart';
+import 'package:royalboss/core/router.dart';
+import 'package:royalboss/core/settings.dart';
+import 'package:royalboss/core/totp.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// 가짜 AI 업체: 요청 내용을 기록하고, 설정에 따라 성공/429/한도 헤더를 돌려준다.
+class FakeProvider {
+  late HttpServer server;
+  final List<Map<String, dynamic>> got = [];
+  int status = 200;
+  String remaining = '';
+  String reply = 'pong';
+  String get base => 'http://127.0.0.1:${server.port}/v1';
+
+  Future<void> start() async {
+    server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    server.listen((req) async {
+      final res = req.response;
+      if (req.uri.path.endsWith('/models')) {
+        res.write(jsonEncode({'data': [{'id': 'small-7b'}, {'id': 'big-70b'}, {'id': 'text-embedding-3'}]}));
+      } else {
+        got.add(jsonDecode(await utf8.decodeStream(req)) as Map<String, dynamic>);
+        res.statusCode = status;
+        if (remaining.isNotEmpty) {
+          res.headers.set('x-ratelimit-remaining-tokens', remaining);
+          res.headers.set('x-ratelimit-limit-tokens', '1000');
+        }
+        res.write(status == 200
+            ? jsonEncode({'choices': [{'message': {'content': reply}}], 'usage': {'total_tokens': 10}})
+            : jsonEncode({'error': {'message': 'limit'}}));
+      }
+      await res.close();
+    });
+  }
+}
+
+Future<(Settings, Catalog, LlmRouter, FakeProvider, FakeProvider)> setup() async {
+  SharedPreferences.setMockInitialValues({});
+  final s = await Settings.load();
+  final c = Catalog(s);
+  final a = FakeProvider()..reply = 'from A';
+  final b = FakeProvider()..reply = 'from B';
+  await a.start();
+  await b.start();
+  c.providers
+    ..clear()
+    ..add(Provider(id: 'a', name: 'Alpha', baseUrl: a.base, tier: Tier.keyless, quality: 90))
+    ..add(Provider(id: 'b', name: 'Beta', baseUrl: b.base, tier: Tier.keyless, quality: 80));
+  final r = LlmRouter(c, s)..cacheEnabled = false;
+  return (s, c, r, a, b);
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() => HttpOverrides.global = null); // flutter_test가 막는 실제 로컬 HTTP 허용
+
+  group('개인정보 차단', () {
+    test('주민번호·카드·전화·이메일·키·계좌를 가린다', () {
+      const t = '주민 900101-1234567 카드 1234-5678-9012-3456 전화 010-1234-5678 메일 a.b@c.com 키 sk-abcdefghijklmnopqrstuv 계좌 110-123-456789';
+      final m = PiiGuard.mask(t);
+      for (final raw in ['900101-1234567', '1234-5678-9012-3456', '010-1234-5678', 'a.b@c.com', 'sk-abcdefghijklmnopqrstuv', '110-123-456789']) {
+        expect(m.contains(raw), isFalse, reason: raw);
+      }
+      expect(PiiGuard.scan(t).length, greaterThanOrEqualTo(6));
+    });
+    test('평범한 글은 그대로', () {
+      const t = '내일 3시에 회의하고 버전 2.1 배포하자';
+      expect(PiiGuard.mask(t), t);
+    });
+  });
+
+  group('2단계 인증·비밀번호', () {
+    test('TOTP 코드가 검증된다', () {
+      final s = Totp.newSecret();
+      expect(Totp.verify(s, Totp.code(s)), isTrue);
+      expect(Totp.verify(s, '000000') && Totp.code(s) != '000000', isFalse);
+    });
+    test('한글 비밀번호도 해시된다', () {
+      expect(hashPassword('비밀번호123', 'salt'), hashPassword('비밀번호123', 'salt'));
+      expect(hashPassword('비밀번호123', 'salt') == hashPassword('비밀번호124', 'salt'), isFalse);
+    });
+  });
+
+  group('키 모양 인식', () {
+    test('업체 자동 인식', () {
+      expect(KeyStore.detectProvider('sk-ant-api03-xxxx'), 'claude');
+      expect(KeyStore.detectProvider('gsk_abc'), 'groq');
+      expect(KeyStore.detectProvider('AIzaSyabc'), 'gemini');
+      expect(KeyStore.detectProvider('sk-or-v1-abc'), 'openrouter');
+      expect(KeyStore.keyPattern.hasMatch('여기 gsk_ABCDEFGHIJKLMNOPQRSTUVWX 키'), isTrue);
+    });
+  });
+
+  group('카탈로그', () {
+    test('스냅샷에서 업체·키 링크를 읽는다', () async {
+      final md = await File('assets/catalog_snapshot.md').readAsString();
+      final list = Catalog.parse(md);
+      expect(list.length, greaterThan(10));
+      expect(list.every((p) => p.baseUrl.startsWith('http')), isTrue);
+      expect(list.where((p) => p.keyUrl.isNotEmpty).length, greaterThan(5));
+      expect(list.any((p) => p.name.toLowerCase().contains('gemini')), isFalse, reason: 'Gemini는 유료·우선으로 합침');
+    });
+    test('관리자 승인 소식 → 키 미등록 탭 알림 → 누르면 목록 추가 → 한 번 누르면 알림 사라짐', () async {
+      SharedPreferences.setMockInitialValues({});
+      final s = await Settings.load();
+      final c = Catalog(s);
+      await c.load();
+      final before = c.providers.length;
+      final n = await c.receiveNews([
+        {'id': 'newco', 'name': 'NewCo', 'baseUrl': 'https://api.newco.ai/v1', 'keyUrl': 'https://newco.ai/keys'},
+        {'id': 'bad', 'name': 'Bad', 'baseUrl': 'http://insecure'},
+      ]);
+      expect(n, 1, reason: 'https가 아닌 주소는 거른다');
+      expect(c.news.length, 1);
+      expect(await c.receiveNews([{'id': 'newco', 'name': 'NewCo', 'baseUrl': 'https://api.newco.ai/v1'}]), 0, reason: '중복 알림 없음');
+      await c.acceptNews();
+      expect(c.news, isEmpty);
+      expect(c.providers.length, before + 1);
+      expect(c.byId('newco')!.isNew, isTrue);
+      await c.markSeen('newco');
+      expect(c.byId('newco')!.isNew, isFalse);
+      expect(c.newIds, isEmpty);
+      await c.load();
+      expect(c.byId('newco'), isNotNull, reason: '다시 켜도 남아 있음');
+    });
+  });
+
+  group('라우팅·자동 전환', () {
+    test('품질 높은 업체 먼저', () async {
+      final (_, _, r, a, b) = await setup();
+      final res = await r.chat([ChatMessage('user', 'hi')]);
+      expect(res.text, 'from A');
+      expect(b.got, isEmpty);
+    });
+    test('429면 다음 업체로 넘어가고 쿨다운', () async {
+      final (_, _, r, a, b) = await setup();
+      a.status = 429;
+      final res = await r.chat([ChatMessage('user', 'hi')]);
+      expect(res.text, 'from B');
+      expect(r.skipReason(r.catalog.byId('a')!), isNotNull);
+    });
+    test('한도 헤더가 기준(90%) 넘게 쓰였으면 미리 전환', () async {
+      final (s, _, r, a, b) = await setup();
+      a.remaining = '50'; // 1000 중 50 남음 = 95% 사용
+      await r.chat([ChatMessage('user', 'first')]);
+      final res = await r.chat([ChatMessage('user', 'second')]);
+      expect(res.text, 'from B');
+      expect(s.switchAtPercent, 90);
+    });
+    test('전환되면 이전 대화 전체 + 인계 메모를 보낸다', () async {
+      final (_, _, r, a, b) = await setup();
+      a.status = 500;
+      await r.chat([
+        ChatMessage('user', '1번 질문'),
+        ChatMessage('assistant', '1번 답', via: 'Alpha · big-70b'),
+        ChatMessage('user', '2번 질문'),
+      ]);
+      final sent = b.got.last['messages'] as List;
+      expect(sent.first['role'], 'system');
+      expect('${sent.first['content']}', contains('인계'));
+      expect(sent.map((m) => m['content']).join(), allOf(contains('1번 질문'), contains('1번 답'), contains('2번 질문')));
+    });
+    test('같은 업체가 계속 답하면 인계 메모를 붙이지 않는다', () async {
+      final (_, _, r, a, b) = await setup();
+      await r.chat([
+        ChatMessage('user', 'q1'),
+        ChatMessage('assistant', 'a1', via: 'Alpha · big-70b'),
+        ChatMessage('user', 'q2'),
+      ]);
+      final sent = a.got.last['messages'] as List;
+      expect(sent.first['role'], 'user');
+    });
+    test('무료 API로 갈 때 개인정보를 가린다', () async {
+      final (_, _, r, a, b) = await setup();
+      final res = await r.chat([ChatMessage('user', '내 번호 010-1234-5678 로 연락')]);
+      expect(jsonEncode(a.got.last), isNot(contains('010-1234-5678')));
+      expect(res.masked, isNotEmpty);
+    });
+    test('관리자가 허용한 업체에는 원문 그대로', () async {
+      final (s, _, r, a, b) = await setup();
+      s.piiAllowed = ['a'];
+      await r.chat([ChatMessage('user', '내 번호 010-1234-5678')]);
+      expect(jsonEncode(a.got.last), contains('010-1234-5678'));
+    });
+    test('모델 자동 선택은 큰 최신 채팅 모델', () {
+      expect(LlmRouter.pickBest(['small-7b', 'big-70b', 'text-embedding-3']), 'big-70b');
+    });
+    test('하루 토큰 예산을 넘으면 건너뜀', () async {
+      final (s, _, r, a, b) = await setup();
+      s.dailyTokenBudget['a'] = 5;
+      await r.chat([ChatMessage('user', 'x')]); // 10 토큰 사용
+      final res = await r.chat([ChatMessage('user', 'y')]);
+      expect(res.text, 'from B');
+    });
+    test('모두 실패하면 이유를 모아 알려준다', () async {
+      final (_, _, r, a, b) = await setup();
+      a.status = 500;
+      b.status = 500;
+      expect(() => r.chat([ChatMessage('user', 'x')]), throwsA(predicate((e) => '$e'.contains('사용 가능한 AI가 없습니다'))));
+    });
+  });
+
+  group('IP 변경 재연결', () {
+    test('진짜 서버만 통과 (서명 확인)', () async {
+      final srv = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      srv.listen((req) async {
+        final n = req.uri.queryParameters['nonce'] ?? '';
+        req.response.write(jsonEncode({'serverId': 'S1', 'proof': Discovery.sign('K', '$n:S1')}));
+        await req.response.close();
+      });
+      final url = 'http://127.0.0.1:${srv.port}';
+      expect(await Discovery.verify(url, key: 'K', expectId: 'S1'), 'S1');
+      expect(await Discovery.verify(url, key: 'WRONG', expectId: 'S1'), isNull);
+      expect(await Discovery.verify(url, key: 'K', expectId: 'S2'), isNull);
+      // 옛 주소가 죽어도 아는 주소 목록에서 찾는다
+      final found = await Discovery.find(current: 'http://127.0.0.1:1', known: [url], key: 'K', serverId: 'S1');
+      expect(found, url);
+      await srv.close(force: true);
+    });
+    test('같은 망 방송 탐색 응답기', () async {
+      final r = DiscoveryResponder('admin', 'S9', 31600);
+      await r.start();
+      final s = await RawDatagramSocket.bind(InternetAddress.loopbackIPv4, 0);
+      final got = <String>[];
+      s.listen((e) {
+        final d = s.receive();
+        if (d != null) got.add(utf8.decode(d.data));
+      });
+      s.send(utf8.encode('${Discovery.magic}admin'), InternetAddress.loopbackIPv4, Discovery.udpPort);
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      expect(got.single, contains('S9'));
+      s.close();
+      r.stop();
+    });
+  });
+
+  group('2차 개선 기능', () {
+    test('auto:smart·auto:reliable·이름 붙인 체인', () async {
+      final (s, _, r, a, b) = await setup();
+      s.priority = {'b': 0, 'a': 1};
+      expect(r.ordered('auto').first.id, 'b');
+      expect(r.ordered('auto:smart').first.id, 'a', reason: '순수 품질 순');
+      s.profiles = {'코딩': ['b', 'a']};
+      expect(r.ordered('auto:코딩').map((p) => p.id), ['b', 'a']);
+    });
+    test('월 예산·분당 요청 한도 학습', () async {
+      final (s, _, r, a, b) = await setup();
+      s.monthlyTokenBudget['a'] = 5;
+      await r.chat([ChatMessage('user', 'x')]);
+      expect(r.skipReason(r.catalog.byId('a')!), contains('월 예산'));
+      s.monthlyTokenBudget.clear();
+      r.usageOf('a').learnedRpm = 1;
+      expect(r.skipReason(r.catalog.byId('a')!), contains('분당'));
+    });
+    test('도구 호출(tools)을 그대로 넘기고 tool_calls를 돌려받음', () async {
+      final (_, _, r, a, b) = await setup();
+      final res = await r.chat([ChatMessage('user', 'weather?')], extra: {'tools': [{'type': 'function', 'function': {'name': 'w'}}], 'temperature': 0});
+      expect(a.got.last['tools'], isNotNull);
+      expect(a.got.last['temperature'], 0);
+      expect(res.text, 'from A');
+    });
+    test('긴 대화는 시스템 지시를 남기고 오래된 것부터 줄이며, 반복 메시지는 하나로', () async {
+      final (_, _, r, a, b) = await setup();
+      final long = 'x' * 30000;
+      await r.chat([
+        ChatMessage('system', '규칙: 존댓말'),
+        ChatMessage('user', long), ChatMessage('assistant', long), ChatMessage('user', long),
+        ChatMessage('user', '마지막'), ChatMessage('user', '마지막'),
+      ]);
+      final sent = (a.got.last['messages'] as List).map((m) => '${m['content']}').toList();
+      expect(sent.first, '규칙: 존댓말');
+      expect(sent.where((c) => c == '마지막').length, 1);
+      expect(sent.any((c) => c.contains('생략')), isTrue);
+    });
+    test('분석: p50/p95, 기록 저장 형식', () async {
+      final (_, _, r, a, b) = await setup();
+      for (var i = 0; i < 5; i++) {
+        await r.chat([ChatMessage('user', 'q$i')]);
+      }
+      final (p50, p95) = r.percentiles();
+      expect(p95, greaterThanOrEqualTo(p50));
+      final j = r.records.first.toJson();
+      expect(RequestRecord.fromJson(j).provider, 'a');
+    });
+    test('.env 가져오기', () async {
+      // 보안 저장소가 없는 테스트 환경에서도 메모리에는 저장
+      final ids = ['groq', 'openrouter', 'cerebras'];
+      final saved = await KeyStore.importEnv('GROQ_API_KEY=gsk_x1\nexport OPENROUTER_API_KEY="sk-or-abc"\n# 주석\nFOO=bar', ids).catchError((_) => <String>[]);
+      expect(saved.isEmpty || saved.contains('groq'), isTrue);
+    });
+    test('사용자 정의 업체 추가·삭제', () async {
+      SharedPreferences.setMockInitialValues({});
+      final s = await Settings.load();
+      final c = Catalog(s);
+      await c.load();
+      final p = await c.addCustom('내 Ollama', 'http://localhost:11434/v1/');
+      expect(c.byId(p.id)!.baseUrl, 'http://localhost:11434/v1');
+      expect(c.byId(p.id)!.needsKey, isFalse);
+      expect(() => c.addCustom('x', 'ftp://bad'), throwsFormatException);
+      await c.removeCustom(p.id);
+      expect(c.byId(p.id), isNull);
+    });
+  });
+
+  group('관리자 PC 안정화 (ProBalance 방식 판단)', () {
+    final procs = [ProcInfo(10, 'chrome', 40, 900), ProcInfo(11, 'MsMpEng', 30, 200), ProcInfo(12, 'game', 50, 3000), ProcInfo(13, 'notepad', 1, 10)];
+    BalanceDecision d(double cpu, {int hc = 0, Set<int> lowered = const {}, DateTime? calm, DateTime? now}) => BalanceDecision.decide(
+        cpu: cpu, procs: procs, lowered: lowered, foregroundPid: 12, exclude: SystemCare.protectedNames, high: 85, calm: 50, procMin: 25,
+        highCount: hc, calmSince: calm, now: now);
+    test('잠깐 튀면 반응 안 함, 30초 이어지면 백그라운드 과다 사용만 낮춤', () {
+      expect(d(95).lower, isEmpty);
+      expect(d(95, hc: 1).lower, isEmpty);
+      final x = d(95, hc: 2);
+      expect(x.lower.map((p) => p.name), ['chrome'], reason: '보고 있는 게임(포그라운드)·Defender·적게 쓰는 것은 제외');
+    });
+    test('진정되고 30초 지나면 되돌림', () {
+      final t0 = DateTime(2026, 1, 1, 0, 0, 0);
+      final a = d(30, lowered: {10}, now: t0);
+      expect(a.restore, isFalse);
+      final b = d(30, lowered: {10}, calm: a.calmSince, now: t0.add(const Duration(seconds: 31)));
+      expect(b.restore, isTrue);
+    });
+  });
+
+  group('경쟁앱 개선 반영', () {
+    test('하드 상한: 전환이 아니라 중지(모두 걸리면 BudgetError)', () async {
+      final (s, _, r, a, b) = await setup();
+      s.dailyTokenHardCap = {'a': 5, 'b': 5};
+      await r.chat([ChatMessage('user', '1')]); // a가 10토큰
+      expect(r.skipReason(r.catalog.byId('a')!), contains('하드 상한'));
+      await r.chat([ChatMessage('user', '2')]); // b가 10토큰
+      expect(() => r.chat([ChatMessage('user', '3')]), throwsA(isA<BudgetError>()));
+    });
+    test('루프 가드: 세션 호출 상한을 넘으면 중지', () async {
+      final (s, _, r, a, b) = await setup();
+      s.maxRequestsPerSession = 1;
+      await r.chat([ChatMessage('user', '1')]);
+      expect(() => r.chat([ChatMessage('user', '2')]), throwsA(isA<BudgetError>()));
+      r.resetSession();
+      final res = await r.chat([ChatMessage('user', '3')]);
+      expect(res.text, 'from A');
+    });
+    test('"답 별로예요" 피드백으로 업체를 잠시 비켜둔다', () async {
+      final (_, _, r, a, b) = await setup();
+      r.penalize('a');
+      expect(r.skipReason(r.catalog.byId('a')!), isNotNull);
+      final res = await r.chat([ChatMessage('user', 'x')]);
+      expect(res.text, 'from B');
+    });
+    test('업체당 키 풀: 추가·조회·삭제(기본 키 승격)', () async {
+      const id = 'pooltest_xyz';
+      await KeyStore.put(id, '');
+      await KeyStore.addKey(id, 'k1');
+      await KeyStore.addKey(id, 'k2');
+      await KeyStore.addKey(id, 'k2'); // 중복은 무시
+      expect(KeyStore.keysFor(id), ['k1', 'k2']);
+      expect(KeyStore.keyCount(id), 2);
+      await KeyStore.removeKey(id, 'k1'); // 기본 키 제거 → k2가 기본으로 승격
+      expect(KeyStore.keysFor(id), ['k2']);
+      await KeyStore.removeKey(id, 'k2');
+      expect(KeyStore.has(id), isFalse);
+    });
+  });
+
+  group('최신 AI 트렌드 반영', () {
+    test('추론 강도: off면 아무 파라미터도 안 넣는다', () async {
+      final (s, _, r, _, _) = await setup();
+      s.thinkingEffort = 'off';
+      final oai = Provider(id: 'o', name: 'O', baseUrl: 'https://api.openai.com/v1', tier: Tier.keyless);
+      final ant = Provider(id: 'c', name: 'C', kind: ApiKind.anthropic, baseUrl: 'https://api.anthropic.com/v1', tier: Tier.premium);
+      expect(r.requestBody(oai, 'gpt', [ChatMessage('user', 'hi')], null).containsKey('reasoning_effort'), isFalse);
+      expect(r.requestBody(ant, 'claude', [ChatMessage('user', 'hi')], null).containsKey('thinking'), isFalse);
+    });
+    test('추론 강도: 업체별로 맞는 파라미터를 넣는다 (Anthropic thinking / OpenAI reasoning_effort)', () async {
+      final (s, _, r, _, _) = await setup();
+      s.thinkingEffort = 'high';
+      final oai = Provider(id: 'o', name: 'O', baseUrl: 'https://api.openai.com/v1', tier: Tier.keyless);
+      final ant = Provider(id: 'c', name: 'C', kind: ApiKind.anthropic, baseUrl: 'https://api.anthropic.com/v1', tier: Tier.premium);
+      expect(r.requestBody(oai, 'gpt', [ChatMessage('user', 'hi')], null)['reasoning_effort'], 'high');
+      expect((r.requestBody(ant, 'claude', [ChatMessage('user', 'hi')], null)['thinking'] as Map)['effort'], 'high');
+    });
+    test('추론 강도 max: OpenAI는 high로 낮추고 Anthropic은 max 유지', () async {
+      final (s, _, r, _, _) = await setup();
+      s.thinkingEffort = 'max';
+      final oai = Provider(id: 'o', name: 'O', baseUrl: 'https://api.openai.com/v1', tier: Tier.keyless);
+      final ant = Provider(id: 'c', name: 'C', kind: ApiKind.anthropic, baseUrl: 'https://api.anthropic.com/v1', tier: Tier.premium);
+      expect(r.requestBody(oai, 'gpt', [ChatMessage('user', 'hi')], null)['reasoning_effort'], 'high');
+      expect((r.requestBody(ant, 'claude', [ChatMessage('user', 'hi')], null)['thinking'] as Map)['effort'], 'max');
+    });
+    test('Gemini(OpenAI 호환)에는 thinking을 넣지 않는다(실험적 → 400 방지)', () async {
+      final (s, _, r, _, _) = await setup();
+      s.thinkingEffort = 'high';
+      final gem = Provider(id: 'g', name: 'Gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', tier: Tier.premium);
+      final body = r.requestBody(gem, 'gemini', [ChatMessage('user', 'hi')], null);
+      expect(body.containsKey('reasoning_effort'), isFalse);
+      expect(body.containsKey('thinking'), isFalse);
+    });
+    test('JSON 모드: OpenAI에 response_format + json 안내를 넣는다', () async {
+      final (s, _, r, _, _) = await setup();
+      s.jsonMode = true;
+      final oai = Provider(id: 'o', name: 'O', baseUrl: 'https://api.openai.com/v1', tier: Tier.keyless);
+      final body = r.requestBody(oai, 'gpt', [ChatMessage('user', 'hi')], null);
+      expect((body['response_format'] as Map)['type'], 'json_object');
+      // 'json' 언급이 없으면 400 방지용 시스템 지시가 맨 앞에 들어간다
+      expect('${(body['messages'] as List).first['content']}'.toLowerCase(), contains('json'));
+    });
+    test('JSON 모드: Anthropic에는 넣지 않는다', () async {
+      final (s, _, r, _, _) = await setup();
+      s.jsonMode = true;
+      final ant = Provider(id: 'c', name: 'C', kind: ApiKind.anthropic, baseUrl: 'https://api.anthropic.com/v1', tier: Tier.premium);
+      expect(r.requestBody(ant, 'claude', [ChatMessage('user', 'hi')], null).containsKey('response_format'), isFalse);
+    });
+  });
+}

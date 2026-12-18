@@ -1,0 +1,75 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../app/app_state.dart';
+import '../core/errors.dart';
+import '../core/i18n.dart';
+
+/// 지금 어떤 AI를 쓰는지, 얼마나 남았는지, 다음에 어디로 넘어가는지 한 줄로.
+class StatusBar extends StatelessWidget {
+  const StatusBar(this.app, {super.key});
+  final AppState app;
+
+  @override
+  Widget build(BuildContext context) {
+    final cur = app.router.current;
+    final next = app.router.nextAfter(cur);
+    final ratio = cur == null ? null : app.router.usageOf(cur.id).remainingRatio;
+    final th = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: th.dividerColor))),
+      child: Row(children: [
+        Icon(Icons.circle, size: 8, color: cur == null ? Colors.redAccent : const Color(0xFF3DDC84)),
+        const SizedBox(width: 8),
+        Flexible(child: Text('${T.of('nowUsing')}: ${cur?.name ?? T.of('none')}', overflow: TextOverflow.ellipsis, style: th.textTheme.bodySmall)),
+        if (ratio != null) ...[
+          const SizedBox(width: 8),
+          SizedBox(width: 60, child: LinearProgressIndicator(value: ratio, minHeight: 4, borderRadius: BorderRadius.circular(2))),
+        ],
+        const Spacer(),
+        Flexible(child: Text('${T.of('next')}: ${next?.name ?? '-'}', overflow: TextOverflow.ellipsis, style: th.textTheme.bodySmall)),
+      ]),
+    );
+  }
+}
+
+/// 넓은 화면 오른쪽 패널: 전환 순서, 사용량, 실행 중 작업, 관리 서버, 최근 오류.
+class StatusPanel extends StatelessWidget {
+  const StatusPanel(this.app, {super.key});
+  final AppState app;
+
+  @override
+  Widget build(BuildContext context) {
+    final th = Theme.of(context);
+    final order = app.router.candidates().take(8).toList();
+    final cu = app.isHub ? app.cli.claudeUsedPercent() : null;
+    Widget h(String s) => Padding(padding: const EdgeInsets.fromLTRB(0, 16, 0, 6), child: Text(s, style: th.textTheme.labelLarge));
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      h('전환 순서'),
+      for (final p in order)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 3),
+          child: Row(children: [
+            Icon(app.router.skipReason(p) == null ? Icons.check_circle_outline : Icons.pause_circle_outline, size: 16,
+                color: app.router.skipReason(p) == null ? const Color(0xFF3DDC84) : th.disabledColor),
+            const SizedBox(width: 8),
+            Expanded(child: Text(p.name, overflow: TextOverflow.ellipsis)),
+            Text(app.router.skipReason(p) ?? '${app.router.usageOf(p.id).tokensToday} tok', style: th.textTheme.bodySmall),
+          ]),
+        ),
+      if (cu != null) ...[
+        h('Claude Code 사용량 (5시간·7일 중 큰 값)'),
+        LinearProgressIndicator(value: cu / 100, minHeight: 6, borderRadius: BorderRadius.circular(3)),
+        Text('${cu.round()}% · ${app.settings.switchAtPercent}%에서 다른 AI로 인계', style: th.textTheme.bodySmall),
+      ],
+      h('작업'),
+      Text('실행 중 ${app.cli.running}개 · 프로젝트 ${app.projects.length}개'),
+      h(T.of('adminServer')),
+      Text(app.policy.status),
+      if (ErrorLog.recent.isNotEmpty) ...[
+        h(T.of('errors')),
+        for (final e in ErrorLog.recent.take(3)) Text(e.split('\n').first, maxLines: 2, overflow: TextOverflow.ellipsis, style: th.textTheme.bodySmall),
+      ],
+    ]);
+  }
+}

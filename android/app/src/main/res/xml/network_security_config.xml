@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 같은 와이파이의 허브 PC(192.168.x.x 등)는 http로 연결하므로 평문을 허용한다.
+     앱이 인터넷으로 보내는 요청(AI 업체, 목록 갱신, 관리 서버 터널)은 모두 https 주소만 쓴다. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors><certificates src="system"/></trust-anchors>
+    </base-config>
+</network-security-config>

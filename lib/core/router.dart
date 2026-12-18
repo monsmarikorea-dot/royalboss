@@ -1,0 +1,646 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import 'catalog.dart';
+import 'keys.dart';
+import 'models.dart';
+import 'pii.dart';
+import 'settings.dart';
+
+class RouteResult {
+  RouteResult(this.text, this.provider, this.model, this.log, {this.masked = const [], this.toolCalls, this.ms = 0});
+  final String text;
+  /// 모델이 도구 호출을 했으면 OpenAI 형식 tool_calls 그대로.
+  final List<dynamic>? toolCalls;
+  final int ms;
+  final Provider provider;
+  final String model;
+  final List<String> log;
+  final List<PiiFinding> masked;
+}
+
+/// 분석 화면용 요청 기록.
+class RequestRecord {
+  RequestRecord(this.at, this.provider, this.model, this.ok, this.ms, this.tokens);
+  Map<String, dynamic> toJson() => {'at': at.toIso8601String(), 'p': provider, 'm': model, 'ok': ok, 'ms': ms, 't': tokens};
+  static RequestRecord fromJson(Map j) =>
+      RequestRecord(DateTime.parse('${j['at']}'), '${j['p']}', '${j['m']}', j['ok'] == true, (j['ms'] as num).toInt(), (j['t'] as num).toInt());
+  final DateTime at;
+  final String provider, model;
+  final bool ok;
+  final int ms, tokens;
+}
+
+class Usage {
+  int tokensToday = 0;
+  int tokensMonth = 0;
+  int requestsToday = 0;
+  String day = '';
+  String month = '';
+  final List<DateTime> lastMinute = [];
+  int? learnedRpm; // 업체가 헤더로 알려준 분당 요청 한도
+  bool? healthy; // 주기 점검 결과
+  DateTime? checkedAt;
+  int get rpmNow {
+    final cut = DateTime.now().subtract(const Duration(minutes: 1));
+    lastMinute.removeWhere((t) => t.isBefore(cut));
+    return lastMinute.length;
+  }
+  DateTime? cooldownUntil;
+  double? remainingRatio; // 업체가 알려준 남은 비율 (0~1)
+  String lastError = '';
+}
+
+/// 품질 좋은 모델부터 쓰고, 한도가 떨어지기 "전에" 다음 업체로 넘긴다.
+/// 넘어갈 때는 전체 대화 + 인계 메모를 보내 대화가 그대로 이어진다.
+class LlmRouter {
+  LlmRouter(this.catalog, this.settings);
+  final Catalog catalog;
+  final Settings settings;
+  final Map<String, Usage> usage = {};
+  String? lastProviderId;
+  http.Client client = http.Client();
+  final List<RequestRecord> records = [];
+  final Map<String, RouteResult> _cache = {};
+  bool cacheEnabled = true;
+  DateTime? lastAt;
+  void Function()? onRecord; // 기록 저장용
+
+  // 키 풀: "<업체>\n<키>" → 그 키가 429에 걸려 잠시 쉬는 시각
+  final Map<String, DateTime> _keyCooldown = {};
+  // 폭주/루프 가드
+  int _sessionRequests = 0;
+  final List<DateTime> _globalMinute = [];
+  // "답 별로예요" 누적 감점 (업체 id → 횟수)
+  final Map<String, int> demerits = {};
+  Duration retryBackoff = const Duration(milliseconds: 400); // 테스트에서 줄일 수 있게
+
+  /// 새 작업 시작 시 세션 호출 수를 0으로 (루프 가드 기준).
+  void resetSession() => _sessionRequests = 0;
+
+  /// 사용자가 "답이 별로"라고 표시하면 그 업체를 잠시 비켜두고 신뢰도를 낮춘다.
+  void penalize(String providerId, {Duration cooldown = const Duration(minutes: 10)}) {
+    demerits[providerId] = (demerits[providerId] ?? 0) + 1;
+    usageOf(providerId).cooldownUntil = DateTime.now().add(cooldown);
+    _record(RequestRecord(DateTime.now(), providerId, '사용자 평가', false, 0, 0));
+  }
+
+  void _record(RequestRecord r) {
+    records.add(r);
+    if (records.length > 5000) records.removeAt(0);
+    onRecord?.call();
+  }
+
+  /// 요청 시간 분포 (분석 화면): p50, p95 (ms)
+  (int, int) percentiles([String? provider]) {
+    final l = records.where((r) => r.ok && (provider == null || r.provider == provider)).map((r) => r.ms).toList()..sort();
+    if (l.isEmpty) return (0, 0);
+    int at(double q) => l[((l.length - 1) * q).round()];
+    return (at(0.5), at(0.95));
+  }
+
+  double successRate(String provider) {
+    final l = records.where((r) => r.provider == provider).toList();
+    if (l.isEmpty) return 0.5;
+    return l.where((r) => r.ok).length / l.length;
+  }
+
+  /// 라우팅 전략: auto(품질 우선), auto:fast(빠른 업체 우선), auto:free(무료만), auto:<업체id>(그 업체만)
+  List<Provider> ordered(String strategy) {
+    var c = candidates();
+    if (strategy == 'auto:fast') {
+      int avg(Provider p) {
+        final r = records.where((x) => x.provider == p.id && x.ok).map((x) => x.ms).toList();
+        return r.isEmpty ? 5000 : r.reduce((a, b) => a + b) ~/ r.length;
+      }
+      c.sort((a, b) => avg(a).compareTo(avg(b)));
+    } else if (strategy == 'auto:free') {
+      c = c.where((p) => p.tier != Tier.premium).toList();
+    } else if (strategy == 'auto:smart') {
+      c.sort((a, b) => b.quality.compareTo(a.quality)); // 순수 품질 순
+    } else if (strategy == 'auto:reliable') {
+      c.sort((a, b) => successRate(b.id).compareTo(successRate(a.id))); // 성공률 순
+    } else if (strategy.startsWith('auto:') && settings.profiles.containsKey(strategy.substring(5))) {
+      // 이름 붙인 폴백 체인 (예: auto:코딩 → [claude, chatgpt, groq])
+      final order = settings.profiles[strategy.substring(5)]!;
+      c = [for (final id in order) ...c.where((p) => p.id == id)];
+    } else if (strategy.startsWith('auto:')) {
+      final id = strategy.substring(5);
+      final only = c.where((p) => p.id == id).toList();
+      if (only.isNotEmpty) c = only;
+    }
+    // 고정 세션: "원래 우선 AI로 돌아가기"를 끈 경우, 30분 안에는 마지막으로 답한 업체를 계속 쓴다
+    if (strategy == 'auto' && !settings.returnToPreferred && lastProviderId != null && lastAt != null &&
+        DateTime.now().difference(lastAt!) < const Duration(minutes: 30)) {
+      final i = c.indexWhere((p) => p.id == lastProviderId);
+      if (i > 0) c.insert(0, c.removeAt(i));
+    }
+    return c;
+  }
+
+  Usage usageOf(String id) {
+    final u = usage.putIfAbsent(id, Usage.new);
+    final today = DateTime.now().toIso8601String().substring(0, 10);
+    if (u.day != today) {
+      u
+        ..day = today
+        ..tokensToday = 0
+        ..requestsToday = 0;
+    }
+    if (u.month != today.substring(0, 7)) {
+      u
+        ..month = today.substring(0, 7)
+        ..tokensMonth = 0;
+    }
+    return u;
+  }
+
+  bool hasCredential(Provider p) => !p.needsKey || KeyStore.has(p.id);
+
+  /// 시도 순서: 사용자 우선순위 → 등급(유료 > 키 넣은 무료 > 키 없는 무료) → 품질.
+  List<Provider> candidates() {
+    final list = catalog.providers.where((p) => settings.isEnabled(p.id) && hasCredential(p)).toList();
+    int tierRank(Provider p) => p.tier.index;
+    list.sort((a, b) {
+      final pa = settings.priorityOf(a.id, 1000 + tierRank(a) * 100 - a.quality);
+      final pb = settings.priorityOf(b.id, 1000 + tierRank(b) * 100 - b.quality);
+      return pa.compareTo(pb);
+    });
+    return list;
+  }
+
+  /// 지금 쓸 수 있는지 (한도 임박·쿨다운이면 건너뜀).
+  String? skipReason(Provider p) {
+    final u = usageOf(p.id);
+    if (u.cooldownUntil != null && DateTime.now().isBefore(u.cooldownUntil!)) return '쿨다운';
+    final th = settings.switchAtPercent / 100.0;
+    final budget = settings.dailyTokenBudget[p.id] ?? 0;
+    if (budget > 0 && u.tokensToday >= budget * th) return '하루 예산 ${settings.switchAtPercent}% 도달';
+    if (u.remainingRatio != null && u.remainingRatio! < (1 - th)) return '남은 한도 ${(u.remainingRatio! * 100).round()}%';
+    final mb = settings.monthlyTokenBudget[p.id] ?? 0;
+    if (mb > 0 && u.tokensMonth >= mb * th) return '월 예산 ${settings.switchAtPercent}% 도달';
+    final rpm = (settings.rpmLimit[p.id] ?? 0) > 0 ? settings.rpmLimit[p.id]! : (u.learnedRpm ?? 0);
+    if (rpm > 0 && u.rpmNow >= rpm * th) return '분당 요청 ${u.rpmNow}/$rpm';
+    // 하드 상한: 전환이 아니라 완전 중지 (비용 폭주 방지).
+    final hc = settings.dailyTokenHardCap[p.id] ?? 0;
+    if (hc > 0 && u.tokensToday >= hc) return '하루 하드 상한 도달(중지)';
+    final mhc = settings.monthlyTokenHardCap[p.id] ?? 0;
+    if (mhc > 0 && u.tokensMonth >= mhc) return '월 하드 상한 도달(중지)';
+    return null;
+  }
+
+  Provider? get current {
+    for (final p in candidates()) {
+      if (skipReason(p) == null) return p;
+    }
+    return null;
+  }
+
+  Provider? nextAfter(Provider? p) {
+    final c = candidates().where((x) => skipReason(x) == null).toList();
+    final i = p == null ? -1 : c.indexOf(p);
+    return i + 1 < c.length ? c[i + 1] : null;
+  }
+
+  /// 업체가 개인정보를 받아도 되는지. API는 관리 서버가 허용한 업체만.
+  bool piiAllowed(Provider p) => settings.piiAllowed.contains(p.id);
+
+  /// Fusion: 여러 모델에 동시에 묻고, 가장 좋은 모델이 답을 하나로 합친다.
+  Future<RouteResult> fusion(List<ChatMessage> history, {int panel = 3}) async {
+    final ps = candidates().where((p) => skipReason(p) == null).take(panel).toList();
+    final drafts = await Future.wait(ps.map((p) async {
+      try {
+        return await chat(history, strategy: 'auto:${p.id}');
+      } catch (_) {
+        return null;
+      }
+    }));
+    final ok = drafts.whereType<RouteResult>().toList();
+    if (ok.isEmpty) return chat(history);
+    if (ok.length == 1) return ok.first;
+    final judge = [
+      ...history,
+      ChatMessage('user', '아래는 같은 질문에 대한 여러 AI의 초안입니다. 가장 정확하고 완성도 높은 하나의 답으로 합쳐 주세요.\n\n'
+          '${ok.map((r) => '### ${r.provider.name}/${r.model}\n${r.text}').join('\n\n')}'),
+    ];
+    final r = await chat(judge);
+    return RouteResult(r.text, r.provider, 'fusion(${ok.map((e) => e.provider.name).join('+')})', [...r.log], masked: r.masked);
+  }
+
+  Future<RouteResult> chat(List<ChatMessage> history, {String strategy = 'auto', Map<String, dynamic>? extra}) async {
+    if (strategy == 'fusion' && extra == null) return fusion(history);
+    final cacheKey = jsonEncode([strategy, extra, for (final m in history) if (!m.system) [m.role, m.content]]);
+    if (cacheEnabled && _cache.containsKey(cacheKey)) return _cache[cacheKey]!;
+    // 폭주/루프 가드: 한 작업이 무한 호출로 과금 폭주하는 것을 막는다.
+    _globalMinute.removeWhere((t) => t.isBefore(DateTime.now().subtract(const Duration(minutes: 1))));
+    if (settings.maxRequestsPerMinute > 0 && _globalMinute.length >= settings.maxRequestsPerMinute) {
+      throw BudgetError('분당 호출 상한(${settings.maxRequestsPerMinute})에 도달해 멈췄습니다. 잠시 후 다시 시도하세요.');
+    }
+    if (settings.maxRequestsPerSession > 0 && _sessionRequests >= settings.maxRequestsPerSession) {
+      throw BudgetError('세션 호출 상한(${settings.maxRequestsPerSession})에 도달해 멈췄습니다(루프 방지). 새 작업으로 초기화하세요.');
+    }
+    final log = <String>[];
+    var hardCapped = false;
+    for (final p in ordered(strategy)) {
+      final why = skipReason(p);
+      if (why != null) {
+        if (why.contains('하드 상한')) hardCapped = true;
+        log.add('${p.name}: 건너뜀 ($why)');
+        continue;
+      }
+      // 개인정보 차단
+      var msgs = history.where((m) => !m.system).toList();
+      final found = <PiiFinding>[];
+      if (!piiAllowed(p)) {
+        for (final m in msgs) {
+          found.addAll(PiiGuard.scan(m.content));
+        }
+        msgs = msgs.map((m) => ChatMessage(m.role, PiiGuard.mask(m.content), via: m.via, at: m.at, raw: m.raw)).toList();
+      }
+      // 다른 업체로 넘어왔으면 인계 메모
+      String? handoff;
+      final prev = history.lastWhere((m) => m.role == 'assistant' && m.via != null,
+          orElse: () => ChatMessage('assistant', ''));
+      if (prev.via != null && prev.via!.isNotEmpty && !prev.via!.startsWith(p.name)) {
+        handoff = '[ROYALBOSS 인계] 이 대화는 ${prev.via}에서 이어받은 것입니다. '
+            '앞의 대화 내용을 그대로 이어서 사용자의 작업을 계속하세요. 처음부터 다시 묻거나 시작하지 마세요. '
+            '가장 최근 사용자 메시지가 가장 중요한 지시입니다.';
+      }
+      var model = await _modelFor(p);
+      var modelRetried = false;
+      while (true) {
+        final sw = Stopwatch()..start();
+        final before = usageOf(p.id).tokensToday;
+        try {
+          _sessionRequests++;
+          _globalMinute.add(DateTime.now());
+          final u0 = usageOf(p.id)
+            ..lastMinute.add(DateTime.now())
+            ..requestsToday += 1;
+          final (text, tools) = await _call(p, model, _trim(msgs), handoff, extra);
+          lastProviderId = p.id;
+          lastAt = DateTime.now();
+          log.add('${p.name}/$model: 성공');
+          _record(RequestRecord(DateTime.now(), p.id, model, true, sw.elapsedMilliseconds, u0.tokensToday - before));
+          final res = RouteResult(text, p, model, log, masked: found, toolCalls: tools, ms: sw.elapsedMilliseconds);
+          if (cacheEnabled) {
+            _cache[cacheKey] = res;
+            if (_cache.length > 200) _cache.remove(_cache.keys.first);
+          }
+          return res;
+        } on _ApiError catch (e) {
+          _record(RequestRecord(DateTime.now(), p.id, model, false, sw.elapsedMilliseconds, 0));
+          final u = usageOf(p.id)..lastError = e.message;
+          // 죽은 모델(404/400): 같은 업체의 다른 모델로 한 번 자동 교체 재시도
+          if ((e.status == 404 || e.status == 400) && !modelRetried) {
+            modelRetried = true;
+            final alt = await _repickModel(p, model);
+            if (alt != null && alt != model) {
+              settings.model[p.id] = alt;
+              await settings.save();
+              log.add('${p.name}: 모델 교체 재시도 ($model→$alt)');
+              model = alt;
+              continue;
+            }
+          }
+          if (e.status == 429 || e.status == 402 || e.status >= 500 || e.status == 0) {
+            u.cooldownUntil = DateTime.now().add(Duration(seconds: e.status == 429 ? settings.cooldownSec : 60));
+          } else if (e.status == 401 || e.status == 403) {
+            u.cooldownUntil = DateTime.now().add(const Duration(hours: 6));
+          } else if (e.status == 404 || e.status == 400) {
+            settings.model.remove(p.id); // 다음엔 다시 고름
+            u.cooldownUntil = DateTime.now().add(const Duration(minutes: 5));
+          }
+          log.add('${p.name}/$model: 실패 ${e.status} ${e.message}');
+          break; // 다음 업체로
+        }
+      }
+    }
+    if (hardCapped) {
+      throw BudgetError('예산 하드 상한에 걸려 사용 가능한 AI를 모두 멈췄습니다. 설정에서 상한을 조정하거나 내일 다시 시도하세요.\n${log.join('\n')}');
+    }
+    throw NoProviderError('사용 가능한 AI가 없습니다.\n${log.join('\n')}');
+  }
+
+  /// 죽은 모델 대체용: 현재 모델을 빼고 다시 가장 좋은 모델을 고른다.
+  Future<String?> _repickModel(Provider p, String current) async {
+    try {
+      final ids = (await listModels(p)).where((m) => m != current).toList();
+      if (ids.isEmpty) return null;
+      return pickBest(ids);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// 문맥이 너무 길면 오래된 메시지부터 줄인다 (대략 글자 수 기준).
+  /// 프롬프트 압축: 시스템 지시는 항상 남기고, 바로 반복된 같은 메시지는 하나로,
+  /// 길면 오래된 대화부터 줄이되 앞부분 요약 안내를 남긴다.
+  List<ChatMessage> _trim(List<ChatMessage> m, {int maxChars = 60000}) {
+    final sys = m.where((x) => x.role == 'system').toList();
+    final conv = <ChatMessage>[];
+    for (final x in m.where((x) => x.role != 'system')) {
+      if (conv.isNotEmpty && conv.last.role == x.role && conv.last.content == x.content && x.raw == null) continue;
+      conv.add(x);
+    }
+    var total = sys.fold<int>(0, (a, x) => a + x.content.length);
+    final out = <ChatMessage>[];
+    for (final x in conv.reversed) {
+      total += x.content.length;
+      if (total > maxChars && out.isNotEmpty) break;
+      out.insert(0, x);
+    }
+    final dropped = conv.length - out.length;
+    return [
+      ...sys,
+      if (dropped > 0) ChatMessage('system', '(앞선 대화 $dropped개는 길이 제한으로 생략되었습니다. 남은 대화를 기준으로 이어가세요.)'),
+      ...out,
+    ];
+  }
+
+  /// 업체마다 가장 품질 좋은 모델을 고른다 (/models 조회 후 이름 규칙으로 순위).
+  Future<String> _modelFor(Provider p) async {
+    final chosen = settings.model[p.id];
+    if (chosen != null && chosen.isNotEmpty) return chosen;
+    if (p.models.isNotEmpty && p.tier != Tier.premium) return p.models.first;
+    try {
+      final ids = await listModels(p);
+      if (ids.isNotEmpty) {
+        final best = pickBest(ids);
+        settings.model[p.id] = best;
+        await settings.save();
+        return best;
+      }
+    } catch (_) {}
+    if (p.models.isNotEmpty) return p.models.first;
+    return switch (p.id) { 'chatgpt' => 'gpt-5', 'gemini' => 'gemini-2.5-pro', _ => 'auto' };
+  }
+
+  static String pickBest(List<String> ids) {
+    int score(String id) {
+      final s = id.toLowerCase();
+      var v = 0;
+      final num = RegExp(r'(\d+)(?:[.\-](\d+))?').firstMatch(s);
+      if (num != null) v += int.parse(num.group(1)!) * 100 + int.parse(num.group(2) ?? '0').clamp(0, 99);
+      if (s.contains('opus') || s.contains('pro') || s.contains('ultra')) v += 50;
+      if (s.contains('sonnet')) v += 30;
+      for (final bad in ['mini', 'nano', 'lite', 'flash', 'haiku', 'tts', 'audio', 'image', 'embed', 'whisper', 'realtime', 'search', 'transcribe', 'moderation', 'preview', 'instruct', 'vision', 'dall']) {
+        if (s.contains(bad)) v -= 80;
+      }
+      return v;
+    }
+
+    final chat = ids.where((i) => !RegExp(r'embed|tts|whisper|dall|moderation|image|audio|transcribe', caseSensitive: false).hasMatch(i)).toList();
+    final pool = chat.isEmpty ? ids : chat;
+    pool.sort((a, b) => score(b).compareTo(score(a)));
+    return pool.first;
+  }
+
+  /// 지금 쓸 키: 쿨다운 안 걸린 첫 키, 전부 쉬는 중이면 가장 먼저 풀리는 키.
+  String _activeKey(Provider p) {
+    final keys = KeyStore.keysFor(p.id);
+    if (keys.isEmpty) return p.anonKey ?? '';
+    final now = DateTime.now();
+    for (final k in keys) {
+      final c = _keyCooldown['${p.id}\n$k'];
+      if (c == null || now.isAfter(c)) return k;
+    }
+    keys.sort((a, b) => (_keyCooldown['${p.id}\n$a'] ?? now).compareTo(_keyCooldown['${p.id}\n$b'] ?? now));
+    return keys.first;
+  }
+
+  void _coolKey(Provider p, String key, Duration d) => _keyCooldown['${p.id}\n$key'] = DateTime.now().add(d);
+
+  bool _hasOtherKey(Provider p, String current) {
+    final now = DateTime.now();
+    return KeyStore.keysFor(p.id)
+        .any((k) => k != current && (_keyCooldown['${p.id}\n$k'] == null || now.isAfter(_keyCooldown['${p.id}\n$k']!)));
+  }
+
+  Map<String, String> _headers(Provider p, [String? key]) {
+    key ??= _activeKey(p);
+    if (p.kind == ApiKind.anthropic) {
+      return {'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json'};
+    }
+    return {
+      'content-type': 'application/json',
+      if (key.isNotEmpty) 'authorization': 'Bearer $key',
+      'http-referer': 'https://royalboss.app',
+      'x-title': 'ROYALBOSS',
+    };
+  }
+
+  Future<List<String>> listModels(Provider p) async {
+    final r = await client.get(Uri.parse('${p.baseUrl}/models'), headers: _headers(p)).timeout(const Duration(seconds: 20));
+    if (r.statusCode != 200) throw _ApiError(r.statusCode, 'models');
+    final j = jsonDecode(utf8.decode(r.bodyBytes));
+    final data = (j is Map ? j['data'] : j) as List? ?? [];
+    return data.map((e) => (e is Map ? e['id'] : e).toString()).toList();
+  }
+
+  /// 키 확인용 짧은 테스트.
+  /// 주기적 키 상태 점검: 키가 있는(또는 키 없는) 켜진 업체의 모델 목록을 가볍게 확인.
+  Future<void> healthCheck() async {
+    for (final p in candidates()) {
+      final u = usageOf(p.id);
+      try {
+        await listModels(p);
+        u.healthy = true;
+      } catch (_) {
+        u.healthy = false;
+      }
+      u.checkedAt = DateTime.now();
+    }
+  }
+
+  Future<String> testKey(Provider p) async {
+    final ids = await listModels(p);
+    return '${ids.length}개 모델 확인';
+  }
+
+  /// 임베딩·이미지 등 다른 OpenAI 호환 기능은 지원하는 업체로 그대로 전달 (실패 시 다음 업체).
+  Future<(int, String, String)> passThrough(String path, Map<String, dynamic> body) async {
+    for (final p in candidates().where((p) => p.kind == ApiKind.openai && skipReason(p) == null)) {
+      try {
+        final r = await client
+            .post(Uri.parse('${p.baseUrl}$path'), headers: _headers(p), body: jsonEncode(body))
+            .timeout(const Duration(minutes: 3));
+        if (r.statusCode == 200) return (200, utf8.decode(r.bodyBytes), '${p.name}/${body['model'] ?? ''}');
+      } catch (_) {}
+    }
+    return (503, jsonEncode({'error': {'message': '이 기능을 처리할 업체가 없습니다'}}), '');
+  }
+
+  /// 요청 본문을 만든다 (업체 종류별). 테스트가 네트워크 없이 검증할 수 있게 공개.
+  Map<String, dynamic> requestBody(Provider p, String model, List<ChatMessage> msgs, String? handoff, [Map<String, dynamic>? extra]) {
+    final Map<String, dynamic> body;
+    if (p.kind == ApiKind.anthropic) {
+      // 시스템 지시는 Anthropic의 system 칸으로 (대화 줄에 섞으면 사용자 말로 오해함)
+      final sys = [if (handoff != null) handoff, ...msgs.where((m) => m.role == 'system').map((m) => m.content)].join('\n\n');
+      body = {
+        'model': model,
+        'max_tokens': (extra?['max_tokens'] as num?)?.toInt() ?? 4096,
+        // 프롬프트 캐싱: 긴 시스템 지시는 캐시 블록으로 보내 반복 호출 비용을 줄인다
+        // (cache_control 위치가 틀리면 캐시 읽기 0·쓰기 1.25배 과금 — 경쟁앱 불만).
+        if (sys.isNotEmpty)
+          'system': sys.length > 1000
+              ? [
+                  {'type': 'text', 'text': sys, 'cache_control': {'type': 'ephemeral'}}
+                ]
+              : sys,
+        if (extra?['temperature'] != null) 'temperature': extra!['temperature'],
+        'messages': [
+          for (final m in msgs.where((m) => m.role != 'system')) {'role': m.role == 'assistant' ? 'assistant' : 'user', 'content': m.content}
+        ],
+      };
+    } else {
+      // 도구 호출·구조화 출력·온도 등은 그대로 전달
+      const pass = ['tools', 'tool_choice', 'response_format', 'temperature', 'top_p', 'max_tokens', 'stop', 'seed'];
+      body = {
+        'model': model,
+        'messages': [
+          if (handoff != null) {'role': 'system', 'content': handoff},
+          for (final m in msgs) m.raw == null ? {'role': m.role, 'content': m.content} : {...m.raw!, 'content': m.raw!['content'] is String ? m.content : m.raw!['content']},
+        ],
+        for (final k in pass)
+          if (extra?[k] != null) k: extra![k],
+      };
+    }
+    _applyThinking(p, body, extra);
+    _applyJson(p, body);
+    return body;
+  }
+
+  /// 구조화 출력(JSON) 모드. OpenAI 계열만. settings.jsonMode가 켜져 있고
+  /// 호출자가 response_format을 직접 안 줬을 때만. OpenAI는 메시지에 'json'이
+  /// 없으면 400을 내므로, 없으면 짧은 시스템 지시를 앞에 넣어 준다.
+  void _applyJson(Provider p, Map<String, dynamic> body) {
+    if (!settings.jsonMode) return;
+    if (p.kind == ApiKind.anthropic || p.baseUrl.contains('googleapis')) return;
+    if (body.containsKey('response_format')) return;
+    body['response_format'] = {'type': 'json_object'};
+    final msgs = body['messages'] as List;
+    final hasJson = msgs.any((m) => '${(m as Map)['content']}'.toLowerCase().contains('json'));
+    if (!hasJson) {
+      body['messages'] = <Map<String, dynamic>>[
+        {'role': 'system', 'content': '항상 올바른 JSON으로만 답하세요. (Respond only with valid JSON.)'},
+        ...msgs.cast<Map>().map((m) => m.cast<String, dynamic>()),
+      ];
+    }
+  }
+
+  /// 추론(생각) 강도를 업체별 파라미터로 넣는다 (settings.thinkingEffort, off면 아무것도 안 함).
+  /// 최신 트렌드: Anthropic 적응형 thinking(effort), OpenAI reasoning_effort.
+  /// 호출자가 extra로 직접 지정하면 그 값을 우선한다.
+  void _applyThinking(Provider p, Map<String, dynamic> body, Map<String, dynamic>? extra) {
+    final e = (extra?['thinkingEffort'] as String?) ?? settings.thinkingEffort;
+    if (e.isEmpty || e == 'off') return;
+    if (p.kind == ApiKind.anthropic) {
+      body['thinking'] = {'type': 'adaptive', 'effort': e == 'max' ? 'max' : e};
+    } else if (!p.baseUrl.contains('googleapis')) {
+      // OpenAI 계열은 low/medium/high. max는 high로.
+      body['reasoning_effort'] = e == 'max' ? 'high' : e;
+    }
+    // Gemini(OpenAI 호환)는 thinking이 실험적이라 지금은 넣지 않음(400 방지).
+  }
+
+  Future<(String, List<dynamic>?)> _call(Provider p, String model, List<ChatMessage> msgs, String? handoff, [Map<String, dynamic>? extra]) async {
+    final body = requestBody(p, model, msgs, handoff, extra);
+    final payload = jsonEncode(body);
+    final path = p.kind == ApiKind.anthropic ? '/messages' : '/chat/completions';
+
+    // 429는 키 풀 로테이션으로, 503은 지수 백오프로 재시도 (리셋까지 Retry-After 존중).
+    var attempt = 0;
+    while (true) {
+      final key = _activeKey(p);
+      final r = await client
+          .post(Uri.parse('${p.baseUrl}$path'), headers: _headers(p, key), body: payload)
+          .timeout(const Duration(minutes: 3), onTimeout: () => throw _ApiError(0, '시간 초과'));
+      _readLimits(p, r.headers);
+      final text = utf8.decode(r.bodyBytes);
+      if (r.statusCode == 200) return _parse(p, text);
+      var msg = text.length > 200 ? text.substring(0, 200) : text;
+      try {
+        final j = jsonDecode(text);
+        msg = (j['error']?['message'] ?? j['error'] ?? msg).toString();
+      } catch (_) {}
+      final retryAfter = int.tryParse(r.headers['retry-after'] ?? '');
+      if (r.statusCode == 429) {
+        _coolKey(p, key, Duration(seconds: (retryAfter ?? settings.cooldownSec).clamp(1, 3600).toInt()));
+        if (_hasOtherKey(p, key) && attempt < 4) {
+          attempt++;
+          continue; // 같은 업체의 다른 키로 바로 재시도
+        }
+        throw _ApiError(429, msg);
+      }
+      if (r.statusCode == 503 && attempt < 2) {
+        attempt++;
+        await Future<void>.delayed(retryAfter != null && retryAfter <= 5 ? Duration(seconds: retryAfter) : retryBackoff * (1 << attempt));
+        continue;
+      }
+      throw _ApiError(r.statusCode, msg);
+    }
+  }
+
+  (String, List<dynamic>?) _parse(Provider p, String text) {
+    final j = jsonDecode(text) as Map<String, dynamic>;
+    final u = usageOf(p.id);
+    if (p.kind == ApiKind.anthropic) {
+      final usage = j['usage'] as Map? ?? {};
+      final t = ((usage['input_tokens'] ?? 0) as num).toInt() + ((usage['output_tokens'] ?? 0) as num).toInt();
+      u
+        ..tokensToday += t
+        ..tokensMonth += t;
+      return (((j['content'] as List?) ?? []).where((c) => c['type'] == 'text').map((c) => c['text']).join(), null);
+    }
+    final t = ((j['usage']?['total_tokens'] ?? 0) as num).toInt();
+    u
+      ..tokensToday += t
+      ..tokensMonth += t;
+    final msg = j['choices']?[0]?['message'] as Map?;
+    return ((msg?['content'] ?? '').toString(), msg?['tool_calls'] as List?);
+  }
+
+  /// 응답 헤더로 남은 한도를 미리 본다.
+  void _readLimits(Provider p, Map<String, String> h) {
+    double? ratio(String remK, String limK) {
+      final rem = double.tryParse(h[remK] ?? '');
+      final lim = double.tryParse(h[limK] ?? '');
+      if (rem == null || lim == null || lim <= 0) return null;
+      return rem / lim;
+    }
+
+    final r = ratio('anthropic-ratelimit-tokens-remaining', 'anthropic-ratelimit-tokens-limit') ??
+        ratio('x-ratelimit-remaining-tokens', 'x-ratelimit-limit-tokens') ??
+        ratio('x-ratelimit-remaining-requests', 'x-ratelimit-limit-requests');
+    final u = usageOf(p.id);
+    u.remainingRatio = r;
+    final lr = int.tryParse(h['x-ratelimit-limit-requests'] ?? '');
+    if (lr != null && lr > 0 && lr < 100000) u.learnedRpm = lr; // 업체가 알려준 분당 한도 학습
+    if (r != null && r < (1 - settings.switchAtPercent / 100.0)) {
+      // 한도 임박: 초기화될 때까지 잠시 비켜둔다.
+      u.cooldownUntil = DateTime.now().add(const Duration(seconds: 60));
+    }
+  }
+}
+
+class NoProviderError implements Exception {
+  NoProviderError(this.message);
+  final String message;
+  @override
+  String toString() => message;
+}
+
+/// 예산 하드 상한·루프 가드로 "중지"된 경우 (NoProviderError의 한 종류라
+/// 503으로 처리하는 곳은 그대로 잡힌다).
+class BudgetError extends NoProviderError {
+  BudgetError(super.message);
+}
+
+class _ApiError implements Exception {
+  _ApiError(this.status, this.message);
+  final int status;
+  final String message;
+}

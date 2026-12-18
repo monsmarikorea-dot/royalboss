@@ -1,0 +1,374 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+
+import '../app/app_state.dart';
+import '../core/errors.dart';
+import '../core/i18n.dart';
+import '../core/themes.dart';
+import '../core/updates.dart';
+import '../hub/limits.dart';
+
+/// 설정: 모든 기능을 한 곳에서. 섹션은 접혀 있어 첫 화면이 단순하다.
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen(this.app, {super.key});
+  final AppState app;
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  AppState get app => widget.app;
+
+  void save() {
+    app.settings.save();
+    setState(() {});
+  }
+
+  Widget section(String title, IconData icon, List<Widget> children, {bool open = false}) => Card(
+        margin: const EdgeInsets.only(bottom: 8),
+        child: ExpansionTile(
+          leading: Icon(icon),
+          title: Text(title),
+          initiallyExpanded: open,
+          shape: const Border(),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          children: children,
+        ),
+      );
+
+  Widget slider(String label, double v, double min, double max, int div, String Function(double) show, void Function(double) set) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [Expanded(child: Text(label)), Text(show(v))]),
+          Slider(value: v.clamp(min, max), min: min, max: max, divisions: div, onChanged: (x) => setState(() => set(x)), onChangeEnd: (_) => save()),
+        ],
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final st = app.settings;
+    final th = Theme.of(context);
+    return ListView(padding: const EdgeInsets.all(12), children: [
+      section('${T.of('language')} · ${T.of('theme')} · ${T.of('fontSize')}', Icons.palette_outlined, open: true, [
+        Wrap(spacing: 8, children: [
+          for (final e in T.names.entries)
+            ChoiceChip(label: Text(e.value), selected: st.lang == e.key, onSelected: (_) {
+              st.lang = e.key;
+              save();
+            }),
+        ]),
+        const SizedBox(height: 12),
+        Text(T.of('theme'), style: th.textTheme.labelLarge),
+        const SizedBox(height: 6),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final (i, t) in themes.indexed)
+            Tooltip(
+              message: '${i + 1}. ${t.name}',
+              child: InkWell(
+                onTap: () {
+                  st.theme = i;
+                  save();
+                },
+                borderRadius: BorderRadius.circular(8),
+                child: Container(
+                  width: 64,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: t.bg,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: st.theme == i ? th.colorScheme.primary : th.dividerColor, width: st.theme == i ? 2 : 1),
+                  ),
+                  child: Stack(children: [
+                    Positioned(left: 6, top: 6, right: 6, child: Container(height: 10, decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(3)))),
+                    Positioned(left: 6, bottom: 6, child: Container(width: 22, height: 8, decoration: BoxDecoration(color: t.accent, borderRadius: BorderRadius.circular(3)))),
+                    Positioned(right: 6, bottom: 4, child: Text('${i + 1}', style: TextStyle(fontSize: 10, color: t.text))),
+                  ]),
+                ),
+              ),
+            ),
+        ]),
+        const SizedBox(height: 12),
+        slider(T.of('fontSize'), st.fontScale, 0.85, 1.45, 12, (v) => '${(v * 100).round()}%', (v) => st.fontScale = v),
+        Text(T.of('background'), style: th.textTheme.labelLarge),
+        Wrap(spacing: 8, children: [
+          for (final (i, n) in backgroundNames.indexed)
+            ChoiceChip(label: Text(n), selected: st.background == i, onSelected: (_) {
+              st.background = i;
+              save();
+            }),
+        ]),
+      ]),
+      section('자동 전환', Icons.swap_horiz, [
+        slider(T.of('switchAt'), st.switchAtPercent.toDouble(), 50, 99, 49, (v) => '${v.round()}%에서 다음 AI로', (v) => st.switchAtPercent = v.round()),
+        slider('막힌 업체 쉬는 시간', st.cooldownSec.toDouble(), 30, 3600, 119, (v) => '${(v / 60).toStringAsFixed(1)}분', (v) => st.cooldownSec = v.round()),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('한도가 풀리면 원래 우선 AI로 돌아가기'),
+          value: st.returnToPreferred,
+          onChanged: (v) {
+            st.returnToPreferred = v;
+            save();
+          },
+        ),
+        const Text('업체 순서·모델·하루 토큰 예산은 키·모델 → 순서·모델 탭에서 바꿉니다.'),
+      ]),
+      section('AI 고급 (최신 기능)', Icons.auto_awesome, [
+        Text('추론(생각) 강도', style: th.textTheme.labelLarge),
+        const SizedBox(height: 6),
+        Wrap(spacing: 8, children: [
+          for (final e in const {'off': '기본', 'low': '낮음', 'medium': '보통', 'high': '높음', 'max': '최대'}.entries)
+            ChoiceChip(
+              label: Text(e.value),
+              selected: st.thinkingEffort == e.key,
+              onSelected: (_) {
+                st.thinkingEffort = e.key;
+                save();
+              },
+            ),
+        ]),
+        const Padding(
+          padding: EdgeInsets.only(top: 4, bottom: 8),
+          child: Text('높일수록 어려운 문제를 더 깊이 생각합니다(추론형 모델). Claude·ChatGPT에 자동 적용.'),
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('구조화 출력 (JSON) 모드'),
+          subtitle: const Text('답을 항상 올바른 JSON으로 받습니다. 다른 프로그램과 연동할 때 편합니다.'),
+          value: st.jsonMode,
+          onChanged: (v) {
+            st.jsonMode = v;
+            save();
+          },
+        ),
+      ]),
+      if (app.isHub)
+        section('성능 (CPU·메모리)', Icons.speed, [
+          slider(T.of('cpuLimit'), st.cpuLimitPercent.toDouble(), 0, 100, 20, (v) => v == 0 ? T.of('off') : '${v.round()}%', (v) => st.cpuLimitPercent = v.round()),
+          slider(T.of('memLimit'), st.memLimitGb.toDouble(), 0, 32, 32, (v) => v == 0 ? T.of('off') : '${v.round()}GB', (v) => st.memLimitGb = v.round()),
+          slider(T.of('maxJobs'), st.maxConcurrentJobs.toDouble(), 1, 8, 7, (v) => '${v.round()}개', (v) => st.maxConcurrentJobs = v.round()),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(T.of('efficiency')),
+            subtitle: const Text('코딩 AI를 낮은 우선순위로 실행해 PC가 느려지지 않게'),
+            value: st.efficiencyMode,
+            onChanged: (v) {
+              st.efficiencyMode = v;
+              save();
+            },
+          ),
+          FilledButton.tonal(
+            onPressed: () {
+              JobLimits.instance.configure(cpuPercent: st.cpuLimitPercent, memGb: st.memLimitGb);
+              _toast('적용했습니다 (새로 시작하는 작업부터)');
+            },
+            child: const Text('지금 적용'),
+          ),
+          const SizedBox(height: 6),
+          Text('코딩 AI 프로세스에만 상한을 겁니다. 윈도우 보안·시스템 설정은 바꾸지 않습니다.', style: th.textTheme.bodySmall),
+        ]),
+      section(T.of('stability'), Icons.health_and_safety_outlined, [
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('비정상 종료 시 자동 다시 시작'),
+          value: st.autoRestart,
+          onChanged: (v) {
+            st.autoRestart = v;
+            save();
+          },
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('시작할 때 자가 점검 (설정 복구·디스크·포트)'),
+          value: st.selfCheck,
+          onChanged: (v) {
+            st.selfCheck = v;
+            save();
+          },
+        ),
+        Text('${T.of('errors')} (${ErrorLog.recent.length})', style: th.textTheme.labelLarge),
+        for (final e in ErrorLog.recent.take(10)) Text(e, maxLines: 3, overflow: TextOverflow.ellipsis, style: th.textTheme.bodySmall),
+      ]),
+      section(T.of('privacy'), Icons.shield_outlined, [
+        Text(T.of('piiBlocked')),
+        const SizedBox(height: 6),
+        const Text('주민·외국인등록번호, 카드·계좌번호, 전화번호, 이메일, 여권번호, API 키, IP 주소를 자동으로 가립니다.\n'
+            '개인정보를 받을 수 있는 곳: Claude Code · Gemini CLI · Codex CLI (내 PC에서 본인 계정으로 실행)\n'
+            'API 업체에 개인정보를 보내려면 관리 서버에서 관리자가 승인해야 합니다. 앱에서는 풀 수 없습니다.'),
+        const SizedBox(height: 6),
+        Text('관리자가 허용한 API: ${st.piiAllowed.isEmpty ? '없음' : st.piiAllowed.join(', ')}', style: th.textTheme.labelLarge),
+      ]),
+      section(T.of('adminServer'), Icons.admin_panel_settings_outlined, [_AdminLogin(app)]),
+      section(T.of('hub'), Icons.devices_other, [_HubPairing(app)]),
+      section('업데이트', Icons.system_update_alt, [
+        Text('현재 버전 $appVersion${app.updates.available ? ' · 새 버전 ${app.updates.latestVersion}' : ''}'),
+        if (app.isHub)
+          TextFormField(
+            initialValue: st.updateSource,
+            decoration: const InputDecoration(labelText: '업데이트 위치 (version.json)', isDense: true),
+            onChanged: (v) => st.updateSource = v,
+            onFieldSubmitted: (_) => save(),
+          ),
+        const SizedBox(height: 8),
+        FilledButton.tonal(
+          onPressed: () async {
+            final ok = await app.updates.check();
+            app.refresh();
+            _toast(ok ? '새 버전 ${app.updates.latestVersion}이 있습니다' : '최신 버전입니다');
+          },
+          child: Text(T.of('checkUpdate')),
+        ),
+      ]),
+    ]);
+  }
+
+  void _toast(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+}
+
+class _AdminLogin extends StatefulWidget {
+  const _AdminLogin(this.app);
+  final AppState app;
+  @override
+  State<_AdminLogin> createState() => _AdminLoginState();
+}
+
+class _AdminLoginState extends State<_AdminLogin> {
+  late final url = TextEditingController(text: widget.app.settings.adminUrl);
+  late final acc = TextEditingController(text: widget.app.settings.account);
+  final pw = TextEditingController();
+  String msg = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final a = widget.app;
+    final th = Theme.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(a.policy.status, style: th.textTheme.labelLarge),
+      if (a.policy.connected)
+        Text('프로젝트 실행: ${a.policy.canRunProjects ? '자동 허용' : '매번 관리자 승인'} · 앱 업데이트: ${a.policy.autoAppUpdate ? '자동' : '관리자가 시작'}',
+            style: th.textTheme.bodySmall),
+      const SizedBox(height: 8),
+      TextField(controller: url, decoration: const InputDecoration(labelText: '관리 서버 주소 (예: https://xxxx.trycloudflare.com)', isDense: true)),
+      const SizedBox(height: 6),
+      Row(children: [
+        Expanded(child: TextField(controller: acc, decoration: InputDecoration(labelText: T.of('account'), isDense: true))),
+        const SizedBox(width: 6),
+        Expanded(child: TextField(controller: pw, obscureText: true, decoration: const InputDecoration(labelText: '비밀번호', isDense: true))),
+      ]),
+      const SizedBox(height: 8),
+      Wrap(spacing: 8, children: [
+        FilledButton(
+          onPressed: () async {
+            try {
+              msg = await a.policy.login(url.text, acc.text, pw.text);
+              pw.clear();
+              a.heartbeat?.beat();
+            } catch (e) {
+              msg = '로그인 실패: $e';
+            }
+            setState(() {});
+            a.refresh();
+          },
+          child: Text(T.of('login')),
+        ),
+        OutlinedButton(
+          onPressed: () async {
+            final ok = await a.policy.rediscover();
+            msg = ok ? '관리 서버를 찾았습니다: ${a.settings.adminUrl}' : '찾지 못했습니다 (관리 프로그램이 켜져 있는지 확인)';
+            url.text = a.settings.adminUrl;
+            setState(() {});
+          },
+          child: const Text('관리 서버 다시 찾기'),
+        ),
+        TextButton(
+          onPressed: () async {
+            a.settings
+              ..accountToken = ''
+              ..piiAllowed = [];
+            await a.settings.save();
+            a.policy.perms = {};
+            a.policy.status = '관리 서버 미연결';
+            setState(() => msg = '로그아웃했습니다');
+          },
+          child: Text(T.of('logout')),
+        ),
+      ]),
+      if (msg.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(msg)),
+      const SizedBox(height: 6),
+      Text('IP가 바뀌어도 같은 와이파이 자동 탐색 → 최근 주소 → 공개 주소 순서로 관리 서버를 다시 찾습니다.', style: th.textTheme.bodySmall),
+    ]);
+  }
+}
+
+class _HubPairing extends StatefulWidget {
+  const _HubPairing(this.app);
+  final AppState app;
+  @override
+  State<_HubPairing> createState() => _HubPairingState();
+}
+
+class _HubPairingState extends State<_HubPairing> {
+  final code = TextEditingController();
+  String msg = '';
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.app.isHub) widget.app.detectLanIp();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = widget.app;
+    final th = Theme.of(context);
+    if (a.isHub) {
+      final base = 'http://127.0.0.1:${a.gateway?.port ?? 31415}/v1';
+      Widget copyRow(String label, String v) => ListTile(
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            title: Text(label),
+            subtitle: Text(v, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'monospace')),
+            trailing: IconButton(icon: const Icon(Icons.copy, size: 18), onPressed: () => Clipboard.setData(ClipboardData(text: v))),
+          );
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(T.of('lan')),
+          subtitle: const Text('켜면 윈도우가 방화벽 허용을 한 번 물어봅니다 (개인 네트워크만 허용하세요)'),
+          value: a.settings.allowLan,
+          onChanged: (v) async {
+            a.settings.allowLan = v;
+            await a.settings.save();
+            await a.startGateway();
+            setState(() {});
+          },
+        ),
+        if (a.settings.allowLan) ...[
+          copyRow('휴대폰 ${T.of('pairCode')}', a.pairCode),
+          Center(child: Container(color: Colors.white, padding: const EdgeInsets.all(8), child: QrImageView(data: a.pairCode, size: 180))),
+          const Text('휴대폰 앱 → 설정 → 허브 연결에서 코드를 붙여넣거나 이 QR의 내용을 넣으세요.', textAlign: TextAlign.center),
+        ],
+        const Divider(),
+        Text('다른 프로그램에서 쓰기 (OpenAI·Anthropic 호환)', style: th.textTheme.labelLarge),
+        copyRow('Base URL', base),
+        copyRow('통합 키', a.unifiedKey),
+        copyRow('MCP 주소', 'http://127.0.0.1:${a.gateway?.port ?? 31415}/mcp'),
+      ]);
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(a.settings.hubUrl.isEmpty ? '허브(PC)와 연결되지 않았습니다' : '허브: ${a.settings.hubUrl}'),
+      const SizedBox(height: 6),
+      TextField(controller: code, decoration: InputDecoration(labelText: 'PC의 ${T.of('pairCode')} 붙여넣기', isDense: true)),
+      const SizedBox(height: 6),
+      FilledButton(
+        onPressed: () async {
+          msg = await a.pairWithHub(code.text);
+          setState(() {});
+        },
+        child: const Text('연결'),
+      ),
+      if (msg.isNotEmpty) Text(msg),
+      Text('PC의 IP가 바뀌어도 같은 와이파이에서 자동으로 다시 찾습니다.', style: th.textTheme.bodySmall),
+    ]);
+  }
+}

@@ -1,0 +1,632 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:ui';
+
+import 'package:flutter/services.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
+import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+
+import 'admin/admin_ai.dart';
+import 'admin/admin_server.dart';
+import 'admin/system_care.dart';
+import 'admin/tunnel.dart';
+import 'core/catalog.dart';
+import 'core/errors.dart';
+import 'core/i18n.dart';
+import 'core/router.dart';
+import 'core/settings.dart';
+import 'core/themes.dart';
+import 'core/totp.dart';
+
+/// ROYALBOSS Admin: 계정·권한·승인·원격 제어·새 업체 승인 + AI 비서.
+/// 빌드: flutter build windows -t lib/admin_main.dart
+Future<void> main() async {
+  runZonedGuarded(() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    FlutterError.onError = (d) => ErrorLog.add(d.exception, d.stack);
+    PlatformDispatcher.instance.onError = (e, st) {
+      ErrorLog.add(e, st);
+      return true;
+    };
+    await ErrorLog.init();
+    final settings = await Settings.load();
+    final dir = await getApplicationSupportDirectory();
+    final server = AdminServer(File('${dir.path}${Platform.pathSeparator}royalboss_admin.json'));
+    await server.load();
+    try {
+      await server.start();
+    } catch (e) {
+      ErrorLog.add('관리 서버 시작 실패 (이미 실행 중일 수 있음): $e');
+    }
+    server.startScout();
+    final catalog = Catalog(settings);
+    await catalog.load();
+    final ctl = AdminController(server, settings, AdminAssistant(server, LlmRouter(catalog, settings)));
+    ctl.startCare();
+    runApp(AdminApp(ctl));
+    if (server.isSetUp) unawaited(ctl.startTunnel());
+  }, (e, st) => ErrorLog.add(e, st));
+}
+
+class AdminController extends ChangeNotifier {
+  AdminController(this.server, this.settings, this.ai) {
+    server.changes.listen((_) => notifyListeners());
+    tunnel = Tunnel(localPort: server.port, onUrl: (u) async {
+      await server.setPublicUrl(u);
+      notifyListeners();
+    });
+  }
+  final AdminServer server;
+  final Settings settings;
+  final AdminAssistant ai;
+  late final Tunnel tunnel;
+  final SystemCare care = SystemCare();
+
+  /// 시스템 안정화 설정을 저장소에서 읽고 감시 시작 (10초마다)
+  void startCare() {
+    care
+      ..balanceEnabled = settings.getString('care.balance') != 'off'
+      ..autoClean = settings.getString('care.autoClean') != 'off'
+      ..cpuHighPercent = int.tryParse(settings.getString('care.cpuHigh') ?? '') ?? 85
+      ..memHighPercent = int.tryParse(settings.getString('care.memHigh') ?? '') ?? 85
+      ..procCpuPercent = int.tryParse(settings.getString('care.procCpu') ?? '') ?? 25;
+    final extra = (settings.getString('care.exclude') ?? '').split(',').map((e) => e.trim().toLowerCase()).where((e) => e.isNotEmpty);
+    care.exclude = {...SystemCare.protectedNames, ...extra};
+    care.start();
+    Timer.periodic(const Duration(seconds: 10), (_) => notifyListeners());
+  }
+  final List<(bool, String)> chat = [];
+
+  Future<void> startTunnel() async {
+    await tunnel.start(token: settings.getString('tunnelToken') ?? '', fixedUrl: settings.getString('tunnelUrl') ?? '');
+    notifyListeners();
+  }
+
+  void refresh() => notifyListeners();
+}
+
+class AdminApp extends StatelessWidget {
+  const AdminApp(this.c, {super.key});
+  final AdminController c;
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: Listenable.merge([c, c.settings]),
+        builder: (context, _) => MaterialApp(
+          title: 'ROYALBOSS Admin',
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(c.settings.theme, c.settings.fontScale),
+          locale: const Locale('ko'),
+          supportedLocales: T.supported,
+          localizationsDelegates: const [GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
+          home: c.server.isSetUp ? AdminHome(c) : SetupPage(c),
+        ),
+      );
+}
+
+/// 처음 실행: 관리자 비밀번호 + 2단계 인증 등록.
+class SetupPage extends StatefulWidget {
+  const SetupPage(this.c, {super.key});
+  final AdminController c;
+  @override
+  State<SetupPage> createState() => _SetupPageState();
+}
+
+class _SetupPageState extends State<SetupPage> {
+  final pw = TextEditingController();
+  final pw2 = TextEditingController();
+  String? secret;
+  final code = TextEditingController();
+  String msg = '';
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: ListView(shrinkWrap: true, padding: const EdgeInsets.all(24), children: [
+            const Text('ROYALBOSS Admin 처음 설정', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 16),
+            if (secret == null) ...[
+              TextField(controller: pw, obscureText: true, decoration: const InputDecoration(labelText: '관리자 비밀번호 (12자 이상)')),
+              const SizedBox(height: 8),
+              TextField(controller: pw2, obscureText: true, decoration: const InputDecoration(labelText: '비밀번호 확인')),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: () {
+                  if (pw.text.length < 12) return setState(() => msg = '12자 이상으로 정해 주세요');
+                  if (pw.text != pw2.text) return setState(() => msg = '두 비밀번호가 다릅니다');
+                  setState(() => secret = Totp.newSecret());
+                },
+                child: const Text('다음'),
+              ),
+            ] else ...[
+              const Text('휴대폰 인증 앱(Google Authenticator 등)으로 아래 QR을 찍고, 나온 6자리를 넣으세요.'),
+              const SizedBox(height: 12),
+              Center(child: Container(color: Colors.white, padding: const EdgeInsets.all(8), child: QrImageView(data: Totp.uri(secret!, 'admin'), size: 200))),
+              SelectableText('직접 입력용 키: $secret', textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              TextField(controller: code, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: '6자리 코드')),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: () async {
+                  if (!Totp.verify(secret!, code.text)) return setState(() => msg = '코드가 맞지 않습니다. 휴대폰 시간이 자동인지 확인하세요');
+                  await widget.c.server.setupAdmin(pw.text, secret: secret);
+                  unawaited(widget.c.startTunnel());
+                  widget.c.refresh();
+                },
+                child: const Text('완료'),
+              ),
+            ],
+            if (msg.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(msg, style: const TextStyle(color: Colors.redAccent))),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class AdminHome extends StatefulWidget {
+  const AdminHome(this.c, {super.key});
+  final AdminController c;
+  @override
+  State<AdminHome> createState() => _AdminHomeState();
+}
+
+class _AdminHomeState extends State<AdminHome> {
+  int tab = 0;
+  AdminController get c => widget.c;
+  AdminServer get s => c.server;
+
+  @override
+  Widget build(BuildContext context) {
+    final pendingN = s.pending.length + s.providerNews.cast<Map>().where((n) => n['status'] == 'pending').length;
+    final dests = [
+      (Icons.dashboard_outlined, '대시보드', pendingN),
+      (Icons.lightbulb_outline, '개선 요청', s.newFeedback),
+      (Icons.monitor_heart_outlined, '시스템', 0),
+      (Icons.people_outline, '계정', 0),
+      (Icons.smart_toy_outlined, 'AI 비서', 0),
+      (Icons.public, '접속', 0),
+      (Icons.receipt_long_outlined, '로그', 0),
+    ];
+    final pages = [_dashboard(), _feedback(), _system(), _accounts(), AdminChat(c), _access(), _log()];
+    final wide = MediaQuery.of(context).size.width >= 600;
+    Widget icon((IconData, String, int) d) => d.$3 == 0 ? Icon(d.$1) : Badge(label: Text('${d.$3}'), child: Icon(d.$1));
+    return Scaffold(
+      appBar: AppBar(title: const Text('ROYALBOSS Admin', style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1))),
+      body: wide
+          ? Row(children: [
+              NavigationRail(
+                selectedIndex: tab,
+                labelType: NavigationRailLabelType.all,
+                onDestinationSelected: _go,
+                destinations: [for (final d in dests) NavigationRailDestination(icon: icon(d), label: Text(d.$2))],
+              ),
+              const VerticalDivider(width: 1),
+              Expanded(child: pages[tab]),
+            ])
+          : pages[tab],
+      bottomNavigationBar: wide
+          ? null
+          : NavigationBar(
+              selectedIndex: tab,
+              onDestinationSelected: _go,
+              destinations: [for (final d in dests) NavigationDestination(icon: icon(d), label: d.$2)],
+            ),
+    );
+  }
+
+  void _go(int i) {
+    setState(() => tab = i);
+    if (i == 1) s.markFeedbackSeen(); // 개선 요청 메뉴를 열면 알림 배지가 사라짐
+  }
+
+  Widget _feedback() {
+    final items = s.feedback.cast<Map>();
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      Text('기능 개선 요청 (${items.length})', style: Theme.of(context).textTheme.titleMedium),
+      if (items.isEmpty) const Padding(padding: EdgeInsets.all(16), child: Text('아직 요청이 없습니다')),
+      for (final f in items)
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                if (f['status'] == 'new') const Padding(padding: EdgeInsets.only(right: 6), child: Badge(smallSize: 8)),
+                Expanded(child: Text('${f['account']} · ${f['device']} · ${'${f['created']}'.substring(0, 16).replaceAll('T', ' ')}', style: Theme.of(context).textTheme.bodySmall)),
+                Text(AdminServer.feedbackStatus['${f['status']}'] ?? ''),
+              ]),
+              const SizedBox(height: 4),
+              SelectableText('${f['text']}'),
+              if ('${f['reply']}'.isNotEmpty) Text('답변: ${f['reply']}', style: Theme.of(context).textTheme.bodySmall),
+              Wrap(spacing: 6, children: [
+                for (final e in AdminServer.feedbackStatus.entries.where((e) => e.key != 'new'))
+                  ChoiceChip(label: Text(e.value), selected: f['status'] == e.key, onSelected: (_) => s.setFeedback('${f['id']}', status: e.key)),
+                TextButton(
+                  onPressed: () async {
+                    final t = await _ask('답변 (요청한 사람 앱에 보입니다)');
+                    if (t != null) await s.setFeedback('${f['id']}', reply: t);
+                  },
+                  child: const Text('답변'),
+                ),
+              ]),
+            ]),
+          ),
+        ),
+    ]);
+  }
+
+  Widget _system() {
+    final k = c.care;
+    final th = Theme.of(context);
+    if (!k.supported) return const Center(child: Text('시스템 안정화는 윈도우에서 동작합니다'));
+    Widget gauge(String label, double v, String sub) => Expanded(
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(label, style: th.textTheme.bodySmall),
+                Text('${v.round()}%', style: th.textTheme.headlineSmall),
+                LinearProgressIndicator(value: v / 100, minHeight: 6, borderRadius: BorderRadius.circular(3), color: v >= 85 ? Colors.redAccent : null),
+                Text(sub, style: th.textTheme.bodySmall),
+              ]),
+            ),
+          ),
+        );
+    Future<void> save(String key, String v) async {
+      await c.settings.setString(key, v);
+      c.care.stop();
+      c.startCare();
+      setState(() {});
+    }
+
+    Widget num(String label, String key, int v) => SizedBox(
+          width: 150,
+          child: TextFormField(
+            initialValue: '$v',
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(labelText: label, isDense: true, suffixText: '%'),
+            onFieldSubmitted: (x) => save(key, '${(int.tryParse(x) ?? v).clamp(10, 99)}'),
+          ),
+        );
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      Row(children: [
+        gauge('CPU', k.cpu, '낮춘 프로그램 ${k.lowered.length}개'),
+        gauge('메모리', k.mem, '${(k.totalGb - k.freeGb).toStringAsFixed(1)} / ${k.totalGb.toStringAsFixed(1)} GB'),
+      ]),
+      const SizedBox(height: 8),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        FilledButton.icon(icon: const Icon(Icons.cleaning_services_outlined), label: const Text('지금 메모리 정리'), onPressed: () => _toast(k.cleanMemory())),
+        OutlinedButton.icon(icon: const Icon(Icons.restore), label: const Text('낮춘 우선순위 모두 되돌리기'), onPressed: () => setState(k.restoreAll)),
+      ]),
+      h('자동 안정화'),
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: const Text('CPU 균형 (ProBalance 방식)'),
+        subtitle: const Text('CPU가 30초 이상 높으면, 보고 있지 않은 프로그램 중 많이 쓰는 것의 우선순위를 잠시 낮추고 진정되면 되돌립니다'),
+        value: k.balanceEnabled,
+        onChanged: (v) => save('care.balance', v ? 'on' : 'off'),
+      ),
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: const Text('메모리 자동 정리'),
+        subtitle: Text('사용률이 기준을 넘으면 작업 집합을 비웁니다 (최소 ${k.cleanMinMinutes}분 간격)'),
+        value: k.autoClean,
+        onChanged: (v) => save('care.autoClean', v ? 'on' : 'off'),
+      ),
+      Wrap(spacing: 12, runSpacing: 8, children: [
+        num('CPU 높음 기준', 'care.cpuHigh', k.cpuHighPercent),
+        num('프로그램 CPU 기준', 'care.procCpu', k.procCpuPercent),
+        num('메모리 정리 기준', 'care.memHigh', k.memHighPercent),
+      ]),
+      const SizedBox(height: 8),
+      TextFormField(
+        initialValue: c.settings.getString('care.exclude') ?? '',
+        decoration: const InputDecoration(labelText: '건드리지 않을 프로그램 (쉼표로, 예: obs64, game)', isDense: true),
+        onFieldSubmitted: (v) => save('care.exclude', v),
+      ),
+      const SizedBox(height: 6),
+      Text('윈도우 보호 프로그램(Defender 등)·시스템 프로그램·다른 사용자 프로그램은 건드리지 않습니다. 관리자 권한·레지스트리·서비스 변경 없음, 프로그램 강제 종료 없음.',
+          style: th.textTheme.bodySmall),
+      h('많이 쓰는 프로그램'),
+      for (final p in k.top.take(12))
+        ListTile(
+          dense: true,
+          leading: Icon(k.lowered.containsKey(p.pid) ? Icons.south : Icons.memory, size: 18),
+          title: Text(p.name),
+          trailing: Text('CPU ${p.cpu.toStringAsFixed(1)}% · ${p.memMb.round()}MB'),
+        ),
+      h('안정화 기록'),
+      for (final l in k.log.take(30)) Text(l, style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5)),
+    ]);
+  }
+
+  Widget h(String t) => Padding(padding: const EdgeInsets.fromLTRB(0, 16, 0, 8), child: Text(t, style: Theme.of(context).textTheme.titleSmall));
+
+  Widget _dashboard() {
+    final news = s.providerNews.cast<Map>().where((n) => n['status'] == 'pending').toList();
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      h('승인 대기 (${s.pending.length})'),
+      if (s.pending.isEmpty) const Text('대기 중인 요청이 없습니다'),
+      for (final r in s.pending)
+        Card(
+          child: ListTile(
+            title: Text('${switch ('${r['type']}') { 'pii' => '개인정보 허용', 'project_run' => '프로젝트 실행', 'app_update' => '앱 업데이트', _ => r['type'] }} · ${r['account']}'),
+            subtitle: Text('${r['detail']}'),
+            trailing: Wrap(spacing: 6, children: [
+              FilledButton(onPressed: () => s.decide('${r['id']}', true), child: Text(r['type'] == 'app_update' ? '업데이트 시작' : '승인')),
+              OutlinedButton(onPressed: () => s.decide('${r['id']}', false), child: const Text('거절')),
+            ]),
+          ),
+        ),
+      h('새 API 업체 (정기 리서치 · 승인해야 앱에 알림)'),
+      Row(children: [
+        Expanded(child: Text('마지막 리서치: ${'${s.db['scoutAt'] ?? '아직 없음'}'.replaceAll('T', ' ').split('.').first}')),
+        TextButton(onPressed: () async => _toast('새 업체 ${await s.scoutOnce()}곳'), child: const Text('지금 리서치')),
+      ]),
+      for (final n in news)
+        Card(
+          child: ListTile(
+            title: Text('${n['name']}'),
+            subtitle: Text('${n['baseUrl']}\n키 발급: ${n['keyUrl']}'),
+            isThreeLine: true,
+            trailing: Wrap(spacing: 6, children: [
+              FilledButton(onPressed: () => s.decideProvider('${n['id']}', true), child: const Text('승인')),
+              OutlinedButton(onPressed: () => s.decideProvider('${n['id']}', false), child: const Text('거절')),
+            ]),
+          ),
+        ),
+      h('기기 (${s.devices.length})'),
+      for (final d in s.devices.values.cast<Map>()) _device(d),
+    ]);
+  }
+
+  Widget _device(Map d) {
+    final seen = DateTime.tryParse('${d['seen']}');
+    final online = seen != null && DateTime.now().difference(seen).inSeconds < 180;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Icon(Icons.circle, size: 10, color: online ? const Color(0xFF3DDC84) : Colors.grey),
+            const SizedBox(width: 8),
+            Expanded(child: Text('${d['device']} · ${d['account']} · ${d['platform']} v${d['version']}')),
+            Text(online ? '온라인' : '오프라인'),
+          ]),
+          Text('지금 AI: ${d['current'] ?? '-'} · 작업 ${d['running'] ?? 0}개 · IP ${d['ip']}', style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: 6),
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            for (final e in AdminServer.commandNames.entries.where((e) => e.key != 'set' && e.key != 'message'))
+              OutlinedButton(
+                onPressed: () async {
+                  if (['stop_jobs', 'restart_app', 'lock'].contains(e.key) && !await _confirm('${e.value} 명령을 보낼까요?')) return;
+                  await s.queueCommand('${d['device']}', e.key, {});
+                  _toast('보냈습니다 (최대 90초 안에 실행)');
+                },
+                child: Text(e.value),
+              ),
+            OutlinedButton(
+              onPressed: () async {
+                final t = await _ask('보낼 알림');
+                if (t != null && t.isNotEmpty) await s.queueCommand('${d['device']}', 'message', {'text': t});
+              },
+              child: const Text('알림 보내기'),
+            ),
+          ]),
+        ]),
+      ),
+    );
+  }
+
+  Widget _accounts() {
+    final name = TextEditingController(), pw = TextEditingController();
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      Row(children: [
+        Expanded(child: TextField(controller: name, decoration: const InputDecoration(labelText: '새 계정 이름', isDense: true))),
+        const SizedBox(width: 8),
+        Expanded(child: TextField(controller: pw, obscureText: true, decoration: const InputDecoration(labelText: '비밀번호', isDense: true))),
+        const SizedBox(width: 8),
+        FilledButton(
+          onPressed: () async {
+            try {
+              await s.createAccount(name.text, pw.text);
+              _toast('만들었습니다');
+            } catch (e) {
+              _toast('$e');
+            }
+          },
+          child: const Text('계정 만들기'),
+        ),
+      ]),
+      const SizedBox(height: 12),
+      for (final a in s.accounts.values.cast<Map>()) _account(a),
+    ]);
+  }
+
+  Widget _account(Map a) {
+    final p = (a['perms'] as Map);
+    final id = '${a['id']}';
+    final pii = (p['piiProviders'] as List).cast<String>();
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Expanded(child: Text('${a['name']}', style: Theme.of(context).textTheme.titleMedium)),
+            TextButton(onPressed: () => s.setPerm(id, 'disabled', p['disabled'] != true), child: Text(p['disabled'] == true ? '다시 켜기' : '정지')),
+            IconButton(
+              icon: const Icon(Icons.delete_outline),
+              onPressed: () async {
+                if (await _confirm('$id 계정을 삭제할까요?')) await s.deleteAccount(id);
+              },
+            ),
+          ]),
+          SwitchListTile(contentPadding: EdgeInsets.zero, dense: true, title: const Text('프로젝트 실행 자동 허용 (끄면 매번 승인)'), value: p['runProjects'] == true, onChanged: (v) => s.setPerm(id, 'runProjects', v)),
+          SwitchListTile(contentPadding: EdgeInsets.zero, dense: true, title: const Text('앱 업데이트 자동 (끄면 관리자가 "업데이트 시작")'), value: p['appUpdate'] == true, onChanged: (v) => s.setPerm(id, 'appUpdate', v)),
+          Text('개인정보 허용 API: ${pii.isEmpty ? '없음 (Claude Code·Gemini CLI·Codex CLI만)' : ''}'),
+          Wrap(spacing: 6, children: [
+            for (final x in pii) InputChip(label: Text(x), onDeleted: () => s.allowPii(id, x, false)),
+            ActionChip(
+              avatar: const Icon(Icons.add, size: 16),
+              label: const Text('업체 허용'),
+              onPressed: () async {
+                final x = await _ask('개인정보를 허용할 업체 id (예: claude, chatgpt, groq)');
+                if (x != null && x.trim().isNotEmpty) await s.allowPii(id, x.trim().toLowerCase(), true);
+              },
+            ),
+          ]),
+        ]),
+      ),
+    );
+  }
+
+  Widget _access() {
+    final pub = '${s.db['publicUrl'] ?? ''}';
+    final rv = (s.db['rendezvous'] as Map).cast<String, dynamic>();
+    final gist = TextEditingController(text: '${rv['gistId']}'), tok = TextEditingController(), read = TextEditingController(text: '${rv['readUrl']}');
+    final tt = TextEditingController(text: c.settings.getString('tunnelToken') ?? ''), tu = TextEditingController(text: c.settings.getString('tunnelUrl') ?? '');
+    Widget copy(String label, String v) => ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(label),
+          subtitle: SelectableText(v.isEmpty ? '-' : v),
+          trailing: IconButton(icon: const Icon(Icons.copy), onPressed: () => Clipboard.setData(ClipboardData(text: v))),
+        );
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      Text('터널: ${c.tunnel.state}'),
+      copy('어디서든 접속 (공개 주소)', pub),
+      copy('이 PC에서', 'http://localhost:${s.port}'),
+      const Text('앱은 IP가 바뀌어도 ① 같은 와이파이 자동 탐색 ② 최근 주소 ③ 아래 랑데부 위치 순서로 이 관리 서버를 다시 찾습니다. 가짜 서버는 서버 ID·서명으로 걸러냅니다.'),
+      h('고정 주소 (선택 · Cloudflare 이름 있는 터널)'),
+      TextField(controller: tt, obscureText: true, decoration: const InputDecoration(labelText: '터널 토큰', isDense: true)),
+      const SizedBox(height: 6),
+      TextField(controller: tu, decoration: const InputDecoration(labelText: '고정 주소 (예: https://admin.mydomain.com)', isDense: true)),
+      const SizedBox(height: 6),
+      FilledButton.tonal(
+        onPressed: () async {
+          await c.settings.setString('tunnelToken', tt.text.trim());
+          await c.settings.setString('tunnelUrl', tu.text.trim());
+          c.tunnel.stop();
+          await c.startTunnel();
+        },
+        child: const Text('저장 후 터널 다시 시작'),
+      ),
+      h('랑데부 위치 (선택 · 빠른 터널 주소가 바뀔 때 앱에 알려줌)'),
+      TextField(controller: gist, decoration: const InputDecoration(labelText: 'GitHub Gist ID', isDense: true)),
+      const SizedBox(height: 6),
+      TextField(controller: tok, obscureText: true, decoration: const InputDecoration(labelText: 'Gist 수정 토큰 (gist 권한만)', isDense: true)),
+      const SizedBox(height: 6),
+      TextField(controller: read, decoration: const InputDecoration(labelText: '앱이 읽을 주소 (Gist raw URL)', isDense: true)),
+      const SizedBox(height: 6),
+      FilledButton.tonal(
+        onPressed: () async {
+          s.db['rendezvous'] = {'gistId': gist.text.trim(), 'token': tok.text.trim().isEmpty ? rv['token'] : tok.text.trim(), 'readUrl': read.text.trim()};
+          final u = '${s.db['publicUrl']}';
+          s.db['publicUrl'] = '';
+          await s.setPublicUrl(u); // 바로 한 번 올림
+          _toast('저장했습니다');
+        },
+        child: const Text('저장'),
+      ),
+    ]);
+  }
+
+  Widget _log() => ListView(padding: const EdgeInsets.all(16), children: [
+        for (final a in s.audit.take(300).cast<Map>())
+          Text('${'${a['at']}'.substring(0, 19).replaceAll('T', ' ')} · ${a['who']} · ${a['what']}', style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5)),
+      ]);
+
+  void _toast(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+
+  Future<bool> _confirm(String q) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (d) => AlertDialog(content: Text(q), actions: [
+          TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('취소')),
+          FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('확인')),
+        ]),
+      ) ??
+      false;
+
+  Future<String?> _ask(String q) {
+    final t = TextEditingController();
+    return showDialog<String>(
+      context: context,
+      builder: (d) => AlertDialog(title: Text(q), content: TextField(controller: t, autofocus: true), actions: [
+        TextButton(onPressed: () => Navigator.pop(d), child: const Text('취소')),
+        FilledButton(onPressed: () => Navigator.pop(d, t.text), child: const Text('확인')),
+      ]),
+    );
+  }
+}
+
+class AdminChat extends StatefulWidget {
+  const AdminChat(this.c, {super.key});
+  final AdminController c;
+  @override
+  State<AdminChat> createState() => _AdminChatState();
+}
+
+class _AdminChatState extends State<AdminChat> {
+  final input = TextEditingController();
+  bool busy = false;
+
+  Future<void> send() async {
+    final t = input.text.trim();
+    if (t.isEmpty || busy) return;
+    input.clear();
+    // 비밀번호가 담긴 문장은 화면 기록에서 가린다
+    setState(() {
+      widget.c.chat.add((true, t.replaceAllMapped(RegExp(r'(비밀번호|비번|pw)\s*\S+'), (m) => '${m.group(1)} ••••')));
+      busy = true;
+    });
+    String r;
+    try {
+      r = await widget.c.ai.handle(t);
+    } catch (e) {
+      r = 'AI에 연결하지 못했습니다: ${ErrorLog.redact('$e')}';
+    }
+    setState(() {
+      widget.c.chat.add((false, r));
+      busy = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final th = Theme.of(context);
+    final chat = widget.c.chat;
+    return Column(children: [
+      Expanded(
+        child: chat.isEmpty
+            ? Center(child: Text(AdminAssistant.help, style: TextStyle(color: th.hintColor)))
+            : ListView(padding: const EdgeInsets.all(16), children: [
+                for (final (me, m) in chat)
+                  Align(
+                    alignment: me ? Alignment.centerRight : Alignment.centerLeft,
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(vertical: 4),
+                      padding: const EdgeInsets.all(10),
+                      constraints: const BoxConstraints(maxWidth: 680),
+                      decoration: BoxDecoration(color: me ? th.colorScheme.primary.withValues(alpha: 0.14) : th.cardTheme.color, borderRadius: BorderRadius.circular(8)),
+                      child: SelectableText(m),
+                    ),
+                  ),
+                if (busy) const Padding(padding: EdgeInsets.all(8), child: LinearProgressIndicator()),
+              ]),
+      ),
+      Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(children: [
+          Expanded(child: TextField(controller: input, onSubmitted: (_) => send(), decoration: const InputDecoration(hintText: '예) 계정 만들어 홍길동 비밀번호 …, 승인 대기 보여줘', isDense: true))),
+          const SizedBox(width: 8),
+          IconButton.filled(onPressed: send, icon: const Icon(Icons.arrow_upward)),
+        ]),
+      ),
+    ]);
+  }
+}

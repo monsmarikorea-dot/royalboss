@@ -1,0 +1,208 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
+import 'package:royalboss/app/app_state.dart';
+import 'package:royalboss/core/models.dart';
+import 'package:royalboss/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<AppState> fresh() async {
+  SharedPreferences.setMockInitialValues({});
+  return AppState.create();
+}
+
+String lastSay(AppState a) => a.chat.lastWhere((m) => m.role == 'assistant').content;
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() => HttpOverrides.global = null);
+
+  group('채팅 명령 (수작업 0)', () {
+    test('도움말·테마·글자·언어를 말로 바꾼다', () async {
+      final a = await fresh();
+      await a.send('도움말');
+      expect(lastSay(a), contains('연동해줘'));
+      await a.send('테마 5');
+      expect(a.settings.theme, 4);
+      await a.send('테마 99');
+      expect(lastSay(a), contains('1~20'));
+      await a.send('글자 크게');
+      expect(a.settings.fontScale, closeTo(1.1, 0.001));
+      await a.send('영어로 바꿔');
+      expect(a.settings.lang, 'en');
+    });
+
+    test('"폴더 연결해줘"로 프로젝트 연결 → "@이름 할 일" 인식', () async {
+      final a = await fresh();
+      final d = await Directory.systemTemp.createTemp('shop');
+      await Directory('${d.path}/.git').create();
+      await a.send('${d.path} 연결해줘');
+      expect(a.projects.single.path, d.path);
+      expect(lastSay(a), contains('연결했습니다'));
+      await a.send('${d.path} 연결해줘');
+      expect(a.projects.length, 1, reason: '같은 폴더 중복 연결 안 함');
+      await d.delete(recursive: true);
+    });
+
+    test('키를 붙여넣으면 채팅 기록에 키가 남지 않는다', () async {
+      final a = await fresh();
+      await a.send('gsk_ABCDEFGHIJKLMNOPQRSTUVWXYZ123456');
+      expect(a.chat.any((m) => m.content.contains('gsk_ABCDEFGHIJ')), isFalse);
+    });
+
+    test('개선 요청: 서버 없이도 저장 → 목록에 보내는 중으로 표시', () async {
+      final a = await fresh();
+      await a.send('개선 요청: 프로젝트 기록 저장 버튼');
+      expect(a.feedbackPending.single['text'], '프로젝트 기록 저장 버튼');
+      expect(lastSay(a), contains('자동으로 보냅니다'));
+    });
+
+    test('잠금 상태에서는 아무것도 실행하지 않는다', () async {
+      final a = await fresh();
+      a.locked = true;
+      await a.send('상태');
+      expect(lastSay(a), contains('잠갔습니다'));
+    });
+
+    test('원격 설정: 허용된 항목만, 범위 밖 값은 고정', () async {
+      final a = await fresh();
+      final r = await a.applyRemoteSettings({'switchAtPercent': 200, 'piiAllowed': ['groq'], 'theme': 3});
+      expect(a.settings.switchAtPercent, 99);
+      expect(a.settings.piiAllowed, isEmpty, reason: '개인정보 허용은 원격 설정으로 못 바꿈');
+      expect(a.settings.theme, 3);
+      expect(r, contains('switchAtPercent'));
+    });
+  });
+
+  group('로컬 API (OpenAI·Anthropic 호환)', () {
+    late AppState a;
+    late HttpServer fake;
+    late String base;
+    setUp(() async {
+      a = await fresh();
+      fake = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      fake.listen((req) async {
+        if (req.uri.path.endsWith('/models')) {
+          req.response.write(jsonEncode({'data': [{'id': 'm1'}]}));
+        } else {
+          await utf8.decodeStream(req);
+          req.response.write(jsonEncode({'choices': [{'message': {'content': 'hello'}}], 'usage': {'total_tokens': 3}}));
+        }
+        await req.response.close();
+      });
+      a.catalog.providers
+        ..clear()
+        ..add(Provider(id: 'f', name: 'Fake', baseUrl: 'http://127.0.0.1:${fake.port}/v1', tier: Tier.keyless));
+      await a.settings.setString('hubId', 'H1');
+      await a.startGateway();
+      base = 'http://127.0.0.1:${a.gateway!.port}';
+    });
+    tearDown(() async {
+      await a.gateway?.stop();
+      await fake.close(force: true);
+    });
+
+    test('통합 키 없으면 401', () async {
+      final r = await http.get(Uri.parse('$base/v1/models'));
+      expect(r.statusCode, 401);
+    });
+    test('/v1/chat/completions, 스트리밍, /v1/messages, /v1/responses, /mcp', () async {
+      final h = {'authorization': 'Bearer ${a.unifiedKey}', 'content-type': 'application/json'};
+      var r = await http.post(Uri.parse('$base/v1/chat/completions'), headers: h, body: jsonEncode({'model': 'auto', 'messages': [{'role': 'user', 'content': 'hi'}]}));
+      expect(r.statusCode, 200);
+      expect(jsonDecode(r.body)['choices'][0]['message']['content'], 'hello');
+      expect(r.headers['x-routed-via'], startsWith('f/'));
+      r = await http.post(Uri.parse('$base/v1/chat/completions'), headers: h, body: jsonEncode({'stream': true, 'messages': [{'role': 'user', 'content': 'hi2'}]}));
+      expect(r.body, contains('[DONE]'));
+      r = await http.post(Uri.parse('$base/v1/messages'), headers: {...h, 'x-api-key': a.unifiedKey}, body: jsonEncode({'model': 'claude-x', 'max_tokens': 10, 'system': 'be brief', 'messages': [{'role': 'user', 'content': 'hi3'}]}));
+      expect(jsonDecode(r.body)['content'][0]['text'], 'hello');
+      r = await http.post(Uri.parse('$base/v1/responses'), headers: h, body: jsonEncode({'input': 'hi4'}));
+      expect(jsonDecode(r.body)['output_text'], 'hello');
+      r = await http.post(Uri.parse('$base/mcp'), headers: h, body: jsonEncode({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/list'}));
+      expect(r.body, contains('ask_royalboss'));
+      r = await http.get(Uri.parse('$base/v1/models'), headers: h);
+      expect(r.body, contains('auto:f'));
+    });
+    test('AI가 하나도 없으면 503 + 이유', () async {
+      a.catalog.providers.clear();
+      final r = await http.post(Uri.parse('$base/v1/chat/completions'),
+          headers: {'authorization': 'Bearer ${a.unifiedKey}', 'content-type': 'application/json'}, body: jsonEncode({'messages': [{'role': 'user', 'content': 'x'}]}));
+      expect(r.statusCode, 503);
+    });
+    test('/hello는 키 없이 서명만 (휴대폰 재탐색용)', () async {
+      final r = await http.get(Uri.parse('$base/hello?nonce=n1'));
+      expect(jsonDecode(r.body)['serverId'], 'H1');
+      expect(r.body, isNot(contains(a.unifiedKey)));
+    });
+    test('휴대폰 연결 코드로 짝짓기', () async {
+      SharedPreferences.setMockInitialValues({});
+      final phone = await AppState.create();
+      final msg = await phone.pairWithHub('$base|${a.unifiedKey}|H1');
+      expect(msg, contains('연결했습니다'));
+      expect(phone.settings.hubServerId, 'H1');
+      expect(await phone.pairWithHub('$base|wrongkey'), contains('확인하지 못했습니다'));
+    });
+  });
+
+  group('화면 (반응형·폴더블)', () {
+    Future<void> pumpAt(WidgetTester t, Size size, {List<DisplayFeature> features = const []}) async {
+      SharedPreferences.setMockInitialValues({});
+      late AppState a;
+      await t.runAsync(() async => a = await AppState.create());
+      t.view.physicalSize = size;
+      t.view.devicePixelRatio = 1;
+      t.view.displayFeatures = features;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(RoyalBossApp(a));
+      await t.pump(const Duration(milliseconds: 100));
+    }
+
+    for (final (name, size) in [('휴대폰', const Size(390, 844)), ('접은 폴더블', const Size(700, 900)), ('PC', const Size(1440, 900)), ('작은 창', const Size(320, 480))]) {
+      testWidgets('$name ${size.width.toInt()}px: 4개 화면 모두 오류 없이 그림', (t) async {
+        await pumpAt(t, size);
+        expect(find.text('ROYALBOSS'), findsOneWidget);
+        for (final label in ['프로젝트', '키·모델', '개선 요청', '설정', '채팅']) {
+          await t.tap(find.text(label).last);
+          await t.pump(const Duration(milliseconds: 300));
+          expect(t.takeException(), isNull, reason: '$name/$label');
+        }
+        if (size.width < 600) expect(find.byType(NavigationBar), findsOneWidget);
+        if (size.width >= 600) expect(find.byType(NavigationRail), findsOneWidget);
+      });
+    }
+
+    testWidgets('펼친 폴더블: 힌지를 피해 두 화면', (t) async {
+      await pumpAt(t, const Size(1800, 1000), features: const [
+        DisplayFeature(bounds: Rect.fromLTWH(900, 0, 20, 1000), type: DisplayFeatureType.hinge, state: DisplayFeatureState.postureFlat),
+      ]);
+      expect(find.text('전환 순서'), findsOneWidget);
+      expect(t.takeException(), isNull);
+    });
+
+    testWidgets('키 미등록 탭이 맨 앞 + 새 업체 알림', (t) async {
+      SharedPreferences.setMockInitialValues({});
+      late AppState a;
+      await t.runAsync(() async {
+        a = await AppState.create();
+        await a.catalog.receiveNews([{'id': 'newco', 'name': 'NewCo', 'baseUrl': 'https://api.newco.ai/v1', 'keyUrl': 'https://newco.ai/k'}]);
+      });
+      t.view.physicalSize = const Size(1440, 900);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(RoyalBossApp(a));
+      await t.tap(find.text('키·모델').last);
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.textContaining('새 API 업체 1곳'), findsOneWidget);
+      expect(find.text('키 미등록'), findsOneWidget);
+      await t.runAsync(() => a.catalog.acceptNews());
+      a.refresh();
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.text('NewCo'), findsOneWidget);
+      expect(t.takeException(), isNull);
+    });
+  });
+}

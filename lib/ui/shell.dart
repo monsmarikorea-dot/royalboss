@@ -1,0 +1,173 @@
+import 'dart:ui' show DisplayFeatureType;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../app/app_state.dart';
+import '../core/i18n.dart';
+import 'background.dart';
+import 'chat_screen.dart';
+import 'feedback_screen.dart';
+import 'keys_screen.dart';
+import 'projects_screen.dart';
+import 'settings_screen.dart';
+import 'status_bar.dart';
+
+/// 화면 크기에 맞춰 바뀌는 뼈대 (Material 3 창 크기 구간).
+///  - 좁음(<600, 휴대폰): 아래 탭
+///  - 중간(600~839, 접은 폴더블·태블릿 세로): 왼쪽 레일
+///  - 넓음(≥840, PC·펼친 폴더블): 레일 + 오른쪽 상태 패널
+///  - 폴더블 힌지가 세로로 있으면 힌지를 피해서 두 화면으로 나눔
+class Shell extends StatefulWidget {
+  const Shell(this.app, {super.key});
+  final AppState app;
+  @override
+  State<Shell> createState() => _ShellState();
+}
+
+class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
+  int tab = 0;
+  late final AnimationController blink = AnimationController(vsync: this, duration: const Duration(milliseconds: 700))..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    blink.dispose();
+    super.dispose();
+  }
+
+  AppState get app => widget.app;
+
+  int get keyBadge => app.catalog.news.length + app.catalog.newIds.length;
+
+  List<(IconData, String, int)> get dests => [
+        (Icons.chat_bubble_outline, T.of('chat'), 0),
+        (Icons.folder_outlined, T.of('projects'), 0),
+        (Icons.key_outlined, T.of('keys'), keyBadge),
+        (Icons.lightbulb_outline, T.of('feedback'), 0),
+        (Icons.tune, T.of('settings'), 0),
+      ];
+
+  Widget page() => switch (tab) {
+        0 => ChatScreen(app),
+        1 => ProjectsScreen(app),
+        2 => KeysScreen(app),
+        3 => FeedbackScreen(app),
+        _ => SettingsScreen(app),
+      };
+
+  Widget _badge(Widget icon, int n) => n == 0 ? icon : Badge(label: Text('$n'), child: icon);
+
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    final w = mq.size.width;
+    final hinge = mq.displayFeatures.where((f) =>
+        (f.type == DisplayFeatureType.hinge || f.type == DisplayFeatureType.fold) && f.bounds.height > f.bounds.width && f.bounds.left > 0);
+    final body = RbBackground(kind: app.settings.background, child: SafeArea(child: page()));
+
+    final appBar = AppBar(
+      titleSpacing: 16,
+      title: Row(children: [
+        // 시그니처 워드마크: ROYAL은 포인트 색, BOSS는 본문 색 (절제된 고급 느낌)
+        Text.rich(
+          TextSpan(children: [
+            TextSpan(text: 'ROYAL', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+            const TextSpan(text: 'BOSS'),
+          ]),
+          style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 2.0, fontSize: 16 * app.settings.fontScale),
+        ),
+        if (app.settings.safeMode) ...[
+          const SizedBox(width: 12),
+          Chip(label: Text(T.of('safeMode')), visualDensity: VisualDensity.compact),
+        ],
+      ]),
+      actions: [
+        if (app.updates.available)
+          FadeTransition(
+            opacity: Tween(begin: 0.35, end: 1.0).animate(blink),
+            child: TextButton.icon(
+              icon: const Badge(smallSize: 8, child: Icon(Icons.system_update_alt)),
+              label: Text('${T.of('checkUpdate')} v${app.updates.latestVersion}'),
+              onPressed: () => _update(context),
+            ),
+          ),
+        if (app.locked)
+          const Padding(
+            padding: EdgeInsets.all(8),
+            child: Tooltip(message: '관리자가 잠금을 설정했습니다', child: Icon(Icons.lock, color: Colors.redAccent)),
+          ),
+        const SizedBox(width: 8),
+      ],
+      bottom: app.notice == null
+          ? null
+          : PreferredSize(
+              preferredSize: const Size.fromHeight(40),
+              child: MaterialBanner(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                content: Text(app.notice!, maxLines: 2, overflow: TextOverflow.ellipsis),
+                actions: [TextButton(onPressed: () => setState(() => app.notice = null), child: const Text('닫기'))],
+              ),
+            ),
+    );
+
+    if (w < 600) {
+      return Scaffold(
+        appBar: appBar,
+        body: Column(children: [StatusBar(app), Expanded(child: body)]),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: tab,
+          height: 64,
+          labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
+          onDestinationSelected: (i) => setState(() => tab = i),
+          destinations: [for (final d in dests) NavigationDestination(icon: _badge(Icon(d.$1), d.$3), label: d.$2)],
+        ),
+      );
+    }
+
+    final rail = NavigationRail(
+      selectedIndex: tab,
+      labelType: NavigationRailLabelType.all,
+      onDestinationSelected: (i) => setState(() => tab = i),
+      destinations: [for (final d in dests) NavigationRailDestination(icon: _badge(Icon(d.$1), d.$3), label: Text(d.$2))],
+    );
+
+    Widget content;
+    if (hinge.isNotEmpty) {
+      // 펼친 폴더블: 힌지 왼쪽 = 화면, 오른쪽 = 상태 패널
+      final h = hinge.first.bounds;
+      content = Row(children: [
+        SizedBox(width: h.left - 80, child: body),
+        SizedBox(width: h.width),
+        Expanded(child: StatusPanel(app)),
+      ]);
+    } else if (w >= 840) {
+      content = Row(children: [
+        Expanded(child: body),
+        const VerticalDivider(width: 1),
+        SizedBox(width: w >= 1200 ? 340 : 280, child: StatusPanel(app)),
+      ]);
+    } else {
+      content = Column(children: [StatusBar(app), Expanded(child: body)]);
+    }
+    return Scaffold(
+      appBar: appBar,
+      body: Row(children: [rail, const VerticalDivider(width: 1), Expanded(child: content)]),
+    );
+  }
+
+  Future<void> _update(BuildContext context) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text('${T.of('updateAvailable')} (v${app.updates.latestVersion})'),
+        content: Text('${app.updates.latest?['notes'] ?? ''}\n\n관리자가 "업데이트 시작"을 승인하면 설치가 진행됩니다.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('나중에')),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('업데이트 요청')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final r = await app.updates.start(onStatus: (s) => setState(() => app.notice = s));
+    setState(() => app.notice = r);
+  }
+}

@@ -1,0 +1,484 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../app/app_state.dart';
+import '../core/keys.dart';
+import '../core/models.dart';
+
+/// 키·모델 (FreeLLMAPI의 Keys + Models + Analytics를 한 화면에).
+/// 탭: 키 미등록(맨 앞, 새 업체 알림) | 연결됨 | 전체 | 순서·모델 | 분석
+class KeysScreen extends StatefulWidget {
+  const KeysScreen(this.app, {super.key});
+  final AppState app;
+  @override
+  State<KeysScreen> createState() => _KeysScreenState();
+}
+
+class _KeysScreenState extends State<KeysScreen> {
+  String q = '';
+  AppState get app => widget.app;
+
+  bool connected(Provider p) => !p.needsKey || KeyStore.has(p.id);
+
+  @override
+  Widget build(BuildContext context) {
+    final news = app.catalog.news;
+    final unseen = app.catalog.newIds;
+    final badge = news.length + unseen.length;
+    return DefaultTabController(
+      length: 5,
+      child: Column(children: [
+        TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [
+          Tab(child: badge == 0 ? const Text('키 미등록') : Badge(label: Text('$badge'), child: const Padding(padding: EdgeInsets.only(right: 10), child: Text('키 미등록')))),
+          const Tab(text: '연결됨'),
+          const Tab(text: '전체'),
+          const Tab(text: '순서·모델'),
+          const Tab(text: '분석'),
+        ]),
+        Expanded(
+          child: TabBarView(children: [
+            _list(app.catalog.providers.where((p) => !connected(p)).toList(), showNews: true),
+            _list(app.catalog.providers.where(connected).toList()),
+            _list(app.catalog.providers, search: true),
+            _order(),
+            _analytics(),
+          ]),
+        ),
+      ]),
+    );
+  }
+
+  Widget _list(List<Provider> items, {bool showNews = false, bool search = false}) {
+    final th = Theme.of(context);
+    var list = [...items];
+    if (q.isNotEmpty && search) list = list.where((p) => p.name.toLowerCase().contains(q) || p.id.contains(q)).toList();
+    // 새로 생긴 업체가 맨 위
+    list.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
+    final news = app.catalog.news;
+    return ListView(padding: const EdgeInsets.all(12), children: [
+      if (showNews && news.isNotEmpty)
+        Card(
+          color: th.colorScheme.primary.withValues(alpha: 0.12),
+          child: ListTile(
+            leading: const Badge(child: Icon(Icons.notifications_active_outlined)),
+            title: Text('새 API 업체 ${news.length}곳 (관리자 승인)'),
+            subtitle: Text(news.map((p) => p.name).join(', '), maxLines: 2, overflow: TextOverflow.ellipsis),
+            trailing: const Icon(Icons.add),
+            onTap: () async {
+              await app.catalog.acceptNews();
+              setState(() {});
+              app.refresh();
+            },
+          ),
+        ),
+      if (search) ...[
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: TextField(decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: '업체 찾기', isDense: true), onChanged: (v) => setState(() => q = v.toLowerCase())),
+        ),
+        Wrap(spacing: 8, children: [
+          OutlinedButton.icon(icon: const Icon(Icons.add), label: const Text('업체 직접 추가'), onPressed: _addCustom),
+          OutlinedButton.icon(icon: const Icon(Icons.file_download_outlined), label: const Text('.env 가져오기'), onPressed: _importEnv),
+          OutlinedButton.icon(icon: const Icon(Icons.file_upload_outlined), label: const Text('키 내보내기'), onPressed: _exportEnv),
+        ]),
+        const SizedBox(height: 8),
+      ],
+      if (list.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('표시할 업체가 없습니다', style: TextStyle(color: th.hintColor)))),
+      for (final p in list) _ProviderTile(app, p, onChanged: () => setState(() {})),
+    ]);
+  }
+
+  Future<void> _addCustom() async {
+    final name = TextEditingController(), url = TextEditingController();
+    var needsKey = false;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (d) => StatefulBuilder(
+        builder: (d, set) => AlertDialog(
+          title: const Text('업체 직접 추가 (OpenAI 호환)'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(controller: name, decoration: const InputDecoration(labelText: '이름 (예: 내 PC Ollama)')),
+            TextField(controller: url, decoration: const InputDecoration(labelText: '주소 (예: http://localhost:11434/v1)')),
+            CheckboxListTile(contentPadding: EdgeInsets.zero, value: needsKey, onChanged: (v) => set(() => needsKey = v ?? false), title: const Text('API 키가 필요함')),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('취소')),
+            FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('추가')),
+          ],
+        ),
+      ),
+    );
+    if (ok != true) return;
+    try {
+      final p = await app.catalog.addCustom(name.text, url.text, needsKey: needsKey);
+      _toast('${p.name}을(를) 추가했습니다');
+    } catch (e) {
+      _toast('$e');
+    }
+    setState(() {});
+  }
+
+  Future<void> _importEnv() async {
+    final t = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: const Text('.env 붙여넣기'),
+        content: TextField(controller: t, minLines: 4, maxLines: 10, decoration: const InputDecoration(hintText: 'GROQ_API_KEY=gsk_...\nOPENROUTER_API_KEY=sk-or-...')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('취소')),
+          FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('가져오기')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final saved = await KeyStore.importEnv(t.text, app.catalog.providers.map((p) => p.id));
+    t.clear();
+    _toast(saved.isEmpty ? '알아본 키가 없습니다' : '${saved.length}개 저장: ${saved.join(', ')}');
+    app.refresh();
+    setState(() {});
+  }
+
+  Future<void> _exportEnv() async {
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: const Text('키 내보내기'),
+        content: const Text('저장된 키가 그대로 보입니다. 다른 사람이 보지 않는 곳에서만 복사하세요.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('취소')),
+          FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('복사')),
+        ],
+      ),
+    );
+    if (sure != true) return;
+    await Clipboard.setData(ClipboardData(text: KeyStore.exportEnv(app.catalog.providers.map((p) => p.id))));
+    _toast('.env 형식으로 클립보드에 복사했습니다');
+  }
+
+  void _toast(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+
+  Widget _order() {
+    final c = app.router.candidates();
+    final th = Theme.of(context);
+    return Column(children: [
+      Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('위에서부터 먼저 씁니다. 끌어서 순서를 바꾸세요. 사용량이 ${app.settings.switchAtPercent}%가 되면 다음 줄로 넘어갑니다.', style: th.textTheme.bodySmall),
+          Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            TextButton.icon(
+              icon: const Icon(Icons.bookmark_add_outlined),
+              label: const Text('지금 순서를 이름 붙여 저장'),
+              onPressed: () async {
+                final t = TextEditingController();
+                final name = await showDialog<String>(
+                  context: context,
+                  builder: (d) => AlertDialog(
+                    title: const Text('순서 이름 (채팅·API에서 auto:이름 으로 사용)'),
+                    content: TextField(controller: t, autofocus: true),
+                    actions: [FilledButton(onPressed: () => Navigator.pop(d, t.text.trim()), child: const Text('저장'))],
+                  ),
+                );
+                if (name == null || name.isEmpty) return;
+                app.settings.profiles[name] = c.map((p) => p.id).toList();
+                await app.settings.save();
+                setState(() {});
+              },
+            ),
+            for (final n in app.settings.profiles.keys)
+              InputChip(
+                label: Text('auto:$n'),
+                onDeleted: () {
+                  app.settings.profiles.remove(n);
+                  app.settings.save();
+                  setState(() {});
+                },
+              ),
+          ]),
+        ]),
+      ),
+      Expanded(
+        child: ReorderableListView.builder(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          itemCount: c.length,
+          onReorderItem: (a, b) {
+            final l = [...c];
+            final x = l.removeAt(a);
+            l.insert(b, x);
+            for (final (i, p) in l.indexed) {
+              app.settings.priority[p.id] = i;
+            }
+            app.settings.save();
+            setState(() {});
+          },
+          itemBuilder: (ctx, i) {
+            final p = c[i];
+            final models = p.models;
+            final cur = app.settings.model[p.id] ?? '';
+            return Card(
+              key: ValueKey(p.id),
+              child: ListTile(
+                leading: Text('${i + 1}', style: th.textTheme.titleMedium),
+                title: Text(p.name),
+                subtitle: Row(children: [
+                  Expanded(
+                    child: DropdownButton<String>(
+                      isExpanded: true,
+                      isDense: true,
+                      value: models.contains(cur) ? cur : '',
+                      items: [
+                        const DropdownMenuItem(value: '', child: Text('모델 자동 선택 (최신·최고)')),
+                        for (final m in models) DropdownMenuItem(value: m, child: Text(m, overflow: TextOverflow.ellipsis)),
+                      ],
+                      onChanged: (v) {
+                        app.settings.model[p.id] = v ?? '';
+                        app.settings.save();
+                        setState(() {});
+                      },
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: '모델 목록 새로 받기',
+                    icon: const Icon(Icons.refresh, size: 18),
+                    onPressed: () async {
+                      try {
+                        p.models = await app.router.listModels(p);
+                      } catch (_) {}
+                      setState(() {});
+                    },
+                  ),
+                ]),
+                trailing: SizedBox(
+                  width: 200,
+                  child: Row(children: [
+                    Expanded(
+                      child: TextFormField(
+                        initialValue: '${app.settings.dailyTokenBudget[p.id] ?? 0}',
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(labelText: '하루 토큰', isDense: true),
+                        onChanged: (v) {
+                          app.settings.dailyTokenBudget[p.id] = int.tryParse(v) ?? 0;
+                          app.settings.save();
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: TextFormField(
+                        initialValue: '${app.settings.monthlyTokenBudget[p.id] ?? 0}',
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(labelText: '월 토큰', isDense: true, helperText: '${app.router.usageOf(p.id).tokensMonth} 사용'),
+                        onChanged: (v) {
+                          app.settings.monthlyTokenBudget[p.id] = int.tryParse(v) ?? 0;
+                          app.settings.save();
+                        },
+                      ),
+                    ),
+                  ]),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    ]);
+  }
+
+  int rangeDays = 1;
+
+  Widget _analytics() {
+    final th = Theme.of(context);
+    final cut = DateTime.now().subtract(Duration(days: rangeDays));
+    final recs = app.router.records.where((r) => r.at.isAfter(cut)).toList();
+    final okMs = recs.where((r) => r.ok).map((r) => r.ms).toList()..sort();
+    String pct(double q) => okMs.isEmpty ? '-' : '${okMs[((okMs.length - 1) * q).round()]}ms';
+    final by = <String, List<dynamic>>{};
+    for (final r in recs) {
+      by.putIfAbsent(r.provider, () => []).add(r);
+    }
+    final total = recs.length;
+    final ok = recs.where((r) => r.ok).length;
+    Widget stat(String label, String v) => Expanded(
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: th.textTheme.bodySmall), Text(v, style: th.textTheme.titleLarge)]),
+            ),
+          ),
+        );
+    return ListView(padding: const EdgeInsets.all(12), children: [
+      Wrap(spacing: 6, children: [
+        for (final (d, l) in [(1, '24시간'), (7, '7일'), (30, '30일'), (90, '90일')])
+          ChoiceChip(label: Text(l), selected: rangeDays == d, onSelected: (_) => setState(() => rangeDays = d)),
+      ]),
+      const SizedBox(height: 8),
+      Row(children: [
+        stat('p50', pct(0.5)),
+        stat('p95', pct(0.95)),
+      ]),
+      Row(children: [
+        stat('요청', '$total'),
+        stat('성공률', total == 0 ? '-' : '${(ok * 100 / total).round()}%'),
+        stat('오늘 토큰', '${app.router.usage.values.fold<int>(0, (a, u) => a + u.tokensToday)}'),
+      ]),
+      const SizedBox(height: 8),
+      Text('업체별', style: th.textTheme.titleSmall),
+      for (final e in by.entries)
+        ListTile(
+          dense: true,
+          title: Text(app.catalog.byId(e.key)?.name ?? e.key),
+          subtitle: Text('요청 ${e.value.length} · 성공 ${e.value.where((r) => r.ok).length} · 평균 ${(e.value.fold<int>(0, (a, r) => a + r.ms as int) / e.value.length).round()}ms'),
+          trailing: Text(app.router.usageOf(e.key).lastError.isEmpty ? '' : '오류', style: const TextStyle(color: Colors.redAccent)),
+        ),
+      const SizedBox(height: 8),
+      Text('최근 요청', style: th.textTheme.titleSmall),
+      for (final r in recs.reversed.take(50))
+        ListTile(
+          dense: true,
+          leading: Icon(r.ok ? Icons.check : Icons.close, size: 16, color: r.ok ? const Color(0xFF3DDC84) : Colors.redAccent),
+          title: Text('${app.catalog.byId(r.provider)?.name ?? r.provider} · ${r.model}', overflow: TextOverflow.ellipsis),
+          trailing: Text('${r.ms}ms · ${r.tokens}tok', style: th.textTheme.bodySmall),
+          subtitle: Text(r.at.toIso8601String().substring(11, 19)),
+        ),
+    ]);
+  }
+}
+
+/// 업체 한 줄: 이름 옆 키 발급 링크 아이콘, 새 업체 알림 점, 키 입력·저장·확인, 켜기/끄기.
+class _ProviderTile extends StatefulWidget {
+  const _ProviderTile(this.app, this.p, {required this.onChanged});
+  final AppState app;
+  final Provider p;
+  final VoidCallback onChanged;
+  @override
+  State<_ProviderTile> createState() => _ProviderTileState();
+}
+
+class _ProviderTileState extends State<_ProviderTile> {
+  final key = TextEditingController();
+  bool open = false;
+  bool working = false;
+  String msg = '';
+
+  Provider get p => widget.p;
+
+  @override
+  void dispose() {
+    key.dispose();
+    super.dispose();
+  }
+
+  Future<void> _seen() async {
+    if (p.isNew) {
+      await widget.app.catalog.markSeen(p.id); // 한 번 누르면 알림이 사라짐
+      widget.onChanged();
+      widget.app.refresh();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final th = Theme.of(context);
+    final has = !p.needsKey || KeyStore.has(p.id);
+    final tier = switch (p.tier) { Tier.premium => '유료·우선', Tier.keyed => '무료(키)', Tier.keyless => '키 없음' };
+    final why = widget.app.router.skipReason(p);
+    final hu = widget.app.router.usageOf(p.id);
+    final health = hu.healthy == null ? null : '${hu.healthy! ? '정상' : '응답 없음'} ${hu.checkedAt!.toIso8601String().substring(11, 16)} 점검';
+    return Card(
+      margin: const EdgeInsets.only(bottom: 6),
+      child: Column(children: [
+        ListTile(
+          onTap: () {
+            _seen();
+            setState(() => open = !open);
+          },
+          leading: p.isNew ? const Badge(child: Icon(Icons.fiber_new_outlined)) : Icon(has ? Icons.link : Icons.link_off, color: has ? const Color(0xFF3DDC84) : th.hintColor),
+          title: Row(children: [
+            Flexible(child: Text(p.name, overflow: TextOverflow.ellipsis)),
+            if (p.keyUrl.isNotEmpty || p.needsKey)
+              IconButton(
+                tooltip: '키 발급 사이트 (누를 때 주소 확인, 깨졌으면 새 주소 찾기)',
+                visualDensity: VisualDensity.compact,
+                iconSize: 18,
+                icon: const Icon(Icons.open_in_new),
+                onPressed: () {
+                  _seen();
+                  widget.app.openKeyPage(p);
+                },
+              ),
+          ]),
+          subtitle: Row(children: [
+            if (hu.healthy != null) Padding(padding: const EdgeInsets.only(right: 6), child: Icon(Icons.circle, size: 8, color: hu.healthy! ? const Color(0xFF3DDC84) : Colors.redAccent)),
+            Expanded(child: Text([tier, if (p.note.isNotEmpty) p.note, if (why != null && has) why, if (health != null) health].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis)),
+          ]),
+          trailing: Switch(
+            value: widget.app.settings.isEnabled(p.id),
+            onChanged: (v) {
+              widget.app.settings.enabled[p.id] = v;
+              widget.app.settings.save();
+              setState(() {});
+            },
+          ),
+        ),
+        if (open)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (p.needsKey)
+                Row(children: [
+                  Expanded(
+                    child: TextField(
+                      controller: key,
+                      obscureText: true,
+                      decoration: InputDecoration(isDense: true, hintText: KeyStore.has(p.id) ? '저장됨 · 바꾸려면 새 키 붙여넣기' : 'API 키 붙여넣기'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton(
+                    onPressed: working
+                        ? null
+                        : () async {
+                            setState(() => working = true);
+                            final r = await widget.app.saveKey(p, key.text);
+                            key.clear();
+                            setState(() {
+                              working = false;
+                              msg = r;
+                            });
+                            widget.onChanged();
+                          },
+                    child: const Text('저장·확인'),
+                  ),
+                  if (KeyStore.has(p.id))
+                    IconButton(
+                      tooltip: '키 지우기',
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () async {
+                        msg = await widget.app.saveKey(p, '');
+                        widget.onChanged();
+                      },
+                    ),
+                ])
+              else
+                const Text('키 없이 자동 연결된 업체입니다.'),
+              if (p.id.startsWith('custom-'))
+                TextButton.icon(
+                  icon: const Icon(Icons.delete_outline),
+                  label: const Text('이 업체 삭제'),
+                  onPressed: () async {
+                    await widget.app.catalog.removeCustom(p.id);
+                    widget.onChanged();
+                  },
+                ),
+              if (msg.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(msg, style: th.textTheme.bodySmall)),
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text('주소: ${p.baseUrl}\n개인정보: ${widget.app.router.piiAllowed(p) ? '관리자 허용' : '보내지 않음 (자동 가림)'}', style: th.textTheme.bodySmall),
+              ),
+            ]),
+          ),
+      ]),
+    );
+  }
+}

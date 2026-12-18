@@ -1,0 +1,337 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
+
+import '../core/i18n.dart';
+import '../core/keys.dart';
+import '../core/localai.dart';
+import '../core/models.dart';
+import '../core/themes.dart';
+import '../hub/cli.dart';
+import 'app_state.dart';
+
+/// 채팅 한 줄을 명령으로 해석한다. 수작업 없이 말로 연동·연결·실행.
+///  - "클로드 연동해줘" / "제미나이 연결" / "코덱스 설치해줘"  → CLI 설치 + 로그인 창 + 사용량 감시
+///  - "그록 API 연동해줘" / "groq 키"                          → 키 발급 페이지 열기 → 키 붙여넣으면 자동 저장·확인
+///  - 키를 그냥 붙여넣기                                       → 모양으로 업체를 알아내 저장
+///  - "프로젝트 연결해줘" / "D:\PROJECT\abc 연결해줘"           → 찾아서 바로 연결
+///  - "@abc 로그인 버그 고쳐줘" / "abc에 테스트 추가해줘"         → 그 프로젝트에 명령 (토큰이 떨어지면 다른 AI로 인계)
+///  - "멈춰" · "상태" · "업데이트" · "테마 3" · "글자 크게" · "영어로" · "대화 지우기" · "도움말"
+///  - 그 밖의 말 → 가장 품질 좋은 AI와 대화 (전환돼도 이어짐)
+class Commands {
+  Commands(this.app);
+  final AppState app;
+  List<String>? _capture;
+
+  void out(String s) {
+    final c = _capture;
+    if (c != null) {
+      c.add(s);
+    } else {
+      app.say(s);
+    }
+  }
+
+  /// 원격(휴대폰)에서 온 명령: 안내문을 모아서 돌려준다.
+  Future<List<String>> handleCollect(String text) async {
+    _capture = [];
+    try {
+      final handled = await _command(text, allowChat: false);
+      if (!handled) _capture!.add('명령으로 알아듣지 못했습니다. 일반 대화는 채팅으로 보내 주세요.');
+      return _capture!;
+    } finally {
+      _capture = null;
+    }
+  }
+
+  Future<void> handle(String text) async {
+    if (await _command(text, allowChat: true)) return;
+    final fusion = text.startsWith('/fusion ') || text.contains('여러 AI') || text.contains('여러 ai');
+    await app.askAi(fusion ? 'fusion' : (app.settings.getString('chatStrategy') ?? 'auto'));
+  }
+
+  static final _connectWord = RegExp(r'연동|연결|설치|붙여|등록|connect|install|link|로그인|login', caseSensitive: false);
+  static final _localWord =
+      RegExp(r'오프라인|로컬|offline|\blocal\b|ollama|오라마|lm ?studio|llama\.?cpp|localai|gpt4all|kobold|vllm|jan\b', caseSensitive: false);
+  static final _apiWord = RegExp(r'\bapi\b|키|key', caseSensitive: false);
+  static final _path = RegExp(r'([A-Za-z]:\\[^\n"<>|?*]+|(?:/[\w.\-가-힣]+){2,})');
+
+  Future<bool> _command(String raw, {required bool allowChat}) async {
+    final t = raw.trim();
+    final low = t.toLowerCase();
+
+    // 1. 키 붙여넣기
+    final km = KeyStore.keyPattern.firstMatch(t);
+    if (km != null) {
+      final id = app.pendingKeyProvider ?? KeyStore.detectProvider(km.group(0)!);
+      final p = id == null ? null : app.catalog.byId(id);
+      if (p == null) {
+        out('키 모양으로 업체를 알 수 없습니다. "업체이름 키 연동해줘"라고 먼저 말한 뒤 붙여넣어 주세요.');
+        return true;
+      }
+      app.pendingKeyProvider = null;
+      // 채팅 기록에는 키를 남기지 않는다
+      if (app.chat.isNotEmpty && app.chat.last.role == 'user') {
+        app.chat
+          ..removeLast()
+          ..add(ChatMessage('user', '[${p.name} 키를 붙여넣음 · 보안 저장소에만 보관]'));
+      }
+      out(await app.saveKey(p, km.group(0)!));
+      return true;
+    }
+
+    // 2. 멈춤
+    if (RegExp(r'^(멈춰|중지|그만|정지|stop)\b').hasMatch(low) || low.contains('작업 멈춰') || low.contains('작업 중지')) {
+      if (app.remoteMode) return _remote(t);
+      out('작업 ${app.cli.stopAll()}개를 멈췄습니다.');
+      return true;
+    }
+
+    // 3. 대화 지우기 / 도움말 / 상태 / 업데이트
+    if (low.contains('대화 지우') || low == '/clear') {
+      app.clearChat();
+      return true;
+    }
+    if (low == '도움말' || low == 'help' || low == '/help' || low.contains('뭘 할 수')) {
+      out(help);
+      return true;
+    }
+    if (low.contains('연동 설정') || low.contains('api 주소') || low.contains('setup')) {
+      out(app.setupGuide);
+      return true;
+    }
+    if (RegExp(r'^(상태|사용량|status)').hasMatch(low) || low.contains('지금 어떤 ai')) {
+      out(statusText());
+      return true;
+    }
+    if (low.contains('업데이트') && !low.contains('프로젝트')) {
+      if (!await app.updates.check()) {
+        out('지금이 최신 버전입니다.');
+        return true;
+      }
+      out('새 버전 ${app.updates.latestVersion}이 있습니다. 관리자 승인 후 설치합니다.');
+      out(await app.updates.start(onStatus: out));
+      return true;
+    }
+
+    // 3-1. 기능 개선 요청 ("개선 요청: 다크모드 글자 더 진하게")
+    final fb = RegExp(r'^(?:기능\s*)?(?:개선|기능)\s*요청\s*[:：]?\s*([\s\S]+)$').firstMatch(t);
+    if (fb != null) {
+      out(await app.sendFeedback(fb.group(1)!));
+      return true;
+    }
+
+    // 4. 설정 말로 바꾸기
+    if (await _settings(low)) return true;
+
+    // 5. 프로젝트 연결
+    if (low.contains('프로젝트') && RegExp(r'연결|추가|가져|등록|불러|찾아').hasMatch(low) || (_path.hasMatch(t) && _connectWord.hasMatch(low))) {
+      if (app.remoteMode) return _remote(t);
+      if (!app.isHub) {
+        out('프로젝트 연결은 PC(허브)에서 합니다. 설정 → 허브 연결에서 PC와 연결하면 휴대폰에서도 말로 할 수 있습니다.');
+        return true;
+      }
+      await connectProjects(t);
+      return true;
+    }
+
+    // 5-1. 오프라인/로컬 AI 연결 (Ollama · LM Studio · llama.cpp 등) — PC(허브)에서만
+    if (_localWord.hasMatch(low) &&
+        (_connectWord.hasMatch(low) || low.contains('ai') || low.contains('모델') || low.contains('취합') || low.contains('찾아'))) {
+      if (app.remoteMode) return _remote(t);
+      final local = LocalAI(app.settings);
+      if (!local.supported) {
+        out('오프라인·로컬 AI 연결은 PC(윈도우)에서만 됩니다. 휴대폰은 PC(허브)와 연결하면 PC의 로컬 모델을 그대로 쓸 수 있어요.');
+        return true;
+      }
+      out('이 PC에서 돌고 있는 로컬 AI를 찾는 중… (Ollama·LM Studio·llama.cpp·Jan·GPT4All·vLLM 등)');
+      final found = await local.detectAndRegister(app.catalog.addProviders);
+      local.close();
+      if (found.isEmpty) {
+        out('실행 중인 로컬 AI를 찾지 못했습니다. Ollama(11434)·LM Studio(1234)·llama.cpp(8080) 같은 서버를 먼저 켠 뒤 다시 말해 주세요.');
+      } else {
+        final lines = found
+            .map((p) => '· ${p.name}: ${p.models.isEmpty ? '모델 확인 중' : '${p.models.length}개 모델 (${p.models.take(3).join(', ')}${p.models.length > 3 ? ' …' : ''})'}')
+            .join('\n');
+        out('로컬 AI ${found.length}곳을 연결했습니다. 키 없이 바로 쓸 수 있어요.\n$lines');
+      }
+      return true;
+    }
+
+    // 6. CLI 연동 (Claude Code / Gemini CLI / Codex CLI) — "api"·"키"가 없을 때
+    final tool = cliByText(low);
+    if (tool != null && _connectWord.hasMatch(low) && !_apiWord.hasMatch(low)) {
+      if (app.remoteMode) return _remote(t);
+      if (!app.isHub) {
+        out('${tool.name}는 PC(허브)에 설치합니다. 휴대폰을 허브와 연결하면 여기서 말해도 PC에서 설치됩니다.');
+        return true;
+      }
+      await for (final s in app.cli.connect(tool)) {
+        out(s);
+      }
+      for (final p in app.projects) {
+        if (!p.order.contains(tool.id)) p.order.add(tool.id);
+      }
+      await app.saveLocal();
+      return true;
+    }
+
+    // 7. API 키 연동
+    final prov = app.catalog.byName(low);
+    if (prov != null && (_connectWord.hasMatch(low) || _apiWord.hasMatch(low))) {
+      if (!prov.needsKey) {
+        out('${prov.name}는 키 없이 이미 연결되어 있습니다.');
+        return true;
+      }
+      app.pendingKeyProvider = prov.id;
+      out('${prov.name} 키 발급 페이지를 엽니다. 키를 복사해서 여기에 붙여넣기만 하면 자동으로 저장·확인합니다.');
+      await app.openKeyPage(prov);
+      return true;
+    }
+
+    // 8. 프로젝트에 명령
+    final target = _projectTarget(t);
+    if (target != null) {
+      if (app.remoteMode) return _remote(t);
+      final (p, prompt) = target;
+      out('${p.name}에 명령을 보냅니다.');
+      await app.runProject(p, prompt, sink: (e) {
+        if (e.kind != 'out') out(e.kind == 'switch' ? '↪ ${e.text}' : e.text);
+      });
+      final last = (app.jobLog[p.name] ?? []).where((e) => e.kind == 'out').map((e) => e.text).toList();
+      if (last.isNotEmpty) out(last.skip(last.length > 12 ? last.length - 12 : 0).join('\n'));
+      return true;
+    }
+    return false;
+  }
+
+  (Project, String)? _projectTarget(String t) {
+    if (app.projects.isEmpty) return null;
+    final at = RegExp(r'^@(\S+)\s+([\s\S]+)$').firstMatch(t);
+    if (at != null) {
+      for (final p in app.projects) {
+        if (p.name.toLowerCase() == at.group(1)!.toLowerCase()) return (p, at.group(2)!);
+      }
+    }
+    for (final p in app.projects) {
+      final m = RegExp('^${RegExp.escape(p.name)}\\s*(?:프로젝트)?\\s*(?:에서|에게|에|한테)\\s+([\\s\\S]+)\$', caseSensitive: false).firstMatch(t);
+      if (m != null) return (p, m.group(1)!);
+    }
+    return null;
+  }
+
+  Future<void> connectProjects(String t) async {
+    final m = _path.firstMatch(t);
+    if (m != null) {
+      final path = m.group(1)!.trim().replaceAll(RegExp(r'\s*(연결|추가|등록).*$'), '');
+      if (!Directory(path).existsSync()) {
+        out('폴더가 없습니다: $path');
+        return;
+      }
+      final p = app.addProject(path);
+      out('${p.name} 프로젝트를 연결했습니다. "@${p.name} 할 일"처럼 말하면 바로 명령합니다.');
+      return;
+    }
+    out('프로젝트 폴더를 찾는 중…');
+    final found = await app.cli.scanProjects(app.settings.projectRoots);
+    if (found.isEmpty) {
+      out('프로젝트를 찾지 못했습니다. "D:\\PROJECT\\이름 연결해줘"처럼 폴더를 알려 주세요.');
+      return;
+    }
+    final names = <String>[];
+    for (final d in found.take(30)) {
+      names.add(app.addProject(d.path).name);
+    }
+    out('${names.length}개 프로젝트를 연결했습니다: ${names.join(', ')}\n"@이름 할 일"처럼 말하면 바로 명령합니다.');
+  }
+
+  Future<bool> _settings(String low) async {
+    final s = app.settings;
+    final th = RegExp(r'테마\s*(\d{1,2})|theme\s*(\d{1,2})').firstMatch(low);
+    if (th != null) {
+      final n = int.parse(th.group(1) ?? th.group(2)!) - 1;
+      if (n < 0 || n >= themes.length) {
+        out('테마는 1~${themes.length}번이 있습니다.');
+        return true;
+      }
+      s.theme = n;
+      await s.save();
+      out('테마를 ${themes[n].name}(으)로 바꿨습니다.');
+      return true;
+    }
+    for (var i = 0; i < themes.length; i++) {
+      if (low.contains(themes[i].name.toLowerCase()) && low.contains('테마')) {
+        s.theme = i;
+        await s.save();
+        out('테마를 ${themes[i].name}(으)로 바꿨습니다.');
+        return true;
+      }
+    }
+    if (RegExp(r'글자|글씨|폰트|font').hasMatch(low) && RegExp(r'크게|작게|키워|줄여|bigger|smaller|기본').hasMatch(low)) {
+      final up = RegExp(r'크게|키워|bigger').hasMatch(low);
+      s.fontScale = low.contains('기본') ? 1.0 : (s.fontScale + (up ? 0.1 : -0.1)).clamp(0.85, 1.45);
+      await s.save();
+      out('글자 크기 ${(s.fontScale * 100).round()}%');
+      return true;
+    }
+    const langs = {'한국어': 'ko', 'korean': 'ko', '영어': 'en', 'english': 'en', '일본어': 'ja', 'japanese': 'ja', '중국어': 'zh', 'chinese': 'zh'};
+    if (RegExp(r'언어|language|로 바꿔|로 해줘').hasMatch(low)) {
+      for (final e in langs.entries) {
+        if (low.contains(e.key)) {
+          s.lang = e.value;
+          await s.save();
+          out('${T.names[e.value]}');
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /// 휴대폰 → 허브로 명령 전달 (허브 PC에서 실제 설치·연결·실행).
+  Future<bool> _remote(String t) async {
+    try {
+      final r = await http
+          .post(Uri.parse('${app.settings.hubUrl}/api/remote/command'),
+              headers: {'authorization': 'Bearer ${app.settings.hubToken}', 'content-type': 'application/json'}, body: jsonEncode({'text': t}))
+          .timeout(const Duration(minutes: 30));
+      final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map;
+      for (final m in (j['messages'] as List? ?? [])) {
+        out('[PC] $m');
+      }
+    } catch (e) {
+      await app.findHub();
+      out('허브 PC에 연결하지 못했습니다. PC에서 ROYALBOSS가 켜져 있는지 확인하세요.');
+    }
+    return true;
+  }
+
+  String statusText() {
+    final r = app.router;
+    final cur = r.current;
+    final b = StringBuffer('지금 대화 AI: ${cur?.name ?? '없음'}');
+    final nx = r.nextAfter(cur);
+    if (nx != null) b.write(' → 다음: ${nx.name}');
+    b.write('\n전환 기준: 사용량 ${app.settings.switchAtPercent}%');
+    final cu = app.cli.claudeUsedPercent();
+    if (cu != null) b.write('\nClaude Code 사용량: ${cu.round()}%');
+    b.write('\n설치된 CLI: ${cliTools.where((c) => app.cli.installed[c.id] == true).map((c) => c.name).join(', ').ifEmpty('없음')}');
+    b.write('\n실행 중 작업: ${app.cli.running}개 · 연결된 프로젝트 ${app.projects.length}개');
+    b.write('\n관리 서버: ${app.policy.status}');
+    return b.toString();
+  }
+
+  static const help = '이렇게 말하면 됩니다.\n'
+      '· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘\n'
+      '· 그록 API 연동해줘 → 열린 페이지에서 키 복사 → 여기에 붙여넣기\n'
+      '· 오프라인 AI 연결해줘 (PC) → Ollama·LM Studio·llama.cpp 자동 감지·연결\n'
+      '· 프로젝트 연결해줘 / D:\\PROJECT\\이름 연결해줘\n'
+      '· @프로젝트이름 할 일  (예: @shop 결제 버그 고쳐줘)\n'
+      '· 상태 · 멈춰 · 업데이트 · 테마 3 · 글자 크게 · 영어로 바꿔 · 대화 지우기\n'
+      '· /fusion 질문 → 여러 AI 답을 합쳐서';
+}
+
+extension on String {
+  String ifEmpty(String other) => isEmpty ? other : this;
+}

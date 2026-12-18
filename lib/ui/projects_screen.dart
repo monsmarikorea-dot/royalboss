@@ -1,0 +1,149 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../app/app_state.dart';
+import '../core/i18n.dart';
+import '../hub/cli.dart';
+
+/// 프로젝트: Claude Code · Gemini CLI · Codex CLI 연동 상태 + 연결된 프로젝트 + 명령·기록.
+class ProjectsScreen extends StatefulWidget {
+  const ProjectsScreen(this.app, {super.key});
+  final AppState app;
+  @override
+  State<ProjectsScreen> createState() => _ProjectsScreenState();
+}
+
+class _ProjectsScreenState extends State<ProjectsScreen> {
+  Project? open;
+  final prompt = TextEditingController();
+  AppState get app => widget.app;
+
+  @override
+  void dispose() {
+    prompt.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final th = Theme.of(context);
+    if (!app.isHub) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            app.remoteMode
+                ? 'PC 허브에 연결되어 있습니다.\n채팅에서 "@프로젝트이름 할 일" 또는 "프로젝트 연결해줘"라고 말하면 PC에서 실행됩니다.'
+                : '프로젝트는 PC(허브)에서 실행됩니다.\n설정 → 허브 연결에서 PC의 연결 코드를 넣으면 여기서 말로 부릴 수 있습니다.',
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    }
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      Text('코딩 AI 연동', style: th.textTheme.titleSmall),
+      const SizedBox(height: 8),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        for (final t in cliTools)
+          (app.cli.installed[t.id] ?? false)
+              ? Chip(avatar: const Icon(Icons.check, size: 16, color: Color(0xFF3DDC84)), label: Text(t.name))
+              : ActionChip(avatar: const Icon(Icons.add_link, size: 16), label: Text('${t.name} 연동'), onPressed: () => app.send('${t.aliases.first} 연동해줘')),
+      ]),
+      const SizedBox(height: 20),
+      Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 4, children: [
+        Text('${T.of('projects')} (${app.projects.length})', style: th.textTheme.titleSmall),
+        TextButton.icon(icon: const Icon(Icons.search), label: const Text('자동으로 찾기'), onPressed: () => app.send('프로젝트 연결해줘')),
+        TextButton.icon(icon: const Icon(Icons.create_new_folder_outlined), label: Text(T.of('addProject')), onPressed: _addByPath),
+      ]),
+      if (app.projects.isEmpty)
+        Padding(padding: const EdgeInsets.all(16), child: Text('아직 연결된 프로젝트가 없습니다. "자동으로 찾기"를 누르세요.', style: TextStyle(color: th.hintColor))),
+      for (final p in app.projects) _project(p, th),
+    ]);
+  }
+
+  Widget _project(Project p, ThemeData th) {
+    final expanded = open == p;
+    final log = app.jobLog[p.name] ?? const [];
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: Column(children: [
+        ListTile(
+          leading: Icon(p.activeCli != null && app.cli.running > 0 ? Icons.play_circle : Icons.folder_outlined),
+          title: Text(p.name),
+          subtitle: Text(p.path, maxLines: 1, overflow: TextOverflow.ellipsis),
+          trailing: Icon(expanded ? Icons.expand_less : Icons.expand_more),
+          onTap: () => setState(() => open = expanded ? null : p),
+        ),
+        if (expanded)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('AI 순서 (토큰이 떨어지면 다음으로 인계) · 끌어서 바꾸기', style: th.textTheme.labelMedium),
+              SizedBox(
+                height: 44,
+                child: ReorderableListView(
+                  scrollDirection: Axis.horizontal,
+                  buildDefaultDragHandles: true,
+                  onReorderItem: (a, b) => setState(() {
+                    final x = p.order.removeAt(a);
+                    p.order.insert(b, x);
+                    app.saveLocal();
+                  }),
+                  children: [
+                    for (final (i, c) in p.order.indexed)
+                      Padding(key: ValueKey(c), padding: const EdgeInsets.only(right: 6), child: Chip(label: Text('${i + 1}. ${cliTools.firstWhere((t) => t.id == c).name}'))),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(child: TextField(controller: prompt, decoration: const InputDecoration(hintText: '이 프로젝트에 시킬 일', isDense: true), onSubmitted: (_) => _run(p))),
+                const SizedBox(width: 8),
+                FilledButton(onPressed: () => _run(p), child: Text(T.of('run'))),
+                const SizedBox(width: 4),
+                IconButton(tooltip: '멈추기', icon: const Icon(Icons.stop_circle_outlined), onPressed: () => app.cli.stopAll()),
+                IconButton(tooltip: '연결 해제', icon: const Icon(Icons.link_off), onPressed: () => app.removeProject(p)),
+              ]),
+              if (log.isNotEmpty)
+                Container(
+                  margin: const EdgeInsets.only(top: 8),
+                  height: 220,
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(border: Border.all(color: th.dividerColor), borderRadius: BorderRadius.circular(6)),
+                  child: ListView(reverse: true, children: [
+                    for (final e in log.reversed.take(300))
+                      Text(e.text,
+                          style: TextStyle(
+                              fontFamily: 'monospace',
+                              fontSize: 12.5,
+                              color: switch (e.kind) { 'switch' => Colors.orange, 'error' => Colors.redAccent, 'done' => const Color(0xFF3DDC84), _ => null })),
+                  ]),
+                ),
+            ]),
+          ),
+      ]),
+    );
+  }
+
+  Future<void> _run(Project p) async {
+    final t = prompt.text.trim();
+    if (t.isEmpty) return;
+    prompt.clear();
+    await app.runProject(p, t);
+  }
+
+  Future<void> _addByPath() async {
+    final c = TextEditingController();
+    final path = await showDialog<String>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: Text(T.of('addProject')),
+        content: TextField(controller: c, autofocus: true, decoration: const InputDecoration(hintText: r'D:\PROJECT\이름')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(d), child: const Text('취소')),
+          FilledButton(onPressed: () => Navigator.pop(d, c.text), child: const Text('연결')),
+        ],
+      ),
+    );
+    if (path != null && path.trim().isNotEmpty) await app.send('${path.trim()} 연결해줘');
+  }
+}
