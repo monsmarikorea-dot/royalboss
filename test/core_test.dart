@@ -619,4 +619,63 @@ void main() {
       expect(only.map((p) => p.id), ['a']);
     });
   });
+
+  group('야간 3교시(스트레스·경계·퍼즈)', () {
+    test('동시성: 50개 병렬 요청이 모두 성공하고 기록이 쌓인다', () async {
+      final (s, c, r, a, b) = await setup();
+      s.model['a'] = 'm';
+      s.model['b'] = 'm';
+      final results = await Future.wait(List.generate(50, (i) => r.chat([ChatMessage('user', 'hi $i')])));
+      expect(results.length, 50);
+      expect(results.every((x) => x.text.isNotEmpty), isTrue);
+      expect(r.records.where((x) => x.ok).length, greaterThanOrEqualTo(50));
+    });
+
+    test('오프라인: 업체가 없으면 NoProviderError로 조용히 실패', () async {
+      final (s, c, r, _, _) = await setup();
+      c.providers.clear();
+      await expectLater(r.chat([ChatMessage('user', 'hi')]), throwsA(isA<NoProviderError>()));
+    });
+
+    test('429 폭주: 무한 루프 없이 NoProviderError로 끝난다', () async {
+      final (s, c, r, a, b) = await setup();
+      a.status = 429;
+      b.status = 429;
+      s.model['a'] = 'm';
+      s.model['b'] = 'm';
+      r.retryBackoff = const Duration(milliseconds: 1);
+      await expectLater(
+        r.chat([ChatMessage('user', 'hi')]).timeout(const Duration(seconds: 10)),
+        throwsA(isA<NoProviderError>()),
+      );
+    });
+
+    test('경계: replaceFrom에 엉뚱한 값이 와도 범위로 고정된다', () async {
+      final (s, _, r, _, _) = await setup();
+      await s.replaceFrom({
+        'theme': 999, 'fontScale': 99.0, 'switchAtPercent': 1, 'maxOutputTokens': -5,
+        'circuitFailThreshold': 0, 'circuitOpenSec': 1, 'tzOffsetMinutes': 99999, 'dataRegion': '',
+      });
+      expect(s.theme, 19);
+      expect(s.fontScale, 1.45);
+      expect(s.switchAtPercent, 50);
+      expect(s.maxOutputTokens, 0);
+      expect(s.circuitFailThreshold, 1);
+      expect(s.circuitOpenSec, 10);
+      expect(s.tzOffsetMinutes, inInclusiveRange(-720, 840));
+      expect(s.dataRegion, 'any');
+    });
+
+    test('연결 테스트: 무키 업체 listModels 도달/실패 처리', () async {
+      final (s, c, r, a, _) = await setup();
+      // 도달: FakeProvider /models 응답
+      final ids = await r.listModels(c.byId('a')!);
+      expect(ids, isNotEmpty);
+      // 실패: 죽은 주소는 예외로 떨어지되 앱을 멈추지 않는다(healthCheck가 삼킨다)
+      c.providers.add(Provider(id: 'dead', name: 'Dead', baseUrl: 'http://127.0.0.1:1/v1', tier: Tier.keyless));
+      await r.healthCheck();
+      expect(r.usageOf('dead').healthy, isFalse);
+      expect(r.usageOf('a').healthy, isTrue);
+    });
+  });
 }

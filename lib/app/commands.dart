@@ -46,7 +46,12 @@ class Commands {
   }
 
   Future<void> handle(String text) async {
-    if (await _command(text, allowChat: true)) return;
+    try {
+      if (await _command(text, allowChat: true)) return;
+    } catch (e) {
+      // 어떤 지저분한 입력에도 앱이 죽지 않게: 명령 해석 실패는 일반 대화로 넘긴다.
+      out('명령으로 처리하다 문제가 있어 일반 대화로 진행합니다.');
+    }
     final fusion = text.startsWith('/fusion ') || text.contains('여러 AI') || text.contains('여러 ai');
     await app.askAi(fusion ? 'fusion' : (app.settings.getString('chatStrategy') ?? 'auto'));
   }

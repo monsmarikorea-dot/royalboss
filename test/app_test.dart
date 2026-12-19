@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -121,6 +122,21 @@ void main() {
       await a.send('코드 보호 켜');
       expect(a.settings.protectProjectCode, isTrue);
       expect(lastSay(a), contains('외부 AI'));
+    });
+
+    test('퍼즈: 지저분·적대적 입력에도 파서가 죽지 않는다', () async {
+      final a = await fresh();
+      final rnd = Random(42);
+      const chars = '테마 글자 %-/\\@#\$^&*(){}[]<>|`~\n\t0123 abcKEY키 연동 데이터 코드 개인정보';
+      for (var i = 0; i < 150; i++) {
+        final len = rnd.nextInt(40);
+        final junk = List.generate(len, (_) => chars[rnd.nextInt(chars.length)]).join();
+        final out = await a.commands.handleCollect(junk); // allowChat=false → 네트워크 없음
+        expect(out, isA<List<String>>()); // 예외 없이 항상 안내 리스트 반환
+      }
+      // 극단값도 안전
+      expect(await a.commands.handleCollect(''), isA<List>());
+      expect(await a.commands.handleCollect('테마 ' * 500), isA<List>());
     });
 
     test('행동 패턴: 다양한 말투로 설정을 바꾼다', () async {
