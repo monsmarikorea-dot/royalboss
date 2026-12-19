@@ -123,6 +123,20 @@ void main() {
       expect(lastSay(a), contains('외부 AI'));
     });
 
+    test('행동 패턴: 다양한 말투로 설정을 바꾼다', () async {
+      final a = await fresh();
+      await a.send('테마 7번으로 해줘');
+      expect(a.settings.theme, 6);
+      await a.send('글씨 크기 130%');
+      expect(a.settings.fontScale, closeTo(1.3, 0.001));
+      await a.send('중국어로 보여줘'); // "로 보여" 트리거 보강
+      expect(a.settings.lang, 'zh');
+      await a.send('데이터 일본으로'); // "지역" 단어 없이 국가만
+      expect(a.settings.dataRegion, 'jp');
+      await a.send('코드 보호 꺼줘');
+      expect(a.settings.protectProjectCode, isFalse);
+    });
+
     test('언어 5종(한·영·중·일·독) 선택 + 독일어로 전환', () async {
       expect(T.names.keys.toSet(), {'ko', 'en', 'ja', 'zh', 'de'});
       final a = await fresh();

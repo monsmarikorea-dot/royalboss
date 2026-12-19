@@ -304,7 +304,7 @@ class Commands {
       '일본어': 'ja', 'japanese': 'ja', '중국어': 'zh', 'chinese': 'zh',
       '독일어': 'de', 'german': 'de', 'deutsch': 'de'
     };
-    if (RegExp(r'언어|language|로 바꿔|로 해줘').hasMatch(low)) {
+    if (RegExp(r'언어|language|로 바꿔|로 해줘|로 보여|로 표시|로 설정|로 변경').hasMatch(low)) {
       for (final e in langs.entries) {
         if (low.contains(e.key)) {
           s.lang = e.value;
@@ -338,7 +338,8 @@ class Commands {
 
     // 데이터 레지던시 ("데이터 지역 한국으로", "데이터 해외로 보내지마")
     if (RegExp(r'데이터\s*(지역|레지던시|국가)|데이터.*(해외|국내)|레지던시').hasMatch(low) ||
-        RegExp(r'(해외|국외).*(보내지|나가지|금지|차단)').hasMatch(low)) {
+        RegExp(r'(해외|국외).*(보내지|나가지|금지|차단)').hasMatch(low) ||
+        (low.contains('데이터') && RegExp(r'한국|국내|유럽|미국|일본|중국|korea|europe|usa|japan|china|제한없|전체').hasMatch(low))) {
       const regionNames = {
         '한국': 'kr', '국내': 'kr', 'korea': 'kr', 'kr': 'kr',
         '유럽': 'eu', 'eu': 'eu', 'europe': 'eu',

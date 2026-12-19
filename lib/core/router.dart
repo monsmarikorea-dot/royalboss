@@ -265,6 +265,38 @@ class LlmRouter {
   /// 토큰 부족으로 프로젝트가 멈추지 않도록 한다(제한 미설정은 null=무제한).
   Map<String, int?> remainingTokensAll() => {for (final p in candidates()) p.id: remainingTokensToday(p)};
 
+  /// 각 업체의 현재 사용 가능 상태(라이브 상태 화면용 — FreeLLMAPI 상태점 방식).
+  /// status: available(🟢) · degraded(🟡 한도임박/최근실패) · paused(⏸ 쿨다운/서킷/예산/지역) · down(🔴 헬스 실패)
+  List<Map<String, dynamic>> statusSummary() {
+    final out = <Map<String, dynamic>>[];
+    for (final p in candidates()) {
+      final u = usageOf(p.id);
+      final skip = skipReason(p);
+      final String status;
+      if (u.healthy == false) {
+        status = 'down';
+      } else if (skip != null) {
+        status = 'paused';
+      } else if ((u.remainingRatio != null && u.remainingRatio! < 0.2) || u.consecutiveFailures > 0) {
+        status = 'degraded';
+      } else {
+        status = 'available';
+      }
+      out.add({
+        'id': p.id,
+        'name': p.name,
+        'status': status,
+        'reason': skip,
+        'remainingRatio': u.remainingRatio,
+        'remainingTokens': remainingTokensToday(p),
+        'tokensToday': u.tokensToday,
+        'checkedAt': u.checkedAt?.toIso8601String(),
+        'p95ms': percentiles(p.id).$2,
+      });
+    }
+    return out;
+  }
+
   /// 하루 예산이 초기화되는 시각(사용자 지역 자정). UI 카운트다운용.
   DateTime dailyBudgetResetAt() {
     final off = Duration(minutes: settings.tzOffsetMinutes);

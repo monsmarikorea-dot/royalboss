@@ -595,4 +595,28 @@ void main() {
       expect(t.isBefore(now.add(const Duration(hours: 24, minutes: 1))), isTrue);
     });
   });
+
+  group('야간 2교시(라이브 상태·라우팅)', () {
+    test('statusSummary: 기본 available, 쿨다운=paused, 헬스실패=down', () async {
+      final (s, c, r, _, _) = await setup();
+      var sum = r.statusSummary();
+      expect(sum.length, 2);
+      expect(sum.every((e) => e['status'] == 'available'), isTrue);
+      r.usageOf('a').cooldownUntil = DateTime.now().add(const Duration(minutes: 5));
+      r.usageOf('b').healthy = false;
+      sum = r.statusSummary();
+      expect(sum.firstWhere((e) => e['id'] == 'a')['status'], 'paused');
+      expect(sum.firstWhere((e) => e['id'] == 'b')['status'], 'down');
+    });
+
+    test('라우팅 전략: free는 유료 제외, smart는 품질순, 특정 업체만', () async {
+      final (s, c, r, _, _) = await setup();
+      c.providers.add(Provider(id: 'paid', name: 'Paid', baseUrl: 'https://x/v1', tier: Tier.premium, quality: 99));
+      expect(r.ordered('auto:free').any((p) => p.id == 'paid'), isFalse);
+      final smart = r.ordered('auto:smart');
+      expect(smart.first.quality, greaterThanOrEqualTo(smart.last.quality));
+      final only = r.ordered('auto:a');
+      expect(only.map((p) => p.id), ['a']);
+    });
+  });
 }
