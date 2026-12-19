@@ -11,6 +11,7 @@ import 'package:royalboss/core/pii.dart';
 import 'package:royalboss/core/router.dart';
 import 'package:royalboss/core/settings.dart';
 import 'package:royalboss/core/totp.dart';
+import 'package:royalboss/core/trust.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 가짜 AI 업체: 요청 내용을 기록하고, 설정에 따라 성공/429/한도 헤더를 돌려준다.
@@ -676,6 +677,134 @@ void main() {
       await r.healthCheck();
       expect(r.usageOf('dead').healthy, isFalse);
       expect(r.usageOf('a').healthy, isTrue);
+    });
+  });
+
+  group('야간 4교시(적대적 보안·신뢰성)', () {
+    String sent(FakeProvider f) =>
+        (f.got.last['messages'] as List).cast<Map>().map((m) => '${m['content']}').join(' ');
+
+    // ---- 개인정보 가드 우회 시도 ----
+    test('차단 꺼져 있어도 비(非)메이저3로는 개인정보가 절대 원문으로 안 나간다(동의 콜백이 참이어도)', () async {
+      final (s, c, r, a, _) = await setup();
+      s.blockPii = false; // 차단 꺼짐
+      r.onPiiConsent = (p, f) async => true; // 공격자가 동의를 강제로 참으로 만들어도
+      // a 는 keyless 비메이저3 — 동의는 메이저3에만 적용되어야 한다.
+      await r.chat([ChatMessage('user', '주민 900101-1234567 전화 010-1234-5678 메일 a@b.com')]);
+      final body = sent(a);
+      for (final raw in ['900101-1234567', '010-1234-5678', 'a@b.com']) {
+        expect(body.contains(raw), isFalse, reason: '비메이저3로 원문 유출: $raw');
+      }
+      expect(body, contains('[가림:'));
+    });
+
+    test('개인정보 가림은 여러 종류가 섞여도 전부 제거(다중 PII 회피 시도)', () {
+      const t = 'ssn 900101-2345678, 외국인 850101-5234567, 카드1234567890123456, '
+          'ip 192.168.0.1, 여권 M12345678, 계좌 110-1234-567890, +82 10 9876 5432, 키 sk-ant-abcdefghijklmnopqrst';
+      final m = PiiGuard.mask(t);
+      for (final raw in ['900101-2345678', '850101-5234567', '1234567890123456', '192.168.0.1', 'M12345678', '110-1234-567890', 'sk-ant-abcdefghijklmnopqrst']) {
+        expect(m.contains(raw), isFalse, reason: raw);
+      }
+    });
+
+    // ---- 코드 보호 우회 시도 ----
+    test('코드가 있으면 외부 업체 전부 건너뛰고 차단(우회 불가), 관리자 승인 업체만 통과', () async {
+      final (s, c, r, a, b) = await setup();
+      s.protectProjectCode = true;
+      const code = '```dart\nvoid main() { final x = compute(); return x; }\n```';
+      await expectLater(r.chat([ChatMessage('user', code)]), throwsA(isA<NoProviderError>()));
+      expect(a.got, isEmpty);
+      expect(b.got, isEmpty);
+      // 관리자가 a 를 승인하면 그 업체로만 나간다.
+      s.piiAllowed = ['a'];
+      final res = await r.chat([ChatMessage('user', code)]);
+      expect(res.provider.id, 'a');
+    });
+
+    test('평범한 대화는 코드로 오판하지 않는다(과잉 차단 방지)', () {
+      for (final t in ['내일 3시에 미팅하고 점심 먹자', '이번 분기 매출이 20% 늘었어요', 'config.yaml 파일 하나만 언급']) {
+        expect(CodeGuard.looksLikeProjectCode(t), isFalse, reason: t);
+      }
+      expect(CodeGuard.looksLikeProjectCode('class Foo { int x = 1; return x; }'), isTrue);
+    });
+
+    // ---- 키 풀 로테이션(자동) ----
+    test('429가 나면 같은 업체의 다음 키로 자동 로테이션해 성공한다', () async {
+      final srv = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      final used = <String>[];
+      srv.listen((req) async {
+        final res = req.response;
+        if (req.uri.path.endsWith('/models')) {
+          res.write(jsonEncode({'data': [{'id': 'm'}]}));
+        } else {
+          final auth = (req.headers.value('authorization') ?? '').replaceFirst('Bearer ', '');
+          used.add(auth);
+          await utf8.decodeStream(req);
+          if (auth == 'key-bad') {
+            res.statusCode = 429;
+            res.write(jsonEncode({'error': {'message': 'rate'}}));
+          } else {
+            res.write(jsonEncode({'choices': [{'message': {'content': 'ok'}}], 'usage': {'total_tokens': 5}}));
+          }
+        }
+        await res.close();
+      });
+      SharedPreferences.setMockInitialValues({});
+      final s = await Settings.load()..model['rot'] = 'm';
+      final c = Catalog(s);
+      c.providers
+        ..clear()
+        ..add(Provider(id: 'rot', name: 'Rot', baseUrl: 'http://127.0.0.1:${srv.port}/v1', tier: Tier.keyless, quality: 90));
+      await KeyStore.put('rot', 'key-bad');
+      await KeyStore.addKey('rot', 'key-good');
+      final r = LlmRouter(c, s)..cacheEnabled = false..retryBackoff = const Duration(milliseconds: 1);
+      final res = await r.chat([ChatMessage('user', 'hi')]);
+      expect(res.text, 'ok');
+      expect(used, containsAllInOrder(['key-bad', 'key-good'])); // 나쁜 키 → 좋은 키 순으로 로테이션
+      await KeyStore.put('rot', '');
+      await KeyStore.removeKey('rot', 'key-good');
+      await srv.close(force: true);
+    });
+
+    test('키 풀: 중복 제거·기본키 승격·공백 무시', () async {
+      const id = 'kptest';
+      await KeyStore.put(id, '');
+      await KeyStore.addKey(id, '  k1  '); // 기본키로(공백 제거)
+      await KeyStore.addKey(id, 'k1'); // 중복 무시
+      await KeyStore.addKey(id, 'k2');
+      await KeyStore.addKey(id, '   '); // 공백만 → 무시
+      expect(KeyStore.keysFor(id), ['k1', 'k2']);
+      await KeyStore.removeKey(id, 'k1'); // 기본키 제거 → k2 가 기본으로 승격
+      expect(KeyStore.keysFor(id), ['k2']);
+      await KeyStore.removeKey(id, 'k2');
+      expect(KeyStore.keysFor(id), isEmpty);
+    });
+
+    // ---- 서명 스푸핑 견고성 ----
+    test('서명 검증은 빈/깨진/엇갈린 입력에 예외 없이 false', () async {
+      final root = await AdminIdentity.createRoot('pc-1', 'PC1');
+      final cert = root.cert!;
+      // 빈 서명
+      expect(await AdminTrust.verifyPayload(utf8.encode('x'), '', cert), isFalse);
+      // 깨진 base64 (예외를 삼키고 false)
+      expect(await AdminTrust.verifyPayload(utf8.encode('x'), '!!!not-b64!!!', cert), isFalse);
+      // 엇갈린 페이로드: A 를 서명하고 B 를 검증
+      final sigA = await root.signPayload(utf8.encode('payload-A'));
+      expect(await AdminTrust.verifyPayload(utf8.encode('payload-B'), sigA, cert), isFalse);
+      expect(await AdminTrust.verifyPayload(utf8.encode('payload-A'), sigA, cert), isTrue);
+      // 빈 루트 공개키로는 어떤 인증서도 통과 못 함
+      expect(await AdminTrust.verifyCert(cert, ''), isFalse);
+    });
+
+    test('nonce 증명은 재사용(replay)·키 불일치에 걸러진다', () async {
+      final root = await AdminIdentity.createRoot('pc-1', 'PC1');
+      final other = await KeyBox.generate();
+      final proof = await root.proof('nonce-1');
+      expect(await AdminTrust.verifyProof(root.cert!, 'nonce-1', proof), isTrue);
+      expect(await AdminTrust.verifyProof(root.cert!, 'nonce-2', proof), isFalse); // 다른 nonce=replay 차단
+      // 증명 서명이 다른 키로 됐으면 인증서 키와 불일치 → 거부
+      final fakeProof = await other.sign(utf8.encode('royalboss-proof:nonce-1'));
+      expect(await AdminTrust.verifyProof(root.cert!, 'nonce-1', fakeProof), isFalse);
     });
   });
 }
