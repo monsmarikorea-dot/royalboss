@@ -116,4 +116,37 @@ void main() {
     expect(signed['sig'], isNotEmpty);
     expect(signed['cert'], isNotNull);
   });
+
+  test('업데이트 거버넌스: 기본은 수동(차단), 정책 켜고 조건 맞으면 승인 후 허용', () async {
+    // 기본값: 꺼짐 → 자동 적용 안 됨(수동)
+    expect(s.updateAllowed(target: 'client', build: 10).allowed, isFalse);
+    // 관리자가 정책 설정: client 대상, 최소빌드 5, 0~24시, 승인 필요
+    await s.setUpdatePolicy({'enabled': true, 'target': 'client', 'minBuild': 5, 'requireApproval': true});
+    // 최소빌드 미만 → 거부
+    expect(s.updateAllowed(target: 'client', build: 3).allowed, isFalse);
+    // 대상 아님(admin) → 거부
+    expect(s.updateAllowed(target: 'admin', build: 10).allowed, isFalse);
+    // 조건 충족하지만 승인 전 → needsApproval
+    final pending = s.updateAllowed(target: 'client', build: 10);
+    expect(pending.allowed, isFalse);
+    expect(pending.needsApproval, isTrue);
+    // 승인 시작 후 → 허용
+    expect(s.updateAllowed(target: 'client', build: 10, approved: true).allowed, isTrue);
+  });
+
+  test('업데이트 정책: 허용 시간대 밖이면 막고(자정 넘김 구간 지원), 관리자 API로 설정된다', () async {
+    final secret = await s.setupAdmin('pw1234');
+    final at = j(await post('/admin/api/login', {'password': 'pw1234', 'code': Totp.code(secret)}))['token'] as String;
+    // 22시~6시(자정 넘김)만 허용, 승인 불요, 자동적용
+    final r = await post('/admin/api/update_policy',
+        {'enabled': true, 'target': 'both', 'windowStartHour': 22, 'windowEndHour': 6, 'requireApproval': false, 'autoApply': true}, token: at);
+    expect(r.statusCode, 200);
+    // 23시=허용, 12시=차단
+    expect(s.updateAllowed(target: 'admin', build: 1, now: DateTime(2026, 1, 1, 23)).allowed, isTrue);
+    expect(s.updateAllowed(target: 'admin', build: 1, now: DateTime(2026, 1, 1, 12)).allowed, isFalse);
+    // 클라이언트 me/heartbeat 응답에 정책이 실려 내려간다
+    final state = j(await get('/admin/api/state', token: at));
+    expect(state['updatePolicy'], isNotNull);
+    expect((state['updatePolicy'] as Map)['windowStartHour'], 22);
+  });
 }

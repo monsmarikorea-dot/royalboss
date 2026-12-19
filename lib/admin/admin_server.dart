@@ -108,6 +108,47 @@ class AdminServer {
     return '서명 완료: ${signed['version']} — 발급자 ${identity!.cert!.label}';
   }
 
+  // ───── 업데이트 거버넌스 (일정·조건) — 관리자 메뉴에서만 설정 ─────
+  /// 클라이언트/관리자 업데이트의 적용 일정·조건. 관리자만 바꾼다.
+  ///  target: 'client'|'admin'|'both', minBuild: 최소 적용 빌드,
+  ///  windowStartHour~windowEndHour: 허용 시간대(로컬 시, 자정 넘김 허용),
+  ///  autoApply: 조건 충족 시 자동 적용, requireApproval: '업데이트 시작' 승인 필요.
+  Map<String, dynamic> get updatePolicy => (db.putIfAbsent('updatePolicy', () => <String, dynamic>{
+        'enabled': false, 'target': 'both', 'minBuild': 0,
+        'windowStartHour': 0, 'windowEndHour': 24, 'autoApply': false, 'requireApproval': true,
+      }) as Map).cast<String, dynamic>();
+
+  Future<void> setUpdatePolicy(Map<String, dynamic> patch, {String by = 'admin'}) async {
+    final p = updatePolicy;
+    for (final k in const ['enabled', 'autoApply', 'requireApproval']) {
+      if (patch.containsKey(k)) p[k] = patch[k] == true;
+    }
+    if (const ['client', 'admin', 'both'].contains(patch['target'])) p['target'] = patch['target'];
+    if (patch['minBuild'] != null) p['minBuild'] = (patch['minBuild'] as num).toInt().clamp(0, 1 << 30);
+    if (patch['windowStartHour'] != null) p['windowStartHour'] = (patch['windowStartHour'] as num).toInt().clamp(0, 24);
+    if (patch['windowEndHour'] != null) p['windowEndHour'] = (patch['windowEndHour'] as num).toInt().clamp(0, 24);
+    db['policyVersion'] = (db['policyVersion'] as int? ?? 1) + 1;
+    _log(by, '업데이트 정책 변경: ${jsonEncode(p)}');
+    await _save();
+  }
+
+  /// 대상(target)의 빌드(build)를 지금(now) 적용해도 되는지 + 승인 필요 여부 + 사유.
+  /// 앱/관리자 클라이언트가 업데이트 적용 전에 이 판단을 따른다.
+  ({bool allowed, bool needsApproval, String reason}) updateAllowed(
+      {required String target, required int build, DateTime? now, bool approved = false}) {
+    final p = updatePolicy;
+    if (p['enabled'] != true) return (allowed: false, needsApproval: false, reason: '자동 업데이트 정책이 꺼져 있습니다(수동).');
+    final t = '${p['target']}';
+    if (t != 'both' && t != target) return (allowed: false, needsApproval: false, reason: '대상($target)이 정책 범위가 아님(정책=$t).');
+    if (build < (p['minBuild'] as num).toInt()) return (allowed: false, needsApproval: false, reason: '최소 적용 빌드(${p['minBuild']}) 미만.');
+    final h = (now ?? DateTime.now()).hour;
+    final s = (p['windowStartHour'] as num).toInt(), e = (p['windowEndHour'] as num).toInt();
+    final inWindow = s <= e ? (h >= s && h < e) : (h >= s || h < e); // 자정 넘는 구간 허용
+    if (!inWindow) return (allowed: false, needsApproval: false, reason: '허용 시간대($s~$e시) 밖(현재 $h시).');
+    if (p['requireApproval'] == true && !approved) return (allowed: false, needsApproval: true, reason: "관리자 '업데이트 시작' 승인 필요.");
+    return (allowed: true, needsApproval: false, reason: p['autoApply'] == true ? '자동 적용 허용' : '적용 가능(수동 실행)');
+  }
+
   // ───── 새 API 업체 정기 리서치 ─────
   Timer? _scoutTimer;
   List<dynamic> get providerNews => db.putIfAbsent('providerNews', () => <dynamic>[]) as List;
@@ -437,6 +478,7 @@ class AdminServer {
         if (a == null) return _json(res, 401, {'error': '로그인이 필요합니다'});
         if (path == '/api/me') {
           return _json(res, 200, {'perms': a['perms'], 'name': a['name'], 'policyVersion': db['policyVersion'],
+            'updatePolicy': updatePolicy,
             'publicUrl': db['publicUrl'], 'rendezvous': (db['rendezvous'] as Map)['readUrl']});
         }
         if (path == '/api/heartbeat' && req.method == 'POST') {
@@ -452,6 +494,7 @@ class AdminServer {
           }
           await _save();
           return _json(res, 200, {'commands': mine, 'perms': a['perms'], 'policyVersion': db['policyVersion'],
+            'updatePolicy': updatePolicy,
             'providerNews': newsSince('${body['newsSince'] ?? ''}'), 'publicUrl': db['publicUrl'],
             'rootKey': rootPub, 'revoked': revoked.toList(),
             'feedback': feedback.cast<Map>().where((f) => f['account'] == a['id']).take(50).toList()});
@@ -518,6 +561,7 @@ class AdminServer {
               'audit': audit.take(200).toList(),
               'feedback': feedback.take(200).toList(), 'newFeedback': newFeedback,
               'providerNews': providerNews.take(50).toList(), 'scoutAt': db['scoutAt'], 'publicUrl': db['publicUrl'],
+              'updatePolicy': updatePolicy,
               'identity': {
                 'adminId': serverId,
                 'rootPub': rootPub,
@@ -568,6 +612,9 @@ class AdminServer {
             return _json(res, 200, {'ok': true});
           case ('POST', 'sign_update'):
             return _json(res, 200, {'message': await signVersionFile('${body['path']}')});
+          case ('POST', 'update_policy'):
+            await setUpdatePolicy(body.cast<String, dynamic>());
+            return _json(res, 200, {'updatePolicy': updatePolicy});
         }
         return _json(res, 404, {'error': '없는 주소'});
       }
