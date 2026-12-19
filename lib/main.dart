@@ -11,6 +11,9 @@ import 'core/i18n.dart';
 import 'core/themes.dart';
 import 'ui/shell.dart';
 
+/// 개인정보 전송 동의 다이얼로그를 띄우기 위한 전역 내비게이터 키.
+final rbNavKey = GlobalKey<NavigatorState>();
+
 /// ROYALBOSS: 무료·유료 AI를 한 채팅으로 묶고, 코딩 AI 프로젝트를 말로 부리는 앱.
 Future<void> main() async {
   runZonedGuarded(() async {
@@ -44,8 +47,27 @@ class RoyalBossApp extends StatelessWidget {
       builder: (context, _) {
         final s = app.settings;
         T.lang = s.lang;
+        // 개인정보 차단이 켜진 상태에서 메이저3로 원문을 보낼 때 매번 묻는 다이얼로그.
+        app.piiConsentHandler ??= (p, found) async {
+          final ctx = rbNavKey.currentContext;
+          if (ctx == null) return false;
+          final kinds = found.map((f) => f.kind).toSet().join(', ');
+          final ok = await showDialog<bool>(
+            context: ctx,
+            builder: (c) => AlertDialog(
+              title: const Text('개인정보 전송 동의'),
+              content: Text('${p.name}(으)로 개인정보($kinds)가 든 원문을 보냅니다. 보낼까요?\n동의하지 않으면 가려서 보냅니다.'),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('가리고 보내기')),
+                FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('원문 전송 동의')),
+              ],
+            ),
+          );
+          return ok ?? false;
+        };
         return MaterialApp(
           title: 'ROYALBOSS',
+          navigatorKey: rbNavKey,
           debugShowCheckedModeBanner: false,
           theme: buildTheme(s.theme, s.fontScale),
           locale: Locale(s.lang),

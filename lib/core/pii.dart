@@ -36,3 +36,30 @@ class PiiGuard {
     return t;
   }
 }
+
+/// 프로젝트 코드·개발 방식 감지기.
+/// "프로젝트 코드 보호"가 켜져 있을 때, 코드/소스로 보이는 내용이 외부(클라우드) AI로
+/// 나가지 않게 막는 데 쓴다. 평범한 대화는 걸리지 않도록 신호가 충분할 때만 true.
+class CodeGuard {
+  static final _fence = RegExp(r'```|~~~'); // 코드 블록
+  static final _diff = RegExp(r'^[+-]{1,3}\s|\bdiff --git\b|@@ ', multiLine: true);
+  static final _indicators = <RegExp>[
+    RegExp(r'\b(import|#include|using|require|package|from)\b'),
+    RegExp(r'\b(class|def|function|func|void|public|private|static|const|let|var|return|async|await|extends|implements|interface|struct|enum)\b'),
+    RegExp(r'=>|::|->|&&|\|\||==|!=|\+=|;\s*$', multiLine: true),
+    RegExp(r'[\w./\\-]+\.(dart|kts|gradle|py|js|ts|tsx|jsx|java|kt|cs|cpp|cc|hpp|h|go|rs|rb|php|swift|sql|ya?ml|json|sh|bat|ps1|xml|html|css)\b', caseSensitive: false),
+    RegExp(r'[{}][\s\S]*[{}]'), // 중괄호 블록
+    RegExp(r'^\s{2,}\S', multiLine: true), // 들여쓰기된 줄(코드 흔함)
+  ];
+
+  /// 코드 블록·diff 가 있거나, 코드 신호가 2가지 이상 겹치면 코드로 본다.
+  static bool looksLikeProjectCode(String text) {
+    if (_fence.hasMatch(text) || _diff.hasMatch(text)) return true;
+    var hits = 0;
+    for (final r in _indicators) {
+      if (r.hasMatch(text)) hits++;
+      if (hits >= 2) return true;
+    }
+    return false;
+  }
+}

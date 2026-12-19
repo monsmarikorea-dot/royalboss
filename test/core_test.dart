@@ -457,4 +457,93 @@ void main() {
       expect(r.requestBody(ant, 'claude', [ChatMessage('user', 'hi')], null).containsKey('response_format'), isFalse);
     });
   });
+
+  group('코드 보호', () {
+    test('코드 블록·소스는 코드로, 평범한 대화는 아니다', () {
+      expect(CodeGuard.looksLikeProjectCode('```dart\nvoid main() {}\n```'), isTrue);
+      expect(CodeGuard.looksLikeProjectCode('import "foo.dart";\nclass A { int x = 1; }'), isTrue);
+      expect(CodeGuard.looksLikeProjectCode('diff --git a/lib/x.dart b/lib/x.dart'), isTrue);
+      expect(CodeGuard.looksLikeProjectCode('오늘 날씨 어때?'), isFalse);
+      expect(CodeGuard.looksLikeProjectCode('정말 고마워, 큰 도움이 됐어!'), isFalse);
+    });
+
+    test('코드가 들어있으면 외부 AI는 건너뛰고, 승인/로컬 업체만 받는다', () async {
+      final (s, c, r, a, _) = await setup();
+      s
+        ..protectProjectCode = true
+        ..model['a'] = 'm';
+      const code = '```dart\nvoid main() { print("hi"); }\n```';
+      // 외부 업체(a)만 있으면 코드 보호로 막혀 NoProviderError.
+      await expectLater(r.chat([ChatMessage('user', code)]), throwsA(isA<NoProviderError>()));
+      expect(a.got, isEmpty);
+      // 'a'를 관리자 승인(piiAllowed)하면 코드-안전 업체가 되어 받는다.
+      s.piiAllowed = ['a'];
+      final res = await r.chat([ChatMessage('user', code)]);
+      expect(res.text, 'from A');
+      expect(a.got, isNotEmpty);
+    });
+
+    test('코드 보호를 끄면 외부 AI로도 간다', () async {
+      final (s, c, r, a, _) = await setup();
+      s
+        ..protectProjectCode = false
+        ..model['a'] = 'm';
+      final res = await r.chat([ChatMessage('user', 'class A {}\nimport x;')]);
+      expect(res.text, 'from A');
+    });
+  });
+
+  group('개인정보 라우팅(메이저3·동의)', () {
+    String sent(FakeProvider f) =>
+        (f.got.last['messages'] as List).cast<Map>().map((m) => '${m['content']}').join(' ');
+
+    test('차단 꺼짐: 메이저3만 원문, 그 밖의 외부 업체는 가림', () async {
+      final (s, c, r, a, b) = await setup();
+      s
+        ..blockPii = false
+        ..model['chatgpt'] = 'm'
+        ..model['free'] = 'm';
+      c.providers
+        ..clear()
+        ..add(Provider(id: 'chatgpt', name: 'ChatGPT', baseUrl: a.base, tier: Tier.keyless, quality: 90));
+      await r.chat([ChatMessage('user', '내 메일 a.b@c.com')]);
+      expect(sent(a), contains('a.b@c.com')); // 메이저3 → 원문
+      // 비메이저3 외부 업체는 차단이 꺼져 있어도 가린다.
+      c.providers
+        ..clear()
+        ..add(Provider(id: 'free', name: 'Free', baseUrl: b.base, tier: Tier.keyless, quality: 90));
+      r.cacheEnabled = false;
+      await r.chat([ChatMessage('user', '내 메일 a.b@c.com')]);
+      expect(sent(b), isNot(contains('a.b@c.com')));
+      expect(sent(b), contains('[가림:이메일]'));
+    });
+
+    test('차단 켜짐: 메이저3도 동의 없으면 가리고, 동의하면 원문', () async {
+      final (s, c, r, a, _) = await setup();
+      s
+        ..blockPii = true
+        ..model['chatgpt'] = 'm';
+      c.providers
+        ..clear()
+        ..add(Provider(id: 'chatgpt', name: 'ChatGPT', baseUrl: a.base, tier: Tier.keyless, quality: 90));
+      // 동의 콜백 없음(기본) → 가림
+      await r.chat([ChatMessage('user', '내 메일 a.b@c.com')]);
+      expect(sent(a), contains('[가림:이메일]'));
+      // 동의하면 원문
+      r
+        ..cacheEnabled = false
+        ..onPiiConsent = (p, f) async => true;
+      await r.chat([ChatMessage('user', '내 메일 a.b@c.com')]);
+      expect(sent(a), contains('a.b@c.com'));
+    });
+
+    test('남은 토큰 현황을 전체 업체에 대해 보고한다', () async {
+      final (s, c, r, _, _) = await setup();
+      s.dailyTokenBudget['a'] = 1000;
+      r.usageOf('a').tokensToday = 300;
+      final rem = r.remainingTokensAll();
+      expect(rem['a'], 700); // 예산 1000 - 사용 300
+      expect(rem['b'], isNull); // 제한 미설정 → 무제한
+    });
+  });
 }

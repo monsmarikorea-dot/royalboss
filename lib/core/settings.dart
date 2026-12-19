@@ -43,6 +43,10 @@ class Settings extends ChangeNotifier {
   int requestTimeoutSec = 90; // 한 번의 API 호출 제한 시간. 짧게 잡아야 폴백이 빠름(경쟁앱 "폴백 30초+" 불만 대응)
   int maxFallbackHops = 6; // 한 요청에서 실제로 시도할 업체 수 상한(죽은 업체 긴 사슬로 지연 폭주 방지). 0 = 무제한
 
+  // 개인정보·코드 보호
+  bool blockPii = true; // 개인정보 차단 켜짐: 로컬·관리자승인 업체 외에는 전부 가림. 끄면 메이저3(Claude·ChatGPT·Gemini)만 허용.
+  bool protectProjectCode = true; // 프로젝트 코드·개발방식을 외부(클라우드) AI로 안 보냄. 로컬·관리자승인 업체만 허용.
+
   // 해외/글로벌
   String dataRegion = 'any'; // 데이터 레지던시: 'any'면 제한 없음. 'kr'/'eu'/'us'/'jp'/'cn' 이면 그 지역(+global) 업체만 사용.
   int tzOffsetMinutes = DateTime.now().timeZoneOffset.inMinutes; // 예산 '하루/한 달' 경계를 사용자 지역 자정에 맞춤(기본=기기 시간대).
@@ -108,6 +112,7 @@ class Settings extends ChangeNotifier {
         'rpmLimit': rpmLimit, 'profiles': profiles, 'cooldownSec': cooldownSec,
         'requestTimeoutSec': requestTimeoutSec, 'maxFallbackHops': maxFallbackHops,
         'dataRegion': dataRegion, 'tzOffsetMinutes': tzOffsetMinutes,
+        'blockPii': blockPii, 'protectProjectCode': protectProjectCode,
         'returnToPreferred': returnToPreferred, 'cpuLimitPercent': cpuLimitPercent,
         'memLimitGb': memLimitGb, 'maxConcurrentJobs': maxConcurrentJobs,
         'efficiencyMode': efficiencyMode, 'permissionMode': permissionMode,
@@ -143,6 +148,8 @@ class Settings extends ChangeNotifier {
     maxFallbackHops = j['maxFallbackHops'] as int? ?? maxFallbackHops;
     dataRegion = j['dataRegion'] as String? ?? dataRegion;
     tzOffsetMinutes = j['tzOffsetMinutes'] as int? ?? tzOffsetMinutes;
+    blockPii = j['blockPii'] as bool? ?? blockPii;
+    protectProjectCode = j['protectProjectCode'] as bool? ?? protectProjectCode;
     returnToPreferred = j['returnToPreferred'] as bool? ?? returnToPreferred;
     cpuLimitPercent = j['cpuLimitPercent'] as int? ?? cpuLimitPercent;
     memLimitGb = j['memLimitGb'] as int? ?? memLimitGb;

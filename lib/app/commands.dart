@@ -315,6 +315,27 @@ class Commands {
       }
     }
 
+    // 개인정보 차단 / 코드 보호 토글 ("개인정보 차단 켜", "코드 보호 꺼")
+    if (RegExp(r'개인정보|프라이버시|pii').hasMatch(low) && RegExp(r'차단|보호|가림|마스킹|켜|꺼|끄').hasMatch(low)) {
+      final on = !RegExp(r'꺼|끄|해제|비활성|off|풀어').hasMatch(low);
+      s.blockPii = on;
+      await s.save();
+      out(on
+          ? '개인정보 차단을 켰습니다. 로컬·관리자 승인 업체 외에는 전부 가립니다. 메이저3(Claude·ChatGPT·Gemini)로 원문을 보낼 때도 매번 동의를 받습니다.'
+          : '개인정보 차단을 껐습니다. 개인정보는 메이저3(Claude·ChatGPT·Gemini)로만 원문이 가고, 그 밖의 무료·외부 업체에는 여전히 가립니다.');
+      return true;
+    }
+    if (RegExp(r'코드\s*보호|소스\s*보호|코드.*(외부|공유).*(차단|막)|개발\s*방식.*(차단|보호)').hasMatch(low) ||
+        (RegExp(r'코드\s*보호').hasMatch(low) && RegExp(r'켜|꺼|끄').hasMatch(low))) {
+      final on = !RegExp(r'꺼|끄|해제|비활성|off|풀어').hasMatch(low);
+      s.protectProjectCode = on;
+      await s.save();
+      out(on
+          ? '프로젝트 코드·개발 방식 보호를 켰습니다. 코드가 들어있는 대화는 로컬 AI·관리자 승인 업체로만 가고, 외부 AI(메이저3 포함)로는 보내지 않습니다.'
+          : '코드 보호를 껐습니다. 코드도 다른 대화와 똑같이 처리됩니다(개인정보 차단 규칙은 그대로).');
+      return true;
+    }
+
     // 데이터 레지던시 ("데이터 지역 한국으로", "데이터 해외로 보내지마")
     if (RegExp(r'데이터\s*(지역|레지던시|국가)|데이터.*(해외|국내)|레지던시').hasMatch(low) ||
         RegExp(r'(해외|국외).*(보내지|나가지|금지|차단)').hasMatch(low)) {

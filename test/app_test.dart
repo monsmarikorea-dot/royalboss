@@ -109,6 +109,20 @@ void main() {
       expect(a.settings.tzOffsetMinutes, 0);
     });
 
+    test('개인정보 차단·코드 보호를 말로 켜고 끈다', () async {
+      final a = await fresh();
+      await a.send('개인정보 차단 꺼');
+      expect(a.settings.blockPii, isFalse);
+      await a.send('개인정보 차단 켜');
+      expect(a.settings.blockPii, isTrue);
+      expect(lastSay(a), contains('매번 동의'));
+      await a.send('코드 보호 꺼');
+      expect(a.settings.protectProjectCode, isFalse);
+      await a.send('코드 보호 켜');
+      expect(a.settings.protectProjectCode, isTrue);
+      expect(lastSay(a), contains('외부 AI'));
+    });
+
     test('언어 5종(한·영·중·일·독) 선택 + 독일어로 전환', () async {
       expect(T.names.keys.toSet(), {'ko', 'en', 'ja', 'zh', 'de'});
       final a = await fresh();

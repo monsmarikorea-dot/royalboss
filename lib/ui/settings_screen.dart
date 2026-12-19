@@ -190,11 +190,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
         for (final e in ErrorLog.recent.take(10)) Text(e, maxLines: 3, overflow: TextOverflow.ellipsis, style: th.textTheme.bodySmall),
       ]),
       section(T.of('privacy'), Icons.shield_outlined, [
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('개인정보 차단'),
+          subtitle: Text(st.blockPii
+              ? '켬: 로컬·관리자 승인 업체 외에는 전부 가립니다. 메이저3(Claude·ChatGPT·Gemini)로 원문을 보낼 때도 매번 동의를 받습니다.'
+              : '끔: 개인정보는 메이저3(Claude·ChatGPT·Gemini)로만 원문이 가고, 그 밖의 외부 업체에는 여전히 가립니다.'),
+          value: st.blockPii,
+          onChanged: (v) {
+            st.blockPii = v;
+            save();
+          },
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('프로젝트 코드·개발 방식 보호'),
+          subtitle: Text(st.protectProjectCode
+              ? '켬: 코드가 들어있는 대화는 로컬 AI·관리자 승인 업체로만 가고, 외부 AI(메이저3 포함)로는 보내지 않습니다.'
+              : '끔: 코드도 다른 대화와 똑같이 처리됩니다.'),
+          value: st.protectProjectCode,
+          onChanged: (v) {
+            st.protectProjectCode = v;
+            save();
+          },
+        ),
+        const Divider(),
         Text(T.of('piiBlocked')),
         const SizedBox(height: 6),
-        const Text('주민·외국인등록번호, 카드·계좌번호, 전화번호, 이메일, 여권번호, API 키, IP 주소를 자동으로 가립니다.\n'
-            '개인정보를 받을 수 있는 곳: Claude Code · Gemini CLI · Codex CLI (내 PC에서 본인 계정으로 실행)\n'
-            'API 업체에 개인정보를 보내려면 관리 서버에서 관리자가 승인해야 합니다. 앱에서는 풀 수 없습니다.'),
+        const Text('가리는 항목: 주민·외국인등록번호, 카드·계좌번호, 전화번호, 이메일, 여권번호, API 키, IP 주소.\n'
+            '원문을 받을 수 있는 곳: 내 PC의 로컬 AI, Claude Code · Gemini CLI · Codex CLI, 관리 서버가 승인한 업체.\n'
+            'API 업체 승인은 관리 서버에서 관리자가 합니다. 앱에서는 풀 수 없습니다.'),
         const SizedBox(height: 6),
         Text('관리자가 허용한 API: ${st.piiAllowed.isEmpty ? '없음' : st.piiAllowed.join(', ')}', style: th.textTheme.labelLarge),
       ]),

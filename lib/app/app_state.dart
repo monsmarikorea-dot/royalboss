@@ -13,6 +13,7 @@ import '../core/heartbeat.dart';
 import '../core/keys.dart';
 import '../core/links.dart';
 import '../core/models.dart';
+import '../core/pii.dart';
 import '../core/policy.dart';
 import '../core/router.dart';
 import '../core/settings.dart';
@@ -53,6 +54,9 @@ class AppState extends ChangeNotifier {
   bool locked = false;
   String? notice; // 관리자가 보낸 알림 등
   String? pendingKeyProvider; // "XXX 연동해줘" 뒤 붙여넣을 키를 기다리는 업체
+  /// 개인정보 차단이 켜져 있을 때 메이저3로 원문을 보내려면 매번 사용자 동의를 받는다.
+  /// UI(RoyalBossApp)가 다이얼로그로 연결한다. 없으면 거부=가림.
+  Future<bool> Function(Provider provider, List<PiiFinding> found)? piiConsentHandler;
 
   /// 허브(PC) 여부. 윈도우·리눅스 데스크톱은 허브, 안드로이드는 원격 + 단독 채팅.
   bool get isHub => !Platform.isAndroid && !Platform.isIOS;
@@ -66,6 +70,7 @@ class AppState extends ChangeNotifier {
     await a.catalog.load();
     a._loadLocal();
     a.router.onRecord = a._saveRecordsSoon;
+    a.router.onPiiConsent = (p, f) async => await (a.piiConsentHandler?.call(p, f) ?? Future<bool>.value(false));
     return a;
   }
 

@@ -67,6 +67,9 @@ class LlmRouter {
   bool cacheEnabled = true;
   DateTime? lastAt;
   void Function()? onRecord; // 기록 저장용
+  /// 개인정보 차단이 켜져 있을 때 메이저3(Claude·ChatGPT·Gemini)로 원문을 보내려면
+  /// 매번 사용자 동의를 받는다. UI가 이 콜백을 연결한다. 없으면(테스트/헤드리스) 거부=가림.
+  Future<bool> Function(Provider provider, List<PiiFinding> found)? onPiiConsent;
 
   // 키 풀: "<업체>\n<키>" → 그 키가 429에 걸려 잠시 쉬는 시각
   final Map<String, DateTime> _keyCooldown = {};
@@ -216,6 +219,35 @@ class LlmRouter {
   /// 업체가 개인정보를 받아도 되는지. API는 관리 서버가 허용한 업체만.
   bool piiAllowed(Provider p) => settings.piiAllowed.contains(p.id);
 
+  /// 믿을 수 있는 업체: 내 기기에서 도는 로컬 AI, 또는 관리 서버가 승인한 업체.
+  /// 이들에게는 개인정보·코드가 그대로 가도 된다(기기 안 또는 승인됨).
+  bool _codeSafe(Provider p) => p.id.startsWith('local-') || piiAllowed(p);
+
+  /// 메이저 3개사(Claude·ChatGPT·Gemini) 직결인지. 개인정보 차단을 꺼도 이 3곳만 허용,
+  /// 켜면 이 3곳도 매번 동의를 받아야 원문이 나간다.
+  bool isMajor3(Provider p) {
+    if (p.id == 'claude' || p.id == 'chatgpt' || p.id == 'gemini') return true;
+    if (p.kind == ApiKind.anthropic) return true;
+    final h = Uri.tryParse(p.baseUrl)?.host.toLowerCase() ?? '';
+    return h == 'api.anthropic.com' ||
+        h == 'api.openai.com' ||
+        h.contains('generativelanguage.googleapis.com') ||
+        h.contains('aiplatform.googleapis.com');
+  }
+
+  /// 하위 AI 한 곳의 오늘 남은 토큰(예산·하드상한 중 가장 빡빡한 기준). 제한 없으면 null.
+  int? remainingTokensToday(Provider p) {
+    final limits = [settings.dailyTokenBudget[p.id] ?? 0, settings.dailyTokenHardCap[p.id] ?? 0]
+        .where((x) => x > 0);
+    if (limits.isEmpty) return null;
+    final lim = limits.reduce((a, b) => a < b ? a : b);
+    return (lim - usageOf(p.id).tokensToday).clamp(0, lim);
+  }
+
+  /// 모든 하위 AI의 남은 토큰 현황. 컨트롤 타워가 전체 여력을 보고
+  /// 토큰 부족으로 프로젝트가 멈추지 않도록 한다(제한 미설정은 null=무제한).
+  Map<String, int?> remainingTokensAll() => {for (final p in candidates()) p.id: remainingTokensToday(p)};
+
   /// Fusion: 여러 모델에 동시에 묻고, 가장 좋은 모델이 답을 하나로 합친다.
   Future<RouteResult> fusion(List<ChatMessage> history, {int panel = 3}) async {
     final ps = candidates().where((p) => skipReason(p) == null).take(panel).toList();
@@ -252,6 +284,10 @@ class LlmRouter {
     }
     final log = <String>[];
     var hardCapped = false;
+    var codeBlocked = false;
+    // 프로젝트 코드·개발 방식이 들어있는 대화인지 한 번만 검사.
+    final hasCode = settings.protectProjectCode &&
+        history.where((m) => !m.system).any((m) => CodeGuard.looksLikeProjectCode(m.content));
     var hops = 0; // 실제로 시도한 업체 수 (건너뛴 업체는 세지 않음)
     for (final p in ordered(strategy)) {
       final why = skipReason(p);
@@ -260,20 +296,41 @@ class LlmRouter {
         log.add('${p.name}: 건너뜀 ($why)');
         continue;
       }
+      // 코드 보호: 코드가 들어있으면 로컬·관리자승인 업체 외에는 보내지 않는다(건너뜀).
+      if (hasCode && !_codeSafe(p)) {
+        codeBlocked = true;
+        log.add('${p.name}: 건너뜀 (코드 보호 — 외부 AI 차단)');
+        continue;
+      }
       // 죽은 업체로 이어진 긴 폴백 사슬이 지연을 폭주시키지 않도록 시도 횟수를 제한.
       if (settings.maxFallbackHops > 0 && hops >= settings.maxFallbackHops) {
         log.add('폴백 상한(${settings.maxFallbackHops}개 업체 시도)에 도달해 멈췄습니다.');
         break;
       }
       hops++;
-      // 개인정보 차단
+      // 개인정보 차단.
+      // - 로컬/관리자승인 업체: 믿을 수 있으므로 원문 그대로.
+      // - 그 외: 메이저3는 (차단 끔→원문 / 차단 켬→매번 동의받아야 원문), 나머지는 항상 가림.
       var msgs = history.where((m) => !m.system).toList();
-      final found = <PiiFinding>[];
-      if (!piiAllowed(p)) {
+      final masked = <PiiFinding>[];
+      if (!_codeSafe(p)) {
+        final found = <PiiFinding>[];
         for (final m in msgs) {
           found.addAll(PiiGuard.scan(m.content));
         }
-        msgs = msgs.map((m) => ChatMessage(m.role, PiiGuard.mask(m.content), via: m.via, at: m.at, raw: m.raw)).toList();
+        var allowRaw = false;
+        if (found.isNotEmpty && isMajor3(p)) {
+          if (!settings.blockPii) {
+            allowRaw = true; // 차단 꺼짐 + 메이저3 → 그대로
+          } else {
+            allowRaw = (await onPiiConsent?.call(p, found)) ?? false; // 차단 켬 → 매번 동의
+            log.add('${p.name}: 개인정보 동의 ${allowRaw ? '승인 → 원문 전송' : '없음 → 가림'}');
+          }
+        }
+        if (!allowRaw) {
+          masked.addAll(found);
+          msgs = msgs.map((m) => ChatMessage(m.role, PiiGuard.mask(m.content), via: m.via, at: m.at, raw: m.raw)).toList();
+        }
       }
       // 다른 업체로 넘어왔으면 인계 메모
       String? handoff;
@@ -300,7 +357,7 @@ class LlmRouter {
           lastAt = DateTime.now();
           log.add('${p.name}/$model: 성공');
           _record(RequestRecord(DateTime.now(), p.id, model, true, sw.elapsedMilliseconds, u0.tokensToday - before));
-          final res = RouteResult(text, p, model, log, masked: found, toolCalls: tools, ms: sw.elapsedMilliseconds);
+          final res = RouteResult(text, p, model, log, masked: masked, toolCalls: tools, ms: sw.elapsedMilliseconds);
           if (cacheEnabled) {
             _cache[cacheKey] = res;
             if (_cache.length > 200) _cache.remove(_cache.keys.first);
@@ -333,6 +390,10 @@ class LlmRouter {
           break; // 다음 업체로
         }
       }
+    }
+    if (codeBlocked) {
+      throw NoProviderError('프로젝트 코드·개발 방식은 외부 AI로 보내지 않도록 보호 중입니다(설정에서 끌 수 있음). '
+          '로컬 AI(Ollama·LM Studio 등)를 연결하거나, 관리 서버가 승인한 업체를 쓰거나, "코드 보호 꺼"라고 하세요.\n${log.join('\n')}');
     }
     if (hardCapped) {
       throw BudgetError('예산 하드 상한에 걸려 사용 가능한 AI를 모두 멈췄습니다. 설정에서 상한을 조정하거나 내일 다시 시도하세요.\n${log.join('\n')}');
