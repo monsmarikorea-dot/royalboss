@@ -23,6 +23,7 @@ class AdminServer {
   final _changes = StreamController<void>.broadcast();
   Stream<void> get changes => _changes.stream;
   int port = 31600;
+  DateTime? _startedAt; // 가동 시작 시각(라이브 상태/헬스용)
 
   // ───── 데이터 ─────
   Future<void> load() async {
@@ -363,6 +364,7 @@ class AdminServer {
     this.port = port;
     _server = await HttpServer.bind(InternetAddress.anyIPv4, port);
     this.port = _server!.port;
+    _startedAt = DateTime.now();
     _server!.listen(_handle, onError: (_) {});
     _responder = DiscoveryResponder('admin', serverId, port)..start();
   }
@@ -386,6 +388,19 @@ class AdminServer {
         res.headers.contentType = ContentType.html;
         res.write(webConsoleHtml);
         return;
+      }
+      if (req.method == 'GET' && path == '/healthz') {
+        // 라이브 상태: 서버가 살아있는지 + 가벼운 운영 지표(비밀 비노출, 로컬/터널용).
+        return _json(res, 200, {
+          'ok': true,
+          'service': 'admin',
+          'serverId': serverId,
+          'uptimeSec': _startedAt == null ? 0 : DateTime.now().difference(_startedAt!).inSeconds,
+          'accounts': accounts.length,
+          'devices': devices.length,
+          'pending': pending.length,
+          'setUp': isSetUp,
+        });
       }
       if (path == '/hello') {
         // 앱이 IP가 바뀐 뒤 서버를 다시 찾을 때 진짜인지 확인 (토큰 없이, 비밀은 노출 안 함)
