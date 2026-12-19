@@ -42,6 +42,10 @@ class Settings extends ChangeNotifier {
   bool returnToPreferred = true;
   int requestTimeoutSec = 90; // 한 번의 API 호출 제한 시간. 짧게 잡아야 폴백이 빠름(경쟁앱 "폴백 30초+" 불만 대응)
   int maxFallbackHops = 6; // 한 요청에서 실제로 시도할 업체 수 상한(죽은 업체 긴 사슬로 지연 폭주 방지). 0 = 무제한
+  int maxOutputTokens = 0; // 요청당 출력 토큰 상한(0=없음). 한 호출이 과도하게 길어 비용 폭주하는 것 방지.
+  // 서킷 브레이커: 한 업체가 연속으로 실패하면 재시도 폭주를 막기 위해 잠시 완전히 비켜둔다.
+  int circuitFailThreshold = 4; // 연속 실패 n회면 일시 차단
+  int circuitOpenSec = 600; // 일시 차단 유지 시간(초)
 
   // 개인정보·코드 보호
   bool blockPii = true; // 개인정보 차단 켜짐: 로컬·관리자승인 업체 외에는 전부 가림. 끄면 메이저3(Claude·ChatGPT·Gemini)만 허용.
@@ -111,6 +115,7 @@ class Settings extends ChangeNotifier {
         'maxRequestsPerSession': maxRequestsPerSession, 'maxRequestsPerMinute': maxRequestsPerMinute,
         'rpmLimit': rpmLimit, 'profiles': profiles, 'cooldownSec': cooldownSec,
         'requestTimeoutSec': requestTimeoutSec, 'maxFallbackHops': maxFallbackHops,
+        'maxOutputTokens': maxOutputTokens, 'circuitFailThreshold': circuitFailThreshold, 'circuitOpenSec': circuitOpenSec,
         'dataRegion': dataRegion, 'tzOffsetMinutes': tzOffsetMinutes,
         'blockPii': blockPii, 'protectProjectCode': protectProjectCode,
         'returnToPreferred': returnToPreferred, 'cpuLimitPercent': cpuLimitPercent,
@@ -146,6 +151,9 @@ class Settings extends ChangeNotifier {
     cooldownSec = j['cooldownSec'] as int? ?? cooldownSec;
     requestTimeoutSec = j['requestTimeoutSec'] as int? ?? requestTimeoutSec;
     maxFallbackHops = j['maxFallbackHops'] as int? ?? maxFallbackHops;
+    maxOutputTokens = j['maxOutputTokens'] as int? ?? maxOutputTokens;
+    circuitFailThreshold = j['circuitFailThreshold'] as int? ?? circuitFailThreshold;
+    circuitOpenSec = j['circuitOpenSec'] as int? ?? circuitOpenSec;
     dataRegion = j['dataRegion'] as String? ?? dataRegion;
     tzOffsetMinutes = j['tzOffsetMinutes'] as int? ?? tzOffsetMinutes;
     blockPii = j['blockPii'] as bool? ?? blockPii;
@@ -230,6 +238,9 @@ class Settings extends ChangeNotifier {
     if (maxRequestsPerMinute < 0) maxRequestsPerMinute = 0;
     requestTimeoutSec = requestTimeoutSec.clamp(10, 600);
     if (maxFallbackHops < 0) maxFallbackHops = 0;
+    if (maxOutputTokens < 0) maxOutputTokens = 0;
+    circuitFailThreshold = circuitFailThreshold.clamp(1, 100);
+    circuitOpenSec = circuitOpenSec.clamp(10, 86400);
     tzOffsetMinutes = tzOffsetMinutes.clamp(-720, 840); // UTC-12 ~ UTC+14
     if (dataRegion.isEmpty) dataRegion = 'any';
     await save();

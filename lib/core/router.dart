@@ -51,6 +51,8 @@ class Usage {
   DateTime? cooldownUntil;
   double? remainingRatio; // 업체가 알려준 남은 비율 (0~1)
   String lastError = '';
+  int consecutiveFailures = 0; // 서킷 브레이커용 연속 실패 횟수
+  DateTime? circuitUntil; // 연속 실패로 일시 차단된 끝 시각
 }
 
 /// 품질 좋은 모델부터 쓰고, 한도가 떨어지기 "전에" 다음 업체로 넘긴다.
@@ -63,6 +65,9 @@ class LlmRouter {
   String? lastProviderId;
   http.Client client = http.Client();
   final List<RequestRecord> records = [];
+  /// 개인정보·코드 감사 로그: 언제·어느 업체로·어떤 종류를·어떻게 처리했는지(거버넌스/규제 대응).
+  /// {at, provider, action(pii_masked|pii_consented|code_blocked), kinds}
+  final List<Map<String, dynamic>> auditLog = [];
   final Map<String, RouteResult> _cache = {};
   bool cacheEnabled = true;
   DateTime? lastAt;
@@ -93,6 +98,17 @@ class LlmRouter {
   void _record(RequestRecord r) {
     records.add(r);
     if (records.length > 5000) records.removeAt(0);
+    onRecord?.call();
+  }
+
+  void _audit(String action, String providerId, [List<PiiFinding> kinds = const []]) {
+    auditLog.add({
+      'at': DateTime.now().toIso8601String(),
+      'provider': providerId,
+      'action': action,
+      'kinds': kinds.map((k) => k.kind).toList(),
+    });
+    if (auditLog.length > 2000) auditLog.removeAt(0);
     onRecord?.call();
   }
 
@@ -181,6 +197,7 @@ class LlmRouter {
   /// 지금 쓸 수 있는지 (한도 임박·쿨다운이면 건너뜀).
   String? skipReason(Provider p) {
     final u = usageOf(p.id);
+    if (u.circuitUntil != null && DateTime.now().isBefore(u.circuitUntil!)) return '일시 차단(연속 실패)';
     if (u.cooldownUntil != null && DateTime.now().isBefore(u.cooldownUntil!)) return '쿨다운';
     // 데이터 레지던시(해외로 데이터 안 나가게): 지역이 정해진 업체는 그 지역이 허용 지역과 같거나 글로벌일 때만.
     final dr = settings.dataRegion;
@@ -248,6 +265,14 @@ class LlmRouter {
   /// 토큰 부족으로 프로젝트가 멈추지 않도록 한다(제한 미설정은 null=무제한).
   Map<String, int?> remainingTokensAll() => {for (final p in candidates()) p.id: remainingTokensToday(p)};
 
+  /// 하루 예산이 초기화되는 시각(사용자 지역 자정). UI 카운트다운용.
+  DateTime dailyBudgetResetAt() {
+    final off = Duration(minutes: settings.tzOffsetMinutes);
+    final local = DateTime.now().toUtc().add(off);
+    final nextLocalMidnight = DateTime.utc(local.year, local.month, local.day).add(const Duration(days: 1));
+    return nextLocalMidnight.subtract(off); // UTC 기준 시각으로 환산해 돌려줌
+  }
+
   /// Fusion: 여러 모델에 동시에 묻고, 가장 좋은 모델이 답을 하나로 합친다.
   Future<RouteResult> fusion(List<ChatMessage> history, {int panel = 3}) async {
     final ps = candidates().where((p) => skipReason(p) == null).take(panel).toList();
@@ -298,6 +323,7 @@ class LlmRouter {
       }
       // 코드 보호: 코드가 들어있으면 로컬·관리자승인 업체 외에는 보내지 않는다(건너뜀).
       if (hasCode && !_codeSafe(p)) {
+        if (!codeBlocked) _audit('code_blocked', p.id);
         codeBlocked = true;
         log.add('${p.name}: 건너뜀 (코드 보호 — 외부 AI 차단)');
         continue;
@@ -331,6 +357,7 @@ class LlmRouter {
           masked.addAll(found);
           msgs = msgs.map((m) => ChatMessage(m.role, PiiGuard.mask(m.content), via: m.via, at: m.at, raw: m.raw)).toList();
         }
+        if (found.isNotEmpty) _audit(allowRaw ? 'pii_consented' : 'pii_masked', p.id, found);
       }
       // 다른 업체로 넘어왔으면 인계 메모
       String? handoff;
@@ -355,6 +382,9 @@ class LlmRouter {
           final (text, tools) = await _call(p, model, _trim(msgs), handoff, extra);
           lastProviderId = p.id;
           lastAt = DateTime.now();
+          usageOf(p.id)
+            ..consecutiveFailures = 0
+            ..circuitUntil = null; // 성공하면 서킷 복구
           log.add('${p.name}/$model: 성공');
           _record(RequestRecord(DateTime.now(), p.id, model, true, sw.elapsedMilliseconds, u0.tokensToday - before));
           final res = RouteResult(text, p, model, log, masked: masked, toolCalls: tools, ms: sw.elapsedMilliseconds);
@@ -387,6 +417,12 @@ class LlmRouter {
             u.cooldownUntil = DateTime.now().add(const Duration(minutes: 5));
           }
           log.add('${p.name}/$model: 실패 ${e.status} ${e.message}');
+          // 서킷 브레이커: 연속 실패가 임계에 닿으면 재시도 폭주를 막기 위해 일시 차단.
+          u.consecutiveFailures++;
+          if (u.consecutiveFailures >= settings.circuitFailThreshold) {
+            u.circuitUntil = DateTime.now().add(Duration(seconds: settings.circuitOpenSec));
+            log.add('${p.name}: 연속 ${u.consecutiveFailures}회 실패 → ${settings.circuitOpenSec}초 일시 차단(서킷)');
+          }
           break; // 다음 업체로
         }
       }
@@ -584,6 +620,10 @@ class LlmRouter {
         for (final k in pass)
           if (extra?[k] != null) k: extra![k],
       };
+    }
+    // 요청당 출력 토큰 상한(비용 폭주 방지). 호출자가 직접 지정하지 않았을 때만.
+    if (settings.maxOutputTokens > 0 && extra?['max_tokens'] == null) {
+      body['max_tokens'] = settings.maxOutputTokens;
     }
     _applyThinking(p, body, extra);
     _applyJson(p, body);

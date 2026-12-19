@@ -546,4 +546,53 @@ void main() {
       expect(rem['b'], isNull); // 제한 미설정 → 무제한
     });
   });
+
+  group('v1.0.4 보강(감사로그·서킷·출력상한·리셋)', () {
+    test('개인정보를 가리면 감사 로그에 남는다', () async {
+      final (s, c, r, a, _) = await setup();
+      s.model['a'] = 'm';
+      c.providers
+        ..clear()
+        ..add(Provider(id: 'a', name: 'Alpha', baseUrl: a.base, tier: Tier.keyless, quality: 90));
+      await r.chat([ChatMessage('user', '메일 a.b@c.com 로 보내줘')]);
+      final e = r.auditLog.last;
+      expect(e['action'], 'pii_masked');
+      expect(e['provider'], 'a');
+      expect((e['kinds'] as List), contains('이메일'));
+    });
+
+    test('연속 실패가 임계에 닿으면 서킷으로 일시 차단된다', () async {
+      final (s, c, r, a, b) = await setup();
+      a.status = 500;
+      b.status = 500;
+      s
+        ..circuitFailThreshold = 1
+        ..model['a'] = 'm'
+        ..model['b'] = 'm';
+      r.retryBackoff = const Duration(milliseconds: 1);
+      await expectLater(r.chat([ChatMessage('user', 'hi')]), throwsA(isA<NoProviderError>()));
+      expect(r.usageOf('a').consecutiveFailures, greaterThanOrEqualTo(1));
+      expect(r.usageOf('a').circuitUntil, isNotNull);
+      expect(r.skipReason(c.byId('a')!), contains('일시 차단'));
+    });
+
+    test('출력 토큰 상한을 요청 본문에 넣는다(호출자 미지정 시)', () async {
+      final (s, _, r, _, _) = await setup();
+      s.maxOutputTokens = 500;
+      final oai = Provider(id: 'o', name: 'O', baseUrl: 'https://api.openai.com/v1', tier: Tier.keyless);
+      final ant = Provider(id: 'c2', name: 'C', kind: ApiKind.anthropic, baseUrl: 'https://api.anthropic.com/v1', tier: Tier.premium);
+      expect(r.requestBody(oai, 'gpt', [ChatMessage('user', 'hi')], null)['max_tokens'], 500);
+      expect(r.requestBody(ant, 'claude', [ChatMessage('user', 'hi')], null)['max_tokens'], 500);
+      // 호출자가 직접 주면 그 값 우선
+      expect(r.requestBody(oai, 'gpt', [ChatMessage('user', 'hi')], null, {'max_tokens': 123})['max_tokens'], 123);
+    });
+
+    test('하루 예산 리셋 시각은 24시간 안의 미래다', () async {
+      final (s, _, r, _, _) = await setup();
+      final now = DateTime.now();
+      final t = r.dailyBudgetResetAt();
+      expect(t.isAfter(now), isTrue);
+      expect(t.isBefore(now.add(const Duration(hours: 24, minutes: 1))), isTrue);
+    });
+  });
 }
