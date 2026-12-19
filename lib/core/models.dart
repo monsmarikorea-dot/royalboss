@@ -15,6 +15,7 @@ class Provider {
     List<String>? models,
     this.anonKey,
     this.quality = 50,
+    this.region = '',
   }) : models = models ?? <String>[];
 
   final String id;
@@ -33,6 +34,11 @@ class Provider {
   int quality;
   bool isNew = false;
 
+  /// 데이터가 처리되는 지역(국가/권역) 코드. 비어 있으면 미상/글로벌.
+  /// 데이터 레지던시 설정(settings.dataRegion)과 함께 "해외로 데이터 안 나가게" 거름에 사용.
+  /// 예: 'kr','eu','us','jp','cn','global'
+  String region;
+
   bool get needsKey => tier != Tier.keyless;
 
   Map<String, dynamic> toJson() => {
@@ -46,6 +52,7 @@ class Provider {
         'models': models,
         'anonKey': anonKey,
         'quality': quality,
+        'region': region,
       };
 
   static Provider fromJson(Map<String, dynamic> j) => Provider(
@@ -59,6 +66,7 @@ class Provider {
         models: (j['models'] as List?)?.cast<String>() ?? <String>[],
         anonKey: j['anonKey'] as String?,
         quality: j['quality'] as int? ?? 50,
+        region: j['region'] as String? ?? '',
       );
 }
 

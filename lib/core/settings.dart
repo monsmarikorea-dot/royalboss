@@ -43,6 +43,10 @@ class Settings extends ChangeNotifier {
   int requestTimeoutSec = 90; // 한 번의 API 호출 제한 시간. 짧게 잡아야 폴백이 빠름(경쟁앱 "폴백 30초+" 불만 대응)
   int maxFallbackHops = 6; // 한 요청에서 실제로 시도할 업체 수 상한(죽은 업체 긴 사슬로 지연 폭주 방지). 0 = 무제한
 
+  // 해외/글로벌
+  String dataRegion = 'any'; // 데이터 레지던시: 'any'면 제한 없음. 'kr'/'eu'/'us'/'jp'/'cn' 이면 그 지역(+global) 업체만 사용.
+  int tzOffsetMinutes = DateTime.now().timeZoneOffset.inMinutes; // 예산 '하루/한 달' 경계를 사용자 지역 자정에 맞춤(기본=기기 시간대).
+
   // 프로젝트·자원 (윈도우)
   int cpuLimitPercent = 50; // 0 = 끄기
   int memLimitGb = 0; // 0 = 끄기
@@ -103,6 +107,7 @@ class Settings extends ChangeNotifier {
         'maxRequestsPerSession': maxRequestsPerSession, 'maxRequestsPerMinute': maxRequestsPerMinute,
         'rpmLimit': rpmLimit, 'profiles': profiles, 'cooldownSec': cooldownSec,
         'requestTimeoutSec': requestTimeoutSec, 'maxFallbackHops': maxFallbackHops,
+        'dataRegion': dataRegion, 'tzOffsetMinutes': tzOffsetMinutes,
         'returnToPreferred': returnToPreferred, 'cpuLimitPercent': cpuLimitPercent,
         'memLimitGb': memLimitGb, 'maxConcurrentJobs': maxConcurrentJobs,
         'efficiencyMode': efficiencyMode, 'permissionMode': permissionMode,
@@ -136,6 +141,8 @@ class Settings extends ChangeNotifier {
     cooldownSec = j['cooldownSec'] as int? ?? cooldownSec;
     requestTimeoutSec = j['requestTimeoutSec'] as int? ?? requestTimeoutSec;
     maxFallbackHops = j['maxFallbackHops'] as int? ?? maxFallbackHops;
+    dataRegion = j['dataRegion'] as String? ?? dataRegion;
+    tzOffsetMinutes = j['tzOffsetMinutes'] as int? ?? tzOffsetMinutes;
     returnToPreferred = j['returnToPreferred'] as bool? ?? returnToPreferred;
     cpuLimitPercent = j['cpuLimitPercent'] as int? ?? cpuLimitPercent;
     memLimitGb = j['memLimitGb'] as int? ?? memLimitGb;
@@ -216,6 +223,8 @@ class Settings extends ChangeNotifier {
     if (maxRequestsPerMinute < 0) maxRequestsPerMinute = 0;
     requestTimeoutSec = requestTimeoutSec.clamp(10, 600);
     if (maxFallbackHops < 0) maxFallbackHops = 0;
+    tzOffsetMinutes = tzOffsetMinutes.clamp(-720, 840); // UTC-12 ~ UTC+14
+    if (dataRegion.isEmpty) dataRegion = 'any';
     await save();
   }
 

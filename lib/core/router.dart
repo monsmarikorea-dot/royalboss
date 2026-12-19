@@ -140,9 +140,13 @@ class LlmRouter {
     return c;
   }
 
+  /// 예산 경계용 '오늘' — 사용자 지역 시간대(settings.tzOffsetMinutes) 자정 기준.
+  String _localDay() =>
+      DateTime.now().toUtc().add(Duration(minutes: settings.tzOffsetMinutes)).toIso8601String().substring(0, 10);
+
   Usage usageOf(String id) {
     final u = usage.putIfAbsent(id, Usage.new);
-    final today = DateTime.now().toIso8601String().substring(0, 10);
+    final today = _localDay();
     if (u.day != today) {
       u
         ..day = today
@@ -175,6 +179,11 @@ class LlmRouter {
   String? skipReason(Provider p) {
     final u = usageOf(p.id);
     if (u.cooldownUntil != null && DateTime.now().isBefore(u.cooldownUntil!)) return '쿨다운';
+    // 데이터 레지던시(해외로 데이터 안 나가게): 지역이 정해진 업체는 그 지역이 허용 지역과 같거나 글로벌일 때만.
+    final dr = settings.dataRegion;
+    if (dr != 'any' && dr.isNotEmpty && p.region.isNotEmpty && p.region != dr && p.region != 'global') {
+      return '데이터 지역 제한($dr)';
+    }
     final th = settings.switchAtPercent / 100.0;
     final budget = settings.dailyTokenBudget[p.id] ?? 0;
     if (budget > 0 && u.tokensToday >= budget * th) return '하루 예산 ${settings.switchAtPercent}% 도달';

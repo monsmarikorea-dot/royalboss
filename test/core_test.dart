@@ -167,6 +167,24 @@ void main() {
       expect(a.got.length, 1);
       expect(b.got.length, 1, reason: '상한 없음 → 둘 다 시도');
     });
+    test('데이터 레지던시: 허용 지역 밖 업체는 건너뛴다(해외로 데이터 안 나가게)', () async {
+      final (s, c, r, a, b) = await setup();
+      c.byId('a')!.region = 'us';
+      c.byId('b')!.region = 'kr';
+      s.dataRegion = 'kr';
+      expect(r.skipReason(c.byId('a')!), contains('데이터 지역 제한'), reason: 'us 업체는 kr 전용에서 제외');
+      expect(r.skipReason(c.byId('b')!), isNull, reason: 'kr 업체는 허용');
+      s.dataRegion = 'any';
+      expect(r.skipReason(c.byId('a')!), isNull, reason: '제한 없으면 us도 허용');
+    });
+    test('데이터 레지던시: 지역 미상·global 업체는 항상 허용', () async {
+      final (s, c, r, a, b) = await setup();
+      s.dataRegion = 'eu';
+      c.byId('a')!.region = ''; // 미상
+      c.byId('b')!.region = 'global';
+      expect(r.skipReason(c.byId('a')!), isNull);
+      expect(r.skipReason(c.byId('b')!), isNull);
+    });
     test('한도 헤더가 기준(90%) 넘게 쓰였으면 미리 전환', () async {
       final (s, _, r, a, b) = await setup();
       a.remaining = '50'; // 1000 중 50 남음 = 95% 사용

@@ -314,6 +314,74 @@ class Commands {
         }
       }
     }
+
+    // 데이터 레지던시 ("데이터 지역 한국으로", "데이터 해외로 보내지마")
+    if (RegExp(r'데이터\s*(지역|레지던시|국가)|데이터.*(해외|국내)|레지던시').hasMatch(low) ||
+        RegExp(r'(해외|국외).*(보내지|나가지|금지|차단)').hasMatch(low)) {
+      const regionNames = {
+        '한국': 'kr', '국내': 'kr', 'korea': 'kr', 'kr': 'kr',
+        '유럽': 'eu', 'eu': 'eu', 'europe': 'eu',
+        '미국': 'us', 'us': 'us', 'usa': 'us',
+        '일본': 'jp', 'jp': 'jp', 'japan': 'jp',
+        '중국': 'cn', 'cn': 'cn', 'china': 'cn',
+        '제한없': 'any', '전체': 'any', '아무': 'any', 'any': 'any',
+      };
+      var picked = '';
+      for (final e in regionNames.entries) {
+        if (low.contains(e.key)) {
+          picked = e.value;
+          break;
+        }
+      }
+      // "해외로 보내지마"처럼 지역을 안 밝히면 국내(kr)로 묶는다.
+      if (picked.isEmpty && RegExp(r'(해외|국외).*(보내지|나가지|금지|차단)').hasMatch(low)) picked = 'kr';
+      if (picked.isEmpty) {
+        out('데이터 지역을 한국/유럽/미국/일본/중국 중에서 정하거나 "데이터 지역 제한없음"이라고 말해 주세요.');
+        return true;
+      }
+      s.dataRegion = picked;
+      await s.save();
+      const label = {'kr': '한국', 'eu': '유럽', 'us': '미국', 'jp': '일본', 'cn': '중국', 'any': '제한 없음'};
+      out(picked == 'any'
+          ? '데이터 지역 제한을 껐습니다(모든 업체 사용).'
+          : '데이터를 ${label[picked]} 지역(과 글로벌) 업체로만 보냅니다. 그 밖의 해외 업체는 건너뜁니다.');
+      return true;
+    }
+
+    // 시간대 ("시간대 서울", "시간대 +9", "타임존 -5") — 예산 하루/월 경계 기준
+    if (RegExp(r'시간대|타임존|time\s*zone|timezone').hasMatch(low)) {
+      const zones = {
+        '서울': 540, 'seoul': 540, '한국': 540, '도쿄': 540, 'tokyo': 540,
+        'utc': 0, '그리니치': 0, '런던': 0, 'london': 0,
+        '베를린': 60, 'berlin': 60, '파리': 60, 'paris': 60,
+        '뉴욕': -300, 'new york': -300, 'ny': -300,
+        'la': -480, '로스앤젤레스': -480, 'los angeles': -480,
+        '베이징': 480, 'beijing': 480, '상하이': 480,
+      };
+      int? mins;
+      for (final e in zones.entries) {
+        if (low.contains(e.key)) {
+          mins = e.value;
+          break;
+        }
+      }
+      final h = RegExp(r'(?:utc|gmt)?\s*([+-]\s*\d{1,2})(?::?(\d{2}))?').firstMatch(low);
+      if (mins == null && h != null) {
+        final hh = int.parse(h.group(1)!.replaceAll(' ', ''));
+        final mm = int.tryParse(h.group(2) ?? '0') ?? 0;
+        mins = hh * 60 + (hh < 0 ? -mm : mm);
+      }
+      if (mins == null) {
+        out('시간대를 "시간대 서울" 또는 "시간대 +9"처럼 말해 주세요.');
+        return true;
+      }
+      s.tzOffsetMinutes = mins.clamp(-720, 840);
+      await s.save();
+      final sign = s.tzOffsetMinutes >= 0 ? '+' : '-';
+      final am = s.tzOffsetMinutes.abs();
+      out('시간대를 UTC$sign${(am ~/ 60).toString().padLeft(2, '0')}:${(am % 60).toString().padLeft(2, '0')}(으)로 맞췄습니다. 예산은 이 시간대 자정에 초기화됩니다.');
+      return true;
+    }
     return false;
   }
 

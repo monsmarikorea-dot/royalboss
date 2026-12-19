@@ -85,6 +85,30 @@ void main() {
       expect(a.settings.fontScale, closeTo(0.9, 0.001));
     });
 
+    test('데이터 레지던시를 말로 설정한다 ("데이터 지역 한국으로", "해외로 보내지마")', () async {
+      final a = await fresh();
+      await a.send('데이터 지역 한국으로');
+      expect(a.settings.dataRegion, 'kr');
+      await a.send('데이터 지역 제한없음');
+      expect(a.settings.dataRegion, 'any');
+      await a.send('데이터 해외로 보내지마');
+      expect(a.settings.dataRegion, 'kr', reason: '지역 안 밝히면 국내로 묶음');
+      await a.send('데이터 지역 유럽');
+      expect(a.settings.dataRegion, 'eu');
+    });
+
+    test('시간대를 말로 설정한다 ("시간대 서울", "시간대 +9", "시간대 -5")', () async {
+      final a = await fresh();
+      await a.send('시간대 서울');
+      expect(a.settings.tzOffsetMinutes, 540);
+      await a.send('시간대 +9');
+      expect(a.settings.tzOffsetMinutes, 540);
+      await a.send('시간대 -5');
+      expect(a.settings.tzOffsetMinutes, -300);
+      await a.send('타임존 utc');
+      expect(a.settings.tzOffsetMinutes, 0);
+    });
+
     test('언어 5종(한·영·중·일·독) 선택 + 독일어로 전환', () async {
       expect(T.names.keys.toSet(), {'ko', 'en', 'ja', 'zh', 'de'});
       final a = await fresh();

@@ -198,6 +198,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
         const SizedBox(height: 6),
         Text('관리자가 허용한 API: ${st.piiAllowed.isEmpty ? '없음' : st.piiAllowed.join(', ')}', style: th.textTheme.labelLarge),
       ]),
+      section('글로벌 · 해외', Icons.public, [
+        Text('데이터 지역 (레지던시)', style: th.textTheme.labelLarge),
+        const SizedBox(height: 6),
+        Wrap(spacing: 8, children: [
+          for (final e in const {'any': '제한 없음', 'kr': '한국', 'eu': '유럽', 'us': '미국', 'jp': '일본', 'cn': '중국'}.entries)
+            ChoiceChip(
+              label: Text(e.value),
+              selected: st.dataRegion == e.key,
+              onSelected: (_) {
+                st.dataRegion = e.key;
+                save();
+              },
+            ),
+        ]),
+        const Padding(
+          padding: EdgeInsets.only(top: 4, bottom: 8),
+          child: Text('한 지역을 고르면 그 지역(과 글로벌) 업체로만 데이터를 보냅니다. 그 밖의 해외 업체는 건너뜁니다. '
+              '개인정보 차단 규칙은 이와 별개로 항상 적용됩니다.'),
+        ),
+        Text('시간대 (예산 초기화 기준): UTC${st.tzOffsetMinutes >= 0 ? '+' : '-'}'
+            '${(st.tzOffsetMinutes.abs() ~/ 60).toString().padLeft(2, '0')}:'
+            '${(st.tzOffsetMinutes.abs() % 60).toString().padLeft(2, '0')}', style: th.textTheme.labelLarge),
+        const Text('하루·한 달 예산이 이 시간대의 자정에 초기화됩니다. 채팅에서 "시간대 서울" 또는 "시간대 +9"로 바꿀 수 있어요.'),
+      ]),
       section(T.of('adminServer'), Icons.admin_panel_settings_outlined, [_AdminLogin(app)]),
       section(T.of('hub'), Icons.devices_other, [_HubPairing(app)]),
       section('업데이트', Icons.system_update_alt, [
