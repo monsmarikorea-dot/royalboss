@@ -709,7 +709,15 @@ class LlmRouter {
           .timeout(Duration(seconds: settings.requestTimeoutSec), onTimeout: () => throw _ApiError(0, '시간 초과'));
       _readLimits(p, r.headers);
       final text = utf8.decode(r.bodyBytes);
-      if (r.statusCode == 200) return _parse(p, text);
+      if (r.statusCode == 200) {
+        final parsed = _parse(p, text);
+        // "자신있게 빈 응답": 200인데 내용도 도구호출도 없으면 작업이 멈춘 것 → 실패로 보고
+        // 다음(가장 잘하는) AI로 자동 인계되게 한다. (LiteLLM 'visible stream failures' 참고)
+        if (parsed.$1.trim().isEmpty && (parsed.$2 == null || parsed.$2!.isEmpty)) {
+          throw _ApiError(0, '빈 응답(내용 없음) — 다음 AI로 인계');
+        }
+        return parsed;
+      }
       var msg = text.length > 200 ? text.substring(0, 200) : text;
       try {
         final j = jsonDecode(text);

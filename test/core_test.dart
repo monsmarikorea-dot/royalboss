@@ -807,4 +807,24 @@ void main() {
       expect(await AdminTrust.verifyProof(root.cert!, 'nonce-1', fakeProof), isFalse);
     });
   });
+
+  group('오전 사이클 4(빈 응답 자동 인계)', () {
+    test('200인데 내용이 비면 실패로 보고 다음 AI가 이어받는다(작업 멈춤 방지)', () async {
+      final (s, c, r, a, b) = await setup();
+      a.reply = ''; // 가장 잘하는 a가 "자신있게 빈 응답"
+      final res = await r.chat([ChatMessage('user', '프로젝트 계속 진행해줘')]);
+      // a는 건너뛰고 b가 답한다(장애 없이 인계)
+      expect(res.text, 'from B');
+      expect(res.provider.id, 'b');
+      // b는 원래 사용자 지시를 그대로 받는다(대화 연속성)
+      expect((b.got.last['messages'] as List).any((m) => '${(m as Map)['content']}'.contains('프로젝트 계속 진행')), isTrue);
+    });
+
+    test('빈 응답밖에 없으면 조용히 실패(NoProviderError)로 끝난다', () async {
+      final (s, c, r, a, b) = await setup();
+      a.reply = '';
+      b.reply = '';
+      await expectLater(r.chat([ChatMessage('user', 'x')]), throwsA(isA<NoProviderError>()));
+    });
+  });
 }
