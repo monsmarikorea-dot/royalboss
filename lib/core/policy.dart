@@ -15,7 +15,8 @@ class Policy {
   String status = '관리 서버 미연결';
 
   bool get connected => settings.adminUrl.isNotEmpty && settings.accountToken.isNotEmpty;
-  bool get canRunProjects => perms['runProjects'] == true;
+  // 관리 서버가 계정을 통제할 때만 승인을 요구한다. 서버 미연결(단독 사용)이면 자유롭게 실행.
+  bool get canRunProjects => !connected || perms['runProjects'] == true;
   bool get autoAppUpdate => perms['appUpdate'] == true;
 
   Uri _u(String p) => Uri.parse('${settings.adminUrl.replaceAll(RegExp(r'/$'), '')}$p');

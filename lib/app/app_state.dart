@@ -344,13 +344,97 @@ class AppState extends ChangeNotifier {
       }
     }
     final log = jobLog.putIfAbsent(p.name, () => []);
-    await for (final e in cli.run(p, prompt, permission: settings.permissionMode, switchAt: settings.switchAtPercent)) {
+    final maxFix = settings.autoRecover ? settings.autoFixAttempts : 0;
+    var attempt = 0;
+    var curPrompt = prompt;
+    while (true) {
+      final v = await _consumeRun(p, curPrompt, sink, log);
+      if (v.kind == 'ok' || !v.retryable) break;
+      if (attempt >= maxFix) {
+        // 자가수리 상한 초과: 묻지 않고, 멈춘 뒤 '무엇이·왜 막혔는지' 사후 보고.
+        if (attempt > 0) {
+          sink?.call(JobEvent(
+              '자동 복구를 $attempt회 시도했지만 계속 "${v.reason}"(으)로 막혀 중단합니다. 원인: ${v.reason}', kind: 'error'));
+          router.auditLog.add({'at': DateTime.now().toIso8601String(), 'provider': p.name, 'action': 'auto_recover_gaveup', 'kinds': v.reason});
+        }
+        break;
+      }
+      attempt++;
+      sink?.call(JobEvent('문제 감지(${v.kind == 'looped' ? '무한루프' : '반복 실패'}: ${v.reason}) → 원인 분석 후 접근을 바꿔 자동 재시도 $attempt/$maxFix', kind: 'info'));
+      final fix = await _autoDiagnoseFix(p, log, v);
+      curPrompt = '$prompt\n\n[자동 복구 $attempt/$maxFix] 직전 시도가 "${v.reason}"(으)로 막혔습니다. '
+          '같은 방식을 반복하지 말고 접근을 바꿔 이어가세요: $fix';
+    }
+    await saveLocal();
+  }
+
+  /// 테스트·확장용 주입점: 한 번의 프로젝트 실행 스트림(기본은 CLI 실행).
+  Stream<JobEvent> Function(Project p, String prompt)? projectRunner;
+  Stream<JobEvent> _runOnceStream(Project p, String prompt) =>
+      (projectRunner ?? (pp, s) => cli.run(pp, s, permission: settings.permissionMode, switchAt: settings.switchAtPercent))(p, prompt);
+
+  /// 한 번 실행하며 무한루프·반복실패를 감지한다. done으로 끝나면 ok, 에러로 끝나면 failed,
+  /// 같은 출력이 계속 반복되거나 이벤트가 폭주하면 looped(둘 다 자동 복구 대상).
+  Future<_JobVerdict> _consumeRun(Project p, String prompt, void Function(JobEvent)? sink, List<JobEvent> log) async {
+    String? lastLine;
+    var repeat = 0;
+    var n = 0;
+    var sawDone = false;
+    var sawError = false;
+    var errText = '';
+    var looped = false;
+    await for (final e in _runOnceStream(p, prompt)) {
       log.add(e);
       if (log.length > 2000) log.removeAt(0);
       sink?.call(e);
       notifyListeners();
+      n++;
+      if (e.kind == 'done') sawDone = true;
+      if (e.kind == 'error') {
+        sawError = true;
+        errText = e.text;
+      }
+      if (e.kind == 'out') {
+        if (e.text == lastLine) {
+          repeat++;
+        } else {
+          repeat = 0;
+          lastLine = e.text;
+        }
+        if (settings.loopRepeatLimit > 0 && repeat + 1 >= settings.loopRepeatLimit) {
+          looped = true;
+          break; // 스트림 구독 취소 = 작업 중단
+        }
+      }
+      if (settings.maxJobEvents > 0 && n >= settings.maxJobEvents) {
+        looped = true;
+        break;
+      }
     }
-    await saveLocal();
+    if (looped) return _JobVerdict('looped', '같은 출력/동작이 반복됨(진척 없음)', retryable: true);
+    if (sawError && !sawDone) {
+      // 사용자가 직접 멈췄거나 보안 중단이면 자동 재시도하지 않는다.
+      final nonRetry = errText.contains('사용자가 작업을 멈췄') || errText.contains('디버거');
+      return _JobVerdict('failed', errText, retryable: !nonRetry);
+    }
+    return _JobVerdict('ok', '', retryable: false);
+  }
+
+  /// 묻지 않고 스스로: 접근을 바꾼다(다음 AI가 먼저 오게 순서 회전) + 가능하면 원인 한 줄 분석.
+  Future<String> _autoDiagnoseFix(Project p, List<JobEvent> log, _JobVerdict v) async {
+    if (p.order.length > 1) p.order.add(p.order.removeAt(0)); // 다른 AI로 바꿔 접근 전환
+    var note = '다른 AI(${p.order.first})로 바꾸고, 막혔던 단계를 건너뛰거나 더 작게 쪼개 진행합니다.';
+    try {
+      final recent = log.where((e) => e.kind == 'out' || e.kind == 'error').map((e) => e.text).toList();
+      final tail = recent.skip(recent.length > 20 ? recent.length - 20 : 0).join('\n');
+      final q = '다음은 막힌 작업 로그입니다. 원인과 "다음에 바꿀 접근"만 한국어 한 줄로 답하세요:\n$tail';
+      final r = await router.chat([ChatMessage('user', q)], strategy: settings.getString('chatStrategy') ?? 'auto');
+      final first = r.text.trim().split('\n').firstWhere((l) => l.trim().isNotEmpty, orElse: () => '');
+      if (first.isNotEmpty) note = first.trim();
+    } catch (_) {
+      // AI를 못 쓰면 휴리스틱(순서 회전)만으로 재시도.
+    }
+    return note;
   }
 
   Project addProject(String path) {
@@ -458,4 +542,12 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     return changed.isEmpty ? '바꿀 수 있는 설정이 없음' : '적용: ${changed.join(', ')}';
   }
+}
+
+/// 한 번의 작업 실행 판정. kind: ok | failed | looped. retryable이면 자가복구 대상.
+class _JobVerdict {
+  _JobVerdict(this.kind, this.reason, {required this.retryable});
+  final String kind;
+  final String reason;
+  final bool retryable;
 }

@@ -48,6 +48,11 @@ class Settings extends ChangeNotifier {
   int requestTimeoutSec = 90; // 한 번의 API 호출 제한 시간. 짧게 잡아야 폴백이 빠름(경쟁앱 "폴백 30초+" 불만 대응)
   int maxFallbackHops = 6; // 한 요청에서 실제로 시도할 업체 수 상한(죽은 업체 긴 사슬로 지연 폭주 방지). 0 = 무제한
   int maxOutputTokens = 0; // 요청당 출력 토큰 상한(0=없음). 한 호출이 과도하게 길어 비용 폭주하는 것 방지.
+  // 작업 자가복구: 프로젝트 작업이 무한루프·반복실패에 걸리면 원인을 스스로 분석하고 접근을 바꿔 다시 진행.
+  bool autoRecover = true; // 기본 켬. 끄면 실패해도 자동 재시도하지 않음.
+  int autoFixAttempts = 3; // 자가수리(접근 바꿔 재시도) 최대 횟수. 넘기면 멈추고 사후 보고.
+  int loopRepeatLimit = 6; // 같은 출력이 이만큼 연속 반복되면 무한루프로 보고 중단·복구. 0=끔.
+  int maxJobEvents = 800; // 한 번의 작업에서 이벤트가 이 수를 넘으면 진척 없는 폭주로 보고 중단·복구. 0=끔.
   // 서킷 브레이커: 한 업체가 연속으로 실패하면 재시도 폭주를 막기 위해 잠시 완전히 비켜둔다.
   int circuitFailThreshold = 4; // 연속 실패 n회면 일시 차단
   int circuitOpenSec = 600; // 일시 차단 유지 시간(초)
@@ -120,6 +125,8 @@ class Settings extends ChangeNotifier {
         'maxRequestsPerSession': maxRequestsPerSession, 'maxRequestsPerMinute': maxRequestsPerMinute,
         'rpmLimit': rpmLimit, 'profiles': profiles, 'cooldownSec': cooldownSec,
         'requestTimeoutSec': requestTimeoutSec, 'maxFallbackHops': maxFallbackHops,
+        'autoRecover': autoRecover, 'autoFixAttempts': autoFixAttempts,
+        'loopRepeatLimit': loopRepeatLimit, 'maxJobEvents': maxJobEvents,
         'maxOutputTokens': maxOutputTokens, 'circuitFailThreshold': circuitFailThreshold, 'circuitOpenSec': circuitOpenSec,
         'dataRegion': dataRegion, 'tzOffsetMinutes': tzOffsetMinutes,
         'blockPii': blockPii, 'protectProjectCode': protectProjectCode,
@@ -156,6 +163,10 @@ class Settings extends ChangeNotifier {
     cooldownSec = j['cooldownSec'] as int? ?? cooldownSec;
     requestTimeoutSec = j['requestTimeoutSec'] as int? ?? requestTimeoutSec;
     maxFallbackHops = j['maxFallbackHops'] as int? ?? maxFallbackHops;
+    autoRecover = j['autoRecover'] as bool? ?? autoRecover;
+    autoFixAttempts = j['autoFixAttempts'] as int? ?? autoFixAttempts;
+    loopRepeatLimit = j['loopRepeatLimit'] as int? ?? loopRepeatLimit;
+    maxJobEvents = j['maxJobEvents'] as int? ?? maxJobEvents;
     maxOutputTokens = j['maxOutputTokens'] as int? ?? maxOutputTokens;
     circuitFailThreshold = j['circuitFailThreshold'] as int? ?? circuitFailThreshold;
     circuitOpenSec = j['circuitOpenSec'] as int? ?? circuitOpenSec;
@@ -246,6 +257,9 @@ class Settings extends ChangeNotifier {
     requestTimeoutSec = requestTimeoutSec.clamp(10, 600);
     if (maxFallbackHops < 0) maxFallbackHops = 0;
     if (maxOutputTokens < 0) maxOutputTokens = 0;
+    autoFixAttempts = autoFixAttempts.clamp(0, 10);
+    if (loopRepeatLimit < 0) loopRepeatLimit = 0;
+    if (maxJobEvents < 0) maxJobEvents = 0;
     circuitFailThreshold = circuitFailThreshold.clamp(1, 100);
     circuitOpenSec = circuitOpenSec.clamp(10, 86400);
     tzOffsetMinutes = tzOffsetMinutes.clamp(-720, 840); // UTC-12 ~ UTC+14
