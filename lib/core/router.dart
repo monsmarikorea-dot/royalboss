@@ -305,16 +305,35 @@ class LlmRouter {
       out.add({
         'id': p.id,
         'name': p.name,
+        'modality': p.modality,
+        'free': !p.needsKey || p.tier != Tier.premium,
         'status': status,
         'reason': skip,
         'remainingRatio': u.remainingRatio,
         'remainingTokens': remainingTokensToday(p),
         'tokensToday': u.tokensToday,
         'checkedAt': u.checkedAt?.toIso8601String(),
+        'resetAt': dailyBudgetResetAt().toIso8601String(),
         'p95ms': percentiles(p.id).$2,
       });
     }
     return out;
+  }
+
+  /// 종목(모달리티)별 사용 가능/전체 업체 수 — "같은 종목 여러 개" 여력 표시용.
+  /// 종목 내 사용 가능 수가 2 미만이면 UI가 "업데이트 검색"으로 보강을 권할 수 있다.
+  List<Map<String, dynamic>> modalitySummary() {
+    final mods = <String>{for (final p in candidates()) p.modality};
+    const order = ['text', 'image', 'music', 'video', '3d', 'animation'];
+    final sorted = [...order.where(mods.contains), ...mods.where((m) => !order.contains(m))];
+    return [
+      for (final m in sorted)
+        {
+          'modality': m,
+          'total': candidates().where((p) => p.modality == m).length,
+          'usable': usableCount(m),
+        }
+    ];
   }
 
   /// 하루 예산이 초기화되는 시각(사용자 지역 자정). UI 카운트다운용.

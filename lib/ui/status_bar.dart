@@ -33,6 +33,16 @@ class StatusBar extends StatelessWidget {
   }
 }
 
+String _modalityLabel(String m) => const {
+      'text': '대화·코드',
+      'image': '이미지',
+      'music': '작곡·음악',
+      'video': '동영상',
+      '3d': '3D 모델링',
+      'animation': '애니메이션',
+    }[m] ??
+    m;
+
 /// 넓은 화면 오른쪽 패널: 전환 순서, 사용량, 실행 중 작업, 관리 서버, 최근 오류.
 class StatusPanel extends StatelessWidget {
   const StatusPanel(this.app, {super.key});
@@ -54,7 +64,25 @@ class StatusPanel extends StatelessWidget {
                 color: app.router.skipReason(p) == null ? const Color(0xFF3DDC84) : th.disabledColor),
             const SizedBox(width: 8),
             Expanded(child: Text(p.name, overflow: TextOverflow.ellipsis)),
-            Text(app.router.skipReason(p) ?? '${app.router.usageOf(p.id).tokensToday} tok', style: th.textTheme.bodySmall),
+            Text(
+              app.router.skipReason(p) ??
+                  (app.router.remainingTokensToday(p) != null
+                      ? '남은 ${app.router.remainingTokensToday(p)} tok'
+                      : (p.needsKey ? '${app.router.usageOf(p.id).tokensToday} tok' : '무료')),
+              style: th.textTheme.bodySmall,
+            ),
+          ]),
+        ),
+      h('종목별 여력 (같은 종목이 여러 개여야 안 멈춰요)'),
+      for (final m in app.router.modalitySummary())
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 3),
+          child: Row(children: [
+            Icon((m['usable'] as int) >= 2 ? Icons.check_circle_outline : Icons.error_outline, size: 16,
+                color: (m['usable'] as int) >= 2 ? const Color(0xFF3DDC84) : Colors.orangeAccent),
+            const SizedBox(width: 8),
+            Expanded(child: Text(_modalityLabel('${m['modality']}'), overflow: TextOverflow.ellipsis)),
+            Text('${m['usable']}/${m['total']} 사용가능', style: th.textTheme.bodySmall),
           ]),
         ),
       if (cu != null) ...[
