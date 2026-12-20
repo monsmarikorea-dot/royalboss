@@ -872,6 +872,23 @@ void main() {
       }
     });
 
+    test('작업 중 장애(500) 주입 → 다음 AI가 대화 그대로 이어받는다(핸드오프 연속성)', () async {
+      final (s, c, r, a, b) = await setup(); // a=q90 먼저
+      a.status = 500; // a가 작업 도중 장애
+      r.retryBackoff = const Duration(milliseconds: 1);
+      final history = [
+        ChatMessage('user', '리포트 작성 시작해줘'),
+        ChatMessage('assistant', '초안 절반 작성함', via: 'Alpha/m'),
+        ChatMessage('user', '나머지 절반 이어서 완성해줘'),
+      ];
+      final res = await r.chat(history);
+      expect(res.provider.id, 'b'); // a 장애 → b가 인계
+      // b는 전체 대화(앞 절반 + 이어서 지시)를 그대로 받는다 = 연속성
+      final sent = (b.got.last['messages'] as List).map((m) => '${(m as Map)['content']}').join(' ');
+      expect(sent.contains('나머지 절반 이어서'), isTrue);
+      expect(sent.contains('초안 절반 작성함'), isTrue);
+    });
+
     test('카드 필요 커스텀 업체는 로드 시 제외된다(메이저3만 예외)', () async {
       SharedPreferences.setMockInitialValues({});
       final s = await Settings.load();

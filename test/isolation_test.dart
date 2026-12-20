@@ -57,4 +57,11 @@ void main() {
     final reach = closure('lib/admin_main.dart').map((p) => p.replaceAll('\\', '/')).toList();
     expect(reach.any((p) => p.contains('/lib/admin/') || p.startsWith('lib/admin/')), isTrue);
   });
+
+  test('관리자 앱은 클라이언트 기능의 상위집합이다(클라 UI shell·app_state 포함)', () {
+    final reach = closure('lib/admin_main.dart').map((p) => p.replaceAll('\\', '/')).toList();
+    expect(reach.any((p) => p.endsWith('/lib/ui/shell.dart') || p.endsWith('lib/ui/shell.dart')), isTrue,
+        reason: '관리자 앱이 클라이언트 메인 UI(shell)를 포함해야 함');
+    expect(reach.any((p) => p.endsWith('/lib/app/app_state.dart') || p.endsWith('lib/app/app_state.dart')), isTrue);
+  });
 }

@@ -167,6 +167,17 @@ class AdminServer {
     return s.cast<String, dynamic>();
   }
 
+  /// 업데이트 성공 자가확인: 각 기기가 목표 버전을 보고하는지 대조한다.
+  /// 관리자 앱은 클라이언트 기능을 그대로 포함하므로 같은 화면에서 바로 확인할 수 있다.
+  List<Map<String, dynamic>> updateStatus(String targetVersion) => [
+        for (final d in devices.values.cast<Map>())
+          {'device': d['device'], 'account': d['account'], 'version': d['version'], 'applied': '${d['version']}' == targetVersion}
+      ];
+
+  /// 모든 기기가 목표 버전을 보고하면 업데이트가 완료된 것으로 본다.
+  bool updateFullyApplied(String targetVersion) =>
+      devices.isNotEmpty && devices.values.cast<Map>().every((d) => '${d['version']}' == targetVersion);
+
   Future<bool> cancelSchedule(String id, {String by = 'admin'}) async {
     final before = schedules.length;
     schedules.removeWhere((s) => (s as Map)['id'] == id);

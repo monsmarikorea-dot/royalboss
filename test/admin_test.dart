@@ -149,4 +149,17 @@ void main() {
     expect(state['updatePolicy'], isNotNull);
     expect((state['updatePolicy'] as Map)['windowStartHour'], 22);
   });
+
+  test('업데이트 성공 자가확인: 기기 보고 버전으로 적용 여부를 대조한다', () async {
+    await s.createAccount('u1', 'pw1234');
+    final token = j(await post('/api/login', {'account': 'u1', 'password': 'pw1234'}))['token'] as String;
+    // 구버전 보고
+    await post('/api/heartbeat', {'device': 'pc-1', 'platform': 'windows', 'version': '1.0.8', 'current': true}, token: token);
+    expect(s.updateFullyApplied('1.0.9'), isFalse);
+    expect(s.updateStatus('1.0.9').first['applied'], isFalse);
+    // 업데이트 후 새 버전 보고
+    await post('/api/heartbeat', {'device': 'pc-1', 'platform': 'windows', 'version': '1.0.9', 'current': true}, token: token);
+    expect(s.updateFullyApplied('1.0.9'), isTrue);
+    expect(s.updateStatus('1.0.9').first['applied'], isTrue);
+  });
 }

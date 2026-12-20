@@ -13,6 +13,8 @@ import 'admin/admin_ai.dart';
 import 'admin/admin_server.dart';
 import 'admin/system_care.dart';
 import 'admin/tunnel.dart';
+import 'app/app_state.dart';
+import 'ui/shell.dart';
 import 'core/catalog.dart';
 import 'core/errors.dart';
 import 'core/i18n.dart';
@@ -44,7 +46,11 @@ Future<void> main() async {
     server.startScout();
     final catalog = Catalog(settings);
     await catalog.load();
-    final ctl = AdminController(server, settings, AdminAssistant(server, LlmRouter(catalog, settings)));
+    // 관리자 앱은 클라이언트 기능을 전부 포함하는 '상위집합'이다. 클라이언트 전체 앱 상태를
+    // 만들어 관리자 메뉴 옆 'ROYALBOSS 앱' 탭으로 넣는다(관리자는 같은 화면으로 업데이트 성공을
+    // 바로 확인). 관리 서버가 이미 허브이므로 여기서 app.start()는 하지 않는다.
+    final clientApp = await AppState.create();
+    final ctl = AdminController(server, settings, AdminAssistant(server, LlmRouter(catalog, settings)), clientApp);
     ctl.startCare();
     runApp(AdminApp(ctl));
     if (server.isSetUp) unawaited(ctl.startTunnel());
@@ -52,7 +58,7 @@ Future<void> main() async {
 }
 
 class AdminController extends ChangeNotifier {
-  AdminController(this.server, this.settings, this.ai) {
+  AdminController(this.server, this.settings, this.ai, this.app) {
     server.changes.listen((_) => notifyListeners());
     tunnel = Tunnel(localPort: server.port, onUrl: (u) async {
       await server.setPublicUrl(u);
@@ -62,6 +68,7 @@ class AdminController extends ChangeNotifier {
   final AdminServer server;
   final Settings settings;
   final AdminAssistant ai;
+  final AppState app; // 관리자 앱에 포함된 클라이언트 전체 기능
   late final Tunnel tunnel;
   final SystemCare care = SystemCare();
 
@@ -185,6 +192,7 @@ class _AdminHomeState extends State<AdminHome> {
   Widget build(BuildContext context) {
     final pendingN = s.pending.length + s.providerNews.cast<Map>().where((n) => n['status'] == 'pending').length;
     final dests = [
+      (Icons.chat_bubble_outline, 'ROYALBOSS 앱', 0),
       (Icons.dashboard_outlined, '대시보드', pendingN),
       (Icons.lightbulb_outline, '개선 요청', s.newFeedback),
       (Icons.monitor_heart_outlined, '시스템', 0),
@@ -193,7 +201,8 @@ class _AdminHomeState extends State<AdminHome> {
       (Icons.public, '접속', 0),
       (Icons.receipt_long_outlined, '로그', 0),
     ];
-    final pages = [_dashboard(), _feedback(), _system(), _accounts(), AdminChat(c), _access(), _log()];
+    // 맨 앞 탭 = 클라이언트 앱 전체(관리자는 클라 기능을 똑같이 쓰고, 같은 화면으로 업데이트 확인).
+    final pages = [Shell(c.app), _dashboard(), _feedback(), _system(), _accounts(), AdminChat(c), _access(), _log()];
     final wide = MediaQuery.of(context).size.width >= 600;
     Widget icon((IconData, String, int) d) => d.$3 == 0 ? Icon(d.$1) : Badge(label: Text('${d.$3}'), child: Icon(d.$1));
     return Scaffold(
