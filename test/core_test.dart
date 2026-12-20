@@ -845,4 +845,40 @@ void main() {
       expect(r.ordered('auto').map((p) => p.id).toList(), ['b', 'a']);
     });
   });
+
+  group('오전 사이클 6(카드 제외·무카드 키업체 확대)', () {
+    test('Credit Card? 열 분류', () {
+      expect(Catalog.signupOf('Credit card required'), 'card');
+      expect(Catalog.signupOf('No'), 'none');
+      expect(Catalog.signupOf('Phone verification'), 'phone');
+      expect(Catalog.signupOf('Registration'), 'registration');
+      expect(Catalog.signupOf('-'), 'none');
+    });
+
+    test('카탈로그에 카드 요구 업체는 없고(메이저3 예외), 무카드 키 업체가 보강된다', () async {
+      SharedPreferences.setMockInitialValues({});
+      final s = await Settings.load();
+      final c = Catalog(s);
+      await c.load();
+      // 카드 필요 업체는 로드 후 남지 않는다
+      expect(c.providers.where((p) => p.requiresCard).isEmpty, isTrue);
+      // 보강된 무카드 키 업체가 들어 있다
+      for (final id in ['cerebras', 'github-models', 'huggingface', 'nvidia-nim']) {
+        expect(c.providers.any((p) => p.id == id), isTrue, reason: id);
+      }
+      // 메이저3는 그대로
+      for (final id in ['claude', 'chatgpt', 'gemini']) {
+        expect(c.providers.any((p) => p.id == id), isTrue, reason: id);
+      }
+    });
+
+    test('카드 필요 커스텀 업체는 로드 시 제외된다(메이저3만 예외)', () async {
+      SharedPreferences.setMockInitialValues({});
+      final s = await Settings.load();
+      final c = Catalog(s);
+      await c.addProviders([Provider(id: 'cardco', name: 'CardCo', baseUrl: 'https://x/v1', signup: 'card')]);
+      await c.load();
+      expect(c.providers.any((p) => p.id == 'cardco'), isFalse);
+    });
+  });
 }

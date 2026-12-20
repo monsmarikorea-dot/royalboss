@@ -16,6 +16,7 @@ class Provider {
     this.anonKey,
     this.quality = 50,
     this.region = '',
+    this.signup = 'none',
   }) : models = models ?? <String>[];
 
   final String id;
@@ -39,6 +40,11 @@ class Provider {
   /// 예: 'kr','eu','us','jp','cn','global'
   String region;
 
+  /// 키 발급 가입 방식: 'none'(가입만/바로) · 'registration'(간단 가입) · 'phone'(전화 인증)
+  /// · 'card'(신용카드 필요). 카드 필요 업체는 기본적으로 카탈로그에서 제외한다(메이저3 예외).
+  String signup;
+  bool get requiresCard => signup == 'card';
+
   bool get needsKey => tier != Tier.keyless;
 
   Map<String, dynamic> toJson() => {
@@ -53,6 +59,7 @@ class Provider {
         'anonKey': anonKey,
         'quality': quality,
         'region': region,
+        'signup': signup,
       };
 
   static Provider fromJson(Map<String, dynamic> j) => Provider(
@@ -67,6 +74,7 @@ class Provider {
         anonKey: j['anonKey'] as String?,
         quality: j['quality'] as int? ?? 50,
         region: j['region'] as String? ?? '',
+        signup: j['signup'] as String? ?? 'none',
       );
 }
 

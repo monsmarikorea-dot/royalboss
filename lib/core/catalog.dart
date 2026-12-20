@@ -64,10 +64,51 @@ class Catalog {
         ),
       ];
 
+  /// 키는 필요하지만 **신용카드 없이**(무료 가입/전화 인증만) 발급되는 공식·합법 OpenAI 호환 업체.
+  /// 사용자 요구(카드 불요 업체 확대)에 맞춰 스냅샷에 base URL이 없어 빠지던 유명 업체를 보강한다.
+  /// 모두 신용카드 불요. 리서치(dev.to 2026-05, 각 공식 문서) 기준.
+  static List<Provider> keyedNoCard() => [
+        Provider(id: 'cerebras', name: 'Cerebras', baseUrl: 'https://api.cerebras.ai/v1',
+            keyUrl: 'https://cloud.cerebras.ai/platform', signup: 'registration', quality: 72,
+            models: ['gpt-oss-120b', 'llama-3.3-70b'], note: '초고속 추론, 카드 불요'),
+        Provider(id: 'sambanova', name: 'SambaNova', baseUrl: 'https://api.sambanova.ai/v1',
+            keyUrl: 'https://cloud.sambanova.ai/apis', signup: 'registration', quality: 70,
+            note: '무료 가입, 카드 불요'),
+        Provider(id: 'github-models', name: 'GitHub Models', baseUrl: 'https://models.github.ai/inference',
+            keyUrl: 'https://github.com/settings/tokens', signup: 'registration', quality: 74,
+            note: 'GitHub 계정 토큰, 카드 불요'),
+        Provider(id: 'huggingface', name: 'HuggingFace Inference', baseUrl: 'https://router.huggingface.co/v1',
+            keyUrl: 'https://huggingface.co/settings/tokens', signup: 'registration', quality: 66,
+            note: '여러 백엔드 라우팅, 카드 불요'),
+        Provider(id: 'nvidia-nim', name: 'NVIDIA NIM', baseUrl: 'https://integrate.api.nvidia.com/v1',
+            keyUrl: 'https://build.nvidia.com/settings/api-keys', signup: 'phone', quality: 73,
+            note: '전화 인증, 카드 불요'),
+        Provider(id: 'modelscope', name: 'ModelScope', baseUrl: 'https://api-inference.modelscope.cn/v1',
+            keyUrl: 'https://modelscope.cn/my/myaccesstoken', signup: 'registration', quality: 64, region: 'cn',
+            note: '가입만, 카드 불요'),
+        Provider(id: 'siliconflow', name: 'SiliconFlow', baseUrl: 'https://api.siliconflow.cn/v1',
+            keyUrl: 'https://cloud.siliconflow.cn/account/ak', signup: 'registration', quality: 63, region: 'cn',
+            note: '가입만, 카드 불요'),
+        Provider(id: 'chutes', name: 'Chutes', baseUrl: 'https://llm.chutes.ai/v1',
+            keyUrl: 'https://chutes.ai/', signup: 'registration', quality: 60, note: '가입만, 카드 불요'),
+      ];
+
   static String slug(String name) =>
       name.toLowerCase().replaceAll(RegExp(r'\(.*?\)'), '').trim().replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-|-$'), '');
 
   /// README 마크다운 → 키 넣는 무료 업체 목록.
+  /// 'Credit Card?' 열 값을 가입 방식으로 분류한다.
+  /// 신용카드가 필요하면 'card'(→ 기본 제외), 전화인증 'phone', 간단가입 'registration', 그 외 'none'.
+  static String signupOf(String raw) {
+    final v = raw.toLowerCase();
+    if (v.contains('card') || v.contains('credit') || v.contains('카드') || v.contains('payment') || v.contains('billing')) {
+      return v.contains('no') ? 'none' : 'card';
+    }
+    if (v.contains('phone') || v.contains('전화') || v.contains('sms')) return 'phone';
+    if (v.contains('regist') || v.contains('sign') || v.contains('account') || v.contains('가입')) return 'registration';
+    return 'none';
+  }
+
   static List<Provider> parse(String md) {
     final map = <String, Provider>{};
     final href = RegExp(r'href="([^"]+)"');
@@ -106,6 +147,7 @@ class Catalog {
         if (h != null && p.keyUrl.isEmpty) p.keyUrl = h.group(1)!;
         final n = int.tryParse(strip(c[1]));
         if (n != null) p.quality = (50 + n).clamp(50, 90);
+        p.signup = signupOf(strip(c[2])); // 'Credit Card?' 열 → 가입 방식(카드 필요 여부)
       } else if (section.contains('best free models')) {
         final o = first.isNotEmpty ? first : owner;
         if (o == null) continue;
@@ -215,9 +257,12 @@ class Catalog {
       ..addAll(parse(md))
       ..addAll(keyless());
     final have = providers.map((p) => p.id).toSet();
-    for (final p in [...extra, ...custom]) {
+    for (final p in [...keyedNoCard(), ...extra, ...custom]) {
       if (have.add(p.id)) providers.add(p);
     }
+    // 카드(신용카드) 입력이 필요한 무료 키 발급 업체는 제외한다. 단 메이저 3개사는 예외로 유지.
+    const major3 = {'claude', 'chatgpt', 'gemini'};
+    providers.removeWhere((p) => p.requiresCard && !major3.contains(p.id));
     for (final p in providers) {
       p.isNew = (known.length > 1 && !known.contains(p.id)) || newIds.contains(p.id);
       final chosen = settings.model[p.id];
