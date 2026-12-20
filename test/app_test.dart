@@ -332,4 +332,18 @@ void main() {
       expect(t.takeException(), isNull);
     });
   });
+
+  group('메인 채팅 AI 선택·전환 모드·순서', () {
+    test('AI 선택(수동) / 자동 전환 / 전환 순서 지정', () async {
+      final a = await fresh();
+      await a.send('클로드로 답해');
+      expect(a.settings.selectedProvider, 'claude');
+      expect(a.settings.switchMode, 'manual');
+      await a.send('자동 전환');
+      expect(a.settings.switchMode, 'auto');
+      expect(a.settings.selectedProvider, '');
+      await a.send('전환 순서 챗지피티 클로드');
+      expect(a.settings.priorityOf('chatgpt', 999), lessThan(a.settings.priorityOf('claude', 999)));
+    });
+  });
 }

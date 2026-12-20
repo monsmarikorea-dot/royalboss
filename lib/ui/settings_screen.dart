@@ -100,6 +100,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ]),
       ]),
       section('자동 전환', Icons.swap_horiz, [
+        Align(alignment: Alignment.centerLeft, child: Text('전환 방식', style: th.textTheme.labelLarge)),
+        Wrap(spacing: 8, children: [
+          for (final e in const {'auto': '자동 (멈추면 알아서 넘김)', 'manual': '수동 (고른 AI 우선)'}.entries)
+            ChoiceChip(
+              label: Text(e.value),
+              selected: st.switchMode == e.key,
+              onSelected: (_) {
+                st.switchMode = e.key;
+                if (e.key == 'auto') st.selectedProvider = '';
+                save();
+              },
+            ),
+        ]),
+        const SizedBox(height: 8),
+        Align(alignment: Alignment.centerLeft, child: Text('메인 채팅에서 쓸 AI', style: th.textTheme.labelLarge)),
+        Wrap(spacing: 8, children: [
+          ChoiceChip(
+            label: const Text('자동 선택'),
+            selected: st.selectedProvider.isEmpty,
+            onSelected: (_) {
+              st.selectedProvider = '';
+              save();
+            },
+          ),
+          for (final p in app.catalog.providers.where((p) => st.isEnabled(p.id)))
+            ChoiceChip(
+              label: Text(p.name),
+              selected: st.selectedProvider == p.id,
+              onSelected: (_) {
+                st.selectedProvider = p.id;
+                st.switchMode = 'manual';
+                save();
+              },
+            ),
+        ]),
+        const SizedBox(height: 4),
+        const Text('고른 AI가 멈추거나 토큰이 부족하면, 작업이 끊기지 않게 다음으로 잘하는 AI가 이어받습니다. 넘기는 순서는 키·모델 → 순서 탭에서 끌어 바꿉니다.',
+            style: TextStyle(fontSize: 12)),
+        const Divider(height: 20),
         slider(T.of('switchAt'), st.switchAtPercent.toDouble(), 50, 99, 49, (v) => '${v.round()}%에서 다음 AI로', (v) => st.switchAtPercent = v.round()),
         slider('막힌 업체 쉬는 시간', st.cooldownSec.toDouble(), 30, 3600, 119, (v) => '${(v / 60).toStringAsFixed(1)}분', (v) => st.cooldownSec = v.round()),
         SwitchListTile(

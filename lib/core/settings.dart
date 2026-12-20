@@ -40,6 +40,11 @@ class Settings extends ChangeNotifier {
   Map<String, List<String>> profiles = {}; // 이름 → 업체 순서 (auto:이름 으로 사용)
   int cooldownSec = 300;
   bool returnToPreferred = true;
+  // 메인 채팅에서 쓸 AI: 사용자가 고르면 그 업체를 맨 앞에 쓴다('' = 능력/우선순위 자동).
+  // 전환 모드: auto=토큰부족·장애 시 자동으로 다음 best AI로 넘김(기본), manual=고른 AI를 고정 선호.
+  // (manual에서도 그 AI가 멈추면 작업이 안 끊기게 폴백은 유지 — 사용자 요구 '장애없이 진행'.)
+  String selectedProvider = '';
+  String switchMode = 'auto';
   int requestTimeoutSec = 90; // 한 번의 API 호출 제한 시간. 짧게 잡아야 폴백이 빠름(경쟁앱 "폴백 30초+" 불만 대응)
   int maxFallbackHops = 6; // 한 요청에서 실제로 시도할 업체 수 상한(죽은 업체 긴 사슬로 지연 폭주 방지). 0 = 무제한
   int maxOutputTokens = 0; // 요청당 출력 토큰 상한(0=없음). 한 호출이 과도하게 길어 비용 폭주하는 것 방지.
@@ -118,7 +123,7 @@ class Settings extends ChangeNotifier {
         'maxOutputTokens': maxOutputTokens, 'circuitFailThreshold': circuitFailThreshold, 'circuitOpenSec': circuitOpenSec,
         'dataRegion': dataRegion, 'tzOffsetMinutes': tzOffsetMinutes,
         'blockPii': blockPii, 'protectProjectCode': protectProjectCode,
-        'returnToPreferred': returnToPreferred, 'cpuLimitPercent': cpuLimitPercent,
+        'returnToPreferred': returnToPreferred, 'selectedProvider': selectedProvider, 'switchMode': switchMode, 'cpuLimitPercent': cpuLimitPercent,
         'memLimitGb': memLimitGb, 'maxConcurrentJobs': maxConcurrentJobs,
         'efficiencyMode': efficiencyMode, 'permissionMode': permissionMode,
         'projectRoots': projectRoots, 'allowLan': allowLan, 'hubUrl': hubUrl,
@@ -159,6 +164,8 @@ class Settings extends ChangeNotifier {
     blockPii = j['blockPii'] as bool? ?? blockPii;
     protectProjectCode = j['protectProjectCode'] as bool? ?? protectProjectCode;
     returnToPreferred = j['returnToPreferred'] as bool? ?? returnToPreferred;
+    selectedProvider = j['selectedProvider'] as String? ?? selectedProvider;
+    switchMode = j['switchMode'] as String? ?? switchMode;
     cpuLimitPercent = j['cpuLimitPercent'] as int? ?? cpuLimitPercent;
     memLimitGb = j['memLimitGb'] as int? ?? memLimitGb;
     maxConcurrentJobs = j['maxConcurrentJobs'] as int? ?? maxConcurrentJobs;
@@ -243,7 +250,16 @@ class Settings extends ChangeNotifier {
     circuitOpenSec = circuitOpenSec.clamp(10, 86400);
     tzOffsetMinutes = tzOffsetMinutes.clamp(-720, 840); // UTC-12 ~ UTC+14
     if (dataRegion.isEmpty) dataRegion = 'any';
+    if (switchMode != 'manual') switchMode = 'auto';
     await save();
+  }
+
+  /// 사용자가 전환 순서를 직접 정한다(드래그 메뉴 등): 받은 순서대로 priority 번호를 매긴다.
+  /// 능력그래프 자동순위 위에 사용자 지정이 우선한다.
+  void setProviderOrder(List<String> ids) {
+    for (final (i, id) in ids.indexed) {
+      priority[id] = i;
+    }
   }
 
   int priorityOf(String id, int fallback) => priority[id] ?? fallback;

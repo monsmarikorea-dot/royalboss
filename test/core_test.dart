@@ -827,4 +827,22 @@ void main() {
       await expectLater(r.chat([ChatMessage('user', 'x')]), throwsA(isA<NoProviderError>()));
     });
   });
+
+  group('오전 사이클 5(메인 채팅 AI 선택·전환 순서)', () {
+    test('사용자가 고른 AI가 맨 앞에 오지만, 멈추면 다음 AI로 인계된다', () async {
+      final (s, c, r, a, b) = await setup(); // a=q90 기본 선두
+      s.selectedProvider = 'b'; // 사용자가 b 선택
+      expect(r.ordered('auto').first.id, 'b');
+      // b가 빈 응답(멈춤)이어도 a로 인계되어 작업이 안 끊긴다
+      b.reply = '';
+      final res = await r.chat([ChatMessage('user', '계속')]);
+      expect(res.provider.id, 'a');
+    });
+
+    test('사용자 지정 전환 순서(priority)가 자동 능력순위보다 먼저 적용된다', () async {
+      final (s, c, r, a, b) = await setup(); // a=q90, b=q80 → 기본 a 먼저
+      s.setProviderOrder(['b', 'a']); // 사용자가 b를 먼저로
+      expect(r.ordered('auto').map((p) => p.id).toList(), ['b', 'a']);
+    });
+  });
 }

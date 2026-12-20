@@ -258,8 +258,66 @@ class Commands {
     out('${names.length}개 프로젝트를 연결했습니다: ${names.join(', ')}\n"@이름 할 일"처럼 말하면 바로 명령합니다.');
   }
 
+  /// 문장에서 업체를 찾아 등장 순서대로 id를 돌려준다(한글 별칭 포함).
+  static const _providerAlias = {
+    'claude': ['클로드', '클라우드'],
+    'chatgpt': ['챗지피티', '챗gpt', '지피티'],
+    'gemini': ['제미니', '제미나이'],
+    'grok-xai': ['그록'],
+  };
+  List<String> _providerIdsIn(String low) {
+    final found = <String, int>{};
+    for (final p in app.catalog.providers) {
+      final names = [p.id, p.name.toLowerCase(), ...(_providerAlias[p.id] ?? const [])];
+      var at = -1;
+      for (final n in names) {
+        if (n.length < 2) continue;
+        final i = low.indexOf(n);
+        if (i >= 0 && (at < 0 || i < at)) at = i;
+      }
+      if (at >= 0) found[p.id] = at;
+    }
+    final ids = found.keys.toList()..sort((a, b) => found[a]!.compareTo(found[b]!));
+    return ids;
+  }
+
   Future<bool> _settings(String low) async {
     final s = app.settings;
+
+    // AI 전환 모드(자동/수동) + 메인 채팅 AI 선택 + 전환 순서 지정
+    if (RegExp(r'자동\s*전환|전환\s*자동|자동\s*모드|오토\s*전환').hasMatch(low)) {
+      s..switchMode = 'auto'..selectedProvider = '';
+      await s.save();
+      out('AI 전환을 자동으로 바꿨습니다. 토큰이 부족하거나 멈추면 가장 잘하는 다음 AI로 자동 인계됩니다.');
+      return true;
+    }
+    if (RegExp(r'수동\s*전환|전환\s*수동|수동\s*모드').hasMatch(low)) {
+      s.switchMode = 'manual';
+      await s.save();
+      out('AI 전환을 수동으로 바꿨습니다. 고른 AI를 먼저 쓰되, 그 AI가 멈추면 작업이 끊기지 않게 다음 AI로 넘어갑니다.');
+      return true;
+    }
+    if ((low.contains('순서') || low.contains('우선순위')) && (low.contains('전환') || low.contains('우선') || low.contains('순서'))) {
+      final ids = _providerIdsIn(low);
+      if (ids.length >= 2) {
+        s.setProviderOrder(ids);
+        await s.save();
+        out('전환 순서를 ${ids.map((i) => app.catalog.byId(i)?.name ?? i).join(' → ')} 로 정했습니다. 이 순서가 자동 능력순위보다 먼저 적용됩니다.');
+        return true;
+      }
+    }
+    if (!low.contains('테마') && !low.contains('theme') && !_connectWord.hasMatch(low) && !_apiWord.hasMatch(low) &&
+        RegExp(r'(로|으로)\s*(답|대답|해|써|사용|바꿔|고정|설정)|선택|메인\s*ai').hasMatch(low)) {
+      final pick = _providerIdsIn(low);
+      if (pick.length == 1) {
+        final p = app.catalog.byId(pick.first);
+        s..selectedProvider = pick.first..switchMode = 'manual';
+        await s.save();
+        out('메인 채팅 AI를 ${p?.name ?? pick.first}로 설정했습니다(수동). 그래도 멈추면 다음 AI로 자동 인계됩니다.');
+        return true;
+      }
+    }
+
     final th = RegExp(r'테마\s*(\d{1,2})|theme\s*(\d{1,2})').firstMatch(low);
     if (th != null) {
       final n = int.parse(th.group(1) ?? th.group(2)!) - 1;

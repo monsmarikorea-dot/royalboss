@@ -87,6 +87,30 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
           ]),
           style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 2.0, fontSize: 16 * app.settings.fontScale),
         ),
+        // 지금 메인 채팅에서 쓰는 AI를 보이게 표시(설정 또는 "클로드로 답해"로 바꿈).
+        // 좁은 화면에서 앱바가 넘치지 않도록 Flexible+FittedBox로 줄어들게 한다.
+        Flexible(
+          child: Builder(builder: (_) {
+            final sel = app.settings.selectedProvider;
+            final name = sel.isEmpty ? '자동' : (app.catalog.byId(sel)?.name ?? sel);
+            final mode = app.settings.switchMode == 'manual' ? '수동' : '자동';
+            return Padding(
+              padding: const EdgeInsets.only(left: 10),
+              child: Tooltip(
+                message: '메인 채팅 AI: $name · 전환 $mode (설정에서 변경)',
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Chip(
+                    avatar: const Icon(Icons.smart_toy_outlined, size: 16),
+                    label: Text('AI · $name'),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+              ),
+            );
+          }),
+        ),
         if (app.settings.safeMode) ...[
           const SizedBox(width: 12),
           Chip(label: Text(T.of('safeMode')), visualDensity: VisualDensity.compact),

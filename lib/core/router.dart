@@ -150,8 +150,14 @@ class LlmRouter {
       final only = c.where((p) => p.id == id).toList();
       if (only.isNotEmpty) c = only;
     }
+    // 사용자가 메인 채팅에서 고른 AI가 있으면 맨 앞에 쓴다(수동/자동 둘 다).
+    // 그래도 그 AI가 멈추면 뒤의 업체로 자동 인계되어 작업이 끊기지 않는다.
+    if (strategy == 'auto' && settings.selectedProvider.isNotEmpty) {
+      final i = c.indexWhere((p) => p.id == settings.selectedProvider);
+      if (i > 0) c.insert(0, c.removeAt(i));
+    }
     // 고정 세션: "원래 우선 AI로 돌아가기"를 끈 경우, 30분 안에는 마지막으로 답한 업체를 계속 쓴다
-    if (strategy == 'auto' && !settings.returnToPreferred && lastProviderId != null && lastAt != null &&
+    if (strategy == 'auto' && settings.selectedProvider.isEmpty && !settings.returnToPreferred && lastProviderId != null && lastAt != null &&
         DateTime.now().difference(lastAt!) < const Duration(minutes: 30)) {
       final i = c.indexWhere((p) => p.id == lastProviderId);
       if (i > 0) c.insert(0, c.removeAt(i));
