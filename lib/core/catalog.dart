@@ -93,6 +93,39 @@ class Catalog {
             keyUrl: 'https://chutes.ai/', signup: 'registration', quality: 60, note: '가입만, 카드 불요'),
       ];
 
+  /// 생성형 미디어(만들기) 업체 — 이미지·작곡/음악·동영상·3D·애니메이션.
+  /// 이미지는 키 없이 바로 되는 곳이 있어 설치 즉시 생성 가능. 나머지는 카드 없는 무료 토큰(HuggingFace)만.
+  /// 모두 합법·공식. 종목별로 2개 이상 두어 하나가 한도에 걸리면 같은 종목 안에서 자동 전환.
+  static List<Provider> mediaProviders() => [
+        // 이미지 (키리스 2 + 무료토큰 1) — 설치 즉시 그림 생성
+        Provider(id: 'pollinations-image', name: 'Pollinations 이미지', tier: Tier.keyless, modality: 'image',
+            baseUrl: 'https://image.pollinations.ai', keyUrl: 'https://pollinations.ai',
+            models: ['flux', 'turbo'], quality: 42, note: '키 없이 바로 이미지 생성'),
+        Provider(id: 'aihorde-image', name: 'AI Horde 이미지', tier: Tier.keyless, modality: 'image',
+            baseUrl: 'https://stablehorde.net/api/v2', anonKey: '0000000000', keyUrl: 'https://aihorde.net/register',
+            models: ['stable_diffusion'], quality: 30, note: '익명 공용 키, 자원봉사 서버(느릴 수 있음)'),
+        Provider(id: 'hf-image', name: 'HuggingFace 이미지(FLUX·SD)', modality: 'image', signup: 'registration',
+            baseUrl: 'https://router.huggingface.co', keyUrl: 'https://huggingface.co/settings/tokens',
+            models: ['black-forest-labs/FLUX.1-schnell', 'stabilityai/stable-diffusion-xl-base-1.0'],
+            quality: 56, note: '무료 토큰(카드 불요)'),
+        // 작곡/음악
+        Provider(id: 'hf-music', name: 'HuggingFace 작곡·음악(MusicGen)', modality: 'music', signup: 'registration',
+            baseUrl: 'https://router.huggingface.co', keyUrl: 'https://huggingface.co/settings/tokens',
+            models: ['facebook/musicgen-small'], quality: 50, note: '무료 토큰(카드 불요)'),
+        // 동영상
+        Provider(id: 'hf-video', name: 'HuggingFace 동영상(SVD)', modality: 'video', signup: 'registration',
+            baseUrl: 'https://router.huggingface.co', keyUrl: 'https://huggingface.co/settings/tokens',
+            models: ['stabilityai/stable-video-diffusion-img2vid-xt'], quality: 48, note: '무료 토큰(카드 불요)'),
+        // 3D 모델링
+        Provider(id: 'hf-3d', name: 'HuggingFace 3D 모델링(TripoSR)', modality: '3d', signup: 'registration',
+            baseUrl: 'https://router.huggingface.co', keyUrl: 'https://huggingface.co/settings/tokens',
+            models: ['stabilityai/TripoSR'], quality: 46, note: '무료 토큰(카드 불요)'),
+        // 애니메이션
+        Provider(id: 'hf-anim', name: 'HuggingFace 애니메이션(AnimateDiff)', modality: 'animation', signup: 'registration',
+            baseUrl: 'https://router.huggingface.co', keyUrl: 'https://huggingface.co/settings/tokens',
+            models: ['guoyww/animatediff-motion-adapter-v1-5-2'], quality: 46, note: '무료 토큰(카드 불요)'),
+      ];
+
   static String slug(String name) =>
       name.toLowerCase().replaceAll(RegExp(r'\(.*?\)'), '').trim().replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-|-$'), '');
 
@@ -257,7 +290,7 @@ class Catalog {
       ..addAll(parse(md))
       ..addAll(keyless());
     final have = providers.map((p) => p.id).toSet();
-    for (final p in [...keyedNoCard(), ...extra, ...custom]) {
+    for (final p in [...keyedNoCard(), ...mediaProviders(), ...extra, ...custom]) {
       if (have.add(p.id)) providers.add(p);
     }
     // 카드(신용카드) 입력이 필요한 무료 키 발급 업체는 제외한다. 단 메이저 3개사는 예외로 유지.

@@ -17,6 +17,7 @@ class Provider {
     this.quality = 50,
     this.region = '',
     this.signup = 'none',
+    this.modality = 'text',
   }) : models = models ?? <String>[];
 
   final String id;
@@ -45,6 +46,12 @@ class Provider {
   String signup;
   bool get requiresCard => signup == 'card';
 
+  /// 이 업체가 만드는 종목(모달리티): 'text'(대화/코드) · 'image'(이미지) · 'music'(작곡/오디오)
+  /// · 'video'(동영상) · '3d'(3D 모델링) · 'animation'(애니메이션) · 'tts'(음성합성) · 'speech'(음성대화).
+  /// 페일오버는 같은 modality 안에서만 일어난다(이미지→이미지, 음악→음악).
+  String modality;
+  bool get isMedia => modality != 'text';
+
   bool get needsKey => tier != Tier.keyless;
 
   Map<String, dynamic> toJson() => {
@@ -60,6 +67,7 @@ class Provider {
         'quality': quality,
         'region': region,
         'signup': signup,
+        'modality': modality,
       };
 
   static Provider fromJson(Map<String, dynamic> j) => Provider(
@@ -75,6 +83,7 @@ class Provider {
         quality: j['quality'] as int? ?? 50,
         region: j['region'] as String? ?? '',
         signup: j['signup'] as String? ?? 'none',
+        modality: j['modality'] as String? ?? 'text',
       );
 }
 

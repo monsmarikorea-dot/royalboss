@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import '../core/i18n.dart';
 import '../core/keys.dart';
 import '../core/localai.dart';
+import '../core/media.dart';
 import '../core/models.dart';
 import '../core/themes.dart';
 import '../hub/cli.dart';
@@ -216,6 +217,13 @@ class Commands {
       return true;
     }
 
+    // 8-1. 생성형 미디어 만들기 (이미지·작곡/음악·동영상·3D·애니메이션)
+    final mod = MediaGen.modalityOf(low);
+    if (mod != null && RegExp(r'만들|만드|생성|그려|그리|뽑아|제작|작곡|make|generate|create|draw', caseSensitive: false).hasMatch(low)) {
+      await app.generateMedia(mod, _mediaPrompt(t), out);
+      return true;
+    }
+
     // 9. 연결/설치/로그인 의도인데 대상을 못 집음 → 막다른 길 없이 클로드처럼 다음 할 일을 안내·유도한다.
     //    (구체 대상은 위에서 이미 처리됨. 여기 오는 건 "연결 어떻게 해?" "계정 연결하고 싶어" 같은 포괄 요청.)
     final accountWord = RegExp(r'계정|회원\s*가입|가입|sign\s?up|sign\s?in|소셜\s*로그인|구글\s*로그인|네이버\s*로그인|카카오\s*로그인');
@@ -260,6 +268,16 @@ class Commands {
     }
     b.write('연결이 자동으로 안 되면 어디서 막혔는지 알려드리고, 쉬운 다음 단계를 바로 안내할게요.');
     return b.toString();
+  }
+
+  /// 생성 명령에서 종목·동작 단어를 걷어내고 "무엇을 만들지"만 남긴다.
+  String _mediaPrompt(String t) {
+    var s = t
+        .replaceAll(RegExp(r'(이미지|그림|사진|일러스트|로고|음악|노래|작곡|비트|멜로디|동영상|영상|비디오|3d|삼디|모델링|애니메이션|애니)', caseSensitive: false), ' ')
+        .replaceAll(RegExp(r'(만들어?\s*줘|만들어|만들기|만드는|그려\s*줘|그려|그리는|생성해?\s*줘|생성|제작해?\s*줘|제작|뽑아\s*줘|해\s*줘|주세요|좀|make|generate|create|draw)', caseSensitive: false), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    return s.isEmpty ? t.trim() : s;
   }
 
   (Project, String)? _projectTarget(String t) {

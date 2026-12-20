@@ -128,7 +128,8 @@ class LlmRouter {
 
   /// 라우팅 전략: auto(품질 우선), auto:fast(빠른 업체 우선), auto:free(무료만), auto:<업체id>(그 업체만)
   List<Provider> ordered(String strategy) {
-    var c = candidates();
+    // 대화(텍스트) 라우팅: 텍스트 종목 업체끼리만. (이미지·음악 등 미디어는 mediaOrdered로 따로.)
+    var c = candidates().where((p) => p.modality == 'text').toList();
     if (strategy == 'auto:fast') {
       int avg(Provider p) {
         final r = records.where((x) => x.provider == p.id && x.ok).map((x) => x.ms).toList();
@@ -227,17 +228,30 @@ class LlmRouter {
   }
 
   Provider? get current {
-    for (final p in candidates()) {
+    for (final p in candidates().where((p) => p.modality == 'text')) {
       if (skipReason(p) == null) return p;
     }
     return null;
   }
 
   Provider? nextAfter(Provider? p) {
-    final c = candidates().where((x) => skipReason(x) == null).toList();
+    final c = candidates().where((x) => x.modality == 'text' && skipReason(x) == null).toList();
     final i = p == null ? -1 : c.indexOf(p);
     return i + 1 < c.length ? c[i + 1] : null;
   }
+
+  /// 특정 종목(이미지·음악·영상·3d·애니)에서 시도할 업체 순서.
+  /// 쓸 수 있는 업체(한도/쿨다운 없음)를 앞에, 막힌 업체는 뒤에 — 페일오버는 이 목록 안에서만.
+  List<Provider> mediaOrdered(String modality) {
+    final c = candidates().where((p) => p.modality == modality).toList();
+    final usable = c.where((p) => skipReason(p) == null).toList();
+    final blocked = c.where((p) => skipReason(p) != null).toList();
+    return [...usable, ...blocked];
+  }
+
+  /// 종목별 사용 가능한(쓸 수 있는) 업체 수 — "같은 종목 2개 이상" 점검·표시용.
+  int usableCount(String modality) =>
+      candidates().where((p) => p.modality == modality && skipReason(p) == null).length;
 
   /// 업체가 개인정보를 받아도 되는지. API는 관리 서버가 허용한 업체만.
   bool piiAllowed(Provider p) => settings.piiAllowed.contains(p.id);

@@ -12,6 +12,7 @@ import '../core/guard.dart';
 import '../core/heartbeat.dart';
 import '../core/keys.dart';
 import '../core/links.dart';
+import '../core/media.dart';
 import '../core/models.dart';
 import '../core/pii.dart';
 import '../core/policy.dart';
@@ -274,6 +275,34 @@ class AppState extends ChangeNotifier {
         '· MCP(ChatGPT·Claude 데스크톱 등): $base/mcp\n'
         '· 모델 이름: auto, auto:fast, auto:free, auto:smart, auto:reliable, fusion, auto:업체id\n'
         '통합 키는 설정 → 허브 연결에서 복사하세요.';
+  }
+
+  // ───── 생성형 미디어(만들기) ─────
+  MediaGen? _media;
+  MediaGen get media => _media ??= MediaGen(router);
+
+  /// "고양이 이미지 만들어줘" 같은 생성 명령. 같은 종목 안에서 업체 자동 전환.
+  Future<void> generateMedia(String modality, String prompt, void Function(String) out) async {
+    const label = {'image': '이미지', 'music': '음악', 'video': '동영상', '3d': '3D 모델', 'animation': '애니메이션'};
+    final name = label[modality] ?? modality;
+    if (prompt.trim().isEmpty) {
+      out('무엇을 $name(으)로 만들까요? 예: "고양이 $name 만들어줘"');
+      return;
+    }
+    out('$name 만드는 중… ("$prompt")');
+    final r = await media.generate(modality, prompt, onStatus: out);
+    if (!r.ok) {
+      out(r.text);
+      return;
+    }
+    if (r.kind == 'url') {
+      out('완성! ${r.provider}로 만들었어요:\n${r.url}');
+    } else if (r.kind == 'bytes') {
+      final kb = ((r.bytes?.length ?? 0) / 1024).round();
+      out('완성! ${r.provider}로 만들었어요 (약 ${kb}KB). 결과 화면에서 저장/다운로드할 수 있어요.');
+    } else {
+      out(r.text);
+    }
   }
 
   // ───── 키 ─────
