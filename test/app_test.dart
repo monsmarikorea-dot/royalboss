@@ -346,4 +346,30 @@ void main() {
       expect(a.settings.priorityOf('chatgpt', 999), lessThan(a.settings.priorityOf('claude', 999)));
     });
   });
+
+  group('연결 안내 (막다른 길 없이 자연스럽게 유도)', () {
+    test('대상 없는 연결/설치 요청은 안내로 받는다', () async {
+      for (final msg in ['연결 어떻게 해?', '뭐 연결할 수 있어?', '설치하고 싶어', '어디서 연동해?']) {
+        final a = await fresh();
+        await a.send(msg);
+        expect(lastSay(a), contains('연결'), reason: '"$msg" → 연결 안내가 나와야 함');
+        expect(lastSay(a), contains('연동해줘'), reason: '"$msg" → 다음 단계 예시 포함');
+      }
+    });
+
+    test('계정·로그인 요청은 본인 확인 안내로 유도한다', () async {
+      for (final msg in ['계정 연결하고 싶어', '로그인 안내해줘', '소셜 로그인 어떻게 해?']) {
+        final a = await fresh();
+        await a.send(msg);
+        expect(lastSay(a), contains('본인 확인'), reason: '"$msg" → 로그인 본인 확인 안내');
+      }
+    });
+
+    test('연결과 무관한 일반 대화는 안내로 가로채지 않는다', () async {
+      final a = await fresh();
+      a.catalog.providers.clear(); // 비명령어는 일반 대화로 → 네트워크 안 타게 업체 비움
+      await a.send('오늘 기분이 좋아');
+      expect(a.chat.where((m) => m.content.contains('무엇을 연결할까요')), isEmpty);
+    });
+  });
 }

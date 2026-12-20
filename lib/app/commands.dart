@@ -215,7 +215,51 @@ class Commands {
       if (last.isNotEmpty) out(last.skip(last.length > 12 ? last.length - 12 : 0).join('\n'));
       return true;
     }
+
+    // 9. 연결/설치/로그인 의도인데 대상을 못 집음 → 막다른 길 없이 클로드처럼 다음 할 일을 안내·유도한다.
+    //    (구체 대상은 위에서 이미 처리됨. 여기 오는 건 "연결 어떻게 해?" "계정 연결하고 싶어" 같은 포괄 요청.)
+    final accountWord = RegExp(r'계정|회원\s*가입|가입|sign\s?up|sign\s?in|소셜\s*로그인|구글\s*로그인|네이버\s*로그인|카카오\s*로그인');
+    final connectAsk = RegExp(
+      r'(연결|연동|설치|깔아|깔기|로그인|login|connect|install)\s*[은는을를이가도좀]?\s*(어떻게|어케|방법|해줘|해\b|하고\s*싶|할래|하려|하면|가능|도와|안내|유도|해야)'
+      r'|(어떻게|어케|무엇|뭐|어디서|어디).{0,10}(연결|연동|설치|로그인)',
+      caseSensitive: false,
+    );
+    if (accountWord.hasMatch(low) || connectAsk.hasMatch(low)) {
+      final acct = accountWord.hasMatch(low) || RegExp(r'로그인|login', caseSensitive: false).hasMatch(low);
+      out(connectGuide(acct));
+      return true;
+    }
     return false;
+  }
+
+  /// 연결/설치/로그인 의도인데 대상을 못 집었을 때: 막다른 길 없이, 지금 할 수 있는 다음 단계를
+  /// 클로드처럼 자연스럽게 안내한다. 자동으로 안 되는 부분(본인 로그인)은 쉬운 말로 유도한다.
+  String connectGuide(bool account) {
+    final b = StringBuffer();
+    if (account) {
+      b.writeln('계정·로그인 연결은 이렇게 합니다. 본인 확인(로그인 승인)만 직접 해주시면 나머지는 자동이에요.');
+      b.writeln('· 클로드·제미나이·코덱스: "클로드 연동해줘"라고 하면 로그인 창을 열어 드려요. 창에서 로그인만 하면 끝.');
+      b.writeln('· 구글·네이버·카카오 로그인이 필요한 서비스: 연결할 때 로그인 창을 열어 드리니, 본인 확인만 하면 됩니다.');
+      b.writeln('· API 키만 있으면 되는 곳: "업체이름 API 연동해줘" → 키 발급 페이지를 열고, 받은 키를 여기에 붙여넣으면 자동 저장·확인돼요.');
+      b.write('어떤 걸 연결할지 말씀만 주세요. 중간에 막히면 어디서 막혔는지 알려드리고 바로 다음 단계를 안내할게요.');
+      return b.toString();
+    }
+    b.writeln('무엇을 연결할까요? 말만 하면 설치부터 연결까지 제가 알아서 할게요.');
+    b.writeln('· AI 연동: "클로드 연동해줘" · "제미나이 연동해줘" · "코덱스 연동해줘"');
+    final keyed = app.catalog.providers.where((p) => p.needsKey).map((p) => p.name).take(3).toList();
+    if (keyed.isNotEmpty) {
+      b.writeln('· API 키 업체: "${keyed.first} API 연동해줘" → 키 발급 페이지를 열어드려요 (예: ${keyed.join(', ')} …)');
+    } else {
+      b.writeln('· API 키 업체: "업체이름 API 연동해줘" → 키 발급 페이지를 열어드려요');
+    }
+    if (app.isHub) {
+      b.writeln('· 오프라인·로컬 AI: "오프라인 AI 연결해줘" → Ollama·LM Studio·llama.cpp 자동 감지·연결');
+      b.writeln('· 프로젝트: "프로젝트 연결해줘" 또는 "D:\\PROJECT\\이름 연결해줘"');
+    } else {
+      b.writeln('· 오프라인 AI·프로젝트 연결은 PC(허브)에서 돼요. 설정 → 허브 연결로 PC와 이으면 여기서 말해도 PC에서 연결됩니다.');
+    }
+    b.write('연결이 자동으로 안 되면 어디서 막혔는지 알려드리고, 쉬운 다음 단계를 바로 안내할게요.');
+    return b.toString();
   }
 
   (Project, String)? _projectTarget(String t) {
