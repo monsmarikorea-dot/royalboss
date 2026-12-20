@@ -17,6 +17,7 @@ class AdminAssistant {
       '· 홍길동 업데이트 자동 / 관리자 시작 · 홍길동 정지 / 다시 켜기 · 홍길동 계정 삭제\n'
       '· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인\n'
       '· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인\n'
+      '· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소\n'
       '· 기기 목록 · PC이름 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작\n'
       '· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘';
 
@@ -49,6 +50,35 @@ class AdminAssistant {
 
   Future<String?> _local(String t, String low) async {
     if (low == '도움말' || low == 'help') return help;
+
+    // 정기 작업(스케줄) — 말로 리서치·업데이트 점검 등을 잡는다.
+    final isSchedWord = RegExp(r'일정|스케줄|예약|정기|잡아줘|잡아주|매일|매시간|시간마다|분마다|일마다').hasMatch(low);
+    // 일정 조회
+    if ((low.contains('일정') || low.contains('스케줄')) && (low.contains('보여') || low.contains('목록') || low.contains('뭐 있'))) {
+      final list = server.schedules.cast<Map>();
+      if (list.isEmpty) return '예약된 정기 작업이 없습니다. 예) "매일 새 업체 리서치해줘"';
+      return [for (final (i, s) in list.indexed) '${i + 1}. ${_kind(s['kind'])} · 매 ${_every(s['everyMinutes'] as int)} ${('${s['note']}').isEmpty ? '' : '(${s['note']})'}'].join('\n');
+    }
+    // 일정 취소
+    final cancel = RegExp(r'(?:일정|스케줄)\s*(\d+)\s*번?\s*(취소|삭제|끄)').firstMatch(t);
+    if (cancel != null) {
+      final i = int.parse(cancel.group(1)!) - 1;
+      final list = server.schedules.cast<Map>().toList(); // 스냅샷 (cancelSchedule가 원본을 비운다)
+      if (i < 0 || i >= list.length) return '${i + 1}번 일정이 없습니다.';
+      final kind = _kind(list[i]['kind']);
+      await server.cancelSchedule('${list[i]['id']}', by: 'admin(AI)');
+      return '${i + 1}번 일정($kind)을 취소했습니다.';
+    }
+    // 일정 추가
+    if (isSchedWord && (low.contains('잡아') || low.contains('예약') || low.contains('해줘') || low.contains('점검') || low.contains('리서치') || low.contains('매'))) {
+      final mins = _intervalMinutes(low);
+      if (mins != null) {
+        final kind = low.contains('업데이트') ? 'update' : (RegExp(r'리서치|업체|스카우|찾아|신기능').hasMatch(low) ? 'research' : 'custom');
+        final s = await server.addSchedule(kind: kind, everyMinutes: mins, note: t.length > 60 ? t.substring(0, 60) : t, by: 'admin(AI)');
+        return '정기 작업을 잡았습니다: ${_kind(kind)} · 매 ${_every(s['everyMinutes'] as int)}. "일정 보여줘"로 확인, "일정 1번 취소"로 끌 수 있어요.';
+      }
+      return '얼마나 자주 할지 알려 주세요. 예) "6시간마다", "매일", "30분마다"';
+    }
 
     // 계정 만들기
     final mk = RegExp(r'계정\s*(?:만들어|생성|추가)\S*\s+(\S+)\s+(?:비밀번호|비번|pw)\s*(\S+)').firstMatch(t) ??
@@ -171,4 +201,19 @@ class AdminAssistant {
   }
 
   static String _type(Object? t) => switch ('$t') { 'pii' => '개인정보 허용', 'project_run' => '프로젝트 실행', 'app_update' => '앱 업데이트', _ => '$t' };
+  static String _kind(Object? k) => switch ('$k') { 'research' => '새 업체·기능 리서치', 'update' => '업데이트 점검', 'scout' => '업체 스카우팅', _ => '작업' };
+  static String _every(int m) => m % 1440 == 0 ? '${m ~/ 1440}일' : (m % 60 == 0 ? '${m ~/ 60}시간' : '$m분');
+
+  /// 자연어에서 반복 간격(분)을 뽑는다. 못 뽑으면 null.
+  static int? _intervalMinutes(String low) {
+    final hr = RegExp(r'(\d+)\s*시간').firstMatch(low);
+    if (hr != null) return int.parse(hr.group(1)!) * 60;
+    final mn = RegExp(r'(\d+)\s*분').firstMatch(low);
+    if (mn != null) return int.parse(mn.group(1)!);
+    final dy = RegExp(r'(\d+)\s*일').firstMatch(low);
+    if (dy != null) return int.parse(dy.group(1)!) * 1440;
+    if (low.contains('매시간') || low.contains('시간마다')) return 60;
+    if (low.contains('매일') || low.contains('하루') || low.contains('일마다')) return 1440;
+    return null;
+  }
 }

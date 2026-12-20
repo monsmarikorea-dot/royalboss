@@ -149,6 +149,33 @@ class AdminServer {
     return (allowed: true, needsApproval: false, reason: p['autoApply'] == true ? '자동 적용 허용' : '적용 가능(수동 실행)');
   }
 
+  // ───── 스케줄(정기 작업) — 관리자 AI 채팅으로 말로 잡는다 ─────
+  /// kind: research(새 업체·기능 리서치) | update(정기 업데이트 점검) | scout | custom
+  List<dynamic> get schedules => db.putIfAbsent('schedules', () => <dynamic>[]) as List;
+
+  Future<Map<String, dynamic>> addSchedule({required String kind, required int everyMinutes, String note = '', String by = 'admin'}) async {
+    final s = {
+      'id': randomToken(8), 'kind': kind, 'everyMinutes': everyMinutes.clamp(1, 60 * 24 * 30),
+      'note': note, 'enabled': true, 'created': DateTime.now().toIso8601String(), 'lastRun': null,
+    };
+    schedules.insert(0, s);
+    if (schedules.length > 200) schedules.removeLast();
+    // 리서치/스카우팅 일정이면 실제 스카우트 주기도 맞춰 준다.
+    if (kind == 'research' || kind == 'scout') startScout(every: Duration(minutes: s['everyMinutes'] as int));
+    _log(by, '일정 추가: $kind 매 ${s['everyMinutes']}분 ${note.isEmpty ? '' : '($note)'}');
+    await _save();
+    return s.cast<String, dynamic>();
+  }
+
+  Future<bool> cancelSchedule(String id, {String by = 'admin'}) async {
+    final before = schedules.length;
+    schedules.removeWhere((s) => (s as Map)['id'] == id);
+    if (schedules.length == before) return false;
+    _log(by, '일정 취소: $id');
+    await _save();
+    return true;
+  }
+
   // ───── 새 API 업체 정기 리서치 ─────
   Timer? _scoutTimer;
   List<dynamic> get providerNews => db.putIfAbsent('providerNews', () => <dynamic>[]) as List;
@@ -562,6 +589,7 @@ class AdminServer {
               'feedback': feedback.take(200).toList(), 'newFeedback': newFeedback,
               'providerNews': providerNews.take(50).toList(), 'scoutAt': db['scoutAt'], 'publicUrl': db['publicUrl'],
               'updatePolicy': updatePolicy,
+              'schedules': schedules.take(100).toList(),
               'identity': {
                 'adminId': serverId,
                 'rootPub': rootPub,
