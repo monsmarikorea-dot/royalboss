@@ -94,4 +94,21 @@ void main() {
       expect(calls, 1);
     });
   });
+
+  group('프로젝트 가져오기 → 거꾸로 명령 (Claude Code 등)', () {
+    test('경로로 프로젝트를 연결하고 @이름으로 명령을 보낸다', () async {
+      final a = await fresh();
+      final p = a.addProject('/tmp/myshop');
+      expect(a.projects.map((x) => x.name), contains('myshop'));
+      String? gotPrompt;
+      a.projectRunner = (proj, prompt) async* {
+        gotPrompt = prompt;
+        yield JobEvent('했음');
+        yield JobEvent('완료', kind: 'done');
+      };
+      await a.send('@myshop 로그인 버그 고쳐줘');
+      expect(gotPrompt, '로그인 버그 고쳐줘', reason: '가져온 프로젝트에 거꾸로 명령이 전달됨');
+      expect(p.order.isNotEmpty, isTrue, reason: '전환할 AI 순서가 있음');
+    });
+  });
 }
