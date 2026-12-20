@@ -112,6 +112,7 @@ class Discovery {
   }
 
   /// 위 순서대로 찾아서 확인된 첫 주소를 돌려준다.
+  /// [prober]를 넣으면 verify 대신 그걸로 확인한다(테스트·주입용).
   static Future<String?> find({
     required String current,
     required List<String> known,
@@ -121,13 +122,15 @@ class Discovery {
     String service = 'admin',
     String rootPub = '',
     Set<String> revoked = const {},
+    Future<String?> Function(String url)? prober,
   }) async {
+    final probe = prober ??
+        (String u) async =>
+            await verify(u, key: key, expectId: serverId, service: service, rootPub: rootPub, revoked: revoked) != null ? u : null;
     final tried = <String>{};
     Future<String?> tryUrl(String u) async {
       if (u.isEmpty || !tried.add(u)) return null;
-      return await verify(u, key: key, expectId: serverId, service: service, rootPub: rootPub, revoked: revoked) != null
-          ? u
-          : null;
+      return probe(u);
     }
 
     for (final u in [current, ...known]) {
@@ -142,6 +145,64 @@ class Discovery {
     if (r != null) return tryUrl(r);
     return null;
   }
+
+  /// 서버가 여러 대일 때: 확인된 서버 중 **장애가 적은(부하 낮고 빠른)** 서버를 고른다.
+  /// (dev 수칙: 다중 서버면 장애 적은 서버 자동 선택.)
+  static String? pickBest(List<ServerHealth> up) {
+    final ok = up.where((h) => h.ok).toList();
+    if (ok.isEmpty) return null;
+    ok.sort((a, b) {
+      final c = a.load.compareTo(b.load); // 부하 낮은 곳 먼저
+      return c != 0 ? c : a.rttMs.compareTo(b.rttMs); // 같으면 더 빠른 곳
+    });
+    return ok.first.url;
+  }
+
+  /// 후보들을 동시에 점검해 가장 건강한 서버를 고른다. [healthProbe]는 테스트 주입용.
+  static Future<String?> findBest({
+    required String current,
+    required List<String> known,
+    required String key,
+    required String serverId,
+    String service = 'admin',
+    String rootPub = '',
+    Set<String> revoked = const {},
+    Future<ServerHealth> Function(String url)? healthProbe,
+  }) async {
+    final cands = <String>{if (current.isNotEmpty) current, ...known.where((u) => u.isNotEmpty)};
+    for (final u in await lanSearch(service: service, serverId: serverId)) {
+      cands.add(u);
+    }
+    if (cands.isEmpty) return null;
+    final probe = healthProbe ?? (String u) => _probeHealth(u, key: key, serverId: serverId, service: service, rootPub: rootPub, revoked: revoked);
+    final results = await Future.wait(cands.map(probe));
+    return pickBest(results);
+  }
+
+  static Future<ServerHealth> _probeHealth(String url,
+      {required String key, required String serverId, String service = 'admin', String rootPub = '', Set<String> revoked = const {}}) async {
+    final t = DateTime.now();
+    double load = 0;
+    try {
+      final base = url.replaceAll(RegExp(r'/$'), '');
+      final r = await http.get(Uri.parse('$base/hello?nonce=${randomToken(8)}&service=$service')).timeout(const Duration(seconds: 4));
+      if (r.statusCode == 200) {
+        final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map;
+        load = (j['load'] is num) ? (j['load'] as num).toDouble() : 0;
+      }
+    } catch (_) {}
+    final verified = await verify(url, key: key, expectId: serverId, service: service, rootPub: rootPub, revoked: revoked);
+    return ServerHealth(url, ok: verified != null, rttMs: DateTime.now().difference(t).inMilliseconds, load: load);
+  }
+}
+
+/// 서버 한 대의 건강 상태(다중 서버 중 최선 선택용).
+class ServerHealth {
+  ServerHealth(this.url, {required this.ok, this.rttMs = 0, this.load = 0});
+  final String url;
+  final bool ok;
+  final int rttMs;
+  final double load; // 0~1 (서버가 /hello로 알려주는 부하). 모르면 0.
 }
 
 /// 서버 쪽: 방송 탐색에 응답한다 (관리 서버와 허브가 함께 씀).
