@@ -28,6 +28,35 @@ class _KeysScreenState extends State<KeysScreen> {
     return DefaultTabController(
       length: 5,
       child: Column(children: [
+        AnimatedBuilder(
+          animation: app.updateSearch,
+          builder: (context, _) {
+            final us = app.updateSearch;
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+              child: Row(children: [
+                Expanded(
+                  child: us.running
+                      ? Row(children: [
+                          const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text('업데이트 검색 중… 남은 약 ${us.remaining.inMinutes + 1}분', overflow: TextOverflow.ellipsis)),
+                        ])
+                      : Text(us.status.isEmpty ? '더 나은 무료 업체·조건을 찾아 바로 설치합니다' : us.status,
+                          maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
+                ),
+                const SizedBox(width: 8),
+                us.running
+                    ? TextButton(onPressed: us.cancel, child: const Text('취소'))
+                    : OutlinedButton.icon(
+                        onPressed: () => us.start(),
+                        icon: const Icon(Icons.travel_explore, size: 18),
+                        label: const Text('업데이트 검색'),
+                      ),
+              ]),
+            );
+          },
+        ),
         TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [
           Tab(child: badge == 0 ? const Text('키 미등록') : Badge(label: Text('$badge'), child: const Padding(padding: EdgeInsets.only(right: 10), child: Text('키 미등록')))),
           const Tab(text: '연결됨'),

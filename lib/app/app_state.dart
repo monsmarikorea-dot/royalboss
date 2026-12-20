@@ -44,6 +44,7 @@ class AppState extends ChangeNotifier {
   late final LinkResolver links;
   late final Updates updates;
   late final Commands commands;
+  late final UpdateSearch updateSearch = UpdateSearch(this);
   final CliManager cli = CliManager();
   Gateway? gateway;
   Heartbeat? heartbeat;
@@ -541,6 +542,75 @@ class AppState extends ChangeNotifier {
     JobLimits.instance.configure(cpuPercent: settings.cpuLimitPercent, memGb: settings.memLimitGb);
     notifyListeners();
     return changed.isEmpty ? '바꿀 수 있는 설정이 없음' : '적용: ${changed.join(', ')}';
+  }
+}
+
+/// "업데이트 검색" 버튼/명령: 최대 10분간 더 나은 무료 업체·조건을 찾아, 찾으면 바로 설치한다.
+/// 허브/Admin 연결 시엔 관리자 스카우트(승인된 것만), 단독 사용 시엔 카탈로그 소스 갱신으로 찾는다.
+class UpdateSearch extends ChangeNotifier {
+  UpdateSearch(this.app);
+  final AppState app;
+
+  bool running = false;
+  DateTime? startedAt;
+  DateTime? endsAt;
+  String status = '';
+  final List<Provider> found = [];
+
+  /// 테스트·확장 주입점: 찾은 업체 목록을 돌려준다. 기본은 카탈로그 소스 갱신.
+  Future<List<Provider>> Function()? finder;
+
+  Duration get remaining {
+    if (!running || endsAt == null) return Duration.zero;
+    final r = endsAt!.difference(DateTime.now());
+    return r.isNegative ? Duration.zero : r;
+  }
+
+  Future<void> start({Duration budget = const Duration(minutes: 10)}) async {
+    if (running) return;
+    running = true;
+    startedAt = DateTime.now();
+    endsAt = startedAt!.add(budget);
+    found.clear();
+    status = '더 나은 무료 업체·조건을 찾는 중… (최대 ${budget.inMinutes}분)';
+    notifyListeners();
+    try {
+      final before = app.catalog.providers.map((p) => p.id).toSet();
+      final result = await (finder ?? _defaultFinder)().timeout(budget, onTimeout: () => <Provider>[]);
+      final fresh = result.where((p) => !before.contains(p.id)).toList();
+      if (fresh.isNotEmpty) {
+        // '키 미등록' 탭에 새 업체 배지로 뜨도록 newIds에 등록(load()가 isNew를 세팅).
+        final ni = (app.settings.getString('catalog.newIds') ?? '').split('\n').where((s) => s.isNotEmpty).toSet()
+          ..addAll(fresh.map((p) => p.id));
+        await app.settings.setString('catalog.newIds', ni.join('\n'));
+        await app.catalog.addProviders(fresh); // 바로 설치(연결)
+        found.addAll(fresh);
+        status = '새 업체 ${fresh.length}곳을 찾아 설치했습니다: ${fresh.map((p) => p.name).join(', ')}';
+      } else {
+        status = '지금은 더 나은 새 업체가 없었습니다. 목록은 최신 상태예요.';
+      }
+    } catch (e) {
+      status = '검색 중 문제가 있었습니다: ${ErrorLog.redact('$e')}';
+    } finally {
+      running = false;
+      endsAt = DateTime.now();
+      notifyListeners();
+    }
+  }
+
+  void cancel() {
+    if (!running) return;
+    running = false;
+    endsAt = DateTime.now();
+    status = '검색을 취소했습니다.';
+    notifyListeners();
+  }
+
+  Future<List<Provider>> _defaultFinder() async {
+    // 단독: 매일 갱신되는 무료 API 목록(카탈로그 소스)을 지금 다시 받아 신규 업체 반영.
+    // (허브/Admin 연결 시엔 관리자 스카우트가 승인한 업체가 heartbeat로 들어온다.)
+    await app.catalog.refresh();
+    return app.catalog.providers.toList();
   }
 }
 

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -116,6 +117,17 @@ class Commands {
         low.contains('지금 상태') ||
         low.contains('지금 어떤 ai')) {
       out(statusText());
+      return true;
+    }
+    // 업데이트 검색: 최대 10분 리서치 → 더 나은 무료 업체·조건을 찾으면 바로 설치.
+    if (RegExp(r'(업데이트|업체|무료\s*ai|새것|새\s*업체|새로운).{0,6}(검색|찾아|찾기|스캔|리서치)|리서치\s*업데이트|더\s*좋은.{0,8}(찾|검색)').hasMatch(low)) {
+      if (app.remoteMode) return _remote(t);
+      if (app.updateSearch.running) {
+        out('이미 업데이트 검색이 진행 중입니다. 남은 시간 약 ${app.updateSearch.remaining.inMinutes}분.');
+        return true;
+      }
+      out('업데이트 검색을 시작합니다. 최대 10분간 더 나은 무료 업체·조건을 찾고, 찾으면 바로 설치할게요. (끝나면 결과를 알려드립니다)');
+      unawaited(app.updateSearch.start().then((_) => out(app.updateSearch.status)));
       return true;
     }
     if (low.contains('업데이트') && !low.contains('프로젝트')) {
