@@ -126,6 +126,19 @@ class LlmRouter {
     return l.where((r) => r.ok).length / l.length;
   }
 
+  /// 작업 종류에 따른 전략. FreeLLMAPI 강제 규칙: settings.forceFreeFor 에 든 종류
+  /// (백업·테스트·리서치·회의·리뷰/톡 답변·뮤직 등)는 요청이 뭐든 **무조건 무료 티어**로 돈다.
+  /// 그 밖(메인 대화·핵심 코딩)은 [fallback] 전략 그대로.
+  String strategyFor(String taskKind, {String fallback = 'auto'}) =>
+      settings.forceFreeFor.contains(taskKind) ? 'auto:free' : fallback;
+
+  /// 'task:<종류>' 형태의 모델 지정을 강제 규칙으로 바꾼다(외부 도구·게이트웨이가 작업 종류를 넘길 때).
+  String resolveStrategy(String requested) {
+    if (requested.startsWith('task:')) return strategyFor(requested.substring(5));
+    if (requested.startsWith('auto:task:')) return strategyFor(requested.substring(10));
+    return requested;
+  }
+
   /// 라우팅 전략: auto(품질 우선), auto:fast(빠른 업체 우선), auto:free(무료만), auto:<업체id>(그 업체만)
   List<Provider> ordered(String strategy) {
     // 대화(텍스트) 라우팅: 텍스트 종목 업체끼리만. (이미지·음악 등 미디어는 mediaOrdered로 따로.)
@@ -367,6 +380,7 @@ class LlmRouter {
   }
 
   Future<RouteResult> chat(List<ChatMessage> history, {String strategy = 'auto', Map<String, dynamic>? extra}) async {
+    strategy = resolveStrategy(strategy); // 'task:<종류>' → FreeLLMAPI 강제 규칙(무료 티어) 적용
     if (strategy == 'fusion' && extra == null) return fusion(history);
     final cacheKey = jsonEncode([strategy, extra, for (final m in history) if (!m.system) [m.role, m.content]]);
     if (cacheEnabled && _cache.containsKey(cacheKey)) return _cache[cacheKey]!;

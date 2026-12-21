@@ -53,6 +53,10 @@ class Settings extends ChangeNotifier {
   int autoFixAttempts = 3; // 자가수리(접근 바꿔 재시도) 최대 횟수. 넘기면 멈추고 사후 보고.
   int loopRepeatLimit = 6; // 같은 출력이 이만큼 연속 반복되면 무한루프로 보고 중단·복구. 0=끔.
   int maxJobEvents = 800; // 한 번의 작업에서 이벤트가 이 수를 넘으면 진척 없는 폭주로 보고 중단·복구. 0=끔.
+  // FreeLLMAPI 강제 규칙: 이 보조 작업 종류들은 **무조건 무료 API 티어**로 돈다(프리미엄 토큰 절약).
+  // 모든 프로젝트에 예외 없이 적용. 사용자 메인 대화·핵심 코딩은 해당 없음(프리미엄 가능).
+  Set<String> forceFreeFor = {'backup', 'test', 'research', 'meeting', 'review', 'talk', 'music'};
+
   // 서킷 브레이커: 한 업체가 연속으로 실패하면 재시도 폭주를 막기 위해 잠시 완전히 비켜둔다.
   int circuitFailThreshold = 4; // 연속 실패 n회면 일시 차단
   int circuitOpenSec = 600; // 일시 차단 유지 시간(초)
@@ -127,6 +131,7 @@ class Settings extends ChangeNotifier {
         'requestTimeoutSec': requestTimeoutSec, 'maxFallbackHops': maxFallbackHops,
         'autoRecover': autoRecover, 'autoFixAttempts': autoFixAttempts,
         'loopRepeatLimit': loopRepeatLimit, 'maxJobEvents': maxJobEvents,
+        'forceFreeFor': forceFreeFor.toList(),
         'maxOutputTokens': maxOutputTokens, 'circuitFailThreshold': circuitFailThreshold, 'circuitOpenSec': circuitOpenSec,
         'dataRegion': dataRegion, 'tzOffsetMinutes': tzOffsetMinutes,
         'blockPii': blockPii, 'protectProjectCode': protectProjectCode,
@@ -167,6 +172,7 @@ class Settings extends ChangeNotifier {
     autoFixAttempts = j['autoFixAttempts'] as int? ?? autoFixAttempts;
     loopRepeatLimit = j['loopRepeatLimit'] as int? ?? loopRepeatLimit;
     maxJobEvents = j['maxJobEvents'] as int? ?? maxJobEvents;
+    if (j['forceFreeFor'] is List) forceFreeFor = (j['forceFreeFor'] as List).map((e) => '$e').toSet();
     maxOutputTokens = j['maxOutputTokens'] as int? ?? maxOutputTokens;
     circuitFailThreshold = j['circuitFailThreshold'] as int? ?? circuitFailThreshold;
     circuitOpenSec = j['circuitOpenSec'] as int? ?? circuitOpenSec;
