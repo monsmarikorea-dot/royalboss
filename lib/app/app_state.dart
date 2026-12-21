@@ -291,8 +291,21 @@ class AppState extends ChangeNotifier {
       out('무엇을 $name(으)로 만들까요? 예: "고양이 $name 만들어줘"');
       return;
     }
-    out('$name 만드는 중… ("$prompt")');
-    final r = await media.generate(modality, prompt, onStatus: out);
+    // 생성 프롬프트에도 코드·개인정보 가드를 적용한다(미디어 업체는 모두 외부 무료 = 메이저3 아님).
+    if (settings.protectProjectCode && CodeGuard.looksLikeProjectCode(prompt)) {
+      router.audit('code_blocked_media', modality);
+      out('프로젝트 코드로 보이는 내용은 외부 생성 AI로 보내지 않습니다(코드 보호). 설정에서 끌 수 있어요.');
+      return;
+    }
+    var safePrompt = prompt;
+    final found = PiiGuard.scan(prompt);
+    if (found.isNotEmpty) {
+      safePrompt = PiiGuard.mask(prompt);
+      router.audit('pii_masked_media', modality, found);
+      out('개인정보(${found.map((f) => f.kind).join(', ')})는 가린 뒤 생성합니다.');
+    }
+    out('$name 만드는 중… ("$safePrompt")');
+    final r = await media.generate(modality, safePrompt, onStatus: out);
     if (!r.ok) {
       out(r.text);
       return;

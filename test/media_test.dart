@@ -64,5 +64,27 @@ void main() {
       expect(text.every((p) => p.modality == 'text'), isTrue);
       expect(text.any((p) => p.id == 'pollinations-image'), isFalse);
     });
+
+    test('생성 프롬프트의 개인정보는 가린 뒤 외부 업체로 보낸다', () async {
+      final a = await fresh();
+      final out = <String>[];
+      await a.generateMedia('image', '내 이메일 a.b@c.com 로고 만들어줘', out.add);
+      // 안내 + 감사로그 + 결과 URL에 원문 이메일이 없어야 함(가림 적용).
+      expect(out.any((s) => s.contains('가린')), isTrue);
+      expect(a.router.auditLog.any((e) => e['action'] == 'pii_masked_media'), isTrue);
+      final urlLine = out.lastWhere((s) => s.contains('pollinations.ai'));
+      expect(urlLine.contains('a.b@c.com'), isFalse, reason: '원문 이메일이 새면 안 됨');
+    });
+
+    test('코드 보호가 켜져 있으면 프로젝트 코드는 생성 AI로 보내지 않는다', () async {
+      final a = await fresh();
+      expect(a.settings.protectProjectCode, isTrue); // 기본 켬
+      final out = <String>[];
+      await a.generateMedia(
+          'image', 'import "dart:io"; class Foo { void run() => print(1); } 이걸 그림으로', out.add);
+      expect(out.any((s) => s.contains('코드 보호')), isTrue);
+      expect(out.any((s) => s.contains('pollinations.ai')), isFalse, reason: '전송 안 함');
+      expect(a.router.auditLog.any((e) => e['action'] == 'code_blocked_media'), isTrue);
+    });
   });
 }

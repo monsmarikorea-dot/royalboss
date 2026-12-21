@@ -101,6 +101,10 @@ class LlmRouter {
     onRecord?.call();
   }
 
+  /// 외부(미디어 생성 등) 경로에서도 같은 감사 로그를 남기도록 공개한다.
+  void audit(String action, String providerId, [List<PiiFinding> kinds = const []]) =>
+      _audit(action, providerId, kinds);
+
   void _audit(String action, String providerId, [List<PiiFinding> kinds = const []]) {
     auditLog.add({
       'at': DateTime.now().toIso8601String(),
