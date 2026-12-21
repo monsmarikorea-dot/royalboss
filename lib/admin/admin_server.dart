@@ -367,17 +367,46 @@ class AdminServer {
         'disabled': false,
       };
 
-  Future<Map<String, dynamic>> createAccount(String name, String password, {String by = 'admin'}) async {
+  /// authMethod: 'password'(비밀번호만) · 'password_totp'(비밀번호+2단계).
+  /// reauthDays>0 이면 그 일수마다 다시 로그인(재인증)해야 한다(예: 매달=30).
+  Future<Map<String, dynamic>> createAccount(String name, String password,
+      {String by = 'admin', String authMethod = 'password', int reauthDays = 0}) async {
     final id = name.trim().toLowerCase().replaceAll(RegExp(r'\s+'), '_');
     if (id.isEmpty || accounts.containsKey(id)) throw StateError('이미 있거나 잘못된 계정 이름입니다');
     final salt = randomToken(16);
     accounts[id] = {
       'id': id, 'name': name.trim(), 'salt': salt, 'hash': hashPassword(password, salt),
       'token': randomToken(), 'perms': defaultPerms(), 'created': DateTime.now().toIso8601String(),
+      'authMethod': authMethod == 'password_totp' ? 'password_totp' : 'password',
+      'totp': authMethod == 'password_totp' ? Totp.newSecret() : null,
+      'reauthDays': reauthDays < 0 ? 0 : reauthDays,
+      'lastAuthAt': DateTime.now().toIso8601String(),
     };
-    _log(by, '계정 생성: $id');
+    _log(by, '계정 생성: $id (인증 $authMethod${reauthDays > 0 ? ', $reauthDays일마다 재인증' : ''})');
     await _save();
     return accounts[id] as Map<String, dynamic>;
+  }
+
+  /// 계정의 로그인 인증 방식을 바꾼다. 2단계로 바꾸면 새 TOTP 시크릿을 만들어 돌려준다.
+  Future<Map<String, dynamic>> setAuthMethod(String id, String method, {int? reauthDays, String by = 'admin'}) async {
+    final a = accounts[id] as Map?;
+    if (a == null) throw StateError('계정이 없습니다: $id');
+    a['authMethod'] = method == 'password_totp' ? 'password_totp' : 'password';
+    if (method == 'password_totp' && (a['totp'] == null || '${a['totp']}'.isEmpty)) a['totp'] = Totp.newSecret();
+    if (reauthDays != null) a['reauthDays'] = reauthDays < 0 ? 0 : reauthDays;
+    db['policyVersion'] = (db['policyVersion'] as int? ?? 1) + 1;
+    _log(by, '인증 방식 변경: $id → $method${reauthDays != null ? ', 재인증 ${a['reauthDays']}일' : ''}');
+    await _save();
+    return a.cast<String, dynamic>();
+  }
+
+  /// 재인증(다시 로그인)이 필요한가 — reauthDays가 지났으면 true.
+  bool reauthDue(Map a) {
+    final days = (a['reauthDays'] as int?) ?? 0;
+    if (days <= 0) return false;
+    final last = DateTime.tryParse('${a['lastAuthAt'] ?? ''}');
+    if (last == null) return true;
+    return DateTime.now().difference(last).inDays >= days;
   }
 
   Future<void> deleteAccount(String id, {String by = 'admin'}) async {
@@ -505,6 +534,13 @@ class AdminServer {
         if (a == null || hashPassword('${body['password']}', a['salt'] as String) != a['hash'] || (a['perms'] as Map)['disabled'] == true) {
           return _json(res, 401, {'error': '계정 또는 비밀번호가 틀렸습니다'});
         }
+        // 2단계 인증 계정은 코드까지 맞아야 한다.
+        if (a['authMethod'] == 'password_totp') {
+          final code = '${body['code'] ?? ''}';
+          if (code.isEmpty) return _json(res, 401, {'error': '2단계 코드가 필요합니다', 'needCode': true});
+          if (!Totp.verify('${a['totp']}', code)) return _json(res, 401, {'error': '2단계 코드가 틀렸습니다', 'needCode': true});
+        }
+        a['lastAuthAt'] = DateTime.now().toIso8601String(); // 재인증 주기 기준 갱신
         _log(id, '앱 로그인 ($ip)');
         await _save();
         return _json(res, 200, {'token': a['token'], 'perms': a['perms'], 'name': a['name'],
@@ -516,7 +552,7 @@ class AdminServer {
         if (a == null) return _json(res, 401, {'error': '로그인이 필요합니다'});
         if (path == '/api/me') {
           return _json(res, 200, {'perms': a['perms'], 'name': a['name'], 'policyVersion': db['policyVersion'],
-            'updatePolicy': updatePolicy,
+            'updatePolicy': updatePolicy, 'reauthDue': reauthDue(a),
             'publicUrl': db['publicUrl'], 'rendezvous': (db['rendezvous'] as Map)['readUrl']});
         }
         if (path == '/api/heartbeat' && req.method == 'POST') {

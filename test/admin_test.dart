@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:royalboss/admin/admin_server.dart';
 import 'package:royalboss/core/totp.dart';
+import 'package:royalboss/core/trust.dart';
 
 /// 관리(Admin) 서버 '동작' 기능성 테스트 — 실제 HTTP 서버를 띄워 흐름을 검증한다.
 void main() {
@@ -162,4 +163,51 @@ void main() {
     expect(s.updateFullyApplied('1.0.9'), isTrue);
     expect(s.updateStatus('1.0.9').first['applied'], isTrue);
   });
+
+  test('로그인 계정 인증 방식 선택: 비밀번호+2단계(TOTP)', () async {
+    await s.setupAdmin('pw1234');
+    final a = await s.createAccount('dana', 'dpw', authMethod: 'password_totp');
+    final secret = '${a['totp']}';
+    expect(secret, isNotEmpty);
+    // 비밀번호만 → 코드 필요(401, needCode)
+    final noCode = await post('/api/login', {'account': 'dana', 'password': 'dpw'});
+    expect(noCode.statusCode, 401);
+    expect(j(noCode)['needCode'], true);
+    // 틀린 코드 → 401
+    expect((await post('/api/login', {'account': 'dana', 'password': 'dpw', 'code': '000000'})).statusCode, 401);
+    // 맞는 코드 → 200
+    final ok = await post('/api/login', {'account': 'dana', 'password': 'dpw', 'code': Totp.code(secret)});
+    expect(ok.statusCode, 200);
+    expect(j(ok)['token'], isNotEmpty);
+  });
+
+  test('주기적 재인증(매달 등): 기간 지나면 reauthDue', () async {
+    await s.setupAdmin('pw1234');
+    final a = await s.createAccount('u2', 'pw', reauthDays: 30);
+    expect(s.reauthDue(a), isFalse); // 방금 만듦
+    a['lastAuthAt'] = DateTime.now().subtract(const Duration(days: 40)).toIso8601String();
+    expect(s.reauthDue(a), isTrue, reason: '30일 지남');
+    // 재인증 없음(0)이면 항상 false
+    final b = await s.createAccount('u3', 'pw');
+    b['lastAuthAt'] = DateTime.now().subtract(const Duration(days: 999)).toIso8601String();
+    expect(s.reauthDue(b), isFalse);
+    // 방식 변경 API
+    await s.setAuthMethod('u3', 'password_totp', reauthDays: 7);
+    expect(accountsAuth(s, 'u3'), 'password_totp');
+  });
+
+  test('업데이트 인증: 서명된 매니페스트는 신뢰된 관리자로 검증되고, 위조는 거부', () async {
+    final signed = await s.signManifest({'version': '1.2.0', 'url': 'https://x/app.zip'});
+    final cert = AdminCert.fromJson((signed['cert'] as Map));
+    final base = {...signed}..remove('sig');
+    final payload = utf8.encode(canonicalJson(base));
+    // 진짜 서명 → 통과
+    expect(await AdminTrust.verifySignedByTrustedAdmin(payload, '${signed['sig']}', cert, s.rootPub), isTrue);
+    // 내용 위조(버전 바꿔치기) → 거부
+    final tampered = {...base, 'version': '9.9.9'};
+    final tpayload = utf8.encode(canonicalJson(tampered));
+    expect(await AdminTrust.verifySignedByTrustedAdmin(tpayload, '${signed['sig']}', cert, s.rootPub), isFalse);
+  });
 }
+
+String accountsAuth(AdminServer s, String id) => '${(s.accounts[id] as Map)['authMethod']}';
