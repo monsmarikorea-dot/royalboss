@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../core/catalog.dart';
 import '../core/errors.dart';
+import '../core/feedback_guard.dart';
 import '../core/guard.dart';
 import '../core/heartbeat.dart';
 import '../core/keys.dart';
@@ -468,16 +469,35 @@ class AppState extends ChangeNotifier {
   List<Map<String, dynamic>> get feedbackServer =>
       (jsonDecode(settings.getString('feedback.server') ?? '[]') as List).cast<Map>().map((m) => m.cast<String, dynamic>()).toList();
 
+  /// 보내기 전에 가드레일로 분류한다(수칙 4-3). 편의성 개선안만 허용.
+  FeedbackGuardResult checkFeedback(String text) => FeedbackGuard.check(text);
+
   Future<String> sendFeedback(String text) async {
     final t = text.trim();
     if (t.isEmpty) return '내용을 적어 주세요';
-    await settings.setString('feedback.pending', jsonEncode([...feedbackPending, {'text': t, 'created': DateTime.now().toIso8601String()}]));
+    final g = FeedbackGuard.check(t);
+    if (!g.allowed) return g.reason; // 저장하지 않고 사유만 안내.
+    await settings.setString('feedback.pending', jsonEncode([
+      ...feedbackPending,
+      {'text': t, 'created': DateTime.now().toIso8601String(), 'category': g.category}
+    ]));
     notifyListeners();
     if (!policy.connected) return '저장했습니다. 관리 서버에 연결되면 자동으로 보냅니다';
     await heartbeat?.flushFeedback();
     await heartbeat?.beat();
     notifyListeners();
     return feedbackPending.isEmpty ? '관리자에게 보냈습니다' : '저장했습니다. 연결되면 자동으로 보냅니다';
+  }
+
+  /// 새 빌드가 개선 요청을 반영하면 목록을 비운다(수칙 4-3: "빌드 후 목록은 모두 사라짐").
+  /// appliedInVersion 보다 이전(또는 같은 버전) 요청을 지운다. 버전 비교 불가 시 전체 비움.
+  Future<int> clearAppliedFeedback(String appliedInVersion) async {
+    final before = feedbackPending.length + feedbackServer.length;
+    await settings.setString('feedback.pending', '[]');
+    await settings.setString('feedback.server', '[]');
+    await settings.setString('feedback.appliedVersion', appliedInVersion);
+    notifyListeners();
+    return before;
   }
 
   // ───── 원격 명령 (관리 서버 → 이 기기) ─────
