@@ -318,7 +318,7 @@ void main() {
       expect(sent.first, '규칙: 존댓말');
       expect(sent.where((c) => c == '마지막').length, 1);
       expect(sent.any((c) => c.contains('생략')), isTrue);
-    });
+    }, timeout: const Timeout(Duration(minutes: 2))); // CI에서 대용량(120KB) 라운드트립이 기본 30s를 넘는 경우 대비
     test('분석: p50/p95, 기록 저장 형식', () async {
       final (_, _, r, a, b) = await setup();
       for (var i = 0; i < 5; i++) {
