@@ -64,4 +64,34 @@ void main() {
       expect(Discovery.pickBest([ServerHealth('http://x', ok: false)]), isNull);
     });
   });
+
+  group('페이크 서버 디코이 (리버싱 방해)', () {
+    test('진짜 주소를 가짜들 사이에 섞고, 진짜는 그대로 들어 있다', () {
+      final real = ['https://real.admin:443'];
+      final blended = Discovery.blendDecoys(real, count: 6, seed: 7);
+      expect(blended, contains('https://real.admin:443'));
+      expect(blended.length, 7); // 진짜 1 + 가짜 6
+      expect(blended.toSet().length, blended.length); // 중복 없음
+    });
+
+    test('같은 seed면 순서가 재현되고(결정적), 진짜가 맨 앞이 아닐 수 있다', () {
+      final a = Discovery.blendDecoys(['https://real.admin:443'], seed: 42);
+      final b = Discovery.blendDecoys(['https://real.admin:443'], seed: 42);
+      expect(a, b);
+    });
+
+    test('디코이가 먼저 와도 find는 검증 통과하는 진짜 서버만 고른다(안전)', () async {
+      const real = 'https://real.admin:443';
+      final blended = Discovery.blendDecoys([real], count: 8, seed: 3);
+      // 진짜가 목록 맨 앞이 아님을 전제로, 디코이는 모두 검증 실패.
+      final u = await Discovery.find(
+        current: '',
+        known: blended,
+        key: 'k',
+        serverId: 's',
+        prober: (url) async => url == real ? url : null, // 진짜만 nonce 서명 통과
+      );
+      expect(u, real);
+    });
+  });
 }

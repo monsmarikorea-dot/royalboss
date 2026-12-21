@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
@@ -144,6 +145,38 @@ class Discovery {
     final r = await rendezvous(rendezvousUrl, key: key, serverId: serverId);
     if (r != null) return tryUrl(r);
     return null;
+  }
+
+  /// 페이크 서버 디코이 (개발 수칙 3-1, 리버싱 방해).
+  ///
+  /// 디스크에 저장되는 후보 목록에 진짜 주소를 **그럴듯한 가짜 주소들 사이에 섞어** 둔다.
+  /// 리버서가 설정 파일만 봐서는 어느 것이 진짜인지 알 수 없다. 실제 접속 시 [find]/[verify]가
+  /// 관리자 인증서 + nonce 서명으로 가짜를 전부 걸러내므로(개인키 없는 서버는 통과 불가)
+  /// 디코이가 섞여 있어도 **안전하게** 진짜 서버에만 붙는다.
+  ///
+  /// 결정적 셔플을 위해 [seed]를 넘길 수 있다(테스트·재현용). 실사용은 생략(난수).
+  static List<String> blendDecoys(List<String> real, {int count = 6, int? seed}) {
+    final rnd = Random(seed);
+    const hosts = [
+      'api.gateway', 'edge', 'relay', 'hub', 'node', 'mesh', 'rb', 'ctl', 'sync', 'core'
+    ];
+    const tlds = ['.net', '.io', '.app', '.cloud', '.dev'];
+    final out = <String>[...real.where((u) => u.trim().isNotEmpty)];
+    final seen = out.toSet();
+    var guard = 0;
+    while (out.length < real.length + count && guard++ < 200) {
+      final h = hosts[rnd.nextInt(hosts.length)];
+      final n = 1000 + rnd.nextInt(60000);
+      final url = 'https://$h-${rnd.nextInt(900) + 100}${tlds[rnd.nextInt(tlds.length)]}:$n';
+      if (seen.add(url)) out.add(url);
+    }
+    for (var i = out.length - 1; i > 0; i--) {
+      final j = rnd.nextInt(i + 1);
+      final t = out[i];
+      out[i] = out[j];
+      out[j] = t;
+    }
+    return out;
   }
 
   /// 서버가 여러 대일 때: 확인된 서버 중 **장애가 적은(부하 낮고 빠른)** 서버를 고른다.
