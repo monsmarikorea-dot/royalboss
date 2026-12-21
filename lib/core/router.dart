@@ -126,6 +126,13 @@ class LlmRouter {
     return l.where((r) => r.ok).length / l.length;
   }
 
+  /// 신뢰도 점수 = 성공률에서 "답 별로예요" 누적 감점을 뺀 값(쿨다운이 풀려도 유지).
+  /// 사용자가 계속 별로라고 표시한 업체는 auto:reliable 에서 꾸준히 뒤로 밀린다.
+  double reliabilityScore(String provider) {
+    final s = successRate(provider) - (demerits[provider] ?? 0) * 0.1;
+    return s < 0 ? 0 : s;
+  }
+
   /// 작업 종류에 따른 전략. FreeLLMAPI 강제 규칙: settings.forceFreeFor 에 든 종류
   /// (백업·테스트·리서치·회의·리뷰/톡 답변·뮤직 등)는 요청이 뭐든 **무조건 무료 티어**로 돈다.
   /// 그 밖(메인 대화·핵심 코딩)은 [fallback] 전략 그대로.
@@ -154,7 +161,7 @@ class LlmRouter {
     } else if (strategy == 'auto:smart') {
       c.sort((a, b) => b.quality.compareTo(a.quality)); // 순수 품질 순
     } else if (strategy == 'auto:reliable') {
-      c.sort((a, b) => successRate(b.id).compareTo(successRate(a.id))); // 성공률 순
+      c.sort((a, b) => reliabilityScore(b.id).compareTo(reliabilityScore(a.id))); // 성공률 − 감점 순
     } else if (strategy.startsWith('auto:') && settings.profiles.containsKey(strategy.substring(5))) {
       // 이름 붙인 폴백 체인 (예: auto:코딩 → [claude, chatgpt, groq])
       final order = settings.profiles[strategy.substring(5)]!;

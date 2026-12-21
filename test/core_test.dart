@@ -394,6 +394,17 @@ void main() {
       final res = await r.chat([ChatMessage('user', 'x')]);
       expect(res.text, 'from B');
     });
+    test('반복된 "답 별로" 감점은 쿨다운이 풀려도 신뢰도 순위를 낮춘다', () async {
+      final (_, _, r, _, _) = await setup();
+      // 두 업체 모두 기록 없음 → successRate 0.5로 동률. a만 두 번 감점.
+      r.penalize('a');
+      r.penalize('a');
+      expect(r.reliabilityScore('a') < r.reliabilityScore('b'), isTrue);
+      // 쿨다운을 강제로 풀어도(순위는 감점으로 유지) auto:reliable에서 b가 앞선다.
+      r.usageOf('a').cooldownUntil = null;
+      final order = r.ordered('auto:reliable');
+      expect(order.first.id, 'b');
+    });
     test('업체당 키 풀: 추가·조회·삭제(기본 키 승격)', () async {
       const id = 'pooltest_xyz';
       await KeyStore.put(id, '');
