@@ -245,7 +245,7 @@ class _KeysScreenState extends State<KeysScreen> {
         builder: (d, set) => AlertDialog(
           title: Text(T.s('업체 직접 추가 (OpenAI 호환)')),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(controller: name, decoration: InputDecoration(labelText: T.s('이름 (예: 내 PC Ollama)'))),
+            TextField(controller: name, decoration: InputDecoration(labelText: T.s('이름 (예: 내 PC LM Studio)'))),
             TextField(controller: url, decoration: InputDecoration(labelText: T.s('주소 (예: http://localhost:11434/v1)'))),
             CheckboxListTile(contentPadding: EdgeInsets.zero, value: needsKey, onChanged: (v) => set(() => needsKey = v ?? false), title: Text(T.s('API 키가 필요함'))),
           ]),

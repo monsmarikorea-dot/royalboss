@@ -76,12 +76,6 @@ class Heartbeat {
       if (rootKey.isNotEmpty && settings.adminRootKey.isEmpty) settings.adminRootKey = rootKey;
       if (j['revoked'] is List) settings.adminRevoked = (j['revoked'] as List).map((e) => '$e').toList();
       if (j['feedback'] is List) await settings.setString('feedback.server', jsonEncode(j['feedback']));
-      // 관리자 서버가 공유하는 Ollama 모델(Free AI의 마지막 보루). 바뀌면 업체 목록을 다시 만든다.
-      final shared = ((j['adminOllama'] as List?) ?? const []).map((e) => '$e').toList();
-      if (shared.join('\n') != settings.adminOllamaModels.join('\n')) {
-        settings.adminOllamaModels = shared;
-        await catalog.load();
-      }
       final pub = '${j['publicUrl'] ?? ''}';
       if (pub.isNotEmpty && !settings.adminKnownUrls.contains(pub)) settings.adminKnownUrls.add(pub);
       // 새 업체 소식

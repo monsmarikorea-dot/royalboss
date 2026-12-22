@@ -202,7 +202,8 @@ class _Bubble extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text(m.via!, style: th.textTheme.labelSmall?.copyWith(color: th.hintColor)),
+                  // 업체·모델 이름이 길어도 말풍선 밖으로 넘치지 않게 줄인다.
+                  Flexible(child: Text(m.via!, maxLines: 1, overflow: TextOverflow.ellipsis, style: th.textTheme.labelSmall?.copyWith(color: th.hintColor))),
                   IconButton(
                     visualDensity: VisualDensity.compact,
                     iconSize: 14,

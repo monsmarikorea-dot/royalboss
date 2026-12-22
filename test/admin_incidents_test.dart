@@ -3,14 +3,13 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:royalboss/admin/admin_server.dart';
 import 'package:royalboss/admin/client_logs_page.dart';
 import 'package:royalboss/core/i18n.dart';
 import 'package:royalboss/core/totp.dart';
 
-/// 관리자 쪽: 클라이언트 문제 수집 → 패치 대기열 → 패치 후 자동 판정(재발 없음/재발), Ollama 공유.
+/// 관리자 쪽: 클라이언트 문제 수집 → 패치 대기열 → 패치 후 자동 판정(재발 없음/재발).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() => HttpOverrides.global = null);
@@ -40,8 +39,6 @@ void main() {
     tmp = Directory.systemTemp.createTempSync('rb_incidents');
     s = AdminServer(File('${tmp.path}/admin.json'));
     await s.load();
-    // 이 PC에 Ollama가 없다고 가정(테스트마다 필요하면 바꿔 끼운다).
-    s.ollamaClient = MockClient((_) async => throw const SocketException('refused'));
     await s.start(port: 0);
     base = 'http://127.0.0.1:${s.port}';
     await s.createAccount('dana', 'dpw');
@@ -140,63 +137,9 @@ void main() {
     expect((await get('/admin/api/patch_queue')).statusCode, isNot(200), reason: '관리자만');
   });
 
-  group('Ollama 공유', () {
-    MockClient ollama(List<String> seen) => MockClient((req) async {
-          seen.add('${req.method} ${req.url.path}');
-          if (req.url.path == '/api/tags') return http.Response('{"models":[{"name":"qwen3:4b"}]}', 200);
-          if (req.url.path == '/v1/chat/completions') {
-            final body = jsonDecode(req.body) as Map;
-            expect(body['stream'], false);
-            return http.Response.bytes(
-                utf8.encode(jsonEncode({
-                  'choices': [
-                    {'message': {'role': 'assistant', 'content': '서버 Ollama 답'}}
-                  ]
-                })),
-                200);
-          }
-          return http.Response('{}', 404);
-        });
-
-    test('서버 PC에 Ollama가 있으면 하트비트로 모델을 알리고, 멤버 요청을 넘겨준다', () async {
-      final seen = <String>[];
-      s.ollamaClient = ollama(seen);
-      await s.setOllamaShare(true);
-      expect((await beat('PC-A', 19))['adminOllama'], ['qwen3:4b']);
-      final r = await post('/api/ollama/v1/chat/completions', {
-        'model': 'qwen3:4b',
-        'messages': [{'role': 'user', 'content': '안녕'}],
-        'stream': true,
-      }, token: ut);
-      expect(r.statusCode, 200);
-      expect((j(r)['choices'] as List).first['message']['content'], '서버 Ollama 답');
-      expect(seen, contains('POST /v1/chat/completions'));
-    });
-
-    test('로그인하지 않은 요청은 넘겨주지 않는다', () async {
-      final seen = <String>[];
-      s.ollamaClient = ollama(seen);
-      await s.setOllamaShare(true);
-      final r = await post('/api/ollama/v1/chat/completions', {'model': 'qwen3:4b', 'messages': []});
-      expect(r.statusCode, 401);
-      expect(seen.where((x) => x.startsWith('POST')), isEmpty);
-    });
-
-    test('공유를 끄면 모델을 알리지 않고 요청도 거절한다', () async {
-      final seen = <String>[];
-      s.ollamaClient = ollama(seen);
-      await s.setOllamaShare(false);
-      expect((await beat('PC-A', 19))['adminOllama'], isEmpty);
-      final r = await post('/api/ollama/v1/chat/completions', {'model': 'qwen3:4b', 'messages': []}, token: ut);
-      expect(r.statusCode, 503);
-      expect(seen, isEmpty, reason: '꺼져 있으면 Ollama에 닿지도 않는다');
-    });
-
-    test('서버 PC에 Ollama가 없으면 빈 목록, 요청은 503', () async {
-      await s.setOllamaShare(true);
-      expect((await beat('PC-A', 19))['adminOllama'], isEmpty);
-      expect((await post('/api/ollama/v1/chat/completions', {'model': 'x', 'messages': []}, token: ut)).statusCode, 503);
-    });
+  test('Ollama 공유는 없다: 하트비트에 목록이 없고 그 주소도 닫혀 있다', () async {
+    expect((await beat('PC-A', 19)).containsKey('adminOllama'), false);
+    expect((await post('/api/ollama/v1/chat/completions', {'model': 'x', 'messages': []}, token: ut)).statusCode, isNot(200));
   });
 
   group('관리자 화면 · 클라이언트 로그', () {
@@ -217,7 +160,8 @@ void main() {
         await show(t);
         expect(find.byKey(const Key('incident.crash-iiii0009')), findsOneWidget);
         expect(find.text(T.s('비정상 종료')), findsOneWidget);
-        expect(find.byKey(const Key('ollamaShare')), findsOneWidget);
+        expect(find.byKey(const Key('ollamaShare')), findsNothing);
+        expect(find.textContaining('Ollama'), findsNothing);
         if (lang != 'ko') {
           final hangul = RegExp('[가-힣]');
           final left = t.widgetList<Text>(find.byType(Text)).map((w) => w.data ?? '').where(hangul.hasMatch).toList();

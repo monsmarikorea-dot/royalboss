@@ -129,7 +129,7 @@ class Settings extends ChangeNotifier {
   // 기본 off(안전). 호출자가 extra로 직접 지정하면 그 값이 우선.
   bool jsonMode = false;
 
-  // 오프라인/로컬 AI (Ollama·LM Studio·llama.cpp 등) 자동 연결.
+  // 오프라인/로컬 AI (LM Studio·llama.cpp 등) 자동 연결.
   // 로컬 모델은 PC(허브)에서만 돌리므로 안드로이드에서는 기본 꺼짐.
   // (폰 사양상 로컬 구동 불가 — 플래그 하나로만 뒤집음.)
   bool localAiOnAndroid = false;
@@ -140,19 +140,15 @@ class Settings extends ChangeNotifier {
   // ───── AI 프레임 (상단 프레임 바) ─────
   // 슬롯1(메인): ''(미선택=기존 자동 라우팅) | claude | gemini | openai | free
   String frameMain = '';
-  // 슬롯2(동반 Free AI): '' | freellmapi | ollama | direct(Free API 켰을 때만)
+  // 슬롯2(동반 Free AI): '' | freellmapi | direct(Free API 켰을 때만)
   String frameCompanion = '';
   // FreeLLMAPI 서버 주소(데스크톱 앱 31415, 서버/도커 3001). 통합 키는 보안저장소('freellmapi').
   String freeLlmApiUrl = 'http://127.0.0.1:31415';
-  // Free API(내장 키·모델 직결). 기본 꺼짐. FreeLLMapi나 Ollama를 비활성화해야 켤 수 있다.
+  // Free API(내장 키·모델 직결). 기본 꺼짐. FreeLLMapi를 비활성화해야 켤 수 있다.
   bool freeApiEnabled = false;
-  // 관리자 서버가 공유하는 Ollama 모델(서버가 알려줌). 비어 있으면 공유 없음.
-  List<String> adminOllamaModels = [];
 
   bool get freeLlmApiEnabled => enabled['freellmapi'] ?? true;
   set freeLlmApiEnabled(bool v) => enabled['freellmapi'] = v;
-  bool get ollamaEnabled => enabled['local-ollama'] ?? true;
-  set ollamaEnabled(bool v) => enabled['local-ollama'] = v;
 
   int crashCount = 0;
 
@@ -185,7 +181,7 @@ class Settings extends ChangeNotifier {
         'autoRestart': autoRestart, 'selfCheck': selfCheck, 'piiAllowed': piiAllowed,
         'localAiOnAndroid': localAiOnAndroid, 'thinkingEffort': thinkingEffort, 'jsonMode': jsonMode,
         'frameMain': frameMain, 'frameCompanion': frameCompanion, 'freeLlmApiUrl': freeLlmApiUrl,
-        'freeApiEnabled': freeApiEnabled, 'adminOllamaModels': adminOllamaModels,
+        'freeApiEnabled': freeApiEnabled,
       };
 
   void _apply(Map<String, dynamic> j) {
@@ -266,7 +262,6 @@ class Settings extends ChangeNotifier {
     frameCompanion = j['frameCompanion'] as String? ?? frameCompanion;
     freeLlmApiUrl = j['freeLlmApiUrl'] as String? ?? freeLlmApiUrl;
     freeApiEnabled = j['freeApiEnabled'] as bool? ?? freeApiEnabled;
-    adminOllamaModels = (j['adminOllamaModels'] as List?)?.map((e) => '$e').toList() ?? adminOllamaModels;
   }
 
   void _read() {
@@ -330,7 +325,7 @@ class Settings extends ChangeNotifier {
     if (dataRegion.isEmpty) dataRegion = 'any';
     if (switchMode != 'manual') switchMode = 'auto';
     if (!const {'', 'claude', 'gemini', 'openai', 'free'}.contains(frameMain)) frameMain = '';
-    if (!const {'', 'freellmapi', 'ollama', 'direct'}.contains(frameCompanion)) frameCompanion = '';
+    if (!const {'', 'freellmapi', 'direct'}.contains(frameCompanion)) frameCompanion = '';
     await save();
   }
 

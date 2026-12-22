@@ -9,7 +9,7 @@ import 'settings.dart';
 /// 오프라인/로컬 AI 자동 탐지·연결.
 ///
 /// "오프라인 AI 연결해줘" 한마디로, 이 PC에서 돌고 있는 로컬 모델 서버
-/// (Ollama·LM Studio·llama.cpp·LocalAI·Jan·GPT4All·vLLM·text-generation-webui·
+/// (LM Studio·llama.cpp·LocalAI·Jan·GPT4All·vLLM·text-generation-webui·
 /// KoboldCpp 등)를 찾아 업체 목록에 바로 등록한다. 대부분 OpenAI 호환
 /// 엔드포인트를 제공하므로 키 없이 Tier.keyless 로 연결된다.
 ///

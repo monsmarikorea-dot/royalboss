@@ -89,7 +89,7 @@ class Commands {
       return true;
     }
 
-    // 1-1. AI 프레임 바꾸기 — "클로드 프레임", "제미나이 + 올라마 프레임", "Free AI 프레임", "프레임 해제"
+    // 1-1. AI 프레임 바꾸기 — "클로드 프레임", "제미나이 + FreeLLMapi 프레임", "Free AI 프레임", "프레임 해제"
     if (RegExp(r'프레임|frame', caseSensitive: false).hasMatch(low)) {
       final f = app.frame;
       if (RegExp(r'해제|끄|없애|off|clear|none', caseSensitive: false).hasMatch(low)) {
@@ -100,18 +100,17 @@ class Commands {
       final tool = cliByText(low.replaceAll('freellmapi', '').replaceAll('free ai', ''));
       final major = tool == null ? null : AiFrame.cliOf.entries.firstWhere((e) => e.value == tool.id).key;
       final wantsFreeLlm = RegExp(r'freellm|프리llm|프리엘엘엠', caseSensitive: false).hasMatch(low);
-      final wantsOllama = RegExp(r'ollama|올라마', caseSensitive: false).hasMatch(low);
       if (major != null) {
         await app.selectFrameMain(major);
-        final c = wantsFreeLlm ? 'freellmapi' : (wantsOllama ? 'ollama' : '');
+        final c = wantsFreeLlm ? 'freellmapi' : '';
         if (c.isNotEmpty && f.companion != c) await app.selectFrameCompanion(c);
         if (c.isEmpty && app.settings.frameCompanion.isNotEmpty && RegExp(r'만|only', caseSensitive: false).hasMatch(low)) {
           await app.selectFrameCompanion(app.settings.frameCompanion);
         }
-      } else if (RegExp(r'free ?ai|프리 ?ai|무료', caseSensitive: false).hasMatch(low) || wantsFreeLlm || wantsOllama) {
+      } else if (RegExp(r'free ?ai|프리 ?ai|무료', caseSensitive: false).hasMatch(low) || wantsFreeLlm) {
         await app.selectFrameMain('free');
       } else {
-        out(f.active ? T.s('지금 AI 프레임: {0}', [f.label]) : T.s('아직 AI 프레임을 고르지 않았습니다. 예: "클로드 프레임", "제미나이 + 올라마 프레임", "Free AI 프레임"'));
+        out(f.active ? T.s('지금 AI 프레임: {0}', [f.label]) : T.s('아직 AI 프레임을 고르지 않았습니다. 예: "클로드 프레임", "제미나이 + FreeLLMapi 프레임", "Free AI 프레임"'));
         return true;
       }
       out(T.s('AI 프레임을 바꿨습니다: {0}', [f.label]));
@@ -221,7 +220,7 @@ class Commands {
       return true;
     }
 
-    // 5-0. "Qwen 최신버전" 자동 연동 (직접 API → 없으면 로컬 Ollama)
+    // 5-0. "Qwen 최신버전" 자동 연동 (직접 API)
     if ((low.contains('qwen') || low.contains('큐원') || low.contains('쿠원') || low.contains('퀜')) &&
         (_connectWord.hasMatch(low) || low.contains('연동') || low.contains('ai') || low.contains('모델'))) {
       if (app.remoteMode) return _remote(t);
@@ -230,20 +229,24 @@ class Commands {
       return true;
     }
 
-    // 5-1. 오프라인/로컬 AI 연결 (Ollama · LM Studio · llama.cpp 등) — PC(허브)에서만
+    // 5-1. 오프라인/로컬 AI 연결 — 추후 추가 예정(지금은 안내만)
     if (_localWord.hasMatch(low) &&
         (_connectWord.hasMatch(low) || low.contains('ai') || low.contains('모델') || low.contains('취합') || low.contains('찾아'))) {
+      if (!AiFrame.localModelsReady) {
+        out(T.s('로컬 AI 모델 연결은 추후 추가될 예정입니다. 지금은 상단에서 Free AI(FreeLLMapi)를 골라 쓰면 됩니다.'));
+        return true;
+      }
       if (app.remoteMode) return _remote(t);
       final local = LocalAI(app.settings);
       if (!local.supported) {
         out(T.s('오프라인·로컬 AI 연결은 PC(윈도우)에서만 됩니다. 휴대폰은 PC(허브)와 연결하면 PC의 로컬 모델을 그대로 쓸 수 있어요.'));
         return true;
       }
-      out(T.s('이 PC에서 돌고 있는 로컬 AI를 찾는 중… (Ollama·LM Studio·llama.cpp·Jan·GPT4All·vLLM 등)'));
+      out(T.s('이 PC에서 돌고 있는 로컬 AI를 찾는 중… (LM Studio·llama.cpp·Jan·GPT4All·vLLM 등)'));
       final found = await local.detectAndRegister(app.catalog.addProviders);
       local.close();
       if (found.isEmpty) {
-        out(T.s('실행 중인 로컬 AI를 찾지 못했습니다. Ollama(11434)·LM Studio(1234)·llama.cpp(8080) 같은 서버를 먼저 켠 뒤 다시 말해 주세요.'));
+        out(T.s('실행 중인 로컬 AI를 찾지 못했습니다. LM Studio(1234)·llama.cpp(8080) 같은 서버를 먼저 켠 뒤 다시 말해 주세요.'));
       } else {
         final lines = found
             .map((p) => T.s('· {0}: {1}', [p.name, p.models.isEmpty ? T.s('모델 확인 중') : T.s('{0}개 모델 ({1})', [p.models.length, '${p.models.take(3).join(', ')}${p.models.length > 3 ? ' …' : ''}'])]))
@@ -342,7 +345,7 @@ class Commands {
       b.writeln(T.s('· API 키 업체: "업체이름 API 연동해줘" → 키 발급 페이지를 열어드려요'));
     }
     if (app.isHub) {
-      b.writeln(T.s('· 오프라인·로컬 AI: "오프라인 AI 연결해줘" → Ollama·LM Studio·llama.cpp 자동 감지·연결'));
+      if (AiFrame.localModelsReady) b.writeln(T.s('· 오프라인·로컬 AI: "오프라인 AI 연결해줘" → LM Studio·llama.cpp 자동 감지·연결'));
       b.writeln(T.s('· 프로젝트: "프로젝트 연결해줘" 또는 "D:\\PROJECT\\이름 연결해줘"'));
     } else {
       b.writeln(T.s('· 오프라인 AI·프로젝트 연결은 PC(허브)에서 돼요. 설정 → 허브 연결로 PC와 이으면 여기서 말해도 PC에서 연결됩니다.'));
@@ -652,7 +655,7 @@ class Commands {
     return b.toString();
   }
 
-  static String get help => T.s('이렇게 말하면 됩니다.\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘\n· 그록 API 연동해줘 → 열린 페이지에서 키 복사 → 여기에 붙여넣기\n· 오프라인 AI 연결해줘 (PC) → Ollama·LM Studio·llama.cpp 자동 감지·연결\n· 프로젝트 연결해줘 / D:\\PROJECT\\이름 연결해줘\n· @프로젝트이름 할 일  (예: @shop 결제 버그 고쳐줘)\n· 상태 · 멈춰 · 업데이트 · 테마 3 · 글자 크게 · 영어로 바꿔 · 대화 지우기\n· /fusion 질문 → 여러 AI 답을 합쳐서');
+  static String get help => T.s('이렇게 말하면 됩니다.\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘\n· 그록 API 연동해줘 → 열린 페이지에서 키 복사 → 여기에 붙여넣기\n· 프로젝트 연결해줘 / D:\\PROJECT\\이름 연결해줘\n· @프로젝트이름 할 일  (예: @shop 결제 버그 고쳐줘)\n· 상태 · 멈춰 · 업데이트 · 테마 3 · 글자 크게 · 영어로 바꿔 · 대화 지우기\n· /fusion 질문 → 여러 AI 답을 합쳐서');
 }
 
 extension on String {

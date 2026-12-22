@@ -46,7 +46,6 @@ abstract class ConnectOps {
   Future<String?> install(String which);
   Future<FreeStatus> waitFor(String which);
   Future<String?> saveFreeKey(String key);
-  Future<String> pullDefaultModel();
   Future<void> finish();
 }
 
@@ -78,7 +77,7 @@ class AppConnectOps implements ConnectOps {
   @override
   Future<bool> statusHook() => app.cli.installClaudeStatusHook();
   @override
-  Future<FreeStatus> probe(String which) => which == 'ollama' ? app.freeHub.probeOllama() : app.freeHub.probeFreeLlmApi();
+  Future<FreeStatus> probe(String which) => app.freeHub.probeFreeLlmApi();
   @override
   Future<bool> launch(String which) => app.freeHub.launch(which);
   @override
@@ -101,24 +100,20 @@ class AppConnectOps implements ConnectOps {
   }
 
   @override
-  Future<String> pullDefaultModel() => app.connectQwen();
-  @override
   Future<void> finish() => app.refreshFrame();
 }
 
 /// 원클릭 연결 마법사: 앱이 할 수 있는 설치·실행은 묻지 않고 먼저 다 하고,
 /// 계정 가입·로그인 승인·키 복사처럼 사람만 할 수 있는 단계에서만 멈춰 한 단계씩 안내한다.
 class ConnectFlow extends ChangeNotifier {
-  ConnectFlow(this.target, this.ops, {this.includeOllama = true}) {
+  ConnectFlow(this.target, this.ops) {
     steps = _plan();
   }
 
-  /// claude | gemini | openai | freellmapi | ollama | free
+  /// claude | gemini | openai | freellmapi | free(= FreeLLMapi)
   final String target;
   final ConnectOps ops;
 
-  /// free 대상일 때 Ollama도 함께 연결할지(Ollama를 꺼 둔 사람은 건너뜀).
-  final bool includeOllama;
   late final List<ConnectStep> steps;
   bool running = false;
   bool cancelled = false;
@@ -154,13 +149,6 @@ class ConnectFlow extends ChangeNotifier {
         ConnectStep('f.verify', T.s('연결 확인')),
       ];
 
-  List<ConnectStep> _ollamaSteps() => [
-        ConnectStep('o.install', T.s('Ollama 설치'), fallback: [(T.s('{0} 내려받기', ['Ollama']), 'https://ollama.com/download')]),
-        ConnectStep('o.launch', T.s('Ollama 실행')),
-        ConnectStep('o.model', T.s('기본 모델 받기')),
-        ConnectStep('o.verify', T.s('연결 확인')),
-      ];
-
   List<ConnectStep> _plan() {
     if (AiFrame.majors.contains(target)) {
       final name = AiFrame.names[target]!;
@@ -175,9 +163,7 @@ class ConnectFlow extends ChangeNotifier {
         if (target == 'claude') ConnectStep('m.usage', T.s('사용량 표시 켜기')),
       ];
     }
-    if (target == 'freellmapi') return _freeLlmApiSteps();
-    if (target == 'ollama') return _ollamaSteps();
-    return [..._freeLlmApiSteps(), if (includeOllama) ..._ollamaSteps()];
+    return _freeLlmApiSteps();
   }
 
   void _set(ConnectStep s, FlowState st, [String? detail]) {
@@ -281,8 +267,7 @@ class ConnectFlow extends ChangeNotifier {
         if (!await ops.statusHook()) s.state = FlowState.skipped;
         return null;
       case 'f.install':
-      case 'o.install':
-        final which = s.id.startsWith('f') ? 'freellmapi' : 'ollama';
+        const which = 'freellmapi';
         if ((await ops.probe(which)).state != FreeState.off || await ops.launch(which)) {
           s.state = FlowState.skipped;
           return null;
@@ -290,8 +275,7 @@ class ConnectFlow extends ChangeNotifier {
         final e = await ops.install(which);
         return e == null ? null : T.s('{0} 설치에 실패했습니다: {1}', [AiFrame.names[which]!, e]);
       case 'f.launch':
-      case 'o.launch':
-        final which = s.id.startsWith('f') ? 'freellmapi' : 'ollama';
+        const which = 'freellmapi';
         if ((await ops.probe(which)).state == FreeState.off) {
           await ops.launch(which);
           final st = await ops.waitFor(which);
@@ -329,17 +313,6 @@ class ConnectFlow extends ChangeNotifier {
       case 'f.verify':
         final st = await ops.probe('freellmapi');
         return st.ok ? null : T.s('FreeLLMapi 연결을 확인하지 못했습니다. 다시 시도를 눌러 주세요.');
-      case 'o.model':
-        final st = await ops.probe('ollama');
-        if (st.models.isNotEmpty) {
-          s.state = FlowState.skipped;
-          return null;
-        }
-        s.detail = await ops.pullDefaultModel();
-        return null;
-      case 'o.verify':
-        final st = await ops.probe('ollama');
-        return st.ok ? null : T.s('Ollama 연결을 확인하지 못했습니다. 다시 시도를 눌러 주세요.');
     }
     return null;
   }

@@ -476,11 +476,11 @@
 "手动添加服务商（兼容 OpenAI）",
 "Anbieter manuell hinzufügen (OpenAI-kompatibel)"
 ],
-"이름 (예: 내 PC Ollama)": [
-"Name (e.g. My PC Ollama)",
-"名前（例: 自分のPCのOllama）",
-"名称（例如：我的电脑 Ollama）",
-"Name (z. B. Mein PC Ollama)"
+"이름 (예: 내 PC LM Studio)": [
+"Name (e.g. My PC LM Studio)",
+"名前（例: 自分のPCのLM Studio）",
+"名称（例如：我的电脑 LM Studio）",
+"Name (z. B. Mein PC LM Studio)"
 ],
 "주소 (예: http://localhost:11434/v1)": [
 "Address (e.g. http://localhost:11434/v1)",
@@ -1526,17 +1526,17 @@
 "离线/本地 AI 只能在电脑（Windows）上连接。手机与电脑（主机）配对后即可直接使用电脑上的本地模型。",
 "Offline-/lokale KI lässt sich nur am PC (Windows) verbinden. Ein mit dem PC (Hub) gekoppeltes Handy nutzt dessen lokale Modelle direkt mit."
 ],
-"이 PC에서 돌고 있는 로컬 AI를 찾는 중… (Ollama·LM Studio·llama.cpp·Jan·GPT4All·vLLM 등)": [
-"Looking for local AI running on this PC… (Ollama, LM Studio, llama.cpp, Jan, GPT4All, vLLM, etc.)",
-"このPCで動いているローカルAIを検索中…（Ollama・LM Studio・llama.cpp・Jan・GPT4All・vLLM など）",
-"正在查找本机运行的本地 AI…（Ollama·LM Studio·llama.cpp·Jan·GPT4All·vLLM 等）",
-"Suche nach lokaler KI auf diesem PC… (Ollama, LM Studio, llama.cpp, Jan, GPT4All, vLLM usw.)"
+"이 PC에서 돌고 있는 로컬 AI를 찾는 중… (LM Studio·llama.cpp·Jan·GPT4All·vLLM 등)": [
+"Looking for local AI running on this PC… (LM Studio, llama.cpp, Jan, GPT4All, vLLM, etc.)",
+"このPCで動いているローカルAIを検索中…（LM Studio・llama.cpp・Jan・GPT4All・vLLM など）",
+"正在查找本机运行的本地 AI…（LM Studio·llama.cpp·Jan·GPT4All·vLLM 等）",
+"Suche nach lokaler KI auf diesem PC… (LM Studio, llama.cpp, Jan, GPT4All, vLLM usw.)"
 ],
-"실행 중인 로컬 AI를 찾지 못했습니다. Ollama(11434)·LM Studio(1234)·llama.cpp(8080) 같은 서버를 먼저 켠 뒤 다시 말해 주세요.": [
-"No running local AI was found. Start a server such as Ollama (11434), LM Studio (1234) or llama.cpp (8080) first, then ask again.",
-"実行中のローカルAIが見つかりませんでした。Ollama(11434)・LM Studio(1234)・llama.cpp(8080) などのサーバーを起動してから、もう一度言ってください。",
-"没有找到正在运行的本地 AI。请先启动 Ollama(11434)、LM Studio(1234)、llama.cpp(8080) 等服务，然后再说一次。",
-"Keine laufende lokale KI gefunden. Bitte zuerst einen Server wie Ollama (11434), LM Studio (1234) oder llama.cpp (8080) starten und es erneut versuchen."
+"실행 중인 로컬 AI를 찾지 못했습니다. LM Studio(1234)·llama.cpp(8080) 같은 서버를 먼저 켠 뒤 다시 말해 주세요.": [
+"No running local AI was found. Start a server such as LM Studio (1234) or llama.cpp (8080) first, then ask again.",
+"実行中のローカルAIが見つかりませんでした。LM Studio(1234)・llama.cpp(8080) などのサーバーを起動してから、もう一度言ってください。",
+"没有找到正在运行的本地 AI。请先启动 LM Studio(1234)、llama.cpp(8080) 等服务，然后再说一次。",
+"Keine laufende lokale KI gefunden. Bitte zuerst einen Server wie LM Studio (1234) oder llama.cpp (8080) starten und es erneut versuchen."
 ],
 "로컬 AI {0}곳을 연결했습니다. 키 없이 바로 쓸 수 있어요.\n{1}": [
 "Connected {0} local AI server(s). Ready to use without a key.\n{1}",
@@ -1622,11 +1622,11 @@
 "· API 密钥服务商：“업체이름 API 연동해줘” → 打开密钥申请页面",
 "· API-Schlüssel-Anbieter: „업체이름 API 연동해줘“ → öffnet die Schlüsselseite"
 ],
-"· 오프라인·로컬 AI: \"오프라인 AI 연결해줘\" → Ollama·LM Studio·llama.cpp 자동 감지·연결": [
-"· Offline/local AI: \"오프라인 AI 연결해줘\" → detects and connects Ollama, LM Studio, llama.cpp automatically",
-"· オフライン・ローカルAI: 「오프라인 AI 연결해줘」→ Ollama・LM Studio・llama.cpp を自動検出・接続",
-"· 离线/本地 AI：“오프라인 AI 연결해줘” → 自动检测并连接 Ollama·LM Studio·llama.cpp",
-"· Offline-/lokale KI: „오프라인 AI 연결해줘“ → erkennt und verbindet Ollama, LM Studio, llama.cpp automatisch"
+"· 오프라인·로컬 AI: \"오프라인 AI 연결해줘\" → LM Studio·llama.cpp 자동 감지·연결": [
+"· Offline/local AI: \"오프라인 AI 연결해줘\" → detects and connects LM Studio, llama.cpp automatically",
+"· オフライン・ローカルAI: 「오프라인 AI 연결해줘」→ LM Studio・llama.cpp を自動検出・接続",
+"· 离线/本地 AI：“오프라인 AI 연결해줘” → 自动检测并连接 LM Studio·llama.cpp",
+"· Offline-/lokale KI: „오프라인 AI 연결해줘“ → erkennt und verbindet LM Studio, llama.cpp automatisch"
 ],
 "· 프로젝트: \"프로젝트 연결해줘\" 또는 \"D:\\PROJECT\\이름 연결해줘\"": [
 "· Projects: \"프로젝트 연결해줘\" or \"D:\\PROJECT\\name 연결해줘\"",
@@ -1814,11 +1814,11 @@
 "\n管理服务器：{0}",
 "\nVerwaltungsserver: {0}"
 ],
-"이렇게 말하면 됩니다.\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘\n· 그록 API 연동해줘 → 열린 페이지에서 키 복사 → 여기에 붙여넣기\n· 오프라인 AI 연결해줘 (PC) → Ollama·LM Studio·llama.cpp 자동 감지·연결\n· 프로젝트 연결해줘 / D:\\PROJECT\\이름 연결해줘\n· @프로젝트이름 할 일  (예: @shop 결제 버그 고쳐줘)\n· 상태 · 멈춰 · 업데이트 · 테마 3 · 글자 크게 · 영어로 바꿔 · 대화 지우기\n· /fusion 질문 → 여러 AI 답을 합쳐서": [
-"Say it like this (commands are recognized in Korean; the meaning is in brackets).\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘 (connect Claude / Gemini / Codex)\n· 그록 API 연동해줘 (connect the Grok API) → copy the key on the page that opens → paste it here\n· 오프라인 AI 연결해줘 (connect offline AI, PC) → detects Ollama, LM Studio, llama.cpp automatically\n· 프로젝트 연결해줘 (connect projects) / D:\\PROJECT\\name 연결해줘\n· @project task  (e.g. @shop fix the payment bug)\n· status · 멈춰 (stop) · 업데이트 (update) · theme 3 · 글자 크게 (bigger text) · 한국어로 바꿔 (switch to Korean) · /clear\n· /fusion question → combines answers from several AIs",
-"次のように言ってください（コマンドは韓国語で認識されます。かっこ内は意味）。\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘（Claude / Gemini / Codex を連携）\n· 그록 API 연동해줘（Grok API を連携）→ 開いたページでキーをコピー → ここに貼り付け\n· 오프라인 AI 연결해줘（オフラインAIを接続、PC）→ Ollama・LM Studio・llama.cpp を自動検出\n· 프로젝트 연결해줘（プロジェクトを接続）/ D:\\PROJECT\\名前 연결해줘\n· @プロジェクト名 作業（例: @shop 決済バグを直して）\n· status · 멈춰（停止）· 업데이트（更新）· theme 3 · 글자 크게（文字を大きく）· 한국어로 바꿔（韓国語に切替）· /clear\n· /fusion 質問 → 複数のAIの回答を統合",
-"请这样说（指令以韩语识别，括号内为含义）。\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘（连接 Claude / Gemini / Codex）\n· 그록 API 연동해줘（连接 Grok API）→ 在打开的页面复制密钥 → 粘贴到这里\n· 오프라인 AI 연결해줘（连接离线 AI，电脑）→ 自动检测 Ollama·LM Studio·llama.cpp\n· 프로젝트 연결해줘（连接项目）/ D:\\PROJECT\\名称 연결해줘\n· @项目名 任务（例如：@shop 修复支付问题）\n· status · 멈춰（停止）· 업데이트（更新）· theme 3 · 글자 크게（放大文字）· 한국어로 바꿔（切换为韩语）· /clear\n· /fusion 问题 → 合并多个 AI 的回答",
-"So geht es (Befehle werden auf Koreanisch erkannt; die Bedeutung steht in Klammern).\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘 (Claude / Gemini / Codex verbinden)\n· 그록 API 연동해줘 (Grok-API verbinden) → Schlüssel auf der geöffneten Seite kopieren → hier einfügen\n· 오프라인 AI 연결해줘 (Offline-KI verbinden, PC) → erkennt Ollama, LM Studio, llama.cpp automatisch\n· 프로젝트 연결해줘 (Projekte verbinden) / D:\\PROJECT\\Name 연결해줘\n· @Projekt Aufgabe  (z. B. @shop Zahlungsfehler beheben)\n· status · 멈춰 (Stopp) · 업데이트 (Update) · theme 3 · 글자 크게 (größere Schrift) · 한국어로 바꿔 (auf Koreanisch umstellen) · /clear\n· /fusion Frage → kombiniert Antworten mehrerer KIs"
+"이렇게 말하면 됩니다.\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘\n· 그록 API 연동해줘 → 열린 페이지에서 키 복사 → 여기에 붙여넣기\n· 프로젝트 연결해줘 / D:\\PROJECT\\이름 연결해줘\n· @프로젝트이름 할 일  (예: @shop 결제 버그 고쳐줘)\n· 상태 · 멈춰 · 업데이트 · 테마 3 · 글자 크게 · 영어로 바꿔 · 대화 지우기\n· /fusion 질문 → 여러 AI 답을 합쳐서": [
+"Say it like this (commands are recognized in Korean; the meaning is in brackets).\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘 (connect Claude / Gemini / Codex)\n· 그록 API 연동해줘 (connect the Grok API) → copy the key on the page that opens → paste it here\n· 프로젝트 연결해줘 (connect projects) / D:\\PROJECT\\name 연결해줘\n· @project task  (e.g. @shop fix the payment bug)\n· status · 멈춰 (stop) · 업데이트 (update) · theme 3 · 글자 크게 (bigger text) · 한국어로 바꿔 (switch to Korean) · /clear\n· /fusion question → combines answers from several AIs",
+"次のように言ってください（コマンドは韓国語で認識されます。かっこ内は意味）。\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘（Claude / Gemini / Codex を連携）\n· 그록 API 연동해줘（Grok API を連携）→ 開いたページでキーをコピー → ここに貼り付け\n· 프로젝트 연결해줘（プロジェクトを接続）/ D:\\PROJECT\\名前 연결해줘\n· @プロジェクト名 作業（例: @shop 決済バグを直して）\n· status · 멈춰（停止）· 업데이트（更新）· theme 3 · 글자 크게（文字を大きく）· 한국어로 바꿔（韓国語に切替）· /clear\n· /fusion 質問 → 複数のAIの回答を統合",
+"请这样说（指令以韩语识别，括号内为含义）。\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘（连接 Claude / Gemini / Codex）\n· 그록 API 연동해줘（连接 Grok API）→ 在打开的页面复制密钥 → 粘贴到这里\n· 프로젝트 연결해줘（连接项目）/ D:\\PROJECT\\名称 연결해줘\n· @项目名 任务（例如：@shop 修复支付问题）\n· status · 멈춰（停止）· 업데이트（更新）· theme 3 · 글자 크게（放大文字）· 한국어로 바꿔（切换为韩语）· /clear\n· /fusion 问题 → 合并多个 AI 的回答",
+"So geht es (Befehle werden auf Koreanisch erkannt; die Bedeutung steht in Klammern).\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘 (Claude / Gemini / Codex verbinden)\n· 그록 API 연동해줘 (Grok-API verbinden) → Schlüssel auf der geöffneten Seite kopieren → hier einfügen\n· 프로젝트 연결해줘 (Projekte verbinden) / D:\\PROJECT\\Name 연결해줘\n· @Projekt Aufgabe  (z. B. @shop Zahlungsfehler beheben)\n· status · 멈춰 (Stopp) · 업데이트 (Update) · theme 3 · 글자 크게 (größere Schrift) · 한국어로 바꿔 (auf Koreanisch umstellen) · /clear\n· /fusion Frage → kombiniert Antworten mehrerer KIs"
 ],
 "지금 대화 AI: {0}": [
 "Current chat AI: {0}",
@@ -3374,11 +3374,11 @@
 "{0}：连续失败 {1} 次 → 暂停 {2} 秒（熔断）",
 "{0}: {1} Fehler in Folge → {2} s pausiert (Schutzschalter)"
 ],
-"로컬 AI(Ollama·LM Studio 등)를 연결하거나, 관리 서버가 승인한 업체를 쓰거나, \"코드 보호 꺼\"라고 하세요.\n{0}": [
-"Connect a local AI (Ollama, LM Studio, etc.), use a provider approved by the admin server, or say \"코드 보호 꺼\" (code protection off).\n{0}",
-"ローカルAI（Ollama・LM Studio など）を接続するか、管理サーバーが承認したプロバイダーを使うか、「코드 보호 꺼」（コード保護オフ）と言ってください。\n{0}",
-"请连接本地 AI（Ollama·LM Studio 等）、使用管理服务器批准的服务商，或说“코드 보호 꺼”（关闭代码保护）。\n{0}",
-"Lokale KI verbinden (Ollama, LM Studio usw.), einen vom Verwaltungsserver freigegebenen Anbieter nutzen oder „코드 보호 꺼“ (Code-Schutz aus) sagen.\n{0}"
+"로컬 AI(LM Studio 등)를 연결하거나, 관리 서버가 승인한 업체를 쓰거나, \"코드 보호 꺼\"라고 하세요.\n{0}": [
+"Connect a local AI (LM Studio, etc.), use a provider approved by the admin server, or say \"코드 보호 꺼\" (code protection off).\n{0}",
+"ローカルAI（LM Studio など）を接続するか、管理サーバーが承認したプロバイダーを使うか、「코드 보호 꺼」（コード保護オフ）と言ってください。\n{0}",
+"请连接本地 AI（LM Studio 等）、使用管理服务器批准的服务商，或说“코드 보호 꺼”（关闭代码保护）。\n{0}",
+"Lokale KI verbinden (LM Studio usw.), einen vom Verwaltungsserver freigegebenen Anbieter nutzen oder „코드 보호 꺼“ (Code-Schutz aus) sagen.\n{0}"
 ],
 "{0}개 모델 확인": [
 "{0} model(s) found",
@@ -3578,11 +3578,11 @@
 "请关闭此窗口并返回 ROYALBOSS。",
 "Schließen Sie dieses Fenster und kehren Sie zu ROYALBOSS zurück."
 ],
-"프로젝트 코드·개발 방식은 외부 AI로 보내지 않도록 보호 중입니다(설정에서 끌 수 있음). 로컬 AI(Ollama·LM Studio 등)를 연결하거나, 관리 서버가 승인한 업체를 쓰거나, \"코드 보호 꺼\"라고 하세요.\n{0}": [
-"Project code and development methods are protected from being sent to external AIs (can be turned off in Settings). Connect a local AI (Ollama, LM Studio, etc.), use a provider approved by the admin server, or say \"코드 보호 꺼\" (code protection off).\n{0}",
-"プロジェクトのコード・開発手法は外部AIに送らないよう保護中です（設定でオフにできます）。ローカルAI（Ollama・LM Studio など）を接続するか、管理サーバーが承認したプロバイダーを使うか、「코드 보호 꺼」（コード保護オフ）と言ってください。\n{0}",
-"项目代码和开发方式受保护，不会发送给外部 AI（可在设置中关闭）。请连接本地 AI（Ollama·LM Studio 等）、使用管理服务器批准的服务商，或说“코드 보호 꺼”（关闭代码保护）。\n{0}",
-"Projektcode und Entwicklungsmethoden sind vor dem Senden an externe KIs geschützt (in den Einstellungen abschaltbar). Lokale KI verbinden (Ollama, LM Studio usw.), einen vom Verwaltungsserver freigegebenen Anbieter nutzen oder „코드 보호 꺼“ (Code-Schutz aus) sagen.\n{0}"
+"프로젝트 코드·개발 방식은 외부 AI로 보내지 않도록 보호 중입니다(설정에서 끌 수 있음). 로컬 AI(LM Studio 등)를 연결하거나, 관리 서버가 승인한 업체를 쓰거나, \"코드 보호 꺼\"라고 하세요.\n{0}": [
+"Project code and development methods are protected from being sent to external AIs (can be turned off in Settings). Connect a local AI (LM Studio, etc.), use a provider approved by the admin server, or say \"코드 보호 꺼\" (code protection off).\n{0}",
+"プロジェクトのコード・開発手法は外部AIに送らないよう保護中です（設定でオフにできます）。ローカルAI（LM Studio など）を接続するか、管理サーバーが承認したプロバイダーを使うか、「코드 보호 꺼」（コード保護オフ）と言ってください。\n{0}",
+"项目代码和开发方式受保护，不会发送给外部 AI（可在设置中关闭）。请连接本地 AI（LM Studio 等）、使用管理服务器批准的服务商，或说“코드 보호 꺼”（关闭代码保护）。\n{0}",
+"Projektcode und Entwicklungsmethoden sind vor dem Senden an externe KIs geschützt (in den Einstellungen abschaltbar). Lokale KI verbinden (LM Studio usw.), einen vom Verwaltungsserver freigegebenen Anbieter nutzen oder „코드 보호 꺼“ (Code-Schutz aus) sagen.\n{0}"
 ],
 "Qwen 최신버전": [
 "Qwen (latest)",
@@ -4964,11 +4964,11 @@
 "当前 AI 框架：{0}",
 "Aktueller KI-Frame: {0}"
 ],
-"아직 AI 프레임을 고르지 않았습니다. 예: \"클로드 프레임\", \"제미나이 + 올라마 프레임\", \"Free AI 프레임\"": [
+"아직 AI 프레임을 고르지 않았습니다. 예: \"클로드 프레임\", \"제미나이 + FreeLLMapi 프레임\", \"Free AI 프레임\"": [
 "No AI frame chosen yet. e.g. \"claude frame\", \"gemini + ollama frame\", \"Free AI frame\"",
-"まだAIフレームを選んでいません。例: 「claude frame」「gemini + ollama frame」「Free AI frame」",
-"尚未选择 AI 框架。例如：“claude frame”“gemini + ollama frame”“Free AI frame”",
-"Noch kein KI-Frame gewählt. z. B. „claude frame“, „gemini + ollama frame“, „Free AI frame“"
+"まだAIフレームを選んでいません。例: 「claude frame」「gemini + freellmapi frame」「Free AI frame」",
+"尚未选择 AI 框架。例如：“claude frame”“gemini + freellmapi frame”“Free AI frame”",
+"Noch kein KI-Frame gewählt. z. B. „claude frame“, „gemini + freellmapi frame“, „Free AI frame“"
 ],
 "AI 프레임을 바꿨습니다: {0}": [
 "AI frame changed: {0}",
@@ -5311,6 +5311,36 @@
 "自動インストールができませんでした。下からご自身でインストールした後、「再試行」を押すと続きから進みます。",
 "自动安装未成功。请从下方自行安装，然后点击“重试”继续。",
 "Die automatische Installation hat nicht geklappt. Unten selbst installieren und dann „Erneut versuchen“ drücken, um fortzufahren."
+],
+"로컬 AI 모델은 추후 추가될 예정입니다.": [
+"Local AI models will be added later.",
+"ローカルAIモデルは今後追加予定です。",
+"本地 AI 模型将在以后添加。",
+"Lokale KI-Modelle werden später hinzugefügt."
+],
+"FreeLLMapi를 비활성화하면 켤 수 있습니다.": [
+"Available once you disable FreeLLMapi.",
+"FreeLLMapiを無効にするとオンにできます。",
+"停用 FreeLLMapi 后即可开启。",
+"Verfügbar, sobald FreeLLMapi deaktiviert ist."
+],
+"Free AI 프레임: FreeLLMapi로 일합니다. FreeLLMapi를 끄고 Free API를 켜면 직접 넣은 무료 키로 일합니다.": [
+"Free AI frame: works through FreeLLMapi. If you turn FreeLLMapi off and Free API on, it works with the free keys you entered yourself.",
+"Free AIフレーム: FreeLLMapiで動きます。FreeLLMapiをオフにしてFree APIをオンにすると、自分で入れた無料キーで動きます。",
+"Free AI 框架：通过 FreeLLMapi 工作。关闭 FreeLLMapi 并开启 Free API 后，将使用你自己填入的免费密钥工作。",
+"Free-AI-Frame: arbeitet über FreeLLMapi. Wird FreeLLMapi aus- und Free API eingeschaltet, arbeitet es mit den selbst eingetragenen kostenlosen Schlüsseln."
+],
+"로컬 AI 모델 연결은 추후 추가될 예정입니다. 지금은 상단에서 Free AI(FreeLLMapi)를 골라 쓰면 됩니다.": [
+"Connecting local AI models will be added later. For now, choose Free AI (FreeLLMapi) in the top bar.",
+"ローカルAIモデルの接続は今後追加予定です。今は上部でFree AI（FreeLLMapi）を選んでお使いください。",
+"本地 AI 模型连接将在以后添加。现在请在顶部选择 Free AI（FreeLLMapi）使用。",
+"Die Anbindung lokaler KI-Modelle wird später hinzugefügt. Bitte vorerst oben Free AI (FreeLLMapi) wählen."
+],
+"{0}은 지금 API 키로 연결합니다. 키·모델에서 Qwen 키를 넣은 뒤 다시 눌러 주세요. (로컬 AI 모델은 추후 추가 예정)": [
+"{0} currently connects with an API key. Enter a Qwen key under Keys & Models, then press again. (Local AI models will be added later)",
+"{0} は現在APIキーで接続します。「キー・モデル」でQwenのキーを入れてからもう一度押してください。（ローカルAIモデルは今後追加予定）",
+"{0} 目前通过 API 密钥连接。请在“密钥·模型”中填入 Qwen 密钥后再点一次。（本地 AI 模型将在以后添加）",
+"{0} wird derzeit per API-Schlüssel verbunden. Bitte unter „Schlüssel & Modelle“ einen Qwen-Schlüssel eintragen und erneut drücken. (Lokale KI-Modelle folgen später)"
 ]
 }
 JSON*/
@@ -5394,7 +5424,7 @@ const Map<String, List<String>> kStrings = {
   '키 내보내기': ['Export keys', 'キーを書き出す', '导出密钥', 'Schlüssel exportieren'],
   '표시할 업체가 없습니다': ['No providers to show', '表示するプロバイダーがありません', '没有可显示的服务商', 'Keine Anbieter vorhanden'],
   '업체 직접 추가 (OpenAI 호환)': ['Add provider manually (OpenAI-compatible)', 'プロバイダーを手動で追加（OpenAI互換）', '手动添加服务商（兼容 OpenAI）', 'Anbieter manuell hinzufügen (OpenAI-kompatibel)'],
-  '이름 (예: 내 PC Ollama)': ['Name (e.g. My PC Ollama)', '名前（例: 自分のPCのOllama）', '名称（例如：我的电脑 Ollama）', 'Name (z. B. Mein PC Ollama)'],
+  '이름 (예: 내 PC LM Studio)': ['Name (e.g. My PC LM Studio)', '名前（例: 自分のPCのLM Studio）', '名称（例如：我的电脑 LM Studio）', 'Name (z. B. Mein PC LM Studio)'],
   '주소 (예: http://localhost:11434/v1)': ['Address (e.g. http://localhost:11434/v1)', 'アドレス（例: http://localhost:11434/v1）', '地址（例如：http://localhost:11434/v1）', 'Adresse (z. B. http://localhost:11434/v1)'],
   'API 키가 필요함': ['Requires an API key', 'APIキーが必要', '需要 API 密钥', 'API-Schlüssel erforderlich'],
   '추가': ['Add', '追加', '添加', 'Hinzufügen'],
@@ -5569,8 +5599,8 @@ const Map<String, List<String>> kStrings = {
   '{0} 키 만료일을 {1} 로 등록했습니다. 7일 전부터 경고합니다.': ['Key expiry for {0} set to {1}. Warnings start 7 days before.', '{0} のキー有効期限を {1} に登録しました。7日前から警告します。', '已将 {0} 的密钥到期日设为 {1}，提前 7 天开始提醒。', 'Ablaufdatum des Schlüssels für {0} auf {1} gesetzt. Warnungen beginnen 7 Tage vorher.'],
   'Qwen 최신버전을 연결하는 중…': ['Connecting the latest Qwen…', 'Qwen 最新版を接続中…', '正在连接最新版 Qwen…', 'Neueste Qwen-Version wird verbunden…'],
   '오프라인·로컬 AI 연결은 PC(윈도우)에서만 됩니다. 휴대폰은 PC(허브)와 연결하면 PC의 로컬 모델을 그대로 쓸 수 있어요.': ['Offline/local AI can only be connected on the PC (Windows). A phone paired with the PC (hub) can use the PC\'s local models as they are.', 'オフライン・ローカルAIの接続はPC（Windows）でのみ可能です。スマホはPC（ハブ）と接続すればPCのローカルモデルをそのまま使えます。', '离线/本地 AI 只能在电脑（Windows）上连接。手机与电脑（主机）配对后即可直接使用电脑上的本地模型。', 'Offline-/lokale KI lässt sich nur am PC (Windows) verbinden. Ein mit dem PC (Hub) gekoppeltes Handy nutzt dessen lokale Modelle direkt mit.'],
-  '이 PC에서 돌고 있는 로컬 AI를 찾는 중… (Ollama·LM Studio·llama.cpp·Jan·GPT4All·vLLM 등)': ['Looking for local AI running on this PC… (Ollama, LM Studio, llama.cpp, Jan, GPT4All, vLLM, etc.)', 'このPCで動いているローカルAIを検索中…（Ollama・LM Studio・llama.cpp・Jan・GPT4All・vLLM など）', '正在查找本机运行的本地 AI…（Ollama·LM Studio·llama.cpp·Jan·GPT4All·vLLM 等）', 'Suche nach lokaler KI auf diesem PC… (Ollama, LM Studio, llama.cpp, Jan, GPT4All, vLLM usw.)'],
-  '실행 중인 로컬 AI를 찾지 못했습니다. Ollama(11434)·LM Studio(1234)·llama.cpp(8080) 같은 서버를 먼저 켠 뒤 다시 말해 주세요.': ['No running local AI was found. Start a server such as Ollama (11434), LM Studio (1234) or llama.cpp (8080) first, then ask again.', '実行中のローカルAIが見つかりませんでした。Ollama(11434)・LM Studio(1234)・llama.cpp(8080) などのサーバーを起動してから、もう一度言ってください。', '没有找到正在运行的本地 AI。请先启动 Ollama(11434)、LM Studio(1234)、llama.cpp(8080) 等服务，然后再说一次。', 'Keine laufende lokale KI gefunden. Bitte zuerst einen Server wie Ollama (11434), LM Studio (1234) oder llama.cpp (8080) starten und es erneut versuchen.'],
+  '이 PC에서 돌고 있는 로컬 AI를 찾는 중… (LM Studio·llama.cpp·Jan·GPT4All·vLLM 등)': ['Looking for local AI running on this PC… (LM Studio, llama.cpp, Jan, GPT4All, vLLM, etc.)', 'このPCで動いているローカルAIを検索中…（LM Studio・llama.cpp・Jan・GPT4All・vLLM など）', '正在查找本机运行的本地 AI…（LM Studio·llama.cpp·Jan·GPT4All·vLLM 等）', 'Suche nach lokaler KI auf diesem PC… (LM Studio, llama.cpp, Jan, GPT4All, vLLM usw.)'],
+  '실행 중인 로컬 AI를 찾지 못했습니다. LM Studio(1234)·llama.cpp(8080) 같은 서버를 먼저 켠 뒤 다시 말해 주세요.': ['No running local AI was found. Start a server such as LM Studio (1234) or llama.cpp (8080) first, then ask again.', '実行中のローカルAIが見つかりませんでした。LM Studio(1234)・llama.cpp(8080) などのサーバーを起動してから、もう一度言ってください。', '没有找到正在运行的本地 AI。请先启动 LM Studio(1234)、llama.cpp(8080) 等服务，然后再说一次。', 'Keine laufende lokale KI gefunden. Bitte zuerst einen Server wie LM Studio (1234) oder llama.cpp (8080) starten und es erneut versuchen.'],
   '로컬 AI {0}곳을 연결했습니다. 키 없이 바로 쓸 수 있어요.\n{1}': ['Connected {0} local AI server(s). Ready to use without a key.\n{1}', 'ローカルAI {0}件を接続しました。キーなしですぐに使えます。\n{1}', '已连接 {0} 个本地 AI，无需密钥即可使用。\n{1}', '{0} lokale KI-Server verbunden. Ohne Schlüssel sofort nutzbar.\n{1}'],
   '{0}는 PC(허브)에 설치합니다. 휴대폰을 허브와 연결하면 여기서 말해도 PC에서 설치됩니다.': ['{0} is installed on the PC (hub). Once the phone is paired with the hub, asking here installs it on the PC.', '{0} はPC（ハブ）にインストールします。スマホをハブと接続すれば、ここで言ってもPCにインストールされます。', '{0} 安装在电脑（主机）上。手机与主机配对后，在这里说也会在电脑上安装。', '{0} wird auf dem PC (Hub) installiert. Ist das Handy mit dem Hub gekoppelt, genügt die Anweisung hier.'],
   '{0}는 키 없이 이미 연결되어 있습니다.': ['{0} is already connected without a key.', '{0} はキーなしですでに接続されています。', '{0} 已无需密钥连接。', '{0} ist bereits ohne Schlüssel verbunden.'],
@@ -5585,7 +5615,7 @@ const Map<String, List<String>> kStrings = {
   '· AI 연동: "클로드 연동해줘" · "제미나이 연동해줘" · "코덱스 연동해줘"': ['· Connect an AI: "클로드 연동해줘" (Claude) · "제미나이 연동해줘" (Gemini) · "코덱스 연동해줘" (Codex)', '· AI連携: 「클로드 연동해줘」（Claude）·「제미나이 연동해줘」（Gemini）·「코덱스 연동해줘」（Codex）', '· 连接 AI：“클로드 연동해줘”（Claude）·“제미나이 연동해줘”（Gemini）·“코덱스 연동해줘”（Codex）', '· KI verbinden: „클로드 연동해줘“ (Claude) · „제미나이 연동해줘“ (Gemini) · „코덱스 연동해줘“ (Codex)'],
   '· API 키 업체: "{0} API 연동해줘" → 키 발급 페이지를 열어드려요 (예: {1} …)': ['· API key providers: "{0} API 연동해줘" → opens the key page (e.g. {1} …)', '· APIキーのプロバイダー: 「{0} API 연동해줘」→ キー発行ページを開きます（例: {1} …）', '· API 密钥服务商：“{0} API 연동해줘” → 打开密钥申请页面（例如：{1} …）', '· API-Schlüssel-Anbieter: „{0} API 연동해줘“ → öffnet die Schlüsselseite (z. B. {1} …)'],
   '· API 키 업체: "업체이름 API 연동해줘" → 키 발급 페이지를 열어드려요': ['· API key providers: "업체이름 API 연동해줘" → opens the key page', '· APIキーのプロバイダー: 「업체이름 API 연동해줘」→ キー発行ページを開きます', '· API 密钥服务商：“업체이름 API 연동해줘” → 打开密钥申请页面', '· API-Schlüssel-Anbieter: „업체이름 API 연동해줘“ → öffnet die Schlüsselseite'],
-  '· 오프라인·로컬 AI: "오프라인 AI 연결해줘" → Ollama·LM Studio·llama.cpp 자동 감지·연결': ['· Offline/local AI: "오프라인 AI 연결해줘" → detects and connects Ollama, LM Studio, llama.cpp automatically', '· オフライン・ローカルAI: 「오프라인 AI 연결해줘」→ Ollama・LM Studio・llama.cpp を自動検出・接続', '· 离线/本地 AI：“오프라인 AI 연결해줘” → 自动检测并连接 Ollama·LM Studio·llama.cpp', '· Offline-/lokale KI: „오프라인 AI 연결해줘“ → erkennt und verbindet Ollama, LM Studio, llama.cpp automatisch'],
+  '· 오프라인·로컬 AI: "오프라인 AI 연결해줘" → LM Studio·llama.cpp 자동 감지·연결': ['· Offline/local AI: "오프라인 AI 연결해줘" → detects and connects LM Studio, llama.cpp automatically', '· オフライン・ローカルAI: 「오프라인 AI 연결해줘」→ LM Studio・llama.cpp を自動検出・接続', '· 离线/本地 AI：“오프라인 AI 연결해줘” → 自动检测并连接 LM Studio·llama.cpp', '· Offline-/lokale KI: „오프라인 AI 연결해줘“ → erkennt und verbindet LM Studio, llama.cpp automatisch'],
   '· 프로젝트: "프로젝트 연결해줘" 또는 "D:\\PROJECT\\이름 연결해줘"': ['· Projects: "프로젝트 연결해줘" or "D:\\PROJECT\\name 연결해줘"', '· プロジェクト: 「프로젝트 연결해줘」または「D:\\PROJECT\\名前 연결해줘」', '· 项目：“프로젝트 연결해줘”或“D:\\PROJECT\\名称 연결해줘”', '· Projekte: „프로젝트 연결해줘“ oder „D:\\PROJECT\\Name 연결해줘“'],
   '· 오프라인 AI·프로젝트 연결은 PC(허브)에서 돼요. 설정 → 허브 연결로 PC와 이으면 여기서 말해도 PC에서 연결됩니다.': ['· Offline AI and projects are connected on the PC (hub). Pair with the PC under Settings → Hub connection and asking here connects them on the PC.', '· オフラインAI・プロジェクトの接続はPC（ハブ）で行います。設定 → ハブ接続でPCとつなげば、ここで言ってもPCで接続されます。', '· 离线 AI 和项目在电脑（主机）上连接。通过 设置 → 连接主机 与电脑配对后，在这里说也会在电脑上连接。', '· Offline-KI und Projekte werden am PC (Hub) verbunden. Nach der Kopplung unter Einstellungen → Hub-Verbindung genügt die Anweisung hier.'],
   '연결이 자동으로 안 되면 어디서 막혔는지 알려드리고, 쉬운 다음 단계를 바로 안내할게요.': ['If a connection cannot be made automatically, you are told where it got stuck and given an easy next step right away.', '自動で接続できない場合は、どこで止まったかをお伝えし、簡単な次の手順をすぐに案内します。', '如果无法自动连接，会告诉您卡在哪里，并立即给出简单的下一步。', 'Klappt eine Verbindung nicht automatisch, erfahren Sie, wo es hakt, und bekommen sofort einen einfachen nächsten Schritt.'],
@@ -5617,7 +5647,7 @@ const Map<String, List<String>> kStrings = {
   '\n설치된 CLI: {0}': ['\nInstalled CLIs: {0}', '\nインストール済みCLI: {0}', '\n已安装的 CLI：{0}', '\nInstallierte CLIs: {0}'],
   '\n실행 중 작업: {0}개 · 연결된 프로젝트 {1}개': ['\nRunning jobs: {0} · connected projects: {1}', '\n実行中の作業: {0}件 · 接続済みプロジェクト {1}件', '\n运行中的任务：{0} 个 · 已连接项目 {1} 个', '\nLaufende Aufgaben: {0} · verbundene Projekte: {1}'],
   '\n관리 서버: {0}': ['\nAdmin server: {0}', '\n管理サーバー: {0}', '\n管理服务器：{0}', '\nVerwaltungsserver: {0}'],
-  '이렇게 말하면 됩니다.\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘\n· 그록 API 연동해줘 → 열린 페이지에서 키 복사 → 여기에 붙여넣기\n· 오프라인 AI 연결해줘 (PC) → Ollama·LM Studio·llama.cpp 자동 감지·연결\n· 프로젝트 연결해줘 / D:\\PROJECT\\이름 연결해줘\n· @프로젝트이름 할 일  (예: @shop 결제 버그 고쳐줘)\n· 상태 · 멈춰 · 업데이트 · 테마 3 · 글자 크게 · 영어로 바꿔 · 대화 지우기\n· /fusion 질문 → 여러 AI 답을 합쳐서': ['Say it like this (commands are recognized in Korean; the meaning is in brackets).\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘 (connect Claude / Gemini / Codex)\n· 그록 API 연동해줘 (connect the Grok API) → copy the key on the page that opens → paste it here\n· 오프라인 AI 연결해줘 (connect offline AI, PC) → detects Ollama, LM Studio, llama.cpp automatically\n· 프로젝트 연결해줘 (connect projects) / D:\\PROJECT\\name 연결해줘\n· @project task  (e.g. @shop fix the payment bug)\n· status · 멈춰 (stop) · 업데이트 (update) · theme 3 · 글자 크게 (bigger text) · 한국어로 바꿔 (switch to Korean) · /clear\n· /fusion question → combines answers from several AIs', '次のように言ってください（コマンドは韓国語で認識されます。かっこ内は意味）。\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘（Claude / Gemini / Codex を連携）\n· 그록 API 연동해줘（Grok API を連携）→ 開いたページでキーをコピー → ここに貼り付け\n· 오프라인 AI 연결해줘（オフラインAIを接続、PC）→ Ollama・LM Studio・llama.cpp を自動検出\n· 프로젝트 연결해줘（プロジェクトを接続）/ D:\\PROJECT\\名前 연결해줘\n· @プロジェクト名 作業（例: @shop 決済バグを直して）\n· status · 멈춰（停止）· 업데이트（更新）· theme 3 · 글자 크게（文字を大きく）· 한국어로 바꿔（韓国語に切替）· /clear\n· /fusion 質問 → 複数のAIの回答を統合', '请这样说（指令以韩语识别，括号内为含义）。\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘（连接 Claude / Gemini / Codex）\n· 그록 API 연동해줘（连接 Grok API）→ 在打开的页面复制密钥 → 粘贴到这里\n· 오프라인 AI 연결해줘（连接离线 AI，电脑）→ 自动检测 Ollama·LM Studio·llama.cpp\n· 프로젝트 연결해줘（连接项目）/ D:\\PROJECT\\名称 연결해줘\n· @项目名 任务（例如：@shop 修复支付问题）\n· status · 멈춰（停止）· 업데이트（更新）· theme 3 · 글자 크게（放大文字）· 한국어로 바꿔（切换为韩语）· /clear\n· /fusion 问题 → 合并多个 AI 的回答', 'So geht es (Befehle werden auf Koreanisch erkannt; die Bedeutung steht in Klammern).\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘 (Claude / Gemini / Codex verbinden)\n· 그록 API 연동해줘 (Grok-API verbinden) → Schlüssel auf der geöffneten Seite kopieren → hier einfügen\n· 오프라인 AI 연결해줘 (Offline-KI verbinden, PC) → erkennt Ollama, LM Studio, llama.cpp automatisch\n· 프로젝트 연결해줘 (Projekte verbinden) / D:\\PROJECT\\Name 연결해줘\n· @Projekt Aufgabe  (z. B. @shop Zahlungsfehler beheben)\n· status · 멈춰 (Stopp) · 업데이트 (Update) · theme 3 · 글자 크게 (größere Schrift) · 한국어로 바꿔 (auf Koreanisch umstellen) · /clear\n· /fusion Frage → kombiniert Antworten mehrerer KIs'],
+  '이렇게 말하면 됩니다.\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘\n· 그록 API 연동해줘 → 열린 페이지에서 키 복사 → 여기에 붙여넣기\n· 프로젝트 연결해줘 / D:\\PROJECT\\이름 연결해줘\n· @프로젝트이름 할 일  (예: @shop 결제 버그 고쳐줘)\n· 상태 · 멈춰 · 업데이트 · 테마 3 · 글자 크게 · 영어로 바꿔 · 대화 지우기\n· /fusion 질문 → 여러 AI 답을 합쳐서': ['Say it like this (commands are recognized in Korean; the meaning is in brackets).\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘 (connect Claude / Gemini / Codex)\n· 그록 API 연동해줘 (connect the Grok API) → copy the key on the page that opens → paste it here\n· 프로젝트 연결해줘 (connect projects) / D:\\PROJECT\\name 연결해줘\n· @project task  (e.g. @shop fix the payment bug)\n· status · 멈춰 (stop) · 업데이트 (update) · theme 3 · 글자 크게 (bigger text) · 한국어로 바꿔 (switch to Korean) · /clear\n· /fusion question → combines answers from several AIs', '次のように言ってください（コマンドは韓国語で認識されます。かっこ内は意味）。\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘（Claude / Gemini / Codex を連携）\n· 그록 API 연동해줘（Grok API を連携）→ 開いたページでキーをコピー → ここに貼り付け\n· 프로젝트 연결해줘（プロジェクトを接続）/ D:\\PROJECT\\名前 연결해줘\n· @プロジェクト名 作業（例: @shop 決済バグを直して）\n· status · 멈춰（停止）· 업데이트（更新）· theme 3 · 글자 크게（文字を大きく）· 한국어로 바꿔（韓国語に切替）· /clear\n· /fusion 質問 → 複数のAIの回答を統合', '请这样说（指令以韩语识别，括号内为含义）。\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘（连接 Claude / Gemini / Codex）\n· 그록 API 연동해줘（连接 Grok API）→ 在打开的页面复制密钥 → 粘贴到这里\n· 프로젝트 연결해줘（连接项目）/ D:\\PROJECT\\名称 연결해줘\n· @项目名 任务（例如：@shop 修复支付问题）\n· status · 멈춰（停止）· 업데이트（更新）· theme 3 · 글자 크게（放大文字）· 한국어로 바꿔（切换为韩语）· /clear\n· /fusion 问题 → 合并多个 AI 的回答', 'So geht es (Befehle werden auf Koreanisch erkannt; die Bedeutung steht in Klammern).\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘 (Claude / Gemini / Codex verbinden)\n· 그록 API 연동해줘 (Grok-API verbinden) → Schlüssel auf der geöffneten Seite kopieren → hier einfügen\n· 프로젝트 연결해줘 (Projekte verbinden) / D:\\PROJECT\\Name 연결해줘\n· @Projekt Aufgabe  (z. B. @shop Zahlungsfehler beheben)\n· status · 멈춰 (Stopp) · 업데이트 (Update) · theme 3 · 글자 크게 (größere Schrift) · 한국어로 바꿔 (auf Koreanisch umstellen) · /clear\n· /fusion Frage → kombiniert Antworten mehrerer KIs'],
   '지금 대화 AI: {0}': ['Current chat AI: {0}', '現在の会話AI: {0}', '当前对话 AI：{0}', 'Aktuelle Chat-KI: {0}'],
   '· {0}: {1}': ['· {0}: {1}', '· {0}: {1}', '· {0}：{1}', '· {0}: {1}'],
   '모델 확인 중': ['checking models', 'モデルを確認中', '正在确认模型', 'Modelle werden geprüft'],
@@ -5877,7 +5907,7 @@ const Map<String, List<String>> kStrings = {
   '{0}: 모델 교체 재시도 ({1}→{2})': ['{0}: retrying with another model ({1}→{2})', '{0}: モデルを替えて再試行（{1}→{2}）', '{0}：更换模型重试（{1}→{2}）', '{0}: neuer Versuch mit anderem Modell ({1}→{2})'],
   '{0}/{1}: 실패 {2} {3}': ['{0}/{1}: failed {2} {3}', '{0}/{1}: 失敗 {2} {3}', '{0}/{1}：失败 {2} {3}', '{0}/{1}: fehlgeschlagen {2} {3}'],
   '{0}: 연속 {1}회 실패 → {2}초 일시 차단(서킷)': ['{0}: {1} failures in a row → paused for {2} s (circuit breaker)', '{0}: 連続{1}回失敗 → {2}秒間一時停止（サーキット）', '{0}：连续失败 {1} 次 → 暂停 {2} 秒（熔断）', '{0}: {1} Fehler in Folge → {2} s pausiert (Schutzschalter)'],
-  '로컬 AI(Ollama·LM Studio 등)를 연결하거나, 관리 서버가 승인한 업체를 쓰거나, "코드 보호 꺼"라고 하세요.\n{0}': ['Connect a local AI (Ollama, LM Studio, etc.), use a provider approved by the admin server, or say "코드 보호 꺼" (code protection off).\n{0}', 'ローカルAI（Ollama・LM Studio など）を接続するか、管理サーバーが承認したプロバイダーを使うか、「코드 보호 꺼」（コード保護オフ）と言ってください。\n{0}', '请连接本地 AI（Ollama·LM Studio 等）、使用管理服务器批准的服务商，或说“코드 보호 꺼”（关闭代码保护）。\n{0}', 'Lokale KI verbinden (Ollama, LM Studio usw.), einen vom Verwaltungsserver freigegebenen Anbieter nutzen oder „코드 보호 꺼“ (Code-Schutz aus) sagen.\n{0}'],
+  '로컬 AI(LM Studio 등)를 연결하거나, 관리 서버가 승인한 업체를 쓰거나, "코드 보호 꺼"라고 하세요.\n{0}': ['Connect a local AI (LM Studio, etc.), use a provider approved by the admin server, or say "코드 보호 꺼" (code protection off).\n{0}', 'ローカルAI（LM Studio など）を接続するか、管理サーバーが承認したプロバイダーを使うか、「코드 보호 꺼」（コード保護オフ）と言ってください。\n{0}', '请连接本地 AI（LM Studio 等）、使用管理服务器批准的服务商，或说“코드 보호 꺼”（关闭代码保护）。\n{0}', 'Lokale KI verbinden (LM Studio usw.), einen vom Verwaltungsserver freigegebenen Anbieter nutzen oder „코드 보호 꺼“ (Code-Schutz aus) sagen.\n{0}'],
   '{0}개 모델 확인': ['{0} model(s) found', '{0}モデルを確認', '已确认 {0} 个模型', '{0} Modell(e) gefunden'],
   '이 기능을 처리할 업체가 없습니다': ['No provider can handle this feature', 'この機能を処理できるプロバイダーがありません', '没有可处理此功能的服务商', 'Kein Anbieter kann diese Funktion übernehmen'],
   '보안: 디버거가 감지되었습니다. 키·프로젝트 실행이 잠깁니다.': ['Security: a debugger was detected. Keys and project runs are locked.', 'セキュリティ: デバッガーを検出しました。キー・プロジェクト実行をロックします。', '安全：检测到调试器。密钥和项目运行已锁定。', 'Sicherheit: Ein Debugger wurde erkannt. Schlüssel und Projektausführung sind gesperrt.'],
@@ -5911,7 +5941,7 @@ const Map<String, List<String>> kStrings = {
   '로그인되었습니다': ['Signed in', 'ログインしました', '登录成功', 'Angemeldet'],
   '로그인하지 못했습니다': ['Sign-in failed', 'ログインできませんでした', '登录失败', 'Anmeldung fehlgeschlagen'],
   '이 창을 닫고 ROYALBOSS로 돌아가세요.': ['Close this window and return to ROYALBOSS.', 'このウィンドウを閉じて ROYALBOSS に戻ってください。', '请关闭此窗口并返回 ROYALBOSS。', 'Schließen Sie dieses Fenster und kehren Sie zu ROYALBOSS zurück.'],
-  '프로젝트 코드·개발 방식은 외부 AI로 보내지 않도록 보호 중입니다(설정에서 끌 수 있음). 로컬 AI(Ollama·LM Studio 등)를 연결하거나, 관리 서버가 승인한 업체를 쓰거나, "코드 보호 꺼"라고 하세요.\n{0}': ['Project code and development methods are protected from being sent to external AIs (can be turned off in Settings). Connect a local AI (Ollama, LM Studio, etc.), use a provider approved by the admin server, or say "코드 보호 꺼" (code protection off).\n{0}', 'プロジェクトのコード・開発手法は外部AIに送らないよう保護中です（設定でオフにできます）。ローカルAI（Ollama・LM Studio など）を接続するか、管理サーバーが承認したプロバイダーを使うか、「코드 보호 꺼」（コード保護オフ）と言ってください。\n{0}', '项目代码和开发方式受保护，不会发送给外部 AI（可在设置中关闭）。请连接本地 AI（Ollama·LM Studio 等）、使用管理服务器批准的服务商，或说“코드 보호 꺼”（关闭代码保护）。\n{0}', 'Projektcode und Entwicklungsmethoden sind vor dem Senden an externe KIs geschützt (in den Einstellungen abschaltbar). Lokale KI verbinden (Ollama, LM Studio usw.), einen vom Verwaltungsserver freigegebenen Anbieter nutzen oder „코드 보호 꺼“ (Code-Schutz aus) sagen.\n{0}'],
+  '프로젝트 코드·개발 방식은 외부 AI로 보내지 않도록 보호 중입니다(설정에서 끌 수 있음). 로컬 AI(LM Studio 등)를 연결하거나, 관리 서버가 승인한 업체를 쓰거나, "코드 보호 꺼"라고 하세요.\n{0}': ['Project code and development methods are protected from being sent to external AIs (can be turned off in Settings). Connect a local AI (LM Studio, etc.), use a provider approved by the admin server, or say "코드 보호 꺼" (code protection off).\n{0}', 'プロジェクトのコード・開発手法は外部AIに送らないよう保護中です（設定でオフにできます）。ローカルAI（LM Studio など）を接続するか、管理サーバーが承認したプロバイダーを使うか、「코드 보호 꺼」（コード保護オフ）と言ってください。\n{0}', '项目代码和开发方式受保护，不会发送给外部 AI（可在设置中关闭）。请连接本地 AI（LM Studio 等）、使用管理服务器批准的服务商，或说“코드 보호 꺼”（关闭代码保护）。\n{0}', 'Projektcode und Entwicklungsmethoden sind vor dem Senden an externe KIs geschützt (in den Einstellungen abschaltbar). Lokale KI verbinden (LM Studio usw.), einen vom Verwaltungsserver freigegebenen Anbieter nutzen oder „코드 보호 꺼“ (Code-Schutz aus) sagen.\n{0}'],
   'Qwen 최신버전': ['Qwen (latest)', 'Qwen 最新版', 'Qwen 最新版', 'Qwen (neueste Version)'],
   '직접 API · 최신 버전': ['Direct API · latest version', '直接API · 最新バージョン', '直连 API · 最新版本', 'Direkte API · neueste Version'],
   '로컬(Ollama) · 최신 버전': ['Local (Ollama) · latest version', 'ローカル（Ollama）· 最新バージョン', '本地（Ollama）· 最新版本', 'Lokal (Ollama) · neueste Version'],
@@ -6142,7 +6172,7 @@ const Map<String, List<String>> kStrings = {
   '추론 강도·JSON 모드 같은 AI 고급 설정은 왼쪽 Free AI 메뉴 맨 위에 있습니다.': ['Advanced AI settings such as reasoning effort and JSON mode are at the top of the Free AI menu on the left.', '推論の強さ・JSONモードなどのAI詳細設定は、左のFree AIメニューの一番上にあります。', '推理强度、JSON 模式等 AI 高级设置位于左侧 Free AI 菜单的最上方。', 'Erweiterte KI-Einstellungen wie Denkaufwand und JSON-Modus stehen ganz oben im Menü „Free AI“ links.'],
   'AI 프레임을 해제했습니다. 예전처럼 자동으로 연결된 AI를 씁니다.': ['AI frame cleared. Automatically connected AIs are used as before.', 'AIフレームを解除しました。従来どおり自動接続のAIを使います。', '已取消 AI 框架。仍像以前一样使用自动连接的 AI。', 'KI-Frame aufgehoben. Es werden wie bisher automatisch verbundene KIs genutzt.'],
   '지금 AI 프레임: {0}': ['Current AI frame: {0}', '現在のAIフレーム: {0}', '当前 AI 框架：{0}', 'Aktueller KI-Frame: {0}'],
-  '아직 AI 프레임을 고르지 않았습니다. 예: "클로드 프레임", "제미나이 + 올라마 프레임", "Free AI 프레임"': ['No AI frame chosen yet. e.g. "claude frame", "gemini + ollama frame", "Free AI frame"', 'まだAIフレームを選んでいません。例: 「claude frame」「gemini + ollama frame」「Free AI frame」', '尚未选择 AI 框架。例如：“claude frame”“gemini + ollama frame”“Free AI frame”', 'Noch kein KI-Frame gewählt. z. B. „claude frame“, „gemini + ollama frame“, „Free AI frame“'],
+  '아직 AI 프레임을 고르지 않았습니다. 예: "클로드 프레임", "제미나이 + FreeLLMapi 프레임", "Free AI 프레임"': ['No AI frame chosen yet. e.g. "claude frame", "gemini + ollama frame", "Free AI frame"', 'まだAIフレームを選んでいません。例: 「claude frame」「gemini + freellmapi frame」「Free AI frame」', '尚未选择 AI 框架。例如：“claude frame”“gemini + freellmapi frame”“Free AI frame”', 'Noch kein KI-Frame gewählt. z. B. „claude frame“, „gemini + freellmapi frame“, „Free AI frame“'],
   'AI 프레임을 바꿨습니다: {0}': ['AI frame changed: {0}', 'AIフレームを変更しました: {0}', '已切换 AI 框架：{0}', 'KI-Frame geändert: {0}'],
   '프레임 상태 확인 실패: {0}': ['Frame status check failed: {0}', 'フレーム状態の確認に失敗: {0}', '框架状态检查失败：{0}', 'Frame-Statusprüfung fehlgeschlagen: {0}'],
   '연결 중 문제가 생겼습니다: {0}': ['A problem occurred while connecting: {0}', '接続中に問題が起きました: {0}', '连接时出现问题：{0}', 'Beim Verbinden ist ein Problem aufgetreten: {0}'],
@@ -6200,4 +6230,9 @@ const Map<String, List<String>> kStrings = {
   '설치 파일 받기': ['Download the installer', 'インストーラーをダウンロード', '下载安装程序', 'Installationsdatei laden'],
   '{0} 내려받기': ['Download {0}', '{0}をダウンロード', '下载 {0}', '{0} herunterladen'],
   '자동 설치가 되지 않았습니다. 아래에서 직접 설치한 뒤 다시 시도를 누르면 이어서 진행합니다.': ['Automatic installation did not work. Install it yourself from below, then press Try again to continue from here.', '自動インストールができませんでした。下からご自身でインストールした後、「再試行」を押すと続きから進みます。', '自动安装未成功。请从下方自行安装，然后点击“重试”继续。', 'Die automatische Installation hat nicht geklappt. Unten selbst installieren und dann „Erneut versuchen“ drücken, um fortzufahren.'],
+  '로컬 AI 모델은 추후 추가될 예정입니다.': ['Local AI models will be added later.', 'ローカルAIモデルは今後追加予定です。', '本地 AI 模型将在以后添加。', 'Lokale KI-Modelle werden später hinzugefügt.'],
+  'FreeLLMapi를 비활성화하면 켤 수 있습니다.': ['Available once you disable FreeLLMapi.', 'FreeLLMapiを無効にするとオンにできます。', '停用 FreeLLMapi 后即可开启。', 'Verfügbar, sobald FreeLLMapi deaktiviert ist.'],
+  'Free AI 프레임: FreeLLMapi로 일합니다. FreeLLMapi를 끄고 Free API를 켜면 직접 넣은 무료 키로 일합니다.': ['Free AI frame: works through FreeLLMapi. If you turn FreeLLMapi off and Free API on, it works with the free keys you entered yourself.', 'Free AIフレーム: FreeLLMapiで動きます。FreeLLMapiをオフにしてFree APIをオンにすると、自分で入れた無料キーで動きます。', 'Free AI 框架：通过 FreeLLMapi 工作。关闭 FreeLLMapi 并开启 Free API 后，将使用你自己填入的免费密钥工作。', 'Free-AI-Frame: arbeitet über FreeLLMapi. Wird FreeLLMapi aus- und Free API eingeschaltet, arbeitet es mit den selbst eingetragenen kostenlosen Schlüsseln.'],
+  '로컬 AI 모델 연결은 추후 추가될 예정입니다. 지금은 상단에서 Free AI(FreeLLMapi)를 골라 쓰면 됩니다.': ['Connecting local AI models will be added later. For now, choose Free AI (FreeLLMapi) in the top bar.', 'ローカルAIモデルの接続は今後追加予定です。今は上部でFree AI（FreeLLMapi）を選んでお使いください。', '本地 AI 模型连接将在以后添加。现在请在顶部选择 Free AI（FreeLLMapi）使用。', 'Die Anbindung lokaler KI-Modelle wird später hinzugefügt. Bitte vorerst oben Free AI (FreeLLMapi) wählen.'],
+  '{0}은 지금 API 키로 연결합니다. 키·모델에서 Qwen 키를 넣은 뒤 다시 눌러 주세요. (로컬 AI 모델은 추후 추가 예정)': ['{0} currently connects with an API key. Enter a Qwen key under Keys & Models, then press again. (Local AI models will be added later)', '{0} は現在APIキーで接続します。「キー・モデル」でQwenのキーを入れてからもう一度押してください。（ローカルAIモデルは今後追加予定）', '{0} 目前通过 API 密钥连接。请在“密钥·模型”中填入 Qwen 密钥后再点一次。（本地 AI 模型将在以后添加）', '{0} wird derzeit per API-Schlüssel verbunden. Bitte unter „Schlüssel & Modelle“ einen Qwen-Schlüssel eintragen und erneut drücken. (Lokale KI-Modelle folgen später)'],
 };

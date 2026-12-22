@@ -3,14 +3,14 @@ import 'settings.dart';
 /// AI 프레임: 상단 프레임 바에서 고르는 "지금 어떤 AI 구성으로 개발하는가".
 ///
 ///  - 슬롯1(메인): 메이저 3사(Claude Code · Gemini · OpenAI) 중 하나, 또는 Free AI.
-///  - 슬롯2(동반 Free AI): 메이저를 골랐을 때만 — FreeLLMapi · Ollama · (Free API 켰으면) 직결 키.
+///  - 슬롯2(동반 Free AI): 메이저를 골랐을 때만 — FreeLLMapi · (Free API 켰으면) 직결 키.
+///    (이 PC에서 도는 로컬 AI 모델은 추후 추가 예정 — 지금은 메뉴에 없다.)
 ///
 /// 규칙(사용자 요구 2026-12-22):
 ///  1. 메이저 + 동반 Free AI → 개발 대부분은 메이저, 리서치·회의·토론·아이디어·간단한 일은 Free AI.
 ///     동반을 고르지 않으면 메이저만 쓴다.
-///  2. 메인이 Free AI면 FreeLLMapi + Ollama를 함께 쓰고 동반 슬롯은 꺼진다.
-///     FreeLLMapi가 바닥나고 이 PC에 Ollama가 없으면 관리자 서버의 Ollama로 넘어간다.
-///  3. Free API(내장 키·모델 직결)는 기본 꺼짐. FreeLLMapi나 Ollama를 비활성화해야 켤 수 있고,
+///  2. 메인이 Free AI면 FreeLLMapi를 쓰고 동반 슬롯은 꺼진다.
+///  3. Free API(내장 키·모델 직결)는 기본 꺼짐. FreeLLMapi를 비활성화해야 켤 수 있고,
 ///     켜면 좌측에 키·모델 메뉴가 보이며 그 키들이 메이저와 직결로 같이 일한다.
 ///  4. 메인을 아직 고르지 않았으면(빈 값) 예전 자동 라우팅 그대로 동작한다(첫 실행에서도 대화가 됨).
 ///
@@ -21,7 +21,10 @@ class AiFrame {
 
   static const majors = ['claude', 'gemini', 'openai'];
   static const mains = [...majors, 'free'];
-  static const companions = ['freellmapi', 'ollama', 'direct'];
+  static const companions = ['freellmapi', 'direct'];
+
+  /// 이 PC에서 도는 로컬 AI 모델 메뉴·자동 연결. 추후 추가 예정이라 지금은 꺼 둔다.
+  static const localModelsReady = false;
 
   /// 프레임 선택지 → 화면 이름(브랜드명이라 번역하지 않는다).
   static const names = {
@@ -30,7 +33,6 @@ class AiFrame {
     'openai': 'OpenAI',
     'free': 'Free AI',
     'freellmapi': 'FreeLLMapi',
-    'ollama': 'Ollama',
     'direct': 'Free API',
   };
 
@@ -45,8 +47,7 @@ class AiFrame {
   };
 
   /// 프레임이 직접 관리하는 업체 id — 키·모델 화면과 예전 자동 라우팅에는 나오지 않는다.
-  static bool managed(String providerId) =>
-      providerId.startsWith('cli-') || providerId == 'freellmapi' || providerId == 'admin-ollama';
+  static bool managed(String providerId) => providerId.startsWith('cli-') || providerId == 'freellmapi';
 
   String get main => mains.contains(settings.frameMain) ? settings.frameMain : '';
   bool get active => main.isNotEmpty;
@@ -56,8 +57,8 @@ class AiFrame {
   /// 동반 슬롯을 고를 수 있는가 — 메이저를 골랐을 때만.
   bool get companionSelectable => isMajor;
 
-  /// Free API를 켤 수 있는 상태인가 — FreeLLMapi나 Ollama 중 하나라도 비활성화했을 때.
-  bool get freeApiCanEnable => !settings.freeLlmApiEnabled || !settings.ollamaEnabled;
+  /// Free API를 켤 수 있는 상태인가 — FreeLLMapi를 비활성화했을 때.
+  bool get freeApiCanEnable => !settings.freeLlmApiEnabled;
 
   /// Free API가 실제로 켜져 있는가(조건이 깨지면 저장값과 상관없이 꺼진 것으로 본다).
   bool get freeApiActive => settings.freeApiEnabled && freeApiCanEnable;
@@ -68,7 +69,6 @@ class AiFrame {
   /// 동반 선택지가 지금 고를 수 있는 상태인지.
   bool companionAvailable(String c) => switch (c) {
         'freellmapi' => settings.freeLlmApiEnabled,
-        'ollama' => settings.ollamaEnabled,
         'direct' => freeApiActive,
         _ => false,
       };
@@ -86,7 +86,6 @@ class AiFrame {
     if (isFree) {
       final parts = [
         if (settings.freeLlmApiEnabled) names['freellmapi']!,
-        if (settings.ollamaEnabled) names['ollama']!,
         if (freeApiActive) names['direct']!,
       ];
       return parts.isEmpty ? names['free']! : '${names['free']} (${parts.join(' + ')})';
@@ -97,7 +96,6 @@ class AiFrame {
 
   List<String> _companionPool(String c) => switch (c) {
         'freellmapi' => const ['freellmapi'],
-        'ollama' => const ['local-ollama', 'admin-ollama'],
         'direct' => const ['@direct'],
         _ => const [],
       };
@@ -108,10 +106,8 @@ class AiFrame {
     if (!active) return const [];
     if (isFree) {
       return [
-        'freellmapi',
-        'local-ollama',
+        if (settings.freeLlmApiEnabled) 'freellmapi',
         if (freeApiActive) '@direct',
-        'admin-ollama', // FreeLLMapi가 바닥났고 이 PC에 Ollama가 없을 때의 마지막 보루
       ];
     }
     final major = providersOf[main]!;

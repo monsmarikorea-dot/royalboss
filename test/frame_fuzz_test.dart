@@ -25,8 +25,8 @@ void main() {
       expect(f.isMajor, true, reason: '$where: 동반은 메이저일 때만');
       expect(f.companionAvailable(f.companion), true, reason: where);
     }
-    // 3. Free API는 FreeLLMapi·Ollama가 둘 다 켜져 있으면 절대 켜진 것으로 치지 않는다
-    if (s.freeLlmApiEnabled && s.ollamaEnabled) expect(f.freeApiActive, false, reason: where);
+    // 3. Free API는 FreeLLMapi가 켜져 있으면 절대 켜진 것으로 치지 않는다
+    if (s.freeLlmApiEnabled) expect(f.freeApiActive, false, reason: where);
     // 4. 키·모델 메뉴 = Free API 켜짐
     final ids = navDests(f).map((d) => d.id).toList();
     expect(ids.contains('keys'), f.freeApiActive, reason: where);
@@ -36,8 +36,8 @@ void main() {
     if (!f.active) {
       expect(heavy, isEmpty, reason: where);
     } else if (f.isFree) {
-      expect(heavy.first, 'freellmapi', reason: where);
-      expect(heavy.last, 'admin-ollama', reason: where);
+      expect(heavy, [if (s.freeLlmApiEnabled) 'freellmapi', if (f.freeApiActive) '@direct'], reason: where);
+      expect(heavy.any((id) => id.contains('ollama')), false, reason: where);
       expect(light, heavy, reason: where);
     } else {
       final major = AiFrame.providersOf[f.main]!;
@@ -76,7 +76,7 @@ void main() {
           await a.selectFrameMain(id);
         case 2:
         case 3:
-          final id = [...AiFrame.companions, 'x'][r.nextInt(4)];
+          final id = [...AiFrame.companions, 'ollama', 'x'][r.nextInt(AiFrame.companions.length + 2)];
           log.add('companion=$id');
           await a.selectFrameCompanion(id);
         case 4:
@@ -85,13 +85,13 @@ void main() {
           a.settings.freeLlmApiEnabled = on;
         case 5:
           final on = r.nextBool();
-          log.add('ollama=$on');
-          a.settings.ollamaEnabled = on;
+          log.add('legacy-ollama=$on'); // 예전 버전이 남긴 값 — 프레임에 아무 영향이 없어야 한다
+          a.settings.enabled['local-ollama'] = on;
         case 6:
           final on = r.nextBool();
           log.add('freeApi=$on');
           final ok = await a.setFreeApi(on);
-          if (on && a.settings.freeLlmApiEnabled && a.settings.ollamaEnabled) expect(ok, false, reason: '둘 다 켜져 있으면 거절');
+          if (on && a.settings.freeLlmApiEnabled) expect(ok, false, reason: 'FreeLLMapi가 켜져 있으면 거절');
         case 7:
           log.add('raw');
           a.settings.frameMain = ['', 'claude', 'free', 'zzz'][r.nextInt(4)];
@@ -148,7 +148,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 100));
     final r = Random(99);
     final keys = [
-      for (final id in [...AiFrame.mains, 'freellmapi', 'ollama']) 'frame.$id',
+      for (final id in [...AiFrame.mains, 'freellmapi']) 'frame.$id',
       for (final id in ['chat', 'projects', 'freeai', 'usage', 'feedback', 'settings']) 'nav.$id',
     ];
     for (var i = 0; i < 200; i++) {

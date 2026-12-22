@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 import 'keys.dart';
 import 'settings.dart';
 
-/// Free AI 두 축(FreeLLMapi · Ollama)의 연결 상태.
+/// Free AI(FreeLLMapi)의 연결 상태.
 enum FreeState {
   /// 응답 없음(설치 안 됨 또는 꺼져 있음)
   off,
@@ -26,7 +26,7 @@ class FreeStatus {
   bool get ok => state == FreeState.connected;
 }
 
-/// FreeLLMapi(무료 API 통합 라우터) · Ollama(로컬 모델) 찾기·설치·실행.
+/// FreeLLMapi(무료 API 통합 라우터) 찾기·설치·실행. (로컬 AI 모델은 추후 추가 예정)
 ///
 /// FreeLLMAPI는 이 PC에서 도는 OpenAI 호환 서버다. 데스크톱 앱은 127.0.0.1:31415,
 /// 서버·도커 설치는 :3001 에서 듣고, 통합 키(freellmapi-…) 하나로 인증한다.
@@ -87,10 +87,8 @@ class FreeHub {
   /// 설정 파일에서 읽은 포트(테스트에서 바꿔 끼움).
   List<int> Function() desktopPorts = () => [for (final d in desktopDataDirs()) readDesktopPort(d)].whereType<int>().toList();
   static const storeId = '9PBN6G8K2B7F'; // FreeLLMAPI Microsoft Store 제품 ID
-  static const ollamaPort = 11434;
 
   FreeStatus freeLlmApi = const FreeStatus(FreeState.off);
-  FreeStatus ollama = const FreeStatus(FreeState.off);
 
   bool get desktop => Platform.isWindows || Platform.isLinux || Platform.isMacOS;
 
@@ -131,21 +129,8 @@ class FreeHub {
     return freeLlmApi = const FreeStatus(FreeState.off);
   }
 
-  Future<FreeStatus> probeOllama() async {
-    final u = 'http://127.0.0.1:$ollamaPort';
-    try {
-      final r = await _client.get(Uri.parse('$u/api/tags')).timeout(_timeout);
-      if (r.statusCode == 200) {
-        final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map;
-        final models = ((j['models'] as List?) ?? []).map((m) => '${(m as Map)['name']}').where((s) => s.isNotEmpty).toList();
-        return ollama = FreeStatus(FreeState.connected, url: u, models: models);
-      }
-    } catch (_) {}
-    return ollama = const FreeStatus(FreeState.off);
-  }
-
   Future<void> probeAll() async {
-    await Future.wait([probeFreeLlmApi(), probeOllama()]);
+    await probeFreeLlmApi();
   }
 
   Future<ProcessResult> _ps(String script) =>
@@ -157,9 +142,8 @@ class FreeHub {
       yield 'unsupported';
       return;
     }
-    final cmd = which == 'ollama'
-        ? 'winget install -e --id Ollama.Ollama --silent --accept-source-agreements --accept-package-agreements'
-        : 'winget install --id $storeId --source msstore --accept-source-agreements --accept-package-agreements';
+    const cmd =
+        'winget install --id $storeId --source msstore --accept-source-agreements --accept-package-agreements';
     yield 'installing';
     final r = await Process.run('cmd', ['/c', cmd], stdoutEncoding: utf8, stderrEncoding: utf8);
     yield r.exitCode == 0 ? 'installed' : 'failed:${'${r.stderr}${r.stdout}'.trim().split('\n').last}';
@@ -168,7 +152,7 @@ class FreeHub {
   /// 실행(윈도우): 시작 메뉴에 등록된 앱을 이름으로 찾아 띄운다(스토어판·설치판 모두 됨).
   Future<bool> launch(String which) async {
     if (!Platform.isWindows) return false;
-    final name = which == 'ollama' ? 'Ollama' : 'FreeLLMAPI';
+    const name = 'FreeLLMAPI';
     final r = await _ps(
         "\$a = Get-StartApps | Where-Object { \$_.Name -like '*$name*' } | Select-Object -First 1; "
         "if (\$a) { Start-Process ('shell:AppsFolder\\' + \$a.AppID); 'ok' } else { 'none' }");
@@ -178,7 +162,7 @@ class FreeHub {
   /// 끝내기(윈도우): 그 앱의 프로세스를 닫는다(비활성화했을 때 자원을 돌려주기 위해).
   Future<void> stop(String which) async {
     if (!Platform.isWindows) return;
-    final image = which == 'ollama' ? 'ollama*' : 'FreeLLMAPI*';
+    const image = 'FreeLLMAPI*';
     await _ps("Get-Process -Name '$image' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue");
   }
 
@@ -186,7 +170,7 @@ class FreeHub {
   Future<FreeStatus> waitFor(String which, {int tries = 10, Duration gap = const Duration(seconds: 2)}) async {
     var st = const FreeStatus(FreeState.off);
     for (var i = 0; i < tries; i++) {
-      st = which == 'ollama' ? await probeOllama() : await probeFreeLlmApi();
+      st = await probeFreeLlmApi();
       if (st.state != FreeState.off) break;
       await Future<void>.delayed(gap);
     }

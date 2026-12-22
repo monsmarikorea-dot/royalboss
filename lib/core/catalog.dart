@@ -40,7 +40,7 @@ class Catalog {
         ),
       ];
 
-  /// AI 프레임이 직접 관리하는 업체: 메이저 3사의 CLI(구독), FreeLLMAPI, 관리자 서버 Ollama.
+  /// AI 프레임이 직접 관리하는 업체: 메이저 3사의 CLI(구독), FreeLLMAPI.
   /// 키·모델 화면과 예전 자동 라우팅에는 나오지 않고, 프레임을 골랐을 때만 쓰인다.
   static List<Provider> frameProviders(Settings s) => [
         Provider(id: 'cli-claude', name: 'Claude Code', kind: ApiKind.cli, tier: Tier.premium, baseUrl: '', quality: 100),
@@ -50,10 +50,6 @@ class Catalog {
             id: 'freellmapi', name: 'FreeLLMapi', tier: Tier.keyed, quality: 70,
             baseUrl: '${s.freeLlmApiUrl.replaceAll(RegExp(r'/+$'), '')}/v1',
             keyUrl: 'https://github.com/tashfeenahmed/freellmapi', models: ['auto']),
-        if (s.adminOllamaModels.isNotEmpty && s.adminUrl.isNotEmpty)
-          Provider(
-              id: 'admin-ollama', name: '관리자 서버 Ollama', tier: Tier.keyed, quality: 50,
-              baseUrl: '${s.adminUrl.replaceAll(RegExp(r'/+$'), '')}/api/ollama/v1', models: [...s.adminOllamaModels]),
       ];
 
   /// 키 없이 바로 연결되는 무료 업체.
@@ -266,7 +262,7 @@ class Catalog {
     return n;
   }
 
-  /// 사용자 정의 업체 (LM Studio, Ollama, vLLM, 사내 서버 등 OpenAI 호환 주소).
+  /// 사용자 정의 업체 (LM Studio, vLLM, 사내 서버 등 OpenAI 호환 주소).
   List<Provider> get custom => _readList('catalog.custom');
 
   Future<Provider> addCustom(String name, String baseUrl, {bool needsKey = false}) async {
@@ -313,6 +309,9 @@ class Catalog {
     // 카드(신용카드) 입력이 필요한 무료 키 발급 업체는 제외한다. 단 메이저 3개사는 예외로 유지.
     const major3 = {'claude', 'chatgpt', 'gemini'};
     providers.removeWhere((p) => p.requiresCard && !major3.contains(p.id));
+    // Ollama 계열은 메뉴에서 뺐다(로컬 AI 모델은 추후 추가). 사용자가 직접 추가한 주소는 그대로 둔다.
+    final mine = custom.map((p) => p.id).toSet();
+    providers.removeWhere((p) => !mine.contains(p.id) && (p.id == 'local-ollama' || p.rawName.toLowerCase().contains('ollama')));
     for (final p in providers) {
       p.isNew = (known.length > 1 && !known.contains(p.id)) || newIds.contains(p.id);
       final chosen = settings.model[p.id];

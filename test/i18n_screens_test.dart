@@ -27,7 +27,7 @@ void main() {
         await t.runAsync(() async {
           a = await AppState.create();
           // 키·모델 화면까지 보려면 Free API를 켠다 (기본은 숨김).
-          await a.setFreeComponent('ollama', false);
+          await a.setFreeComponent('freellmapi', false);
           await a.setFreeApi(true);
           await a.selectFrameMain('claude');
         });

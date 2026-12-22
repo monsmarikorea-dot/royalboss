@@ -8,7 +8,7 @@ import 'connect_wizard.dart';
 import 'royal_logo.dart';
 
 /// 상단 AI 프레임 바: 지금 어떤 AI 구성으로 일하는지 항상 보이고, 언제든 바꿀 수 있다.
-///  [ROYAL 로고 · 버전 · 업데이트]  메인 [Claude Code][Gemini][OpenAI][Free AI]  +  함께 [FreeLLMapi][Ollama]  …  지금: …
+///  [ROYAL 로고 · 버전 · 업데이트]  메인 [Claude Code][Gemini][OpenAI][Free AI]  +  함께 [FreeLLMapi]  …  지금: …
 class FrameBar extends StatelessWidget {
   const FrameBar(this.app, {super.key, required this.blink, required this.compact, this.onUpdate});
   final AppState app;
@@ -27,7 +27,6 @@ class FrameBar extends StatelessWidget {
     'openai': Icons.blur_circular,
     'free': Icons.all_inclusive,
     'freellmapi': Icons.hub_outlined,
-    'ollama': Icons.memory,
     'direct': Icons.key_outlined,
   };
 

@@ -14,7 +14,7 @@ Future<void> showConnectWizard(BuildContext context, AppState app, String target
     app.say(T.s('{0} 연결은 PC(허브)에서 합니다. 휴대폰은 허브와 연결하면 PC의 구성을 그대로 씁니다.', [AiFrame.names[target] ?? target]));
     return;
   }
-  final flow = ConnectFlow(target, ops ?? AppConnectOps(app), includeOllama: app.settings.ollamaEnabled);
+  final flow = ConnectFlow(target, ops ?? AppConnectOps(app));
   app.frameBusy = target;
   app.refresh();
   try {

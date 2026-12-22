@@ -51,7 +51,6 @@ class AdminServer {
     db.putIfAbsent('groups', () => <String, dynamic>{});
     db.putIfAbsent('members', () => <dynamic>[]);
     db.putIfAbsent('incidents', () => <dynamic>[]);
-    db.putIfAbsent('ollamaShare', () => true);
     db.putIfAbsent('maxClientBuild', () => 0);
     await _ensureIdentity();
   }
@@ -352,37 +351,6 @@ class AdminServer {
         'generated': DateTime.now().toIso8601String(), 'maxClientBuild': maxClientBuild, 'items': patchQueue(),
       }));
     } catch (_) {}
-  }
-
-  // ───── Ollama 공유 (Free AI의 마지막 보루) ─────
-  /// 이 서버 PC에 설치된 Ollama를 멤버가 쓸 수 있게 내준다. Ollama가 없는 PC에서 FreeLLMapi가 바닥났을 때 이어 쓴다.
-  bool get ollamaShare => db['ollamaShare'] != false;
-  String ollamaUrl = 'http://127.0.0.1:11434';
-  http.Client ollamaClient = http.Client();
-  List<String> _ollamaModels = const [];
-  DateTime? _ollamaChecked;
-
-  Future<void> setOllamaShare(bool on, {String by = 'admin'}) async {
-    db['ollamaShare'] = on;
-    _ollamaChecked = null;
-    _log(by, T.s('Ollama 공유 {0}', [on ? T.s('켬') : T.s('끔')]));
-    await _save();
-  }
-
-  /// 공유 중인 모델 이름(1분 캐시). 공유를 껐거나 Ollama가 없으면 빈 목록.
-  Future<List<String>> sharedOllamaModels({bool force = false}) async {
-    if (!ollamaShare) return const [];
-    final c = _ollamaChecked;
-    if (!force && c != null && DateTime.now().difference(c) < const Duration(minutes: 1)) return _ollamaModels;
-    _ollamaChecked = DateTime.now();
-    try {
-      final r = await ollamaClient.get(Uri.parse('$ollamaUrl/api/tags')).timeout(const Duration(seconds: 2));
-      if (r.statusCode == 200) {
-        final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map;
-        return _ollamaModels = ((j['models'] as List?) ?? []).map((m) => '${(m as Map)['name']}').where((x) => x.isNotEmpty).toList();
-      }
-    } catch (_) {}
-    return _ollamaModels = const [];
   }
 
   // ───── 기능 개선 요청 ─────
@@ -1055,26 +1023,7 @@ class AdminServer {
             'updatePolicy': updatePolicy,
             'providerNews': newsSince('${body['newsSince'] ?? ''}'), 'publicUrl': db['publicUrl'],
             'rootKey': rootPub, 'revoked': revoked.toList(),
-            'adminOllama': await sharedOllamaModels(),
             'feedback': feedback.cast<Map>().where((f) => f['account'] == a['id']).take(50).toList()});
-        }
-        // 공유 Ollama: OpenAI 호환 주소를 그대로 이 PC의 Ollama로 넘긴다(로그인한 멤버만).
-        if (path.startsWith('/api/ollama/v1/')) {
-          if ((await sharedOllamaModels()).isEmpty) return _json(res, 503, {'error': T.s('공유 중인 Ollama가 없습니다')});
-          final sub = path.substring('/api/ollama'.length);
-          try {
-            final r = req.method == 'POST'
-                ? await ollamaClient
-                    .post(Uri.parse('$ollamaUrl$sub'), headers: {'content-type': 'application/json'}, body: jsonEncode({...body, 'stream': false}))
-                    .timeout(const Duration(minutes: 5))
-                : await ollamaClient.get(Uri.parse('$ollamaUrl$sub')).timeout(const Duration(seconds: 10));
-            res.statusCode = r.statusCode;
-            res.headers.contentType = ContentType.json;
-            res.add(r.bodyBytes);
-            return;
-          } catch (e) {
-            return _json(res, 502, {'error': T.s('Ollama가 응답하지 않습니다')});
-          }
         }
         if (path == '/api/ack' && req.method == 'POST') {
           final c = commands.cast<Map>().firstWhere((x) => x['id'] == body['id'], orElse: () => {});
@@ -1139,7 +1088,6 @@ class AdminServer {
               'feedback': feedback.take(200).toList(), 'newFeedback': newFeedback,
               'incidents': [for (final i in incidents.take(200).cast<Map>()) {...i, 'state': incidentState(i)}],
               'openIncidents': openIncidents, 'maxClientBuild': maxClientBuild,
-              'ollamaShare': ollamaShare, 'ollamaModels': await sharedOllamaModels(),
               'providerNews': providerNews.take(50).toList(), 'scoutAt': db['scoutAt'], 'publicUrl': db['publicUrl'],
               'updatePolicy': updatePolicy,
               'schedules': schedules.take(100).toList(),
@@ -1178,9 +1126,6 @@ class AdminServer {
             return _json(res, 200, {'ok': true});
           case ('GET', 'patch_queue'):
             return _json(res, 200, {'maxClientBuild': maxClientBuild, 'items': patchQueue()});
-          case ('POST', 'ollama_share'):
-            await setOllamaShare(body['on'] == true);
-            return _json(res, 200, {'ok': true, 'models': await sharedOllamaModels(force: true)});
           case ('POST', 'feedback_seen'):
             await markFeedbackSeen();
             return _json(res, 200, {'ok': true});

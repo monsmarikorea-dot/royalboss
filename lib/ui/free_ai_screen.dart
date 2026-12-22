@@ -7,7 +7,7 @@ import '../core/i18n.dart';
 import 'ai_advanced.dart';
 import 'connect_wizard.dart';
 
-/// Free AI 화면(예전 키·모델 자리): 맨 위 AI 고급 설정, 그 아래 FreeLLMapi · Ollama 연결 상태와
+/// Free AI 화면(예전 키·모델 자리): 맨 위 AI 고급 설정, 그 아래 FreeLLMapi 연결 상태와
 /// 실행·활성/비활성, 맨 아래 Free API(내장 키·모델 직결) 스위치.
 class FreeAiScreen extends StatefulWidget {
   const FreeAiScreen(this.app, {super.key, this.onOpenKeys});
@@ -28,14 +28,14 @@ class _FreeAiScreenState extends State<FreeAiScreen> {
     app.refreshFrame();
   }
 
-  Widget _status(FreeState st, bool enabled, {int sharedModels = 0}) {
+  Widget _status(FreeState st, bool enabled) {
     final th = Theme.of(context);
     final (String text, Color color) = !enabled
         ? (T.s('비활성'), th.disabledColor)
         : switch (st) {
             FreeState.connected => (T.s('연결됨'), const Color(0xFF3DDC84)),
             FreeState.needsKey => (T.s('통합 키 필요'), Colors.orangeAccent),
-            FreeState.off => sharedModels > 0 ? (T.s('관리자 서버 사용'), const Color(0xFF3DDC84)) : (T.s('연결 안 됨'), th.colorScheme.error),
+            FreeState.off => (T.s('연결 안 됨'), th.colorScheme.error),
           };
     return Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(Icons.circle, size: 9, color: color),
@@ -47,7 +47,6 @@ class _FreeAiScreenState extends State<FreeAiScreen> {
   Widget _card({required String id, required IconData icon, required FreeStatus st, required bool enabled, required String about, List<Widget> extra = const []}) {
     final th = Theme.of(context);
     final name = AiFrame.names[id]!;
-    final shared = id == 'ollama' ? app.settings.adminOllamaModels.length : 0;
     return Card(
       key: Key('freeai.$id'),
       margin: const EdgeInsets.only(bottom: 10),
@@ -58,7 +57,7 @@ class _FreeAiScreenState extends State<FreeAiScreen> {
             Icon(icon),
             const SizedBox(width: 10),
             Expanded(child: Text(name, style: th.textTheme.titleMedium)),
-            _status(st.state, enabled, sharedModels: shared),
+            _status(st.state, enabled),
             const SizedBox(width: 8),
             Switch(
               key: Key('freeai.$id.switch'),
@@ -144,29 +143,9 @@ class _FreeAiScreenState extends State<FreeAiScreen> {
             Padding(padding: const EdgeInsets.only(top: 4), child: Text(app.freeHub.freeLlmApi.url, style: th.textTheme.bodySmall)),
         ],
       ),
-      _card(
-        id: 'ollama',
-        icon: Icons.memory,
-        st: app.freeHub.ollama,
-        enabled: st.ollamaEnabled,
-        about: T.s('이 PC 안에서 도는 오프라인 AI입니다. 인터넷 없이도 쓰고, 내용이 밖으로 나가지 않습니다.'),
-        extra: [
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Row(children: [
-              Icon(Icons.dns_outlined, size: 16, color: th.colorScheme.onSurfaceVariant),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  st.adminOllamaModels.isEmpty
-                      ? T.s('관리자 서버 Ollama: 공유된 모델 없음')
-                      : T.s('관리자 서버 Ollama: 모델 {0}개 공유 중 — 이 PC에 Ollama가 없어도 FreeLLMapi가 바닥나면 여기로 이어집니다.', [st.adminOllamaModels.length]),
-                  style: th.textTheme.bodySmall,
-                ),
-              ),
-            ]),
-          ),
-        ],
+      Padding(
+        padding: const EdgeInsets.fromLTRB(6, 0, 6, 10),
+        child: Text(T.s('로컬 AI 모델은 추후 추가될 예정입니다.'), key: const Key('freeai.localSoon'), style: th.textTheme.bodySmall?.copyWith(color: th.hintColor)),
       ),
       Card(
         key: const Key('freeai.direct'),
@@ -180,7 +159,7 @@ class _FreeAiScreenState extends State<FreeAiScreen> {
               title: const Text('Free API'),
               subtitle: Text(frame.freeApiCanEnable
                   ? T.s('무료 업체 키를 직접 넣어 메이저 AI와 바로 붙여 씁니다. 켜면 왼쪽에 키·모델 메뉴가 나타납니다.')
-                  : T.s('FreeLLMapi나 Ollama 중 하나를 비활성화하면 켤 수 있습니다.')),
+                  : T.s('FreeLLMapi를 비활성화하면 켤 수 있습니다.')),
               value: frame.freeApiActive,
               onChanged: frame.freeApiCanEnable
                   ? (v) async {
@@ -216,7 +195,7 @@ class _FreeAiScreenState extends State<FreeAiScreen> {
 
   String _how(AiFrame f) {
     if (!f.active) return T.s('아직 프레임을 고르지 않았습니다. 상단에서 메인 AI를 고르면 그 구성으로 일합니다. 고르기 전에는 예전처럼 자동으로 연결된 AI를 씁니다.');
-    if (f.isFree) return T.s('Free AI 프레임: FreeLLMapi와 Ollama를 함께 씁니다. FreeLLMapi가 바닥나면 이 PC의 Ollama, 그것도 없으면 관리자 서버의 Ollama로 이어집니다.');
+    if (f.isFree) return T.s('Free AI 프레임: FreeLLMapi로 일합니다. FreeLLMapi를 끄고 Free API를 켜면 직접 넣은 무료 키로 일합니다.');
     final major = AiFrame.names[f.main]!;
     if (f.companion.isEmpty) return T.s('{0}만 씁니다. 상단 "함께"에서 Free AI를 고르면 가벼운 일은 Free AI가 맡습니다.', [major]);
     return T.s('개발·코딩처럼 무거운 일은 {0}, 리서치·회의·토론·아이디어·간단한 질문은 {1}가 맡습니다. 한쪽이 막히면 다른 쪽이 이어받습니다.', [major, AiFrame.names[f.companion]!]);

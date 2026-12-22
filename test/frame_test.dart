@@ -46,11 +46,8 @@ class FakeOps implements ConnectOps {
   bool loggedIn = false;
   bool nodeFails = false;
   FreeState freeLlm = FreeState.off;
-  FreeState ollama = FreeState.off;
   List<String> freeModels = const [];
-  List<String> ollamaModels = const [];
   bool canLaunchFree = false;
-  bool canLaunchOllama = false;
   String goodKey = 'freellmapi-goodkey123';
   bool finished = false;
 
@@ -89,14 +86,10 @@ class FakeOps implements ConnectOps {
 
   @override
   Future<FreeStatus> probe(String which) async =>
-      which == 'ollama' ? FreeStatus(ollama, models: ollamaModels) : FreeStatus(freeLlm, models: freeModels);
+      FreeStatus(freeLlm, models: freeModels);
   @override
   Future<bool> launch(String which) async {
     calls.add('launch:$which');
-    if (which == 'ollama' && canLaunchOllama) {
-      ollama = FreeState.connected;
-      return true;
-    }
     if (which == 'freellmapi' && canLaunchFree) {
       freeLlm = FreeState.needsKey;
       return true;
@@ -107,11 +100,7 @@ class FakeOps implements ConnectOps {
   @override
   Future<String?> install(String which) async {
     calls.add('install:$which');
-    if (which == 'ollama') {
-      canLaunchOllama = true;
-    } else {
-      canLaunchFree = true;
-    }
+    canLaunchFree = true;
     return null;
   }
 
@@ -124,13 +113,6 @@ class FakeOps implements ConnectOps {
     freeLlm = FreeState.connected;
     freeModels = const ['auto'];
     return null;
-  }
-
-  @override
-  Future<String> pullDefaultModel() async {
-    calls.add('pull');
-    ollamaModels = const ['qwen3:4b'];
-    return '모델 받음';
   }
 
   @override
@@ -167,50 +149,62 @@ void main() {
       expect(f.pool('light'), ['freellmapi', 'cli-gemini', 'gemini']);
     });
 
-    test('메이저 + Ollama: 이 PC Ollama 다음에 관리자 서버 Ollama', () async {
-      final f = AiFrame(await freshSettings())
-        ..selectMain('openai')
-        ..selectCompanion('ollama');
-      expect(f.pool('light'), ['local-ollama', 'admin-ollama', 'cli-codex', 'chatgpt']);
+    test('Ollama는 프레임 어디에도 없다 (로컬 AI 모델은 추후 추가)', () async {
+      final s = await freshSettings();
+      final f = AiFrame(s)..selectMain('openai');
+      expect(AiFrame.companions, ['freellmapi', 'direct']);
+      expect(AiFrame.names.keys, isNot(contains('ollama')));
+      f.selectCompanion('ollama');
+      expect(f.companion, '', reason: '없는 항목은 고를 수 없다');
+      s.frameCompanion = 'ollama'; // 예전 버전이 남긴 저장값
+      expect(f.companion, '');
+      expect(f.pool('light'), ['cli-codex', 'chatgpt']);
+      expect(AiFrame.localModelsReady, false);
+    });
+
+    test('키·모델 목록에도 Ollama 이름의 업체는 나오지 않는다', () async {
+      final a = await fresh();
+      expect(a.catalog.providers.where((p) => p.rawName.toLowerCase().contains('ollama')), isEmpty);
+      expect(a.catalog.byId('local-ollama'), isNull);
     });
 
     test('동반 슬롯: 같은 것을 다시 누르면 해제, Free AI 메인에서는 못 고른다', () async {
       final s = await freshSettings();
       final f = AiFrame(s)..selectMain('claude');
-      f.selectCompanion('ollama');
-      expect(f.companion, 'ollama');
-      f.selectCompanion('ollama');
+      f.selectCompanion('freellmapi');
+      expect(f.companion, 'freellmapi');
+      f.selectCompanion('freellmapi');
       expect(f.companion, '');
       f.selectCompanion('freellmapi');
       f.selectMain('free');
       expect(f.companionSelectable, false);
       expect(f.companion, '', reason: 'Free AI 메인이면 동반 슬롯은 꺼진다');
-      f.selectCompanion('ollama');
+      f.selectCompanion('direct');
       expect(s.frameCompanion, 'freellmapi', reason: '꺼진 슬롯은 눌러도 바뀌지 않는다');
     });
 
-    test('Free AI 메인: FreeLLMapi → 이 PC Ollama → 관리자 서버 Ollama 순', () async {
+    test('Free AI 메인: FreeLLMapi만 쓴다', () async {
       final f = AiFrame(await freshSettings())..selectMain('free');
-      expect(f.label, 'Free AI (FreeLLMapi + Ollama)');
-      expect(f.pool('heavy'), ['freellmapi', 'local-ollama', 'admin-ollama']);
+      expect(f.label, 'Free AI (FreeLLMapi)');
+      expect(f.pool('heavy'), ['freellmapi']);
       expect(f.pool('light'), f.pool('heavy'));
     });
 
-    test('Free API는 기본 꺼짐이고, FreeLLMapi나 Ollama를 비활성화해야 켤 수 있다', () async {
+    test('Free API는 기본 꺼짐이고, FreeLLMapi를 비활성화해야 켤 수 있다', () async {
       final s = await freshSettings();
       final f = AiFrame(s);
       expect(s.freeApiEnabled, false);
       expect(f.freeApiCanEnable, false);
-      expect(f.setFreeApi(true), false, reason: '둘 다 켜져 있으면 못 켠다');
+      expect(f.setFreeApi(true), false, reason: 'FreeLLMapi가 켜져 있으면 못 켠다');
       expect(f.keysMenuVisible, false);
 
-      s.ollamaEnabled = false;
+      s.freeLlmApiEnabled = false;
       expect(f.freeApiCanEnable, true);
       expect(f.setFreeApi(true), true);
       expect(f.keysMenuVisible, true);
 
-      // 다시 둘 다 켜면 저장값이 남아 있어도 꺼진 것으로 본다.
-      s.ollamaEnabled = true;
+      // FreeLLMapi를 다시 켜면 저장값이 남아 있어도 꺼진 것으로 본다.
+      s.freeLlmApiEnabled = true;
       expect(f.freeApiActive, false);
       expect(f.keysMenuVisible, false);
     });
@@ -225,8 +219,8 @@ void main() {
       expect(f.label, 'Claude Code + Free API');
       expect(f.pool('light'), ['@direct', 'cli-claude', 'claude']);
       f.selectMain('free');
-      expect(f.pool('heavy'), ['freellmapi', 'local-ollama', '@direct', 'admin-ollama']);
-      expect(f.label, 'Free AI (Ollama + Free API)');
+      expect(f.pool('heavy'), ['@direct']);
+      expect(f.label, 'Free AI (Free API)');
     });
 
     test('비활성화한 동반은 저장돼 있어도 적용되지 않는다', () async {
@@ -260,10 +254,10 @@ void main() {
     });
 
     test('프레임 관리 업체 구분', () {
-      for (final id in ['cli-claude', 'cli-codex', 'freellmapi', 'admin-ollama']) {
+      for (final id in ['cli-claude', 'cli-codex', 'freellmapi']) {
         expect(AiFrame.managed(id), true);
       }
-      for (final id in ['claude', 'groq', 'local-ollama']) {
+      for (final id in ['claude', 'groq', 'local-ollama', 'admin-ollama']) {
         expect(AiFrame.managed(id), false);
       }
     });
@@ -367,28 +361,6 @@ void main() {
       expect(r.log.join('\n'), contains('Claude Code'));
     });
 
-    test('Free AI 프레임: FreeLLMapi가 죽으면 관리자 서버 Ollama로 이어진다', () async {
-      final a = await fresh();
-      await KeyStore.put('freellmapi', 'freellmapi-abcdefgh12');
-      a.settings
-        ..adminUrl = 'http://admin.test:9000'
-        ..accountToken = 'member-token'
-        ..adminOllamaModels = ['qwen3:4b'];
-      await a.catalog.load();
-      final hits = <String>[];
-      a.router.client = MockClient((req) async {
-        hits.add('${req.url.host}${req.url.path}|${req.headers['authorization']}');
-        if (req.url.host == '127.0.0.1') return http.Response('{"error":"no credits"}', 429);
-        return openAiReply('관리자 Ollama');
-      });
-      a.frame.selectMain('free');
-      expect(a.router.ordered('auto').map((p) => p.id), ['freellmapi', 'admin-ollama']);
-      final r = await a.router.chat([ChatMessage('user', '안녕')]);
-      expect(r.provider.id, 'admin-ollama');
-      expect(r.text, '관리자 Ollama');
-      expect(hits.last, 'admin.test/api/ollama/v1/chat/completions|Bearer member-token', reason: '멤버 토큰으로 관리자 서버를 거친다');
-    });
-
     test('로그인이 풀린 CLI는 "연결 안 됨"으로 바뀌어 연결 아이콘이 다시 뜨고, 다시 되면 풀린다', () async {
       final a = await fresh();
       a.cli.installed['claude'] = true;
@@ -454,19 +426,21 @@ void main() {
     test('프레임 선택은 저장돼 다시 켜도 남는다', () async {
       final a = await fresh();
       await a.selectFrameMain('gemini');
-      await a.selectFrameCompanion('ollama');
+      await a.selectFrameCompanion('freellmapi');
       final b = await AppState.create();
-      expect(b.frame.label, 'Gemini + Ollama');
+      expect(b.frame.label, 'Gemini + FreeLLMapi');
     });
   });
 
   group('채팅으로 프레임 바꾸기', () {
-    test('"클로드 프레임", "제미나이 + 올라마 프레임", "Free AI 프레임", "프레임 해제"', () async {
+    test('"클로드 프레임", "제미나이 + FreeLLMapi 프레임", "Free AI 프레임", "프레임 해제"', () async {
       final a = await fresh();
       await a.send('클로드 프레임');
       expect(a.frame.label, 'Claude Code');
-      await a.send('제미나이 + 올라마 프레임');
-      expect(a.frame.label, 'Gemini + Ollama');
+      await a.send('제미나이 + FreeLLMapi 프레임');
+      expect(a.frame.label, 'Gemini + FreeLLMapi');
+      await a.send('클로드 + 올라마 프레임');
+      expect(a.frame.label, 'Claude Code + FreeLLMapi', reason: '올라마는 더 이상 알아듣지 않는다 — 동반은 그대로');
       await a.send('Free AI 프레임');
       expect(a.frame.main, 'free');
       await a.send('프레임 해제');
@@ -556,19 +530,10 @@ void main() {
       expect(flow.done, true);
     });
 
-    test('Ollama: 사람 손이 하나도 필요 없다 (설치 → 실행 → 기본 모델 → 확인)', () async {
-      final ops = FakeOps();
-      final flow = ConnectFlow('ollama', ops);
-      await flow.run();
-      expect(flow.done, true);
-      expect(flow.steps.any((s) => s.manual), false);
-      expect(ops.calls, containsAllInOrder(['install:ollama', 'launch:ollama', 'pull']));
-    });
-
-    test('Free AI: FreeLLMapi와 Ollama를 함께 연결한다 (Ollama를 꺼 둔 사람은 건너뜀)', () async {
-      expect(ConnectFlow('free', FakeOps()).steps.map((s) => s.id),
-          ['f.install', 'f.launch', 'f.key', 'f.providers', 'f.verify', 'o.install', 'o.launch', 'o.model', 'o.verify']);
-      expect(ConnectFlow('free', FakeOps(), includeOllama: false).steps.any((s) => s.id.startsWith('o.')), false);
+    test('Free AI: FreeLLMapi 단계만 있다 (Ollama 단계 없음)', () async {
+      for (final target in ['free', 'freellmapi']) {
+        expect(ConnectFlow(target, FakeOps()).steps.map((s) => s.id), ['f.install', 'f.launch', 'f.key', 'f.providers', 'f.verify']);
+      }
     });
 
     test('취소하면 더 진행하지 않는다', () async {
@@ -610,16 +575,6 @@ void main() {
       final st = await hub.probeFreeLlmApi();
       expect(st.ok, true);
       expect(st.models, ['auto', 'groq/llama']);
-    });
-
-    test('Ollama: 모델 목록을 읽는다, 없으면 off', () async {
-      final s = await freshSettings();
-      final on = FreeHub(s, client: MockClient((req) async => http.Response('{"models":[{"name":"qwen3:4b"},{"name":"llama3"}]}', 200)));
-      final st = await on.probeOllama();
-      expect(st.ok, true);
-      expect(st.models, ['qwen3:4b', 'llama3']);
-      final off = FreeHub(s, client: MockClient((req) async => throw Exception('refused')));
-      expect((await off.probeOllama()).state, FreeState.off);
     });
 
     test('자기 자신(ROYALBOSS 허브)을 FreeLLMapi로 착각하지 않는다', () async {

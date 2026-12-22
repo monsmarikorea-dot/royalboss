@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:royalboss/app/app_state.dart';
 import 'package:royalboss/core/i18n.dart';
+import 'package:royalboss/core/models.dart';
 import 'package:royalboss/main.dart';
 import 'package:royalboss/ui/chat_screen.dart';
 import 'package:royalboss/ui/free_ai_screen.dart';
@@ -32,6 +33,24 @@ void main() {
     await t.pumpWidget(RoyalBossApp(a));
     await t.pump(const Duration(milliseconds: 100));
     return a;
+  }
+
+  // 클라우드 빌드(실제 인터넷)에서 긴 업체·모델 이름이 답변 아래 출처 줄을 넘치게 한 일이 있었다.
+  for (final size in [pc, const Size(1024, 700), const Size(390, 780)]) {
+    testWidgets('답변 출처 줄: 업체·모델 이름이 아주 길어도 ${size.width.toInt()}px 화면에서 넘치지 않는다', (t) async {
+      SharedPreferences.setMockInitialValues({});
+      late AppState a;
+      await t.runAsync(() async => a = await AppState.create());
+      a.chat.add(ChatMessage('assistant', '짧은 답',
+          via: 'OpenRouter 무료 모델 모음 · meta-llama/llama-3.3-70b-instruct-turbo-free-preview-2026-12-experimental-long-name · 12.3초'));
+      t.view.physicalSize = size;
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(RoyalBossApp(a));
+      await t.pump(const Duration(milliseconds: 100));
+      expect(find.textContaining('OpenRouter 무료 모델 모음'), findsOneWidget);
+      expect(t.takeException(), isNull);
+    });
   }
 
   testWidgets('PC에서 사이드바가 보이고 핵심 섹션 문구가 그려진다', (t) async {

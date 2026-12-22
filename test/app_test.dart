@@ -317,8 +317,8 @@ void main() {
       late AppState a;
       await t.runAsync(() async {
         a = await AppState.create();
-        // 키·모델 메뉴는 Free API를 켜야 나온다 (Ollama를 끄면 켤 수 있다).
-        await a.setFreeComponent('ollama', false);
+        // 키·모델 메뉴는 Free API를 켜야 나온다 (FreeLLMapi를 끄면 켤 수 있다).
+        await a.setFreeComponent('freellmapi', false);
         await a.setFreeApi(true);
         await a.catalog.receiveNews([{'id': 'newco', 'name': 'NewCo', 'baseUrl': 'https://api.newco.ai/v1', 'keyUrl': 'https://newco.ai/k'}]);
       });

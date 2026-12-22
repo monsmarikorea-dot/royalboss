@@ -249,7 +249,6 @@ class LlmRouter {
 
   bool hasCredential(Provider p) {
     if (p.kind == ApiKind.cli) return cliReady?.call(p.id.substring(4)) ?? false;
-    if (p.id == 'admin-ollama') return settings.accountToken.isNotEmpty;
     return !p.needsKey || KeyStore.has(p.id);
   }
 
@@ -269,7 +268,7 @@ class LlmRouter {
   }
 
   /// 시도 순서: 사용자 우선순위 → 등급(유료 > 키 넣은 무료 > 키 없는 무료) → 품질.
-  /// 프레임 관리 업체(CLI·FreeLLMapi·관리자 Ollama)는 [frame]일 때만 넣는다 — 예전 자동 라우팅은 그대로.
+  /// 프레임 관리 업체(CLI·FreeLLMapi)는 [frame]일 때만 넣는다 — 예전 자동 라우팅은 그대로.
   List<Provider> candidates({bool frame = false}) {
     final list = catalog.providers
         .where((p) => (frame || !AiFrame.managed(p.id)) && settings.isEnabled(p.id) && hasCredential(p))
@@ -599,7 +598,7 @@ class LlmRouter {
       }
     }
     if (codeBlocked) {
-      throw NoProviderError(T.s('프로젝트 코드·개발 방식은 외부 AI로 보내지 않도록 보호 중입니다(설정에서 끌 수 있음). 로컬 AI(Ollama·LM Studio 등)를 연결하거나, 관리 서버가 승인한 업체를 쓰거나, "코드 보호 꺼"라고 하세요.\n{0}', [log.join('\n')]));
+      throw NoProviderError(T.s('프로젝트 코드·개발 방식은 외부 AI로 보내지 않도록 보호 중입니다(설정에서 끌 수 있음). 로컬 AI(LM Studio 등)를 연결하거나, 관리 서버가 승인한 업체를 쓰거나, "코드 보호 꺼"라고 하세요.\n{0}', [log.join('\n')]));
     }
     if (hardCapped) {
       throw BudgetError(T.s('예산 하드 상한에 걸려 사용 가능한 AI를 모두 멈췄습니다. 설정에서 상한을 조정하거나 내일 다시 시도하세요.\n{0}', [log.join('\n')]));
@@ -687,7 +686,6 @@ class LlmRouter {
 
   /// 지금 쓸 키: 쿨다운 안 걸린 첫 키, 전부 쉬는 중이면 가장 먼저 풀리는 키.
   String _activeKey(Provider p) {
-    if (p.id == 'admin-ollama') return settings.accountToken; // 관리자 서버 공유 Ollama는 내 접속 토큰으로
     final keys = KeyStore.keysFor(p.id);
     if (keys.isEmpty) return p.anonKey ?? '';
     final now = DateTime.now();

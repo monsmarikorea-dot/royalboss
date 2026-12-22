@@ -150,10 +150,7 @@ class AppState extends ChangeNotifier {
         'gemini' => _cliUsable('gemini') || KeyStore.has('gemini'),
         'openai' => _cliUsable('codex') || KeyStore.has('chatgpt'),
         'freellmapi' => freeHub.freeLlmApi.ok,
-        'ollama' => freeHub.ollama.ok || settings.adminOllamaModels.isNotEmpty,
-        'free' => (settings.freeLlmApiEnabled && freeHub.freeLlmApi.ok) ||
-            (settings.ollamaEnabled && (freeHub.ollama.ok || settings.adminOllamaModels.isNotEmpty)) ||
-            frame.freeApiActive,
+        'free' => (settings.freeLlmApiEnabled && freeHub.freeLlmApi.ok) || frame.freeApiActive,
         'direct' => frame.freeApiActive,
         _ => false,
       };
@@ -217,7 +214,6 @@ class AppState extends ChangeNotifier {
       'companion': settings.frameCompanion,
       'label': frame.label,
       'freeLlmApiEnabled': settings.freeLlmApiEnabled,
-      'ollamaEnabled': settings.ollamaEnabled,
       'freeApiEnabled': settings.freeApiEnabled,
       'connected': {for (final id in AiFrame.names.keys) id: frameConnected(id)},
     };
@@ -240,7 +236,6 @@ class AppState extends ChangeNotifier {
         ..frameMain = j['main'] as String
         ..frameCompanion = '${j['companion'] ?? ''}'
         ..freeLlmApiEnabled = j['freeLlmApiEnabled'] != false
-        ..ollamaEnabled = j['ollamaEnabled'] != false
         ..freeApiEnabled = j['freeApiEnabled'] == true;
       hubFrameConnected = {for (final e in ((j['connected'] as Map?) ?? {}).entries) '${e.key}': e.value == true};
       await settings.save();
@@ -251,13 +246,10 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  /// FreeLLMapi·Ollama 켜기/끄기. 끄면 그 프로그램도 닫아 PC 자원을 돌려준다.
+  /// FreeLLMapi 켜기/끄기. 끄면 그 프로그램도 닫아 PC 자원을 돌려준다.
   Future<void> setFreeComponent(String which, bool on) async {
-    if (which == 'ollama') {
-      settings.ollamaEnabled = on;
-    } else {
-      settings.freeLlmApiEnabled = on;
-    }
+    if (which != 'freellmapi') return;
+    settings.freeLlmApiEnabled = on;
     await settings.save();
     notifyListeners();
     if (isHub && !on) unawaited(freeHub.stop(which));
@@ -271,7 +263,7 @@ class AppState extends ChangeNotifier {
     return ok;
   }
 
-  /// 연결 상태를 다시 확인한다(CLI 설치 여부, FreeLLMapi·Ollama 응답). 화면을 열 때·1분마다.
+  /// 연결 상태를 다시 확인한다(CLI 설치 여부, FreeLLMapi 응답). 화면을 열 때·1분마다.
   Future<void> refreshFrame() async {
     try {
       if (remoteMode) {
@@ -285,19 +277,6 @@ class AppState extends ChangeNotifier {
         if (settings.freeLlmApiUrl != before) {
           await settings.save();
           await catalog.load();
-        }
-        // 이 PC의 Ollama가 떠 있으면 업체로 등록(이미 있으면 모델 목록만 새로).
-        if (freeHub.ollama.ok && settings.ollamaEnabled) {
-          final local = LocalAI(settings);
-          try {
-            final found = (await local.detect()).where((p) => p.id == 'local-ollama').toList();
-            final have = catalog.byId('local-ollama');
-            if (found.isNotEmpty && (have == null || have.models.join(',') != found.first.models.join(','))) {
-              await catalog.addProviders(found);
-            }
-          } finally {
-            local.close();
-          }
         }
       }
     } catch (e) {
@@ -327,8 +306,7 @@ class AppState extends ChangeNotifier {
         await saveLocal();
       } else if (id == 'free') {
         if (settings.freeLlmApiEnabled) await _connectFree('freellmapi');
-        if (settings.ollamaEnabled && !freeHub.ollama.ok) await _connectFree('ollama');
-      } else if (id == 'freellmapi' || id == 'ollama') {
+      } else if (id == 'freellmapi') {
         await _connectFree(id);
       }
     } catch (e, st) {
@@ -342,7 +320,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> _connectFree(String which) async {
     final name = AiFrame.names[which]!;
-    var st = which == 'ollama' ? await freeHub.probeOllama() : await freeHub.probeFreeLlmApi();
+    var st = await freeHub.probeFreeLlmApi();
     if (st.state == FreeState.off) {
       say(T.s('{0}를 실행합니다…', [name]));
       if (!await freeHub.launch(which)) {
@@ -367,9 +345,7 @@ class AppState extends ChangeNotifier {
       pendingKeyProvider = 'freellmapi';
       say(T.s('FreeLLMapi가 켜져 있습니다. 트레이 아이콘 창에 있는 통합 키(freellmapi-…)를 복사해 여기에 붙여넣으면 연결이 끝납니다.'));
     } else {
-      say(which == 'ollama'
-          ? T.s('Ollama 연결 완료. 모델 {0}개를 쓸 수 있습니다.', [st.models.length])
-          : T.s('FreeLLMapi 연결 완료.'));
+      say(T.s('FreeLLMapi 연결 완료.'));
     }
   }
 
@@ -721,12 +697,15 @@ class AppState extends ChangeNotifier {
     await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
   }
 
-  /// "Qwen 최신버전" 자동 연동: 직접 키 → 없으면 로컬 Ollama의 Qwen으로 자동 연결.
+  /// "Qwen 최신버전" 자동 연동: 직접 키로 연결. (로컬 모델 경로는 [AiFrame.localModelsReady]가 켜질 때까지 쉼)
   /// 로컬 모델은 각 PC에 설치해 쓴다(서버 호스팅 아님). 안드로이드는 허브 경유.
   Future<String> connectQwen() async {
     final hasKey = KeyStore.has('qwen');
     var ollamaRunning = false;
     List<String> ollamaModels = const [];
+    if (!hasKey && !AiFrame.localModelsReady) {
+      return T.s('{0}은 지금 API 키로 연결합니다. 키·모델에서 Qwen 키를 넣은 뒤 다시 눌러 주세요. (로컬 AI 모델은 추후 추가 예정)', [Qwen.label]);
+    }
     final localOk = Qwen.localSupportedFor(settings);
     if (!hasKey && localOk) {
       final local = LocalAI(settings);
