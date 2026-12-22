@@ -143,7 +143,10 @@ class Commands {
     }
 
     // 3-1. 기능 개선 요청 ("개선 요청: 다크모드 글자 더 진하게")
-    final fb = RegExp(r'^(?:기능\s*)?(?:개선|기능)\s*요청\s*[:：]?\s*([\s\S]+)$').firstMatch(t);
+    final fb = RegExp(r'^(?:기능\s*)?(?:개선|기능)\s*요청\s*[:：]?\s*([\s\S]+)$').firstMatch(t) ??
+        RegExp(r'^(?:feature\s*request|feedback|improve(?:ment)?|suggestion)\s*[:：]\s*([\s\S]+)$',
+                caseSensitive: false)
+            .firstMatch(t.trim());
     if (fb != null) {
       out(await app.sendFeedback(fb.group(1)!));
       return true;

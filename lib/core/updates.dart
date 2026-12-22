@@ -10,8 +10,8 @@ import 'settings.dart';
 import 'trust.dart';
 import 'i18n.dart';
 
-const appVersion = '1.3.1'; // pubspec.yaml의 version과 반드시 같아야 한다(test/version_test.dart가 강제)
-const appBuild = 14;
+const appVersion = '1.3.2'; // pubspec.yaml의 version과 반드시 같아야 한다(test/version_test.dart가 강제)
+const appBuild = 15;
 
 /// 앱 업데이트.
 /// 실행할 때 version.json을 확인 → 새 버전이면 업데이트 버튼 + 깜빡이는 알림 + 알림 아이콘.

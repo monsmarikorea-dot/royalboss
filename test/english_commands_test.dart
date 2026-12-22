@@ -18,6 +18,7 @@ void main() {
   tearDown(() => T.lang = 'ko');
   _extra();
   _extra2();
+  _extra3();
 
   test('영어로 자동/수동 전환', () async {
     final a = await fresh();
@@ -95,5 +96,19 @@ void _extra2() {
     // 한국어 회귀
     await a.send('데이터 지역 일본으로');
     expect(a.settings.dataRegion, 'jp');
+  });
+}
+
+void _extra3() {
+  test('영어로 기능 개선 요청(feedback:)', () async {
+    final a = await fresh();
+    final before = a.feedbackPending.length;
+    await a.send('feedback: make the settings text a bit bigger');
+    expect(last(a), isNotEmpty);
+    expect(a.feedbackPending.length, before + 1,
+        reason: '영어 feedback: 명령이 개선 요청으로 접수돼야 함');
+    // 한국어 회귀
+    await a.send('개선 요청: 버튼 간격을 조금 넓혀 주세요');
+    expect(a.feedbackPending.length, before + 2);
   });
 }
