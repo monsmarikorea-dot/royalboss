@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 
 import 'group_auth.dart';
 import 'settings.dart';
+import 'i18n.dart';
 
 /// 데스크톱(윈도우) 구글 로그인: 기본 브라우저를 열고 이 PC의 임시 주소(127.0.0.1)로
 /// 결과를 돌려받는 표준 방식(OAuth 인가 코드 + PKCE).
@@ -46,7 +47,7 @@ class LoopbackGoogleSignIn implements GoogleSignInProvider {
   Future<String?> signIn() async {
     lastError = '';
     if (settings.adminUrl.isEmpty) {
-      lastError = '관리 서버를 먼저 찾아야 합니다';
+      lastError = T.s('관리 서버를 먼저 찾아야 합니다');
       return null;
     }
     HttpServer? local;
@@ -55,7 +56,7 @@ class LoopbackGoogleSignIn implements GoogleSignInProvider {
       final h = await _c.get(Uri.parse('$_server/healthz')).timeout(const Duration(seconds: 8));
       final clientId = h.statusCode == 200 ? '${(jsonDecode(utf8.decode(h.bodyBytes)) as Map)['googleClientId'] ?? ''}' : '';
       if (clientId.isEmpty) {
-        lastError = '이 서버에 구글 로그인이 아직 설정되지 않았습니다. 관리자에게 문의하세요';
+        lastError = T.s('이 서버에 구글 로그인이 아직 설정되지 않았습니다. 관리자에게 문의하세요');
         return null;
       }
       // 2) 이 PC에서만 받는 임시 주소 + PKCE
@@ -87,10 +88,10 @@ class LoopbackGoogleSignIn implements GoogleSignInProvider {
       }
       return '${j['idToken']}';
     } on TimeoutException {
-      lastError = '로그인 시간이 지났습니다. 다시 시도해 주세요';
+      lastError = T.s('로그인 시간이 지났습니다. 다시 시도해 주세요');
       return null;
     } catch (e) {
-      lastError = '구글 로그인 중 문제가 생겼습니다: $e';
+      lastError = T.s('구글 로그인 중 문제가 생겼습니다: {0}', [e]);
       return null;
     } finally {
       await local?.close(force: true);
@@ -107,12 +108,12 @@ class LoopbackGoogleSignIn implements GoogleSignInProvider {
         ..headers.contentType = ContentType.html
         ..write('<!doctype html><meta charset="utf-8"><title>ROYALBOSS</title>'
             '<body style="font-family:sans-serif;text-align:center;padding-top:15vh">'
-            '<h2>${ok ? '로그인되었습니다' : '로그인하지 못했습니다'}</h2>'
-            '<p>이 창을 닫고 ROYALBOSS로 돌아가세요.</p></body>');
+            '<h2>${ok ? T.s('로그인되었습니다') : T.s('로그인하지 못했습니다')}</h2>'
+            '<p>${T.s('이 창을 닫고 ROYALBOSS로 돌아가세요.')}</p></body>');
       await req.response.close();
       if (ok) return q['code'];
       if (denied) {
-        lastError = '구글 로그인을 취소했습니다';
+        lastError = T.s('구글 로그인을 취소했습니다');
         return null;
       }
     }

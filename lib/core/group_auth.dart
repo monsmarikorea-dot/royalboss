@@ -21,7 +21,7 @@ class StubGoogleSignIn implements GoogleSignInProvider {
   @override
   String email = '';
   @override
-  String get lastError => '이 기기에서는 구글 로그인을 아직 지원하지 않습니다';
+  String get lastError => T.s('이 기기에서는 구글 로그인을 아직 지원하지 않습니다');
   @override
   Future<String?> signIn() async => null;
   @override
@@ -155,7 +155,7 @@ class GroupAuth {
     String? token;
     if (settings.googleRequired) {
       token = await google.signIn();
-      if (token == null) throw google.lastError.isNotEmpty ? google.lastError : '구글 로그인이 취소되었거나 실패했습니다';
+      if (token == null) throw google.lastError.isNotEmpty ? google.lastError : T.s('구글 로그인이 취소되었거나 실패했습니다');
       _lastIdToken = token;
     } else if (settings.deviceId.isEmpty) {
       // 구글 없이 신청: 이 기기를 가리키는 고정 ID를 한 번 만든다.

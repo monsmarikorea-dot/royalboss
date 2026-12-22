@@ -8,6 +8,7 @@ import 'keys.dart';
 import 'models.dart';
 import 'pii.dart';
 import 'settings.dart';
+import 'i18n.dart';
 
 class RouteResult {
   RouteResult(this.text, this.provider, this.model, this.log, {this.masked = const [], this.toolCalls, this.ms = 0});
@@ -92,7 +93,7 @@ class LlmRouter {
   void penalize(String providerId, {Duration cooldown = const Duration(minutes: 10)}) {
     demerits[providerId] = (demerits[providerId] ?? 0) + 1;
     usageOf(providerId).cooldownUntil = DateTime.now().add(cooldown);
-    _record(RequestRecord(DateTime.now(), providerId, '사용자 평가', false, 0, 0));
+    _record(RequestRecord(DateTime.now(), providerId, T.s('사용자 평가'), false, 0, 0));
   }
 
   void _record(RequestRecord r) {
@@ -247,28 +248,36 @@ class LlmRouter {
   }
 
   /// 지금 쓸 수 있는지 (한도 임박·쿨다운이면 건너뜀).
+  /// 하루·월 하드 상한에 걸렸는지. 건너뛴 이유 문구는 언어에 따라 달라지므로 값으로 판단한다.
+  bool hardCapReached(Provider p) {
+    final u = usageOf(p.id);
+    final hc = settings.dailyTokenHardCap[p.id] ?? 0;
+    final mhc = settings.monthlyTokenHardCap[p.id] ?? 0;
+    return (hc > 0 && u.tokensToday >= hc) || (mhc > 0 && u.tokensMonth >= mhc);
+  }
+
   String? skipReason(Provider p) {
     final u = usageOf(p.id);
-    if (u.circuitUntil != null && DateTime.now().isBefore(u.circuitUntil!)) return '일시 차단(연속 실패)';
-    if (u.cooldownUntil != null && DateTime.now().isBefore(u.cooldownUntil!)) return '쿨다운';
+    if (u.circuitUntil != null && DateTime.now().isBefore(u.circuitUntil!)) return T.s('일시 차단(연속 실패)');
+    if (u.cooldownUntil != null && DateTime.now().isBefore(u.cooldownUntil!)) return T.s('쿨다운');
     // 데이터 레지던시(해외로 데이터 안 나가게): 지역이 정해진 업체는 그 지역이 허용 지역과 같거나 글로벌일 때만.
     final dr = settings.dataRegion;
     if (dr != 'any' && dr.isNotEmpty && p.region.isNotEmpty && p.region != dr && p.region != 'global') {
-      return '데이터 지역 제한($dr)';
+      return T.s('데이터 지역 제한({0})', [dr]);
     }
     final th = settings.switchAtPercent / 100.0;
     final budget = settings.dailyTokenBudget[p.id] ?? 0;
-    if (budget > 0 && u.tokensToday >= budget * th) return '하루 예산 ${settings.switchAtPercent}% 도달';
-    if (u.remainingRatio != null && u.remainingRatio! < (1 - th)) return '남은 한도 ${(u.remainingRatio! * 100).round()}%';
+    if (budget > 0 && u.tokensToday >= budget * th) return T.s('하루 예산 {0}% 도달', [settings.switchAtPercent]);
+    if (u.remainingRatio != null && u.remainingRatio! < (1 - th)) return T.s('남은 한도 {0}%', [(u.remainingRatio! * 100).round()]);
     final mb = settings.monthlyTokenBudget[p.id] ?? 0;
-    if (mb > 0 && u.tokensMonth >= mb * th) return '월 예산 ${settings.switchAtPercent}% 도달';
+    if (mb > 0 && u.tokensMonth >= mb * th) return T.s('월 예산 {0}% 도달', [settings.switchAtPercent]);
     final rpm = (settings.rpmLimit[p.id] ?? 0) > 0 ? settings.rpmLimit[p.id]! : (u.learnedRpm ?? 0);
-    if (rpm > 0 && u.rpmNow >= rpm * th) return '분당 요청 ${u.rpmNow}/$rpm';
+    if (rpm > 0 && u.rpmNow >= rpm * th) return T.s('분당 요청 {0}/{1}', [u.rpmNow, rpm]);
     // 하드 상한: 전환이 아니라 완전 중지 (비용 폭주 방지).
     final hc = settings.dailyTokenHardCap[p.id] ?? 0;
-    if (hc > 0 && u.tokensToday >= hc) return '하루 하드 상한 도달(중지)';
+    if (hc > 0 && u.tokensToday >= hc) return T.s('하루 하드 상한 도달(중지)');
     final mhc = settings.monthlyTokenHardCap[p.id] ?? 0;
-    if (mhc > 0 && u.tokensMonth >= mhc) return '월 하드 상한 도달(중지)';
+    if (mhc > 0 && u.tokensMonth >= mhc) return T.s('월 하드 상한 도달(중지)');
     return null;
   }
 
@@ -434,20 +443,20 @@ class LlmRouter {
     for (final p in ordered(strategy)) {
       final why = skipReason(p);
       if (why != null) {
-        if (why.contains('하드 상한')) hardCapped = true;
-        log.add('${p.name}: 건너뜀 ($why)');
+        if (hardCapReached(p)) hardCapped = true; // 문구가 아니라 값으로 판단(언어 무관)
+        log.add(T.s('{0}: 건너뜀 ({1})', [p.name, why]));
         continue;
       }
       // 코드 보호: 코드가 들어있으면 로컬·관리자승인 업체 외에는 보내지 않는다(건너뜀).
       if (hasCode && !_codeSafe(p)) {
         if (!codeBlocked) _audit('code_blocked', p.id);
         codeBlocked = true;
-        log.add('${p.name}: 건너뜀 (코드 보호 — 외부 AI 차단)');
+        log.add(T.s('{0}: 건너뜀 (코드 보호 — 외부 AI 차단)', [p.name]));
         continue;
       }
       // 죽은 업체로 이어진 긴 폴백 사슬이 지연을 폭주시키지 않도록 시도 횟수를 제한.
       if (settings.maxFallbackHops > 0 && hops >= settings.maxFallbackHops) {
-        log.add('폴백 상한(${settings.maxFallbackHops}개 업체 시도)에 도달해 멈췄습니다.');
+        log.add(T.s('폴백 상한({0}개 업체 시도)에 도달해 멈췄습니다.', [settings.maxFallbackHops]));
         break;
       }
       hops++;
@@ -467,7 +476,7 @@ class LlmRouter {
             allowRaw = true; // 차단 꺼짐 + 메이저3 → 그대로
           } else {
             allowRaw = (await onPiiConsent?.call(p, found)) ?? false; // 차단 켬 → 매번 동의
-            log.add('${p.name}: 개인정보 동의 ${allowRaw ? '승인 → 원문 전송' : '없음 → 가림'}');
+            log.add(T.s('{0}: 개인정보 동의 {1}', [p.name, allowRaw ? '승인 → 원문 전송' : '없음 → 가림']));
           }
         }
         if (!allowRaw) {
@@ -502,7 +511,7 @@ class LlmRouter {
           usageOf(p.id)
             ..consecutiveFailures = 0
             ..circuitUntil = null; // 성공하면 서킷 복구
-          log.add('${p.name}/$model: 성공');
+          log.add(T.s('{0}/{1}: 성공', [p.name, model]));
           _record(RequestRecord(DateTime.now(), p.id, model, true, sw.elapsedMilliseconds, u0.tokensToday - before));
           final res = RouteResult(text, p, model, log, masked: masked, toolCalls: tools, ms: sw.elapsedMilliseconds);
           if (cacheEnabled) {
@@ -520,7 +529,7 @@ class LlmRouter {
             if (alt != null && alt != model) {
               settings.model[p.id] = alt;
               await settings.save();
-              log.add('${p.name}: 모델 교체 재시도 ($model→$alt)');
+              log.add(T.s('{0}: 모델 교체 재시도 ({1}→{2})', [p.name, model, alt]));
               model = alt;
               continue;
             }
@@ -533,20 +542,19 @@ class LlmRouter {
             settings.model.remove(p.id); // 다음엔 다시 고름
             u.cooldownUntil = DateTime.now().add(const Duration(minutes: 5));
           }
-          log.add('${p.name}/$model: 실패 ${e.status} ${e.message}');
+          log.add(T.s('{0}/{1}: 실패 {2} {3}', [p.name, model, e.status, e.message]));
           // 서킷 브레이커: 연속 실패가 임계에 닿으면 재시도 폭주를 막기 위해 일시 차단.
           u.consecutiveFailures++;
           if (u.consecutiveFailures >= settings.circuitFailThreshold) {
             u.circuitUntil = DateTime.now().add(Duration(seconds: settings.circuitOpenSec));
-            log.add('${p.name}: 연속 ${u.consecutiveFailures}회 실패 → ${settings.circuitOpenSec}초 일시 차단(서킷)');
+            log.add(T.s('{0}: 연속 {1}회 실패 → {2}초 일시 차단(서킷)', [p.name, u.consecutiveFailures, settings.circuitOpenSec]));
           }
           break; // 다음 업체로
         }
       }
     }
     if (codeBlocked) {
-      throw NoProviderError('프로젝트 코드·개발 방식은 외부 AI로 보내지 않도록 보호 중입니다(설정에서 끌 수 있음). '
-          '로컬 AI(Ollama·LM Studio 등)를 연결하거나, 관리 서버가 승인한 업체를 쓰거나, "코드 보호 꺼"라고 하세요.\n${log.join('\n')}');
+      throw NoProviderError(T.s('프로젝트 코드·개발 방식은 외부 AI로 보내지 않도록 보호 중입니다(설정에서 끌 수 있음). 로컬 AI(Ollama·LM Studio 등)를 연결하거나, 관리 서버가 승인한 업체를 쓰거나, "코드 보호 꺼"라고 하세요.\n{0}', [log.join('\n')]));
     }
     if (hardCapped) {
       throw BudgetError('예산 하드 상한에 걸려 사용 가능한 AI를 모두 멈췄습니다. 설정에서 상한을 조정하거나 내일 다시 시도하세요.\n${log.join('\n')}');
@@ -687,7 +695,7 @@ class LlmRouter {
 
   Future<String> testKey(Provider p) async {
     final ids = await listModels(p);
-    return '${ids.length}개 모델 확인';
+    return T.s('{0}개 모델 확인', [ids.length]);
   }
 
   /// 임베딩·이미지 등 다른 OpenAI 호환 기능은 지원하는 업체로 그대로 전달 (실패 시 다음 업체).
@@ -700,7 +708,7 @@ class LlmRouter {
         if (r.statusCode == 200) return (200, utf8.decode(r.bodyBytes), '${p.name}/${body['model'] ?? ''}');
       } catch (_) {}
     }
-    return (503, jsonEncode({'error': {'message': '이 기능을 처리할 업체가 없습니다'}}), '');
+    return (503, jsonEncode({'error': {'message': T.s('이 기능을 처리할 업체가 없습니다')}}), '');
   }
 
   /// 요청 본문을 만든다 (업체 종류별). 테스트가 네트워크 없이 검증할 수 있게 공개.

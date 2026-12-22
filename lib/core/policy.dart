@@ -51,7 +51,7 @@ class Policy {
     _rememberExtra(j);
     await settings.save();
     _apply(j);
-    return '${j['name']} 계정으로 연결했습니다';
+    return T.s('{0} 계정으로 연결했습니다', [j['name']]);
   }
 
   void _remember(String url) {
@@ -133,7 +133,7 @@ class Policy {
     if (!connected) throw Exception('관리 서버에 연결된 계정이 없습니다. 설정 → 관리 서버에서 로그인하세요.');
     final r = await http.post(_u('/api/requests'), headers: _h, body: jsonEncode({'type': type, 'detail': detail}));
     final id = (jsonDecode(utf8.decode(r.bodyBytes)) as Map)['id'];
-    onStatus?.call('관리자 승인을 기다리는 중입니다');
+    onStatus?.call(T.s('관리자 승인을 기다리는 중입니다'));
     final end = DateTime.now().add(wait);
     while (DateTime.now().isBefore(end)) {
       await Future<void>.delayed(const Duration(seconds: 5));

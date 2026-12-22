@@ -2983,6 +2983,630 @@
 "ブロックを解除しました",
 "已解除屏蔽",
 "Entsperrt"
+],
+"PC의 {0} 붙여넣기": [
+"Paste {0} from the PC",
+"PCの{0}を貼り付け",
+"粘贴电脑上的{0}",
+"{0} vom PC einfügen"
+],
+"이 기기에서는 구글 로그인을 아직 지원하지 않습니다": [
+"Google sign-in is not supported on this device yet",
+"このデバイスではGoogleログインにまだ対応していません",
+"此设备暂不支持 Google 登录",
+"Die Google-Anmeldung wird auf diesem Gerät noch nicht unterstützt"
+],
+"구글 로그인이 취소되었거나 실패했습니다": [
+"Google sign-in was cancelled or failed",
+"Googleログインがキャンセルされたか失敗しました",
+"Google 登录已取消或失败",
+"Die Google-Anmeldung wurde abgebrochen oder ist fehlgeschlagen"
+],
+"{0} 계정으로 연결했습니다": [
+"Connected as {0}",
+"{0} アカウントで接続しました",
+"已使用账号 {0} 连接",
+"Als {0} verbunden"
+],
+"관리자 승인을 기다리는 중입니다": [
+"Waiting for admin approval",
+"管理者の承認を待っています",
+"正在等待管理员批准",
+"Warten auf Freigabe durch den Administrator"
+],
+"만료됨 — 재발급 필요": [
+"Expired — renew the key",
+"期限切れ — 再発行が必要",
+"已过期 — 需要重新获取",
+"Abgelaufen – bitte erneuern"
+],
+"오늘 만료": [
+"Expires today",
+"本日期限切れ",
+"今天到期",
+"Läuft heute ab"
+],
+"{0}일 후 만료": [
+"Expires in {0} day(s)",
+"{0}日後に期限切れ",
+"{0} 天后到期",
+"Läuft in {0} Tag(en) ab"
+],
+"불법·부적합 기능은 추가할 수 없습니다": [
+"Illegal or inappropriate features cannot be added",
+"違法・不適切な機能は追加できません",
+"无法添加违法或不当的功能",
+"Illegale oder unangemessene Funktionen können nicht hinzugefügt werden"
+],
+"전체 디자인·핵심 기능 변경은 개선 요청으로 적용되지 않습니다": [
+"Changes to the overall design or core features are not applied through requests",
+"全体デザイン・主要機能の変更は改善リクエストでは適用されません",
+"整体设计和核心功能的更改不通过改进建议实施",
+"Änderungen am Gesamtdesign oder an Kernfunktionen werden nicht über Wünsche umgesetzt"
+],
+"기존 기능 삭제는 개선 요청으로 적용되지 않습니다": [
+"Removing existing features is not applied through requests",
+"既存機能の削除は改善リクエストでは適用されません",
+"删除现有功能不通过改进建议实施",
+"Das Entfernen vorhandener Funktionen wird nicht über Wünsche umgesetzt"
+],
+"편의성 개선안으로 접수되었습니다": [
+"Received as a usability improvement",
+"使いやすさの改善案として受け付けました",
+"已作为易用性改进建议受理",
+"Als Verbesserung der Bedienbarkeit aufgenommen"
+],
+"이 부분을 그리다 문제가 생겼습니다.\n{0}": [
+"Something went wrong drawing this part.\n{0}",
+"この部分の表示中に問題が発生しました。\n{0}",
+"显示这一部分时出现问题。\n{0}",
+"Beim Darstellen dieses Bereichs ist ein Problem aufgetreten.\n{0}"
+],
+"개인정보 전송 동의": [
+"Consent to send personal data",
+"個人情報送信の同意",
+"同意发送个人信息",
+"Zustimmung zum Senden persönlicher Daten"
+],
+"{0}(으)로 개인정보({1})가 든 원문을 보냅니다. 보낼까요?\n동의하지 않으면 가려서 보냅니다.": [
+"The original text containing personal data ({1}) will be sent to {0}. Send it?\nIf you do not agree, it is sent masked.",
+"個人情報（{1}）を含む原文を {0} に送信します。送信しますか？\n同意しない場合はマスクして送信します。",
+"将向 {0} 发送包含个人信息（{1}）的原文。要发送吗？\n如不同意，将遮蔽后发送。",
+"Der Originaltext mit persönlichen Daten ({1}) wird an {0} gesendet. Senden?\nOhne Zustimmung wird er maskiert gesendet."
+],
+"가리고 보내기": [
+"Send masked",
+"マスクして送信",
+"遮蔽后发送",
+"Maskiert senden"
+],
+"원문 전송 동의": [
+"Agree to send original",
+"原文の送信に同意",
+"同意发送原文",
+"Original senden"
+],
+"관리 서버를 먼저 찾아야 합니다": [
+"The admin server has to be found first",
+"先に管理サーバーを見つける必要があります",
+"需要先找到管理服务器",
+"Zuerst muss der Verwaltungsserver gefunden werden"
+],
+"이 서버에 구글 로그인이 아직 설정되지 않았습니다. 관리자에게 문의하세요": [
+"Google sign-in is not set up on this server yet. Ask the admin",
+"このサーバーにはGoogleログインがまだ設定されていません。管理者にお問い合わせください",
+"此服务器尚未设置 Google 登录，请联系管理员",
+"Auf diesem Server ist die Google-Anmeldung noch nicht eingerichtet. Bitte den Administrator fragen"
+],
+"로그인 시간이 지났습니다. 다시 시도해 주세요": [
+"The sign-in timed out. Please try again",
+"ログインがタイムアウトしました。もう一度お試しください",
+"登录超时，请重试",
+"Zeitüberschreitung bei der Anmeldung. Bitte erneut versuchen"
+],
+"구글 로그인 중 문제가 생겼습니다: {0}": [
+"There was a problem during Google sign-in: {0}",
+"Googleログイン中に問題が発生しました: {0}",
+"Google 登录时出现问题：{0}",
+"Problem bei der Google-Anmeldung: {0}"
+],
+"<p>이 창을 닫고 ROYALBOSS로 돌아가세요.</p></body>": [
+"<p>Close this window and return to ROYALBOSS.</p></body>",
+"<p>このウィンドウを閉じて ROYALBOSS に戻ってください。</p></body>",
+"<p>请关闭此窗口并返回 ROYALBOSS。</p></body>",
+"<p>Schließen Sie dieses Fenster und kehren Sie zu ROYALBOSS zurück.</p></body>"
+],
+"구글 로그인을 취소했습니다": [
+"Google sign-in was cancelled",
+"Googleログインをキャンセルしました",
+"已取消 Google 登录",
+"Google-Anmeldung abgebrochen"
+],
+"직접 API 키로 연결": [
+"Connect directly with an API key",
+"APIキーで直接接続",
+"通过 API 密钥直接连接",
+"Direkt per API-Schlüssel verbinden"
+],
+"이 기기는 로컬 모델 미지원 — 서버(허브) 경유 또는 직접 키 필요": [
+"This device cannot run local models — use the server (hub) or a direct key",
+"このデバイスはローカルモデル非対応 — サーバー（ハブ）経由または直接キーが必要",
+"此设备不支持本地模型 — 需通过服务器（主机）或直接使用密钥",
+"Dieses Gerät unterstützt keine lokalen Modelle – über den Server (Hub) oder mit direktem Schlüssel nutzen"
+],
+"Ollama가 실행 중이 아님 — 설치/실행 후 자동 연결": [
+"Ollama is not running — connects automatically once installed and started",
+"Ollama が起動していません — インストール/起動後に自動接続",
+"Ollama 未运行 — 安装/启动后自动连接",
+"Ollama läuft nicht – verbindet sich nach Installation/Start automatisch"
+],
+"Qwen 모델을 받는 중 자동 연결": [
+"Connects automatically while the Qwen model downloads",
+"Qwen モデルの取得中に自動接続",
+"下载 Qwen 模型期间自动连接",
+"Verbindet sich automatisch, während das Qwen-Modell geladen wird"
+],
+"Ollama의 Qwen 모델로 연결": [
+"Connect with the Qwen model in Ollama",
+"Ollama の Qwen モデルで接続",
+"通过 Ollama 中的 Qwen 模型连接",
+"Mit dem Qwen-Modell in Ollama verbinden"
+],
+"이미 최신 버전입니다": [
+"Already on the latest version",
+"すでに最新バージョンです",
+"已是最新版本",
+"Bereits auf dem neuesten Stand"
+],
+"업데이트 서명 확인 실패: 인증된 관리자 PC의 서명이 아니어서 설치를 멈췄습니다": [
+"Update signature check failed: it is not signed by a verified admin PC, so the installation was stopped",
+"更新の署名確認に失敗: 認証済みの管理者PCの署名ではないため、インストールを中止しました",
+"更新签名验证失败：不是经认证的管理员电脑的签名，已停止安装",
+"Signaturprüfung des Updates fehlgeschlagen: nicht von einem verifizierten Administrator-PC signiert, Installation gestoppt"
+],
+"관리자에게 \"업데이트 시작\" 승인을 요청했습니다": [
+"Asked the admin to approve \"Start update\"",
+"管理者に「更新開始」の承認を依頼しました",
+"已请求管理员批准“开始更新”",
+"Freigabe „Update starten“ beim Administrator angefragt"
+],
+"관리자가 업데이트를 승인하지 않았습니다": [
+"The admin did not approve the update",
+"管理者が更新を承認しませんでした",
+"管理员未批准更新",
+"Der Administrator hat das Update nicht freigegeben"
+],
+"설치할 새 버전이 없습니다": [
+"There is no new version to install",
+"インストールする新しいバージョンがありません",
+"没有可安装的新版本",
+"Keine neue Version zum Installieren"
+],
+"APK를 내려받습니다. 설치 화면에서 \"설치\"를 눌러 주세요": [
+"Downloading the APK. Tap \"Install\" on the installation screen",
+"APKをダウンロードします。インストール画面で「インストール」を押してください",
+"正在下载 APK。请在安装界面点击“安装”",
+"Die APK wird geladen. Im Installationsdialog auf „Installieren“ tippen"
+],
+"업데이트 파일이 없습니다: {0}": [
+"Update file not found: {0}",
+"更新ファイルがありません: {0}",
+"找不到更新文件：{0}",
+"Update-Datei nicht gefunden: {0}"
+],
+"파일 확인 중 (SHA-256)…": [
+"Verifying the file (SHA-256)…",
+"ファイルを確認中（SHA-256）…",
+"正在校验文件（SHA-256）…",
+"Datei wird geprüft (SHA-256)…"
+],
+"업데이트 파일이 손상되었거나 바뀌었습니다. 설치를 멈췄습니다": [
+"The update file is damaged or was altered. Installation stopped",
+"更新ファイルが破損しているか改変されています。インストールを中止しました",
+"更新文件已损坏或被篡改，已停止安装",
+"Die Update-Datei ist beschädigt oder wurde verändert. Installation gestoppt"
+],
+"아직 \"{0}\" 종목에 연결된 업체가 없습니다. \"업데이트 검색\"으로 찾거나 키를 등록해 주세요.": [
+"No provider is connected for \"{0}\" yet. Find one with \"Search updates\" or register a key.",
+"「{0}」の種類に接続されたプロバイダーがまだありません。「更新を検索」で探すか、キーを登録してください。",
+"“{0}”类型还没有已连接的服务商。请用“搜索更新”查找或登记密钥。",
+"Für „{0}“ ist noch kein Anbieter verbunden. Über „Updates suchen“ finden oder einen Schlüssel hinterlegen."
+],
+"{0}: {1} → 같은 종목 다음 업체로": [
+"{0}: {1} → next provider of the same type",
+"{0}: {1} → 同じ種類の次のプロバイダーへ",
+"{0}：{1} → 转到同类型的下一个服务商",
+"{0}: {1} → nächster Anbieter derselben Art"
+],
+"{0}로 생성했습니다.": [
+"Generated with {0}.",
+"{0} で生成しました。",
+"已使用 {0} 生成。",
+"Mit {0} erzeugt."
+],
+"{0}: {1} → 다음 업체로": [
+"{0}: {1} → next provider",
+"{0}: {1} → 次のプロバイダーへ",
+"{0}：{1} → 转到下一个服务商",
+"{0}: {1} → nächster Anbieter"
+],
+"{0} 오류: {1} → 다음 업체로": [
+"{0} error: {1} → next provider",
+"{0} エラー: {1} → 次のプロバイダーへ",
+"{0} 出错：{1} → 转到下一个服务商",
+"{0} Fehler: {1} → nächster Anbieter"
+],
+"\"{0}\" 종목 업체가 모두 한도에 걸려 있습니다. 잠시 후 다시 시도하거나 \"업데이트 검색\"으로 업체를 늘려 주세요.": [
+"All providers for \"{0}\" have hit their limits. Try again shortly or add providers with \"Search updates\".",
+"「{0}」の種類のプロバイダーがすべて上限に達しています。しばらくして再試行するか、「更新を検索」でプロバイダーを増やしてください。",
+"“{0}”类型的服务商都已达到限额。请稍后重试，或用“搜索更新”增加服务商。",
+"Alle Anbieter für „{0}“ haben ihr Limit erreicht. Später erneut versuchen oder über „Updates suchen“ weitere Anbieter hinzufügen."
+],
+"시도한 업체({0})가 모두 실패했습니다. 잠시 후 다시 시도해 주세요.": [
+"All providers tried ({0}) failed. Please try again shortly.",
+"試したプロバイダー（{0}）がすべて失敗しました。しばらくしてからもう一度お試しください。",
+"尝试的服务商（{0}）全部失败，请稍后重试。",
+"Alle versuchten Anbieter ({0}) sind fehlgeschlagen. Bitte gleich noch einmal versuchen."
+],
+"키 미등록 — \"{0} API 연동해줘\"로 무료 토큰을 먼저 넣어 주세요": [
+"No key — add a free token first with \"{0} API 연동해줘\"",
+"キー未登録 — まず「{0} API 연동해줘」で無料トークンを登録してください",
+"未登记密钥 — 请先用“{0} API 연동해줘”添加免费令牌",
+"Kein Schlüssel – zuerst mit „{0} API 연동해줘“ ein kostenloses Token hinterlegen"
+],
+"한도/대기({0})": [
+"limit/waiting ({0})",
+"上限/待機（{0}）",
+"限额/等待（{0}）",
+"Limit/Wartezeit ({0})"
+],
+"이 업체 생성은 아직 준비 중": [
+"generation with this provider is not ready yet",
+"このプロバイダーでの生成はまだ準備中",
+"该服务商的生成功能尚在准备中",
+"Erzeugung mit diesem Anbieter ist noch in Vorbereitung"
+],
+"사용자 평가": [
+"user rating",
+"ユーザー評価",
+"用户评价",
+"Nutzerbewertung"
+],
+"일시 차단(연속 실패)": [
+"temporarily paused (repeated failures)",
+"一時停止（連続失敗）",
+"暂时停用（连续失败）",
+"vorübergehend pausiert (wiederholte Fehler)"
+],
+"쿨다운": [
+"cooldown",
+"クールダウン",
+"冷却中",
+"Abkühlphase"
+],
+"데이터 지역 제한({0})": [
+"data region restriction ({0})",
+"データ地域の制限（{0}）",
+"数据区域限制（{0}）",
+"Datenregion eingeschränkt ({0})"
+],
+"하루 예산 {0}% 도달": [
+"daily budget at {0}%",
+"1日の予算が{0}%に到達",
+"每日预算已达 {0}%",
+"Tagesbudget bei {0} %"
+],
+"남은 한도 {0}%": [
+"{0}% of the limit left",
+"残りの上限 {0}%",
+"剩余限额 {0}%",
+"{0} % des Limits übrig"
+],
+"월 예산 {0}% 도달": [
+"monthly budget at {0}%",
+"月間予算が{0}%に到達",
+"每月预算已达 {0}%",
+"Monatsbudget bei {0} %"
+],
+"분당 요청 {0}/{1}": [
+"requests per minute {0}/{1}",
+"毎分リクエスト {0}/{1}",
+"每分钟请求 {0}/{1}",
+"Anfragen pro Minute {0}/{1}"
+],
+"하루 하드 상한 도달(중지)": [
+"daily hard cap reached (stopped)",
+"1日のハード上限に到達（停止）",
+"已达每日硬上限（停止）",
+"Tägliche harte Obergrenze erreicht (gestoppt)"
+],
+"월 하드 상한 도달(중지)": [
+"monthly hard cap reached (stopped)",
+"月間ハード上限に到達（停止）",
+"已达每月硬上限（停止）",
+"Monatliche harte Obergrenze erreicht (gestoppt)"
+],
+"{0}: 건너뜀 ({1})": [
+"{0}: skipped ({1})",
+"{0}: スキップ（{1}）",
+"{0}：已跳过（{1}）",
+"{0}: übersprungen ({1})"
+],
+"{0}: 건너뜀 (코드 보호 — 외부 AI 차단)": [
+"{0}: skipped (code protection — external AI blocked)",
+"{0}: スキップ（コード保護 — 外部AIをブロック）",
+"{0}：已跳过（代码保护 — 屏蔽外部 AI）",
+"{0}: übersprungen (Code-Schutz – externe KI blockiert)"
+],
+"폴백 상한({0}개 업체 시도)에 도달해 멈췄습니다.": [
+"Stopped after reaching the fallback limit ({0} providers tried).",
+"フォールバックの上限（{0}件のプロバイダーを試行）に達したため停止しました。",
+"已达到回退上限（尝试了 {0} 个服务商），已停止。",
+"Gestoppt: Fallback-Grenze erreicht ({0} Anbieter versucht)."
+],
+"{0}: 개인정보 동의 {1}": [
+"{0}: personal data consent {1}",
+"{0}: 個人情報の同意 {1}",
+"{0}：个人信息同意 {1}",
+"{0}: Zustimmung zu persönlichen Daten {1}"
+],
+"{0}/{1}: 성공": [
+"{0}/{1}: ok",
+"{0}/{1}: 成功",
+"{0}/{1}：成功",
+"{0}/{1}: ok"
+],
+"{0}: 모델 교체 재시도 ({1}→{2})": [
+"{0}: retrying with another model ({1}→{2})",
+"{0}: モデルを替えて再試行（{1}→{2}）",
+"{0}：更换模型重试（{1}→{2}）",
+"{0}: neuer Versuch mit anderem Modell ({1}→{2})"
+],
+"{0}/{1}: 실패 {2} {3}": [
+"{0}/{1}: failed {2} {3}",
+"{0}/{1}: 失敗 {2} {3}",
+"{0}/{1}：失败 {2} {3}",
+"{0}/{1}: fehlgeschlagen {2} {3}"
+],
+"{0}: 연속 {1}회 실패 → {2}초 일시 차단(서킷)": [
+"{0}: {1} failures in a row → paused for {2} s (circuit breaker)",
+"{0}: 連続{1}回失敗 → {2}秒間一時停止（サーキット）",
+"{0}：连续失败 {1} 次 → 暂停 {2} 秒（熔断）",
+"{0}: {1} Fehler in Folge → {2} s pausiert (Schutzschalter)"
+],
+"로컬 AI(Ollama·LM Studio 등)를 연결하거나, 관리 서버가 승인한 업체를 쓰거나, \"코드 보호 꺼\"라고 하세요.\n{0}": [
+"Connect a local AI (Ollama, LM Studio, etc.), use a provider approved by the admin server, or say \"코드 보호 꺼\" (code protection off).\n{0}",
+"ローカルAI（Ollama・LM Studio など）を接続するか、管理サーバーが承認したプロバイダーを使うか、「코드 보호 꺼」（コード保護オフ）と言ってください。\n{0}",
+"请连接本地 AI（Ollama·LM Studio 等）、使用管理服务器批准的服务商，或说“코드 보호 꺼”（关闭代码保护）。\n{0}",
+"Lokale KI verbinden (Ollama, LM Studio usw.), einen vom Verwaltungsserver freigegebenen Anbieter nutzen oder „코드 보호 꺼“ (Code-Schutz aus) sagen.\n{0}"
+],
+"{0}개 모델 확인": [
+"{0} model(s) found",
+"{0}モデルを確認",
+"已确认 {0} 个模型",
+"{0} Modell(e) gefunden"
+],
+"이 기능을 처리할 업체가 없습니다": [
+"No provider can handle this feature",
+"この機能を処理できるプロバイダーがありません",
+"没有可处理此功能的服务商",
+"Kein Anbieter kann diese Funktion übernehmen"
+],
+"보안: 디버거가 감지되었습니다. 키·프로젝트 실행이 잠깁니다.": [
+"Security: a debugger was detected. Keys and project runs are locked.",
+"セキュリティ: デバッガーを検出しました。キー・プロジェクト実行をロックします。",
+"安全：检测到调试器。密钥和项目运行已锁定。",
+"Sicherheit: Ein Debugger wurde erkannt. Schlüssel und Projektausführung sind gesperrt."
+],
+"새 API 업체 {0}곳이 승인되었습니다. 키·모델 → 키 미등록 탭에서 확인하세요": [
+"{0} new API provider(s) approved. See Keys & Models → No key tab",
+"新しいAPIプロバイダー {0}件が承認されました。キー・モデル → キー未登録タブで確認してください",
+"已批准 {0} 个新的 API 服务商。请在 密钥·模型 → 未登记密钥 标签中查看",
+"{0} neue API-Anbieter freigegeben. Siehe Schlüssel & Modelle → Tab „Ohne Schlüssel“"
+],
+"동시 실행 한도({0}개)에 걸려 대기합니다": [
+"Waiting: the concurrent job limit ({0}) is reached",
+"同時実行の上限（{0}件）に達したため待機します",
+"已达同时运行上限（{0} 个），正在等待",
+"Wartet: Grenze gleichzeitiger Aufgaben ({0}) erreicht"
+],
+"관리자 승인을 요청했습니다 ({0})": [
+"Asked the admin for approval ({0})",
+"管理者に承認を依頼しました（{0}）",
+"已请求管理员批准（{0}）",
+"Freigabe beim Administrator angefragt ({0})"
+],
+"관리자가 승인하지 않아 실행하지 않았습니다": [
+"Not run because the admin did not approve",
+"管理者が承認しなかったため実行しませんでした",
+"管理员未批准，未执行",
+"Nicht ausgeführt, da der Administrator nicht freigegeben hat"
+],
+"자동 복구를 {0}회 시도했지만 계속 \"{1}\"(으)로 막혀 중단합니다. 원인: {1}": [
+"Automatic recovery was tried {0} time(s) but kept getting stuck on \"{1}\", so it stops. Cause: {1}",
+"自動復旧を{0}回試みましたが「{1}」で止まり続けるため中断します。原因: {1}",
+"已尝试自动恢复 {0} 次，但仍卡在“{1}”，因此中止。原因：{1}",
+"Automatische Wiederherstellung {0}-mal versucht, bleibt aber bei „{1}“ hängen – Abbruch. Ursache: {1}"
+],
+"문제 감지({0}: {1}) → 원인 분석 후 접근을 바꿔 자동 재시도 {2}/{3}": [
+"Problem detected ({0}: {1}) → analysing the cause and retrying with a different approach {2}/{3}",
+"問題を検出（{0}: {1}）→ 原因を分析し、方法を変えて自動再試行 {2}/{3}",
+"检测到问题（{0}：{1}）→ 分析原因后换一种方式自动重试 {2}/{3}",
+"Problem erkannt ({0}: {1}) → Ursache wird analysiert, neuer Versuch mit anderem Ansatz {2}/{3}"
+],
+"같은 출력/동작이 반복됨(진척 없음)": [
+"the same output/action keeps repeating (no progress)",
+"同じ出力/動作の繰り返し（進捗なし）",
+"相同的输出/操作不断重复（没有进展）",
+"dieselbe Ausgabe/Aktion wiederholt sich (kein Fortschritt)"
+],
+"다른 AI({0})로 바꾸고, 막혔던 단계를 건너뛰거나 더 작게 쪼개 진행합니다.": [
+"Switching to another AI ({0}) and skipping the stuck step or splitting it into smaller parts.",
+"別のAI（{0}）に切り替え、止まっていた手順を飛ばすか、より小さく分けて進めます。",
+"切换到其他 AI（{0}），跳过卡住的步骤或拆得更小再继续。",
+"Wechsel zu einer anderen KI ({0}); der blockierte Schritt wird übersprungen oder kleiner aufgeteilt."
+],
+"검색 중 문제가 있었습니다: {0}": [
+"There was a problem during the search: {0}",
+"検索中に問題が発生しました: {0}",
+"搜索时出现问题：{0}",
+"Problem bei der Suche: {0}"
+],
+"{0}가 이미 설치되어 있습니다.": [
+"{0} is already installed.",
+"{0} はすでにインストールされています。",
+"{0} 已安装。",
+"{0} ist bereits installiert."
+],
+"Node.js를 설치합니다 (winget)…": [
+"Installing Node.js (winget)…",
+"Node.js をインストールします（winget）…",
+"正在安装 Node.js（winget）…",
+"Node.js wird installiert (winget)…"
+],
+"Node.js 설치에 실패했습니다: {0}": [
+"Node.js installation failed: {0}",
+"Node.js のインストールに失敗しました: {0}",
+"Node.js 安装失败：{0}",
+"Installation von Node.js fehlgeschlagen: {0}"
+],
+"Node.js 설치 완료. 새 경로를 적용합니다.": [
+"Node.js installed. Applying the new path.",
+"Node.js のインストール完了。新しいパスを適用します。",
+"Node.js 安装完成，正在应用新路径。",
+"Node.js installiert. Der neue Pfad wird übernommen."
+],
+"{0} 설치 중… (npm {1})": [
+"Installing {0}… (npm {1})",
+"{0} をインストール中…（npm {1}）",
+"正在安装 {0}…（npm {1}）",
+"{0} wird installiert… (npm {1})"
+],
+"설치 실패: {0}": [
+"Installation failed: {0}",
+"インストール失敗: {0}",
+"安装失败：{0}",
+"Installation fehlgeschlagen: {0}"
+],
+"{0} 설치 완료.": [
+"{0} installed.",
+"{0} のインストール完了。",
+"{0} 安装完成。",
+"{0} installiert."
+],
+"로그인 창을 엽니다. 브라우저에서 본인 계정 승인만 눌러 주세요.": [
+"Opening the sign-in window. Just approve your own account in the browser.",
+"ログイン画面を開きます。ブラウザーでご自身のアカウントの承認だけ押してください。",
+"正在打开登录窗口。请在浏览器中批准您自己的账号即可。",
+"Das Anmeldefenster wird geöffnet. Im Browser nur das eigene Konto bestätigen."
+],
+"Claude 사용량(5시간·7일) 감시를 켰습니다.": [
+"Claude usage monitoring (5-hour / 7-day) is on.",
+"Claude 使用量（5時間・7日）の監視をオンにしました。",
+"已开启 Claude 用量（5 小时·7 天）监控。",
+"Überwachung der Claude-Nutzung (5 Std. / 7 Tage) eingeschaltet."
+],
+"{0} 연동 완료.": [
+"{0} connected.",
+"{0} の連携完了。",
+"{0} 连接完成。",
+"{0} verbunden."
+],
+"ROYALBOSS 로그인 - {0}": [
+"ROYALBOSS sign-in - {0}",
+"ROYALBOSS ログイン - {0}",
+"ROYALBOSS 登录 - {0}",
+"ROYALBOSS-Anmeldung - {0}"
+],
+"보안: 디버거가 감지되어 실행을 멈췄습니다.": [
+"Security: a debugger was detected, so the run was stopped.",
+"セキュリティ: デバッガーを検出したため実行を停止しました。",
+"安全：检测到调试器，已停止运行。",
+"Sicherheit: Debugger erkannt, Ausführung gestoppt."
+],
+"Claude 사용량 {0}% → {1}로 인계": [
+"Claude usage {0}% → handing over to {1}",
+"Claude 使用量 {0}% → {1} に引き継ぎ",
+"Claude 用量 {0}% → 交给 {1}",
+"Claude-Nutzung {0} % → Übergabe an {1}"
+],
+"{0} 실행": [
+"Running {0}",
+"{0} を実行",
+"运行 {0}",
+"{0} wird ausgeführt"
+],
+"사용자가 작업을 멈췄습니다": [
+"The user stopped the job",
+"ユーザーが作業を停止しました",
+"用户已停止任务",
+"Der Benutzer hat die Aufgabe gestoppt"
+],
+"{0} → {1}로 인계해 이어갑니다": [
+"{0} → handing over to {1} and continuing",
+"{0} → {1} に引き継いで続行します",
+"{0} → 交给 {1} 继续",
+"{0} → Übergabe an {1}, es geht weiter"
+],
+"모든 AI가 실패했습니다 (코드 {0})": [
+"All AIs failed (code {0})",
+"すべてのAIが失敗しました（コード {0}）",
+"所有 AI 都失败了（代码 {0}）",
+"Alle KIs sind fehlgeschlagen (Code {0})"
+],
+"결과: {0}": [
+"Result: {0}",
+"結果: {0}",
+"结果：{0}",
+"Ergebnis: {0}"
+],
+"로그인되었습니다": [
+"Signed in",
+"ログインしました",
+"登录成功",
+"Angemeldet"
+],
+"로그인하지 못했습니다": [
+"Sign-in failed",
+"ログインできませんでした",
+"登录失败",
+"Anmeldung fehlgeschlagen"
+],
+"이 창을 닫고 ROYALBOSS로 돌아가세요.": [
+"Close this window and return to ROYALBOSS.",
+"このウィンドウを閉じて ROYALBOSS に戻ってください。",
+"请关闭此窗口并返回 ROYALBOSS。",
+"Schließen Sie dieses Fenster und kehren Sie zu ROYALBOSS zurück."
+],
+"프로젝트 코드·개발 방식은 외부 AI로 보내지 않도록 보호 중입니다(설정에서 끌 수 있음). 로컬 AI(Ollama·LM Studio 등)를 연결하거나, 관리 서버가 승인한 업체를 쓰거나, \"코드 보호 꺼\"라고 하세요.\n{0}": [
+"Project code and development methods are protected from being sent to external AIs (can be turned off in Settings). Connect a local AI (Ollama, LM Studio, etc.), use a provider approved by the admin server, or say \"코드 보호 꺼\" (code protection off).\n{0}",
+"プロジェクトのコード・開発手法は外部AIに送らないよう保護中です（設定でオフにできます）。ローカルAI（Ollama・LM Studio など）を接続するか、管理サーバーが承認したプロバイダーを使うか、「코드 보호 꺼」（コード保護オフ）と言ってください。\n{0}",
+"项目代码和开发方式受保护，不会发送给外部 AI（可在设置中关闭）。请连接本地 AI（Ollama·LM Studio 等）、使用管理服务器批准的服务商，或说“코드 보호 꺼”（关闭代码保护）。\n{0}",
+"Projektcode und Entwicklungsmethoden sind vor dem Senden an externe KIs geschützt (in den Einstellungen abschaltbar). Lokale KI verbinden (Ollama, LM Studio usw.), einen vom Verwaltungsserver freigegebenen Anbieter nutzen oder „코드 보호 꺼“ (Code-Schutz aus) sagen.\n{0}"
+],
+"Qwen 최신버전": [
+"Qwen (latest)",
+"Qwen 最新版",
+"Qwen 最新版",
+"Qwen (neueste Version)"
+],
+"직접 API · 최신 버전": [
+"Direct API · latest version",
+"直接API · 最新バージョン",
+"直连 API · 最新版本",
+"Direkte API · neueste Version"
+],
+"로컬(Ollama) · 최신 버전": [
+"Local (Ollama) · latest version",
+"ローカル（Ollama）· 最新バージョン",
+"本地（Ollama）· 最新版本",
+"Lokal (Ollama) · neueste Version"
+],
+"로컬(오프라인) · 자동 감지": [
+"Local (offline) · detected automatically",
+"ローカル（オフライン）· 自動検出",
+"本地（离线）· 自动检测",
+"Lokal (offline) · automatisch erkannt"
 ]
 }
 JSON*/
@@ -3484,4 +4108,108 @@ const Map<String, List<String>> kStrings = {
   '허용했습니다': ['Allowed', '許可しました', '已允许', 'Freigegeben'],
   '차단 해제': ['Unblock', 'ブロック解除', '解除屏蔽', 'Entsperren'],
   '차단을 풀었습니다': ['Unblocked', 'ブロックを解除しました', '已解除屏蔽', 'Entsperrt'],
+  'PC의 {0} 붙여넣기': ['Paste {0} from the PC', 'PCの{0}を貼り付け', '粘贴电脑上的{0}', '{0} vom PC einfügen'],
+  '이 기기에서는 구글 로그인을 아직 지원하지 않습니다': ['Google sign-in is not supported on this device yet', 'このデバイスではGoogleログインにまだ対応していません', '此设备暂不支持 Google 登录', 'Die Google-Anmeldung wird auf diesem Gerät noch nicht unterstützt'],
+  '구글 로그인이 취소되었거나 실패했습니다': ['Google sign-in was cancelled or failed', 'Googleログインがキャンセルされたか失敗しました', 'Google 登录已取消或失败', 'Die Google-Anmeldung wurde abgebrochen oder ist fehlgeschlagen'],
+  '{0} 계정으로 연결했습니다': ['Connected as {0}', '{0} アカウントで接続しました', '已使用账号 {0} 连接', 'Als {0} verbunden'],
+  '관리자 승인을 기다리는 중입니다': ['Waiting for admin approval', '管理者の承認を待っています', '正在等待管理员批准', 'Warten auf Freigabe durch den Administrator'],
+  '만료됨 — 재발급 필요': ['Expired — renew the key', '期限切れ — 再発行が必要', '已过期 — 需要重新获取', 'Abgelaufen – bitte erneuern'],
+  '오늘 만료': ['Expires today', '本日期限切れ', '今天到期', 'Läuft heute ab'],
+  '{0}일 후 만료': ['Expires in {0} day(s)', '{0}日後に期限切れ', '{0} 天后到期', 'Läuft in {0} Tag(en) ab'],
+  '불법·부적합 기능은 추가할 수 없습니다': ['Illegal or inappropriate features cannot be added', '違法・不適切な機能は追加できません', '无法添加违法或不当的功能', 'Illegale oder unangemessene Funktionen können nicht hinzugefügt werden'],
+  '전체 디자인·핵심 기능 변경은 개선 요청으로 적용되지 않습니다': ['Changes to the overall design or core features are not applied through requests', '全体デザイン・主要機能の変更は改善リクエストでは適用されません', '整体设计和核心功能的更改不通过改进建议实施', 'Änderungen am Gesamtdesign oder an Kernfunktionen werden nicht über Wünsche umgesetzt'],
+  '기존 기능 삭제는 개선 요청으로 적용되지 않습니다': ['Removing existing features is not applied through requests', '既存機能の削除は改善リクエストでは適用されません', '删除现有功能不通过改进建议实施', 'Das Entfernen vorhandener Funktionen wird nicht über Wünsche umgesetzt'],
+  '편의성 개선안으로 접수되었습니다': ['Received as a usability improvement', '使いやすさの改善案として受け付けました', '已作为易用性改进建议受理', 'Als Verbesserung der Bedienbarkeit aufgenommen'],
+  '이 부분을 그리다 문제가 생겼습니다.\n{0}': ['Something went wrong drawing this part.\n{0}', 'この部分の表示中に問題が発生しました。\n{0}', '显示这一部分时出现问题。\n{0}', 'Beim Darstellen dieses Bereichs ist ein Problem aufgetreten.\n{0}'],
+  '개인정보 전송 동의': ['Consent to send personal data', '個人情報送信の同意', '同意发送个人信息', 'Zustimmung zum Senden persönlicher Daten'],
+  '{0}(으)로 개인정보({1})가 든 원문을 보냅니다. 보낼까요?\n동의하지 않으면 가려서 보냅니다.': ['The original text containing personal data ({1}) will be sent to {0}. Send it?\nIf you do not agree, it is sent masked.', '個人情報（{1}）を含む原文を {0} に送信します。送信しますか？\n同意しない場合はマスクして送信します。', '将向 {0} 发送包含个人信息（{1}）的原文。要发送吗？\n如不同意，将遮蔽后发送。', 'Der Originaltext mit persönlichen Daten ({1}) wird an {0} gesendet. Senden?\nOhne Zustimmung wird er maskiert gesendet.'],
+  '가리고 보내기': ['Send masked', 'マスクして送信', '遮蔽后发送', 'Maskiert senden'],
+  '원문 전송 동의': ['Agree to send original', '原文の送信に同意', '同意发送原文', 'Original senden'],
+  '관리 서버를 먼저 찾아야 합니다': ['The admin server has to be found first', '先に管理サーバーを見つける必要があります', '需要先找到管理服务器', 'Zuerst muss der Verwaltungsserver gefunden werden'],
+  '이 서버에 구글 로그인이 아직 설정되지 않았습니다. 관리자에게 문의하세요': ['Google sign-in is not set up on this server yet. Ask the admin', 'このサーバーにはGoogleログインがまだ設定されていません。管理者にお問い合わせください', '此服务器尚未设置 Google 登录，请联系管理员', 'Auf diesem Server ist die Google-Anmeldung noch nicht eingerichtet. Bitte den Administrator fragen'],
+  '로그인 시간이 지났습니다. 다시 시도해 주세요': ['The sign-in timed out. Please try again', 'ログインがタイムアウトしました。もう一度お試しください', '登录超时，请重试', 'Zeitüberschreitung bei der Anmeldung. Bitte erneut versuchen'],
+  '구글 로그인 중 문제가 생겼습니다: {0}': ['There was a problem during Google sign-in: {0}', 'Googleログイン中に問題が発生しました: {0}', 'Google 登录时出现问题：{0}', 'Problem bei der Google-Anmeldung: {0}'],
+  '<p>이 창을 닫고 ROYALBOSS로 돌아가세요.</p></body>': ['<p>Close this window and return to ROYALBOSS.</p></body>', '<p>このウィンドウを閉じて ROYALBOSS に戻ってください。</p></body>', '<p>请关闭此窗口并返回 ROYALBOSS。</p></body>', '<p>Schließen Sie dieses Fenster und kehren Sie zu ROYALBOSS zurück.</p></body>'],
+  '구글 로그인을 취소했습니다': ['Google sign-in was cancelled', 'Googleログインをキャンセルしました', '已取消 Google 登录', 'Google-Anmeldung abgebrochen'],
+  '직접 API 키로 연결': ['Connect directly with an API key', 'APIキーで直接接続', '通过 API 密钥直接连接', 'Direkt per API-Schlüssel verbinden'],
+  '이 기기는 로컬 모델 미지원 — 서버(허브) 경유 또는 직접 키 필요': ['This device cannot run local models — use the server (hub) or a direct key', 'このデバイスはローカルモデル非対応 — サーバー（ハブ）経由または直接キーが必要', '此设备不支持本地模型 — 需通过服务器（主机）或直接使用密钥', 'Dieses Gerät unterstützt keine lokalen Modelle – über den Server (Hub) oder mit direktem Schlüssel nutzen'],
+  'Ollama가 실행 중이 아님 — 설치/실행 후 자동 연결': ['Ollama is not running — connects automatically once installed and started', 'Ollama が起動していません — インストール/起動後に自動接続', 'Ollama 未运行 — 安装/启动后自动连接', 'Ollama läuft nicht – verbindet sich nach Installation/Start automatisch'],
+  'Qwen 모델을 받는 중 자동 연결': ['Connects automatically while the Qwen model downloads', 'Qwen モデルの取得中に自動接続', '下载 Qwen 模型期间自动连接', 'Verbindet sich automatisch, während das Qwen-Modell geladen wird'],
+  'Ollama의 Qwen 모델로 연결': ['Connect with the Qwen model in Ollama', 'Ollama の Qwen モデルで接続', '通过 Ollama 中的 Qwen 模型连接', 'Mit dem Qwen-Modell in Ollama verbinden'],
+  '이미 최신 버전입니다': ['Already on the latest version', 'すでに最新バージョンです', '已是最新版本', 'Bereits auf dem neuesten Stand'],
+  '업데이트 서명 확인 실패: 인증된 관리자 PC의 서명이 아니어서 설치를 멈췄습니다': ['Update signature check failed: it is not signed by a verified admin PC, so the installation was stopped', '更新の署名確認に失敗: 認証済みの管理者PCの署名ではないため、インストールを中止しました', '更新签名验证失败：不是经认证的管理员电脑的签名，已停止安装', 'Signaturprüfung des Updates fehlgeschlagen: nicht von einem verifizierten Administrator-PC signiert, Installation gestoppt'],
+  '관리자에게 "업데이트 시작" 승인을 요청했습니다': ['Asked the admin to approve "Start update"', '管理者に「更新開始」の承認を依頼しました', '已请求管理员批准“开始更新”', 'Freigabe „Update starten“ beim Administrator angefragt'],
+  '관리자가 업데이트를 승인하지 않았습니다': ['The admin did not approve the update', '管理者が更新を承認しませんでした', '管理员未批准更新', 'Der Administrator hat das Update nicht freigegeben'],
+  '설치할 새 버전이 없습니다': ['There is no new version to install', 'インストールする新しいバージョンがありません', '没有可安装的新版本', 'Keine neue Version zum Installieren'],
+  'APK를 내려받습니다. 설치 화면에서 "설치"를 눌러 주세요': ['Downloading the APK. Tap "Install" on the installation screen', 'APKをダウンロードします。インストール画面で「インストール」を押してください', '正在下载 APK。请在安装界面点击“安装”', 'Die APK wird geladen. Im Installationsdialog auf „Installieren“ tippen'],
+  '업데이트 파일이 없습니다: {0}': ['Update file not found: {0}', '更新ファイルがありません: {0}', '找不到更新文件：{0}', 'Update-Datei nicht gefunden: {0}'],
+  '파일 확인 중 (SHA-256)…': ['Verifying the file (SHA-256)…', 'ファイルを確認中（SHA-256）…', '正在校验文件（SHA-256）…', 'Datei wird geprüft (SHA-256)…'],
+  '업데이트 파일이 손상되었거나 바뀌었습니다. 설치를 멈췄습니다': ['The update file is damaged or was altered. Installation stopped', '更新ファイルが破損しているか改変されています。インストールを中止しました', '更新文件已损坏或被篡改，已停止安装', 'Die Update-Datei ist beschädigt oder wurde verändert. Installation gestoppt'],
+  '아직 "{0}" 종목에 연결된 업체가 없습니다. "업데이트 검색"으로 찾거나 키를 등록해 주세요.': ['No provider is connected for "{0}" yet. Find one with "Search updates" or register a key.', '「{0}」の種類に接続されたプロバイダーがまだありません。「更新を検索」で探すか、キーを登録してください。', '“{0}”类型还没有已连接的服务商。请用“搜索更新”查找或登记密钥。', 'Für „{0}“ ist noch kein Anbieter verbunden. Über „Updates suchen“ finden oder einen Schlüssel hinterlegen.'],
+  '{0}: {1} → 같은 종목 다음 업체로': ['{0}: {1} → next provider of the same type', '{0}: {1} → 同じ種類の次のプロバイダーへ', '{0}：{1} → 转到同类型的下一个服务商', '{0}: {1} → nächster Anbieter derselben Art'],
+  '{0}로 생성했습니다.': ['Generated with {0}.', '{0} で生成しました。', '已使用 {0} 生成。', 'Mit {0} erzeugt.'],
+  '{0}: {1} → 다음 업체로': ['{0}: {1} → next provider', '{0}: {1} → 次のプロバイダーへ', '{0}：{1} → 转到下一个服务商', '{0}: {1} → nächster Anbieter'],
+  '{0} 오류: {1} → 다음 업체로': ['{0} error: {1} → next provider', '{0} エラー: {1} → 次のプロバイダーへ', '{0} 出错：{1} → 转到下一个服务商', '{0} Fehler: {1} → nächster Anbieter'],
+  '"{0}" 종목 업체가 모두 한도에 걸려 있습니다. 잠시 후 다시 시도하거나 "업데이트 검색"으로 업체를 늘려 주세요.': ['All providers for "{0}" have hit their limits. Try again shortly or add providers with "Search updates".', '「{0}」の種類のプロバイダーがすべて上限に達しています。しばらくして再試行するか、「更新を検索」でプロバイダーを増やしてください。', '“{0}”类型的服务商都已达到限额。请稍后重试，或用“搜索更新”增加服务商。', 'Alle Anbieter für „{0}“ haben ihr Limit erreicht. Später erneut versuchen oder über „Updates suchen“ weitere Anbieter hinzufügen.'],
+  '시도한 업체({0})가 모두 실패했습니다. 잠시 후 다시 시도해 주세요.': ['All providers tried ({0}) failed. Please try again shortly.', '試したプロバイダー（{0}）がすべて失敗しました。しばらくしてからもう一度お試しください。', '尝试的服务商（{0}）全部失败，请稍后重试。', 'Alle versuchten Anbieter ({0}) sind fehlgeschlagen. Bitte gleich noch einmal versuchen.'],
+  '키 미등록 — "{0} API 연동해줘"로 무료 토큰을 먼저 넣어 주세요': ['No key — add a free token first with "{0} API 연동해줘"', 'キー未登録 — まず「{0} API 연동해줘」で無料トークンを登録してください', '未登记密钥 — 请先用“{0} API 연동해줘”添加免费令牌', 'Kein Schlüssel – zuerst mit „{0} API 연동해줘“ ein kostenloses Token hinterlegen'],
+  '한도/대기({0})': ['limit/waiting ({0})', '上限/待機（{0}）', '限额/等待（{0}）', 'Limit/Wartezeit ({0})'],
+  '이 업체 생성은 아직 준비 중': ['generation with this provider is not ready yet', 'このプロバイダーでの生成はまだ準備中', '该服务商的生成功能尚在准备中', 'Erzeugung mit diesem Anbieter ist noch in Vorbereitung'],
+  '사용자 평가': ['user rating', 'ユーザー評価', '用户评价', 'Nutzerbewertung'],
+  '일시 차단(연속 실패)': ['temporarily paused (repeated failures)', '一時停止（連続失敗）', '暂时停用（连续失败）', 'vorübergehend pausiert (wiederholte Fehler)'],
+  '쿨다운': ['cooldown', 'クールダウン', '冷却中', 'Abkühlphase'],
+  '데이터 지역 제한({0})': ['data region restriction ({0})', 'データ地域の制限（{0}）', '数据区域限制（{0}）', 'Datenregion eingeschränkt ({0})'],
+  '하루 예산 {0}% 도달': ['daily budget at {0}%', '1日の予算が{0}%に到達', '每日预算已达 {0}%', 'Tagesbudget bei {0} %'],
+  '남은 한도 {0}%': ['{0}% of the limit left', '残りの上限 {0}%', '剩余限额 {0}%', '{0} % des Limits übrig'],
+  '월 예산 {0}% 도달': ['monthly budget at {0}%', '月間予算が{0}%に到達', '每月预算已达 {0}%', 'Monatsbudget bei {0} %'],
+  '분당 요청 {0}/{1}': ['requests per minute {0}/{1}', '毎分リクエスト {0}/{1}', '每分钟请求 {0}/{1}', 'Anfragen pro Minute {0}/{1}'],
+  '하루 하드 상한 도달(중지)': ['daily hard cap reached (stopped)', '1日のハード上限に到達（停止）', '已达每日硬上限（停止）', 'Tägliche harte Obergrenze erreicht (gestoppt)'],
+  '월 하드 상한 도달(중지)': ['monthly hard cap reached (stopped)', '月間ハード上限に到達（停止）', '已达每月硬上限（停止）', 'Monatliche harte Obergrenze erreicht (gestoppt)'],
+  '{0}: 건너뜀 ({1})': ['{0}: skipped ({1})', '{0}: スキップ（{1}）', '{0}：已跳过（{1}）', '{0}: übersprungen ({1})'],
+  '{0}: 건너뜀 (코드 보호 — 외부 AI 차단)': ['{0}: skipped (code protection — external AI blocked)', '{0}: スキップ（コード保護 — 外部AIをブロック）', '{0}：已跳过（代码保护 — 屏蔽外部 AI）', '{0}: übersprungen (Code-Schutz – externe KI blockiert)'],
+  '폴백 상한({0}개 업체 시도)에 도달해 멈췄습니다.': ['Stopped after reaching the fallback limit ({0} providers tried).', 'フォールバックの上限（{0}件のプロバイダーを試行）に達したため停止しました。', '已达到回退上限（尝试了 {0} 个服务商），已停止。', 'Gestoppt: Fallback-Grenze erreicht ({0} Anbieter versucht).'],
+  '{0}: 개인정보 동의 {1}': ['{0}: personal data consent {1}', '{0}: 個人情報の同意 {1}', '{0}：个人信息同意 {1}', '{0}: Zustimmung zu persönlichen Daten {1}'],
+  '{0}/{1}: 성공': ['{0}/{1}: ok', '{0}/{1}: 成功', '{0}/{1}：成功', '{0}/{1}: ok'],
+  '{0}: 모델 교체 재시도 ({1}→{2})': ['{0}: retrying with another model ({1}→{2})', '{0}: モデルを替えて再試行（{1}→{2}）', '{0}：更换模型重试（{1}→{2}）', '{0}: neuer Versuch mit anderem Modell ({1}→{2})'],
+  '{0}/{1}: 실패 {2} {3}': ['{0}/{1}: failed {2} {3}', '{0}/{1}: 失敗 {2} {3}', '{0}/{1}：失败 {2} {3}', '{0}/{1}: fehlgeschlagen {2} {3}'],
+  '{0}: 연속 {1}회 실패 → {2}초 일시 차단(서킷)': ['{0}: {1} failures in a row → paused for {2} s (circuit breaker)', '{0}: 連続{1}回失敗 → {2}秒間一時停止（サーキット）', '{0}：连续失败 {1} 次 → 暂停 {2} 秒（熔断）', '{0}: {1} Fehler in Folge → {2} s pausiert (Schutzschalter)'],
+  '로컬 AI(Ollama·LM Studio 등)를 연결하거나, 관리 서버가 승인한 업체를 쓰거나, "코드 보호 꺼"라고 하세요.\n{0}': ['Connect a local AI (Ollama, LM Studio, etc.), use a provider approved by the admin server, or say "코드 보호 꺼" (code protection off).\n{0}', 'ローカルAI（Ollama・LM Studio など）を接続するか、管理サーバーが承認したプロバイダーを使うか、「코드 보호 꺼」（コード保護オフ）と言ってください。\n{0}', '请连接本地 AI（Ollama·LM Studio 等）、使用管理服务器批准的服务商，或说“코드 보호 꺼”（关闭代码保护）。\n{0}', 'Lokale KI verbinden (Ollama, LM Studio usw.), einen vom Verwaltungsserver freigegebenen Anbieter nutzen oder „코드 보호 꺼“ (Code-Schutz aus) sagen.\n{0}'],
+  '{0}개 모델 확인': ['{0} model(s) found', '{0}モデルを確認', '已确认 {0} 个模型', '{0} Modell(e) gefunden'],
+  '이 기능을 처리할 업체가 없습니다': ['No provider can handle this feature', 'この機能を処理できるプロバイダーがありません', '没有可处理此功能的服务商', 'Kein Anbieter kann diese Funktion übernehmen'],
+  '보안: 디버거가 감지되었습니다. 키·프로젝트 실행이 잠깁니다.': ['Security: a debugger was detected. Keys and project runs are locked.', 'セキュリティ: デバッガーを検出しました。キー・プロジェクト実行をロックします。', '安全：检测到调试器。密钥和项目运行已锁定。', 'Sicherheit: Ein Debugger wurde erkannt. Schlüssel und Projektausführung sind gesperrt.'],
+  '새 API 업체 {0}곳이 승인되었습니다. 키·모델 → 키 미등록 탭에서 확인하세요': ['{0} new API provider(s) approved. See Keys & Models → No key tab', '新しいAPIプロバイダー {0}件が承認されました。キー・モデル → キー未登録タブで確認してください', '已批准 {0} 个新的 API 服务商。请在 密钥·模型 → 未登记密钥 标签中查看', '{0} neue API-Anbieter freigegeben. Siehe Schlüssel & Modelle → Tab „Ohne Schlüssel“'],
+  '동시 실행 한도({0}개)에 걸려 대기합니다': ['Waiting: the concurrent job limit ({0}) is reached', '同時実行の上限（{0}件）に達したため待機します', '已达同时运行上限（{0} 个），正在等待', 'Wartet: Grenze gleichzeitiger Aufgaben ({0}) erreicht'],
+  '관리자 승인을 요청했습니다 ({0})': ['Asked the admin for approval ({0})', '管理者に承認を依頼しました（{0}）', '已请求管理员批准（{0}）', 'Freigabe beim Administrator angefragt ({0})'],
+  '관리자가 승인하지 않아 실행하지 않았습니다': ['Not run because the admin did not approve', '管理者が承認しなかったため実行しませんでした', '管理员未批准，未执行', 'Nicht ausgeführt, da der Administrator nicht freigegeben hat'],
+  '자동 복구를 {0}회 시도했지만 계속 "{1}"(으)로 막혀 중단합니다. 원인: {1}': ['Automatic recovery was tried {0} time(s) but kept getting stuck on "{1}", so it stops. Cause: {1}', '自動復旧を{0}回試みましたが「{1}」で止まり続けるため中断します。原因: {1}', '已尝试自动恢复 {0} 次，但仍卡在“{1}”，因此中止。原因：{1}', 'Automatische Wiederherstellung {0}-mal versucht, bleibt aber bei „{1}“ hängen – Abbruch. Ursache: {1}'],
+  '문제 감지({0}: {1}) → 원인 분석 후 접근을 바꿔 자동 재시도 {2}/{3}': ['Problem detected ({0}: {1}) → analysing the cause and retrying with a different approach {2}/{3}', '問題を検出（{0}: {1}）→ 原因を分析し、方法を変えて自動再試行 {2}/{3}', '检测到问题（{0}：{1}）→ 分析原因后换一种方式自动重试 {2}/{3}', 'Problem erkannt ({0}: {1}) → Ursache wird analysiert, neuer Versuch mit anderem Ansatz {2}/{3}'],
+  '같은 출력/동작이 반복됨(진척 없음)': ['the same output/action keeps repeating (no progress)', '同じ出力/動作の繰り返し（進捗なし）', '相同的输出/操作不断重复（没有进展）', 'dieselbe Ausgabe/Aktion wiederholt sich (kein Fortschritt)'],
+  '다른 AI({0})로 바꾸고, 막혔던 단계를 건너뛰거나 더 작게 쪼개 진행합니다.': ['Switching to another AI ({0}) and skipping the stuck step or splitting it into smaller parts.', '別のAI（{0}）に切り替え、止まっていた手順を飛ばすか、より小さく分けて進めます。', '切换到其他 AI（{0}），跳过卡住的步骤或拆得更小再继续。', 'Wechsel zu einer anderen KI ({0}); der blockierte Schritt wird übersprungen oder kleiner aufgeteilt.'],
+  '검색 중 문제가 있었습니다: {0}': ['There was a problem during the search: {0}', '検索中に問題が発生しました: {0}', '搜索时出现问题：{0}', 'Problem bei der Suche: {0}'],
+  '{0}가 이미 설치되어 있습니다.': ['{0} is already installed.', '{0} はすでにインストールされています。', '{0} 已安装。', '{0} ist bereits installiert.'],
+  'Node.js를 설치합니다 (winget)…': ['Installing Node.js (winget)…', 'Node.js をインストールします（winget）…', '正在安装 Node.js（winget）…', 'Node.js wird installiert (winget)…'],
+  'Node.js 설치에 실패했습니다: {0}': ['Node.js installation failed: {0}', 'Node.js のインストールに失敗しました: {0}', 'Node.js 安装失败：{0}', 'Installation von Node.js fehlgeschlagen: {0}'],
+  'Node.js 설치 완료. 새 경로를 적용합니다.': ['Node.js installed. Applying the new path.', 'Node.js のインストール完了。新しいパスを適用します。', 'Node.js 安装完成，正在应用新路径。', 'Node.js installiert. Der neue Pfad wird übernommen.'],
+  '{0} 설치 중… (npm {1})': ['Installing {0}… (npm {1})', '{0} をインストール中…（npm {1}）', '正在安装 {0}…（npm {1}）', '{0} wird installiert… (npm {1})'],
+  '설치 실패: {0}': ['Installation failed: {0}', 'インストール失敗: {0}', '安装失败：{0}', 'Installation fehlgeschlagen: {0}'],
+  '{0} 설치 완료.': ['{0} installed.', '{0} のインストール完了。', '{0} 安装完成。', '{0} installiert.'],
+  '로그인 창을 엽니다. 브라우저에서 본인 계정 승인만 눌러 주세요.': ['Opening the sign-in window. Just approve your own account in the browser.', 'ログイン画面を開きます。ブラウザーでご自身のアカウントの承認だけ押してください。', '正在打开登录窗口。请在浏览器中批准您自己的账号即可。', 'Das Anmeldefenster wird geöffnet. Im Browser nur das eigene Konto bestätigen.'],
+  'Claude 사용량(5시간·7일) 감시를 켰습니다.': ['Claude usage monitoring (5-hour / 7-day) is on.', 'Claude 使用量（5時間・7日）の監視をオンにしました。', '已开启 Claude 用量（5 小时·7 天）监控。', 'Überwachung der Claude-Nutzung (5 Std. / 7 Tage) eingeschaltet.'],
+  '{0} 연동 완료.': ['{0} connected.', '{0} の連携完了。', '{0} 连接完成。', '{0} verbunden.'],
+  'ROYALBOSS 로그인 - {0}': ['ROYALBOSS sign-in - {0}', 'ROYALBOSS ログイン - {0}', 'ROYALBOSS 登录 - {0}', 'ROYALBOSS-Anmeldung - {0}'],
+  '보안: 디버거가 감지되어 실행을 멈췄습니다.': ['Security: a debugger was detected, so the run was stopped.', 'セキュリティ: デバッガーを検出したため実行を停止しました。', '安全：检测到调试器，已停止运行。', 'Sicherheit: Debugger erkannt, Ausführung gestoppt.'],
+  'Claude 사용량 {0}% → {1}로 인계': ['Claude usage {0}% → handing over to {1}', 'Claude 使用量 {0}% → {1} に引き継ぎ', 'Claude 用量 {0}% → 交给 {1}', 'Claude-Nutzung {0} % → Übergabe an {1}'],
+  '{0} 실행': ['Running {0}', '{0} を実行', '运行 {0}', '{0} wird ausgeführt'],
+  '사용자가 작업을 멈췄습니다': ['The user stopped the job', 'ユーザーが作業を停止しました', '用户已停止任务', 'Der Benutzer hat die Aufgabe gestoppt'],
+  '{0} → {1}로 인계해 이어갑니다': ['{0} → handing over to {1} and continuing', '{0} → {1} に引き継いで続行します', '{0} → 交给 {1} 继续', '{0} → Übergabe an {1}, es geht weiter'],
+  '모든 AI가 실패했습니다 (코드 {0})': ['All AIs failed (code {0})', 'すべてのAIが失敗しました（コード {0}）', '所有 AI 都失败了（代码 {0}）', 'Alle KIs sind fehlgeschlagen (Code {0})'],
+  '결과: {0}': ['Result: {0}', '結果: {0}', '结果：{0}', 'Ergebnis: {0}'],
+  '로그인되었습니다': ['Signed in', 'ログインしました', '登录成功', 'Angemeldet'],
+  '로그인하지 못했습니다': ['Sign-in failed', 'ログインできませんでした', '登录失败', 'Anmeldung fehlgeschlagen'],
+  '이 창을 닫고 ROYALBOSS로 돌아가세요.': ['Close this window and return to ROYALBOSS.', 'このウィンドウを閉じて ROYALBOSS に戻ってください。', '请关闭此窗口并返回 ROYALBOSS。', 'Schließen Sie dieses Fenster und kehren Sie zu ROYALBOSS zurück.'],
+  '프로젝트 코드·개발 방식은 외부 AI로 보내지 않도록 보호 중입니다(설정에서 끌 수 있음). 로컬 AI(Ollama·LM Studio 등)를 연결하거나, 관리 서버가 승인한 업체를 쓰거나, "코드 보호 꺼"라고 하세요.\n{0}': ['Project code and development methods are protected from being sent to external AIs (can be turned off in Settings). Connect a local AI (Ollama, LM Studio, etc.), use a provider approved by the admin server, or say "코드 보호 꺼" (code protection off).\n{0}', 'プロジェクトのコード・開発手法は外部AIに送らないよう保護中です（設定でオフにできます）。ローカルAI（Ollama・LM Studio など）を接続するか、管理サーバーが承認したプロバイダーを使うか、「코드 보호 꺼」（コード保護オフ）と言ってください。\n{0}', '项目代码和开发方式受保护，不会发送给外部 AI（可在设置中关闭）。请连接本地 AI（Ollama·LM Studio 等）、使用管理服务器批准的服务商，或说“코드 보호 꺼”（关闭代码保护）。\n{0}', 'Projektcode und Entwicklungsmethoden sind vor dem Senden an externe KIs geschützt (in den Einstellungen abschaltbar). Lokale KI verbinden (Ollama, LM Studio usw.), einen vom Verwaltungsserver freigegebenen Anbieter nutzen oder „코드 보호 꺼“ (Code-Schutz aus) sagen.\n{0}'],
+  'Qwen 최신버전': ['Qwen (latest)', 'Qwen 最新版', 'Qwen 最新版', 'Qwen (neueste Version)'],
+  '직접 API · 최신 버전': ['Direct API · latest version', '直接API · 最新バージョン', '直连 API · 最新版本', 'Direkte API · neueste Version'],
+  '로컬(Ollama) · 최신 버전': ['Local (Ollama) · latest version', 'ローカル（Ollama）· 最新バージョン', '本地（Ollama）· 最新版本', 'Lokal (Ollama) · neueste Version'],
+  '로컬(오프라인) · 자동 감지': ['Local (offline) · detected automatically', 'ローカル（オフライン）· 自動検出', '本地（离线）· 自动检测', 'Lokal (offline) · automatisch erkannt'],
 };

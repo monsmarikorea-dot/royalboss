@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:royalboss/core/i18n.dart';
 import 'package:royalboss/admin/system_care.dart';
 import 'package:royalboss/core/catalog.dart';
 import 'package:royalboss/core/discovery.dart';
@@ -377,6 +378,20 @@ void main() {
       expect(r.skipReason(r.catalog.byId('a')!), contains('하드 상한'));
       await r.chat([ChatMessage('user', '2')]); // b가 10토큰
       expect(() => r.chat([ChatMessage('user', '3')]), throwsA(isA<BudgetError>()));
+    });
+    test('하드 상한은 언어를 바꿔도 중지된다(문구가 아니라 값으로 판단)', () async {
+      for (final lang in ['en', 'ja', 'zh', 'de']) {
+        final (s, _, r, _, _) = await setup();
+        s.lang = lang; // 저장할 때 설정의 언어가 다시 적용된다
+        T.lang = lang;
+        addTearDown(() => T.lang = 'ko');
+        s.dailyTokenHardCap = {'a': 5, 'b': 5};
+        await r.chat([ChatMessage('user', '1')]);
+        expect(r.hardCapReached(r.catalog.byId('a')!), isTrue, reason: lang);
+        expect(r.skipReason(r.catalog.byId('a')!), isNot(contains('하드 상한')), reason: '$lang 문구는 번역됨');
+        await r.chat([ChatMessage('user', '2')]);
+        await expectLater(() => r.chat([ChatMessage('user', '3')]), throwsA(isA<BudgetError>()), reason: lang);
+      }
     });
     test('루프 가드: 세션 호출 상한을 넘으면 중지', () async {
       final (s, _, r, a, b) = await setup();

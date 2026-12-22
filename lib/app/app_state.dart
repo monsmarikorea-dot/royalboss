@@ -166,7 +166,7 @@ class AppState extends ChangeNotifier {
   Future<void> start() async {
     await settings.markStarting();
     await Guard.I.rememberSelf();
-    if (Guard.I.debuggerPresent) notice = '보안: 디버거가 감지되었습니다. 키·프로젝트 실행이 잠깁니다.';
+    if (Guard.I.debuggerPresent) notice = T.s('보안: 디버거가 감지되었습니다. 키·프로젝트 실행이 잠깁니다.');
     catalog.startAutoRefresh(notifyListeners); // 최초 실행 1분 안 + 하루 1회
     if (isHub) {
       JobLimits.instance.registerRestart();
@@ -178,7 +178,7 @@ class AppState extends ChangeNotifier {
     }
     unawaited(policy.sync().then((_) => notifyListeners()));
     heartbeat = Heartbeat(settings, policy, catalog, onCommand: _remoteCommand, status: _status, onNews: (n) {
-      notice = '새 API 업체 $n곳이 승인되었습니다. 키·모델 → 키 미등록 탭에서 확인하세요';
+      notice = T.s('새 API 업체 {0}곳이 승인되었습니다. 키·모델 → 키 미등록 탭에서 확인하세요', [n]);
       notifyListeners();
     })
       ..start();
@@ -513,18 +513,18 @@ class AppState extends ChangeNotifier {
   // ───── 프로젝트 ─────
   Future<void> runProject(Project p, String prompt, {void Function(JobEvent)? sink}) async {
     if (cli.running >= settings.maxConcurrentJobs) {
-      sink?.call(JobEvent('동시 실행 한도(${settings.maxConcurrentJobs}개)에 걸려 대기합니다', kind: 'info'));
+      sink?.call(JobEvent(T.s('동시 실행 한도({0}개)에 걸려 대기합니다', [settings.maxConcurrentJobs]), kind: 'info'));
       while (cli.running >= settings.maxConcurrentJobs) {
         await Future<void>.delayed(const Duration(seconds: 3));
       }
     }
     if (!policy.canRunProjects) {
       // 관리 서버 허가가 없으면 프로젝트 실행(변경)마다 승인을 받는다
-      sink?.call(JobEvent('관리자 승인을 요청했습니다 (${p.name})', kind: 'info'));
+      sink?.call(JobEvent(T.s('관리자 승인을 요청했습니다 ({0})', [p.name]), kind: 'info'));
       final ok = await policy.requestAndWait('project_run', '${p.name}: ${prompt.length > 120 ? prompt.substring(0, 120) : prompt}',
           onStatus: (s) => sink?.call(JobEvent(s, kind: 'info')));
       if (!ok) {
-        sink?.call(JobEvent('관리자가 승인하지 않아 실행하지 않았습니다', kind: 'error'));
+        sink?.call(JobEvent(T.s('관리자가 승인하지 않아 실행하지 않았습니다'), kind: 'error'));
         return;
       }
     }
@@ -539,13 +539,13 @@ class AppState extends ChangeNotifier {
         // 자가수리 상한 초과: 묻지 않고, 멈춘 뒤 '무엇이·왜 막혔는지' 사후 보고.
         if (attempt > 0) {
           sink?.call(JobEvent(
-              '자동 복구를 $attempt회 시도했지만 계속 "${v.reason}"(으)로 막혀 중단합니다. 원인: ${v.reason}', kind: 'error'));
+              T.s('자동 복구를 {0}회 시도했지만 계속 "{1}"(으)로 막혀 중단합니다. 원인: {1}', [attempt, v.reason]), kind: 'error'));
           router.auditLog.add({'at': DateTime.now().toIso8601String(), 'provider': p.name, 'action': 'auto_recover_gaveup', 'kinds': v.reason});
         }
         break;
       }
       attempt++;
-      sink?.call(JobEvent('문제 감지(${v.kind == 'looped' ? '무한루프' : '반복 실패'}: ${v.reason}) → 원인 분석 후 접근을 바꿔 자동 재시도 $attempt/$maxFix', kind: 'info'));
+      sink?.call(JobEvent(T.s('문제 감지({0}: {1}) → 원인 분석 후 접근을 바꿔 자동 재시도 {2}/{3}', [v.kind == 'looped' ? '무한루프' : '반복 실패', v.reason, attempt, maxFix]), kind: 'info'));
       final fix = await _autoDiagnoseFix(p, log, v);
       curPrompt = '$prompt\n\n[자동 복구 $attempt/$maxFix] 직전 시도가 "${v.reason}"(으)로 막혔습니다. '
           '같은 방식을 반복하지 말고 접근을 바꿔 이어가세요: $fix';
@@ -596,10 +596,11 @@ class AppState extends ChangeNotifier {
         break;
       }
     }
-    if (looped) return _JobVerdict('looped', '같은 출력/동작이 반복됨(진척 없음)', retryable: true);
+    if (looped) return _JobVerdict('looped', T.s('같은 출력/동작이 반복됨(진척 없음)'), retryable: true);
     if (sawError && !sawDone) {
       // 사용자가 직접 멈췄거나 보안 중단이면 자동 재시도하지 않는다.
-      final nonRetry = errText.contains('사용자가 작업을 멈췄') || errText.contains('디버거');
+      // 문구는 언어에 따라 달라지므로, 지금 언어의 같은 문구와 비교한다.
+      final nonRetry = errText.contains(T.s('사용자가 작업을 멈췄습니다')) || errText.contains(T.s('보안: 디버거가 감지되어 실행을 멈췄습니다.'));
       return _JobVerdict('failed', errText, retryable: !nonRetry);
     }
     return _JobVerdict('ok', '', retryable: false);
@@ -608,7 +609,7 @@ class AppState extends ChangeNotifier {
   /// 묻지 않고 스스로: 접근을 바꾼다(다음 AI가 먼저 오게 순서 회전) + 가능하면 원인 한 줄 분석.
   Future<String> _autoDiagnoseFix(Project p, List<JobEvent> log, _JobVerdict v) async {
     if (p.order.length > 1) p.order.add(p.order.removeAt(0)); // 다른 AI로 바꿔 접근 전환
-    var note = '다른 AI(${p.order.first})로 바꾸고, 막혔던 단계를 건너뛰거나 더 작게 쪼개 진행합니다.';
+    var note = T.s('다른 AI({0})로 바꾸고, 막혔던 단계를 건너뛰거나 더 작게 쪼개 진행합니다.', [p.order.first]);
     try {
       final recent = log.where((e) => e.kind == 'out' || e.kind == 'error').map((e) => e.text).toList();
       final tail = recent.skip(recent.length > 20 ? recent.length - 20 : 0).join('\n');
@@ -794,7 +795,7 @@ class AppState extends ChangeNotifier {
       case 'unlock':
         locked = false;
         notifyListeners();
-        return '잠금 해제';
+        return T.s('잠금 해제');
       case 'sync':
         await policy.sync();
         notifyListeners();
@@ -877,7 +878,7 @@ class UpdateSearch extends ChangeNotifier {
         status = T.s('지금은 더 나은 새 업체가 없었습니다. 목록은 최신 상태예요.');
       }
     } catch (e) {
-      status = '검색 중 문제가 있었습니다: ${ErrorLog.redact('$e')}';
+      status = T.s('검색 중 문제가 있었습니다: {0}', [ErrorLog.redact('$e')]);
     } finally {
       running = false;
       endsAt = DateTime.now();

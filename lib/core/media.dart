@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'keys.dart';
 import 'models.dart';
 import 'router.dart';
+import 'i18n.dart';
 
 /// 생성 결과: 이미지/음악/영상 등. kind=url(바로 열 수 있는 주소)·bytes(받은 파일)·text(안내).
 class MediaResult {
@@ -57,33 +58,33 @@ class MediaGen {
     if (ps.isEmpty) {
       return MediaResult(
         ok: false,
-        text: '아직 "$modality" 종목에 연결된 업체가 없습니다. "업데이트 검색"으로 찾거나 키를 등록해 주세요.',
+        text: T.s('아직 "{0}" 종목에 연결된 업체가 없습니다. "업데이트 검색"으로 찾거나 키를 등록해 주세요.', [modality]),
       );
     }
     final tried = <String>[];
     for (final p in ps) {
       final why = router.skipReason(p);
       if (why != null) {
-        onStatus?.call('${p.name}: $why → 같은 종목 다음 업체로');
+        onStatus?.call(T.s('{0}: {1} → 같은 종목 다음 업체로', [p.name, why]));
         continue;
       }
       tried.add(p.name);
       try {
         final r = await _one(p, prompt);
         if (r.ok) {
-          onStatus?.call('${p.name}로 생성했습니다.');
+          onStatus?.call(T.s('{0}로 생성했습니다.', [p.name]));
           return r;
         }
-        onStatus?.call('${p.name}: ${r.text.isEmpty ? '실패' : r.text} → 다음 업체로');
+        onStatus?.call(T.s('{0}: {1} → 다음 업체로', [p.name, r.text.isEmpty ? '실패' : r.text]));
       } catch (e) {
-        onStatus?.call('${p.name} 오류: $e → 다음 업체로');
+        onStatus?.call(T.s('{0} 오류: {1} → 다음 업체로', [p.name, e]));
       }
     }
     return MediaResult(
       ok: false,
       text: tried.isEmpty
-          ? '"$modality" 종목 업체가 모두 한도에 걸려 있습니다. 잠시 후 다시 시도하거나 "업데이트 검색"으로 업체를 늘려 주세요.'
-          : '시도한 업체(${tried.join(', ')})가 모두 실패했습니다. 잠시 후 다시 시도해 주세요.',
+          ? T.s('"{0}" 종목 업체가 모두 한도에 걸려 있습니다. 잠시 후 다시 시도하거나 "업데이트 검색"으로 업체를 늘려 주세요.', [modality])
+          : T.s('시도한 업체({0})가 모두 실패했습니다. 잠시 후 다시 시도해 주세요.', [tried.join(', ')]),
     );
   }
 
@@ -97,7 +98,7 @@ class MediaGen {
     if (p.id.startsWith('hf-')) {
       final key = KeyStore.get(p.id);
       if (key.isEmpty) {
-        return MediaResult(ok: false, text: '키 미등록 — "${p.name} API 연동해줘"로 무료 토큰을 먼저 넣어 주세요');
+        return MediaResult(ok: false, text: T.s('키 미등록 — "{0} API 연동해줘"로 무료 토큰을 먼저 넣어 주세요', [p.name]));
       }
       final model = p.models.isNotEmpty ? p.models.first : '';
       final res = await _c
@@ -118,11 +119,11 @@ class MediaGen {
         );
       }
       if (res.statusCode == 429 || res.statusCode == 503) {
-        return MediaResult(ok: false, text: '한도/대기(${res.statusCode})');
+        return MediaResult(ok: false, text: T.s('한도/대기({0})', [res.statusCode]));
       }
       return MediaResult(ok: false, text: 'HTTP ${res.statusCode}');
     }
     // 3) 그 밖(예: AI Horde 비동기)은 아직 미구현 — 다음 업체로 넘어가게 ok=false.
-    return MediaResult(ok: false, text: '이 업체 생성은 아직 준비 중');
+    return MediaResult(ok: false, text: T.s('이 업체 생성은 아직 준비 중'));
   }
 }

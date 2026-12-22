@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'policy.dart';
 import 'settings.dart';
 import 'trust.dart';
+import 'i18n.dart';
 
 const appVersion = '1.2.0'; // pubspec.yaml의 version과 반드시 같아야 한다(test/version_test.dart가 강제)
 const appBuild = 12;
@@ -89,14 +90,14 @@ class Updates {
       onStatus?.call(s);
     }
 
-    if (!available) return '이미 최신 버전입니다';
+    if (!available) return T.s('이미 최신 버전입니다');
     if (!await verifyManifest(latest!)) {
-      return state = '업데이트 서명 확인 실패: 인증된 관리자 PC의 서명이 아니어서 설치를 멈췄습니다';
+      return state = T.s('업데이트 서명 확인 실패: 인증된 관리자 PC의 서명이 아니어서 설치를 멈췄습니다');
     }
     if (!policy.autoAppUpdate) {
-      say('관리자에게 "업데이트 시작" 승인을 요청했습니다');
+      say(T.s('관리자에게 "업데이트 시작" 승인을 요청했습니다'));
       final ok = await policy.requestAndWait('app_update', 'v$latestVersion', onStatus: say);
-      if (!ok) return state = '관리자가 업데이트를 승인하지 않았습니다';
+      if (!ok) return state = T.s('관리자가 업데이트를 승인하지 않았습니다');
     }
     return install(onStatus: say);
   }
@@ -104,24 +105,24 @@ class Updates {
   /// 관리자가 원격으로 "업데이트 시작"을 보냈을 때 (승인된 것으로 보고 바로 설치).
   Future<String> install({void Function(String)? onStatus}) async {
     await check();
-    if (!available) return '설치할 새 버전이 없습니다';
+    if (!available) return T.s('설치할 새 버전이 없습니다');
     if (!await verifyManifest(latest!)) {
-      return '업데이트 서명 확인 실패: 인증된 관리자 PC의 서명이 아니어서 설치를 멈췄습니다';
+      return T.s('업데이트 서명 확인 실패: 인증된 관리자 PC의 서명이 아니어서 설치를 멈췄습니다');
     }
     if (Platform.isAndroid) {
       // 허브가 APK를 내려줌 → 안드로이드 설치 화면 (사용자가 "설치"만 누름)
       final u = Uri.parse('${settings.hubUrl}/api/remote/update/apk?key=${settings.hubToken}');
       await launchUrl(u, mode: LaunchMode.externalApplication);
-      return 'APK를 내려받습니다. 설치 화면에서 "설치"를 눌러 주세요';
+      return T.s('APK를 내려받습니다. 설치 화면에서 "설치"를 눌러 주세요');
     }
     final info = await infoForHub();
     final w = (info?['windows'] as Map?)?.cast<String, dynamic>();
     final path = w?['path'] as String?;
-    if (path == null || !File(path).existsSync()) return '업데이트 파일이 없습니다: $path';
-    onStatus?.call('파일 확인 중 (SHA-256)…');
+    if (path == null || !File(path).existsSync()) return T.s('업데이트 파일이 없습니다: {0}', [path]);
+    onStatus?.call(T.s('파일 확인 중 (SHA-256)…'));
     final digest = sha256.convert(await File(path).readAsBytes()).toString();
     if (w?['sha256'] != null && digest != '${w!['sha256']}'.toLowerCase()) {
-      return '업데이트 파일이 손상되었거나 바뀌었습니다. 설치를 멈췄습니다';
+      return T.s('업데이트 파일이 손상되었거나 바뀌었습니다. 설치를 멈췄습니다');
     }
     // 사용자 폴더 안에서만 교체 (관리자 권한·레지스트리 사용 안 함)
     final appDir = File(Platform.resolvedExecutable).parent.path;

@@ -11,6 +11,7 @@ import 'dart:io' show Platform;
 
 import 'models.dart';
 import 'settings.dart';
+import 'i18n.dart';
 
 /// 연결 계획의 종류.
 enum QwenMode {
@@ -65,19 +66,19 @@ class Qwen {
     bool localSupported = true,
   }) {
     if (hasDirectKey) {
-      return const QwenPlan(QwenMode.direct, reason: '직접 API 키로 연결');
+      return QwenPlan(QwenMode.direct, reason: T.s('직접 API 키로 연결'));
     }
     if (!localSupported) {
-      return const QwenPlan(QwenMode.unsupported, reason: '이 기기는 로컬 모델 미지원 — 서버(허브) 경유 또는 직접 키 필요');
+      return QwenPlan(QwenMode.unsupported, reason: T.s('이 기기는 로컬 모델 미지원 — 서버(허브) 경유 또는 직접 키 필요'));
     }
     if (!ollamaRunning) {
-      return const QwenPlan(QwenMode.needOllama, reason: 'Ollama가 실행 중이 아님 — 설치/실행 후 자동 연결');
+      return QwenPlan(QwenMode.needOllama, reason: T.s('Ollama가 실행 중이 아님 — 설치/실행 후 자동 연결'));
     }
     final model = pickQwenModel(ollamaModels);
     if (model == null) {
-      return const QwenPlan(QwenMode.needPull, model: recommendedPull, reason: 'Qwen 모델을 받는 중 자동 연결');
+      return QwenPlan(QwenMode.needPull, model: recommendedPull, reason: T.s('Qwen 모델을 받는 중 자동 연결'));
     }
-    return QwenPlan(QwenMode.ollama, model: model, reason: 'Ollama의 Qwen 모델로 연결');
+    return QwenPlan(QwenMode.ollama, model: model, reason: T.s('Ollama의 Qwen 모델로 연결'));
   }
 
   /// 로컬 지원 여부(데스크톱만, 안드로이드는 localAiOnAndroid로만 허용).

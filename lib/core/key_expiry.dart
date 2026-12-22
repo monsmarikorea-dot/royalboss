@@ -2,6 +2,8 @@
 /// 네트워크/저장소에 의존하지 않아 테스트로 전부 검증한다.
 library;
 
+import 'i18n.dart';
+
 enum KeyExpiryLevel { ok, soon, expired }
 
 /// 업체 하나의 만료 상태.
@@ -18,11 +20,11 @@ class KeyExpiryStatus {
   String get message {
     switch (level) {
       case KeyExpiryLevel.expired:
-        return '만료됨 — 재발급 필요';
+        return T.s('만료됨 — 재발급 필요');
       case KeyExpiryLevel.soon:
-        return daysLeft <= 0 ? '오늘 만료' : '$daysLeft일 후 만료';
+        return daysLeft <= 0 ? T.s('오늘 만료') : T.s('{0}일 후 만료', [daysLeft]);
       case KeyExpiryLevel.ok:
-        return '정상';
+        return T.s('정상');
     }
   }
 }

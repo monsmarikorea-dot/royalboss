@@ -28,7 +28,7 @@ Future<void> main() async {
       return true;
     };
     ErrorWidget.builder = (d) => Material(
-          child: Center(child: Padding(padding: const EdgeInsets.all(16), child: Text('이 부분을 그리다 문제가 생겼습니다.\n${ErrorLog.redact('${d.exception}')}'))),
+          child: Center(child: Padding(padding: const EdgeInsets.all(16), child: Text(T.s('이 부분을 그리다 문제가 생겼습니다.\n{0}', [ErrorLog.redact('${d.exception}')])))),
         );
     final app = await AppState.create();
     runApp(RoyalBossApp(app));
@@ -55,11 +55,11 @@ class RoyalBossApp extends StatelessWidget {
           final ok = await showDialog<bool>(
             context: ctx,
             builder: (c) => AlertDialog(
-              title: const Text('개인정보 전송 동의'),
-              content: Text('${p.name}(으)로 개인정보($kinds)가 든 원문을 보냅니다. 보낼까요?\n동의하지 않으면 가려서 보냅니다.'),
+              title: Text(T.s('개인정보 전송 동의')),
+              content: Text(T.s('{0}(으)로 개인정보({1})가 든 원문을 보냅니다. 보낼까요?\n동의하지 않으면 가려서 보냅니다.', [p.name, kinds])),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('가리고 보내기')),
-                FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('원문 전송 동의')),
+                TextButton(onPressed: () => Navigator.pop(c, false), child: Text(T.s('가리고 보내기'))),
+                FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(T.s('원문 전송 동의'))),
               ],
             ),
           );

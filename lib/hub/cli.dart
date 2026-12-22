@@ -4,6 +4,7 @@ import 'dart:io';
 
 import '../core/guard.dart';
 import 'limits.dart';
+import '../core/i18n.dart';
 
 /// 연동하는 코딩 AI CLI 3종.
 class CliTool {
@@ -87,39 +88,39 @@ class CliManager {
   /// "XXX 연동해줘" 처리: Node.js → CLI 설치 → 로그인 창 → 상태 연결.
   Stream<String> connect(CliTool tool) async* {
     if (await which(tool.exe)) {
-      yield '${tool.name}가 이미 설치되어 있습니다.';
+      yield T.s('{0}가 이미 설치되어 있습니다.', [tool.name]);
     } else {
       if (!await which('npm')) {
-        yield 'Node.js를 설치합니다 (winget)…';
+        yield T.s('Node.js를 설치합니다 (winget)…');
         final r = await _sh('winget install -e --id OpenJS.NodeJS.LTS --silent --accept-source-agreements --accept-package-agreements');
         if (r.exitCode != 0 && !await which('npm')) {
-          yield 'Node.js 설치에 실패했습니다: ${_tail(r.stderr)}';
+          yield T.s('Node.js 설치에 실패했습니다: {0}', [_tail(r.stderr)]);
           return;
         }
-        yield 'Node.js 설치 완료. 새 경로를 적용합니다.';
+        yield T.s('Node.js 설치 완료. 새 경로를 적용합니다.');
       }
-      yield '${tool.name} 설치 중… (npm ${tool.npmPackage})';
+      yield T.s('{0} 설치 중… (npm {1})', [tool.name, tool.npmPackage]);
       final r = await _sh('npm install -g ${tool.npmPackage}');
       if (r.exitCode != 0) {
-        yield '설치 실패: ${_tail(r.stderr)}';
+        yield T.s('설치 실패: {0}', [_tail(r.stderr)]);
         return;
       }
-      yield '${tool.name} 설치 완료.';
+      yield T.s('{0} 설치 완료.', [tool.name]);
     }
     installed[tool.id] = true;
-    yield '로그인 창을 엽니다. 브라우저에서 본인 계정 승인만 눌러 주세요.';
+    yield T.s('로그인 창을 엽니다. 브라우저에서 본인 계정 승인만 눌러 주세요.');
     await openLogin(tool);
     if (tool.id == 'claude') {
       final ok = await installClaudeStatusHook();
-      if (ok) yield 'Claude 사용량(5시간·7일) 감시를 켰습니다.';
+      if (ok) yield T.s('Claude 사용량(5시간·7일) 감시를 켰습니다.');
     }
-    yield '${tool.name} 연동 완료.';
+    yield T.s('{0} 연동 완료.', [tool.name]);
   }
 
   Future<void> openLogin(CliTool tool) async {
     final cmd = [tool.exe, ...tool.loginArgs].join(' ');
     if (Platform.isWindows) {
-      await Process.start('cmd', ['/c', 'start', 'ROYALBOSS 로그인 - ${tool.name}', 'cmd', '/k', cmd], mode: ProcessStartMode.detached);
+      await Process.start('cmd', ['/c', 'start', T.s('ROYALBOSS 로그인 - {0}', [tool.name]), 'cmd', '/k', cmd], mode: ProcessStartMode.detached);
     }
   }
 
@@ -186,7 +187,7 @@ class CliManager {
   /// 프로젝트에 명령을 보내고, 한도가 다가오거나 막히면 다음 CLI로 인계해 이어간다.
   Stream<JobEvent> run(Project p, String prompt, {String permission = 'acceptEdits', int switchAt = 90}) async* {
     if (!Guard.I.safeToRunSensitive) {
-      yield JobEvent('보안: 디버거가 감지되어 실행을 멈췄습니다.', kind: 'error');
+      yield JobEvent(T.s('보안: 디버거가 감지되어 실행을 멈췄습니다.'), kind: 'error');
       return;
     }
     running++;
@@ -200,12 +201,12 @@ class CliManager {
         if (cli == 'claude') {
           final used = claudeUsedPercent();
           if (used != null && used >= switchAt && i + 1 < order.length) {
-            yield JobEvent('Claude 사용량 ${used.round()}% → ${order[i + 1]}로 인계', kind: 'switch');
+            yield JobEvent(T.s('Claude 사용량 {0}% → {1}로 인계', [used.round(), order[i + 1]]), kind: 'switch');
             continue;
           }
         }
         p.activeCli = cli;
-        yield JobEvent('${cliTools.firstWhere((t) => t.id == cli).name} 실행', kind: 'info');
+        yield JobEvent(T.s('{0} 실행', [cliTools.firstWhere((t) => t.id == cli).name]), kind: 'info');
         final args = _args(cli, p, instruction, permission);
         final proc = await Process.start(args.first, args.sublist(1), workingDirectory: p.path, runInShell: Platform.isWindows);
         JobLimits.instance.attach(proc.pid);
@@ -226,23 +227,23 @@ class CliManager {
         final code = await proc.exitCode;
         _procs.remove(proc);
         if (_stopRequested) {
-          yield JobEvent('사용자가 작업을 멈췄습니다', kind: 'error');
+          yield JobEvent(T.s('사용자가 작업을 멈췄습니다'), kind: 'error');
           return;
         }
         if (code == 0 && !hitLimit) {
-          yield JobEvent('완료', kind: 'done');
+          yield JobEvent(T.s('완료'), kind: 'done');
           return;
         }
         if (i + 1 < order.length) {
           final next = order[i + 1];
-          yield JobEvent('${hitLimit ? '한도 도달' : '오류(코드 $code)'} → $next로 인계해 이어갑니다', kind: 'switch');
+          yield JobEvent(T.s('{0} → {1}로 인계해 이어갑니다', [hitLimit ? '한도 도달' : '오류(코드 $code)', next]), kind: 'switch');
           final tail = transcript.toString();
           instruction = '[ROYALBOSS 인계] 다른 AI($cli)가 이 폴더에서 하던 작업을 이어받습니다.\n'
               '원래 목표: $prompt\n'
               '지금까지의 진행 기록(마지막 부분):\n${tail.length > 6000 ? tail.substring(tail.length - 6000) : tail}\n'
               '이미 끝난 일은 반복하지 말고, git status 등으로 현재 상태를 확인한 뒤 남은 일을 끝내세요.';
         } else {
-          yield JobEvent('모든 AI가 실패했습니다 (코드 $code)', kind: 'error');
+          yield JobEvent(T.s('모든 AI가 실패했습니다 (코드 {0})', [code]), kind: 'error');
         }
       }
     } finally {
@@ -266,10 +267,10 @@ class CliManager {
           return '';
         }).where((s) => '$s'.isNotEmpty).join('\n');
       }
-      if (type == 'result') return j['result'] is String ? '결과: ${j['result']}' : null;
+      if (type == 'result') return j['result'] is String ? T.s('결과: {0}', [j['result']]) : null;
       if (type == 'message' && j['role'] == 'assistant') return '${j['content'] ?? ''}';
       if (type == 'item.completed') return '${j['item']?['text'] ?? j['item']?['type'] ?? ''}';
-      if (j['error'] != null) return '오류: ${j['error']}';
+      if (j['error'] != null) return T.s('오류: {0}', [j['error']]);
       return null;
     } catch (_) {
       return line;

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:royalboss/app/app_state.dart';
+import 'package:royalboss/core/i18n.dart';
 import 'package:royalboss/hub/cli.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -80,6 +81,25 @@ void main() {
       };
       await a.runProject(proj(), '그만', sink: (_) {});
       expect(calls, 1, reason: '의도된 중단은 복구 대상 아님');
+    });
+
+    test('다른 언어에서도 사용자가 멈춘 것·보안 중단은 재시도하지 않는다', () async {
+      for (final lang in ['en', 'ja', 'zh', 'de']) {
+        for (final ko in ['사용자가 작업을 멈췄습니다', '보안: 디버거가 감지되어 실행을 멈췄습니다.']) {
+          final a = await fresh();
+          a.settings.lang = lang;
+          T.lang = lang;
+          addTearDown(() => T.lang = 'ko');
+          var calls = 0;
+          a.projectRunner = (p, prompt) async* {
+            calls++;
+            yield JobEvent(T.s(ko), kind: 'error'); // 실제 실행기가 내는 그 언어 문구
+          };
+          await a.runProject(proj(), 'stop', sink: (_) {});
+          expect(calls, 1, reason: '$lang / $ko');
+          expect(T.s(ko), isNot(ko), reason: '$lang 번역이 있어야 한다');
+        }
+      }
     });
 
     test('자가복구를 끄면 재시도하지 않는다', () async {

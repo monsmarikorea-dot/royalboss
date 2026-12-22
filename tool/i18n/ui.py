@@ -35,7 +35,7 @@ for f in sys.argv[2:]:
     if mode=='apply':
         if 'i18n.dart' not in s:
             imp="import 'core/i18n.dart';" if f=='lib/admin_main.dart' else ("import 'i18n.dart';" if f.startswith('lib/core/') else "import '../core/i18n.dart';")
-            m=list(re.finditer(r"^import .*;$",s,re.M)); s=s[:m[-1].end()]+"\n"+imp+s[m[-1].end():]
+            m=list(re.finditer(r"^import .*;$",s,re.M)); s=(s[:m[-1].end()]+"\n"+imp+s[m[-1].end():]) if m else (imp+"\n\n"+s)
         open(f,'w',encoding='utf-8').write(s); print(f,'replaced',n,file=sys.stderr)
 seen=[]
 for k in reversed(missing):

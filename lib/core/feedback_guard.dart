@@ -8,6 +8,8 @@
 /// 순수 함수라 UI/저장소 없이 단위 테스트할 수 있다.
 library;
 
+import 'i18n.dart';
+
 enum FeedbackVerdict {
   /// 편의성 개선안 — 다음 빌드 대상.
   convenience,
@@ -53,22 +55,22 @@ class FeedbackGuard {
 
     for (final re in _disallowed) {
       if (re.hasMatch(t)) {
-        return const FeedbackGuardResult(
-            FeedbackVerdict.disallowed, '불법·부적합 기능은 추가할 수 없습니다');
+        return FeedbackGuardResult(
+            FeedbackVerdict.disallowed, T.s('불법·부적합 기능은 추가할 수 없습니다'));
       }
     }
 
     // 핵심 대상을 바꾸거나 없애려는 요청.
     if (_coreNoun.hasMatch(t) && (_replaceVerb.hasMatch(t) || _removeVerb.hasMatch(t))) {
-      return const FeedbackGuardResult(
-          FeedbackVerdict.majorChange, '전체 디자인·핵심 기능 변경은 개선 요청으로 적용되지 않습니다');
+      return FeedbackGuardResult(
+          FeedbackVerdict.majorChange, T.s('전체 디자인·핵심 기능 변경은 개선 요청으로 적용되지 않습니다'));
     }
     // 기능 자체를 없애 달라는 요청.
     if (_removeVerb.hasMatch(t) && RegExp(r'기능|메뉴|화면|버튼').hasMatch(t)) {
-      return const FeedbackGuardResult(
-          FeedbackVerdict.majorChange, '기존 기능 삭제는 개선 요청으로 적용되지 않습니다');
+      return FeedbackGuardResult(
+          FeedbackVerdict.majorChange, T.s('기존 기능 삭제는 개선 요청으로 적용되지 않습니다'));
     }
 
-    return const FeedbackGuardResult(FeedbackVerdict.convenience, '편의성 개선안으로 접수되었습니다');
+    return FeedbackGuardResult(FeedbackVerdict.convenience, T.s('편의성 개선안으로 접수되었습니다'));
   }
 }

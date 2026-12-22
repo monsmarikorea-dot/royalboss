@@ -443,7 +443,7 @@ class _HubPairingState extends State<_HubPairing> {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(a.settings.hubUrl.isEmpty ? T.s('허브(PC)와 연결되지 않았습니다') : T.s('허브: {0}', [a.settings.hubUrl])),
       const SizedBox(height: 6),
-      TextField(controller: code, decoration: InputDecoration(labelText: 'PC의 ${T.of('pairCode')} 붙여넣기', isDense: true)),
+      TextField(controller: code, decoration: InputDecoration(labelText: T.s('PC의 {0} 붙여넣기', [T.of('pairCode')]), isDense: true)),
       const SizedBox(height: 6),
       FilledButton(
         onPressed: () async {

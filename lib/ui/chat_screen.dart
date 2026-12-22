@@ -124,7 +124,7 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
             ),
           ),
-          IconButton(tooltip: T.s('도움말'), icon: const Icon(Icons.help_outline), onPressed: () => app.send('도움말')),
+          IconButton(tooltip: T.s('도움말'), icon: const Icon(Icons.help_outline), onPressed: () => app.send(T.s('도움말'))),
           IconButton(tooltip: T.s('대화 지우기'), icon: const Icon(Icons.delete_sweep_outlined), onPressed: app.clearChat),
         ]),
       ),
