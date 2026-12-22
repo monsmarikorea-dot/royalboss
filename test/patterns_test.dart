@@ -71,11 +71,11 @@ void main() {
   });
 
   group('다국어 폴백', () {
-    test('en은 번역, 누락 키는 ko로 폴백, 없으면 키 그대로', () {
+    test('각 언어로 번역되고, 사전에 없는 키는 키 그대로', () {
       T.lang = 'en';
       expect(T.of('chat'), 'Chat');
-      T.lang = 'ja'; // ja에 없는 키는 ko로
-      expect(T.of('safeMode'), '안전 모드로 시작했습니다');
+      T.lang = 'ja'; // 예전엔 한국어로 떨어지던 키도 이제 일본어
+      expect(T.of('safeMode'), 'セーフモードで起動しました');
       T.lang = 'zh';
       expect(T.of('이런키는없음_xyz'), '이런키는없음_xyz'); // 사전에 없으면 키 그대로
       T.lang = 'ko'; // 원복

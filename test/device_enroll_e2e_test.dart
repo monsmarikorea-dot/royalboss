@@ -96,6 +96,21 @@ void main() {
     expect(s.members, isEmpty);
   });
 
+  test('한 주소에서 대기 신청은 5건까지만(목록 채우기 방지), 처리되면 다시 가능', () async {
+    Future<int> post(int i) async => (await http.post(Uri.parse('$base/api/enroll'),
+            headers: {'content-type': 'application/json'},
+            body: jsonEncode({'deviceId': '${'$i'.padLeft(4, '0')}${'b' * 28}', 'device': 'pc$i', 'groupName': '영업팀'})))
+        .statusCode;
+    for (var i = 0; i < 5; i++) {
+      expect(await post(i), 200);
+    }
+    expect(await post(5), 429);
+    expect(await post(2), 200, reason: '이미 신청한 기기의 재확인은 막지 않음');
+    expect(s.members.length, 5);
+    await s.setMemberAllowed('${s.members.cast<Map>().first['email']}', true);
+    expect(await post(5), 200);
+  });
+
   test('차단·삭제도 구글 없는 방식에서 똑같이 동작', () async {
     final (_, a) = await client();
     await a.signInAndEnroll('영업팀', device: 'PC');

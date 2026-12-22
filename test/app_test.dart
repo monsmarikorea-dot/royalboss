@@ -159,7 +159,7 @@ void main() {
       await a.send('독일어로 바꿔');
       expect(a.settings.lang, 'de');
       expect(T.of('settings'), 'Einstellungen');
-      expect(T.of('safeMode'), '안전 모드로 시작했습니다', reason: '독일어에 없는 키는 한국어로 폴백');
+      expect(T.of('safeMode'), 'Im abgesicherten Modus gestartet', reason: '독일어 사용자에게 한국어가 섞여 나오지 않는다');
       T.lang = 'ko';
     });
 

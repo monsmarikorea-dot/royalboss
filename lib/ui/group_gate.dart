@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app/app_state.dart';
+import '../core/i18n.dart';
 
 /// 그룹 인증 전 잠금 화면. 구글 로그인 → 그룹 이름 입력 → 이용 신청.
 /// 관리자가 '허용'하면 채팅이 열린다(새로고침으로 상태 확인).
@@ -41,20 +42,20 @@ class _GroupGateState extends State<GroupGate> {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.lock_outline, size: 48),
             const SizedBox(height: 16),
-            Text('그룹 승인이 필요합니다',
+            Text(T.of('gateTitle'),
                 style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
             const SizedBox(height: 8),
             Text(a.chatLockReason, textAlign: TextAlign.center),
             if (a.settings.googleEmail.isNotEmpty) ...[
               const SizedBox(height: 8),
-              Text('${a.settings.googleRequired ? '계정' : '이 기기'}: ${a.settings.googleEmail}',
+              Text('${T.of(a.settings.googleRequired ? 'account' : 'thisDevice')}: ${a.settings.googleEmail}',
                   style: Theme.of(context).textTheme.bodySmall),
             ],
             const SizedBox(height: 20),
             TextField(
               controller: _group,
-              decoration: const InputDecoration(
-                  labelText: '그룹 이름', hintText: '예: 우리팀', border: OutlineInputBorder()),
+              decoration: InputDecoration(
+                  labelText: T.of('groupName'), hintText: T.of('groupNameHint'), border: const OutlineInputBorder()),
             ),
             const SizedBox(height: 12),
             Row(children: [
@@ -64,11 +65,11 @@ class _GroupGateState extends State<GroupGate> {
                       ? null
                       : () => _run(() async {
                             final st = await a.groupEnroll(_group.text);
-                            _msg = st == 'allowed' ? '승인되었습니다!' : '이용 신청을 보냈습니다. 승인을 기다려 주세요.';
+                            _msg = T.of(st == 'allowed' ? 'gateApproved' : 'gateSent');
                             a.refresh();
                           }),
                   icon: Icon(a.settings.googleRequired ? Icons.login : Icons.how_to_reg_outlined),
-                  label: Text(a.settings.googleRequired ? '구글로 로그인·신청' : '이용 신청'),
+                  label: Text(T.of(a.settings.googleRequired ? 'applyGoogle' : 'apply')),
                 ),
               ),
               const SizedBox(width: 8),
@@ -80,7 +81,7 @@ class _GroupGateState extends State<GroupGate> {
                           a.refresh();
                         }),
                 icon: const Icon(Icons.refresh),
-                label: const Text('상태 확인'),
+                label: Text(T.of('checkStatus')),
               ),
             ]),
             if (_msg.isNotEmpty) ...[

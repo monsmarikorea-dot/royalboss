@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/app_state.dart';
+import '../core/i18n.dart';
 import '../core/key_expiry.dart';
 import '../core/keys.dart';
 import '../core/models.dart';
@@ -59,11 +60,11 @@ class _KeysScreenState extends State<KeysScreen> {
           },
         ),
         TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [
-          Tab(child: badge == 0 ? const Text('키 미등록') : Badge(label: Text('$badge'), child: const Padding(padding: EdgeInsets.only(right: 10), child: Text('키 미등록')))),
-          const Tab(text: '연결됨'),
-          const Tab(text: '전체'),
-          const Tab(text: '순서·모델'),
-          const Tab(text: '분석'),
+          Tab(child: badge == 0 ? Text(T.of('tabNoKey')) : Badge(label: Text('$badge'), child: Padding(padding: const EdgeInsets.only(right: 10), child: Text(T.of('tabNoKey'))))),
+          Tab(text: T.of('connected')),
+          Tab(text: T.of('tabAll')),
+          Tab(text: T.of('tabOrder')),
+          Tab(text: T.of('tabAnalytics')),
         ]),
         AnimatedBuilder(
           animation: app,
@@ -132,7 +133,7 @@ class _KeysScreenState extends State<KeysScreen> {
         Icon(upd ? Icons.new_releases_outlined : Icons.auto_awesome, size: 18, color: th.colorScheme.primary),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(upd ? 'Qwen 최신버전: 새 버전이 나왔습니다. 받지 않으면 지금 버전을 그대로 씁니다.' : 'Qwen 최신버전을 한 번에 연결합니다 (키가 없으면 이 PC의 Ollama로).',
+          child: Text(T.of(upd ? 'qwenNew' : 'qwenIntro'),
               style: th.textTheme.bodySmall),
         ),
         const SizedBox(width: 8),
@@ -140,7 +141,7 @@ class _KeysScreenState extends State<KeysScreen> {
             ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
             : FilledButton.tonal(
                 onPressed: () => run(upd ? app.updateQwen : app.connectQwen),
-                child: Text(upd ? '업데이트' : 'Qwen 연결'),
+                child: Text(T.of(upd ? 'update' : 'qwenConnect')),
               ),
       ]),
     );
@@ -166,7 +167,7 @@ class _KeysScreenState extends State<KeysScreen> {
         Row(children: [
           Icon(hasExpired ? Icons.error_outline : Icons.schedule, size: 18, color: c),
           const SizedBox(width: 6),
-          Text('API 키 만료 경고 (${w.length})', style: th.textTheme.labelLarge?.copyWith(color: c, fontWeight: FontWeight.w700)),
+          Text('${T.of('keyExpiryTitle')} (${w.length})', style: th.textTheme.labelLarge?.copyWith(color: c, fontWeight: FontWeight.w700)),
         ]),
         const SizedBox(height: 4),
         ...w.take(5).map((s) {
@@ -180,7 +181,7 @@ class _KeysScreenState extends State<KeysScreen> {
                 TextButton(
                   onPressed: () => app.openUrl(url),
                   style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8), minimumSize: const Size(0, 28)),
-                  child: const Text('재발급'),
+                  child: Text(T.of('reissue')),
                 ),
             ]),
           );

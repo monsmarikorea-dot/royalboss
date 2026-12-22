@@ -864,6 +864,11 @@ class AdminServer {
           deviceId = '${body['deviceId'] ?? ''}'.trim();
           email = deviceMemberId(deviceId, '${body['device'] ?? ''}');
           if (email == null) return _json(res, 400, {'error': '기기 정보가 없어 신청할 수 없습니다'});
+          // 한 주소에서 대기 신청을 무한정 쌓지 못하게(새 기기 ID를 계속 만들어 목록을 채우는 것 방지).
+          final known = memberByEmail(email) != null;
+          if (!known && members.cast<Map>().where((m) => m['status'] == 'pending' && m['ip'] == ip).length >= 5) {
+            return _json(res, 429, {'error': '이 주소에서 대기 중인 신청이 너무 많습니다. 관리자가 처리한 뒤 다시 신청하세요'});
+          }
           if (_groupIdByName('${body['groupName'] ?? ''}') == null) {
             return _json(res, 404, {'error': '그런 이름의 그룹이 없습니다'}); // 아무 이름으로 목록을 채우지 못하게
           }

@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:http/http.dart' as http;
 
 import 'discovery.dart';
+import 'i18n.dart';
 import 'settings.dart';
 
 /// 구글 로그인 제공자(주입형). 실제 구현은 플랫폼의 google_sign_in 플러그인으로 연결하고,
@@ -81,11 +82,11 @@ class GroupAuth {
     if (chatUnlocked) return '';
     switch (settings.memberStatus) {
       case 'pending':
-        return '관리자 승인 대기 중입니다. 허용되면 바로 열립니다.';
+        return T.of('gatePending');
       case 'blocked':
-        return '이 계정은 차단되었습니다. 관리자에게 문의하세요.';
+        return T.of('gateBlocked');
       default:
-        return settings.googleRequired ? '구글 로그인 후 그룹 이용 신청을 해 주세요.' : '그룹 이름을 입력하고 이용 신청을 해 주세요.';
+        return T.of(settings.googleRequired ? 'gateApplyGoogle' : 'gateApply');
     }
   }
 
