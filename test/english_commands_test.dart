@@ -16,6 +16,7 @@ String last(AppState a) => a.chat.lastWhere((m) => m.role == 'assistant').conten
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   tearDown(() => T.lang = 'ko');
+  _extra();
 
   test('영어로 자동/수동 전환', () async {
     final a = await fresh();
@@ -54,5 +55,29 @@ void main() {
     expect(a.settings.lang, 'en');
     await a.send('한국어로 바꿔');
     expect(a.settings.lang, 'ko');
+  });
+}
+
+/// 추가 개선(6라운드): 개인정보/코드 보호 토글, 프로젝트 연결을 영어로도.
+void _extra() {
+  test('영어로 개인정보 차단·코드 보호 토글', () async {
+    final a = await fresh();
+    await a.send('privacy block off');
+    expect(a.settings.blockPii, isFalse);
+    await a.send('privacy protection on');
+    expect(a.settings.blockPii, isTrue);
+    await a.send('code protection off');
+    expect(a.settings.protectProjectCode, isFalse);
+    await a.send('code protection on');
+    expect(a.settings.protectProjectCode, isTrue);
+  });
+
+  test('영어로 프로젝트 연결(허브 아닐 때 안내)', () async {
+    final a = await fresh();
+    await a.send('connect project');
+    expect(a.chat.where((m) => m.role == 'assistant'), isNotEmpty);
+    // 한국어 회귀
+    await a.send('프로젝트 연결해줘');
+    expect(a.chat.where((m) => m.role == 'assistant'), isNotEmpty);
   });
 }

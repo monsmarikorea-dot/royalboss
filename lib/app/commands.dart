@@ -153,7 +153,9 @@ class Commands {
     if (await _settings(low)) return true;
 
     // 5. 프로젝트 연결
-    if (low.contains('프로젝트') && RegExp(r'연결|추가|가져|등록|불러|찾아').hasMatch(low) || (_path.hasMatch(t) && _connectWord.hasMatch(low))) {
+    if ((low.contains('프로젝트') && RegExp(r'연결|추가|가져|등록|불러|찾아').hasMatch(low)) ||
+        (RegExp(r'\bproject\b', caseSensitive: false).hasMatch(low) && RegExp(r'connect|add|import|find|link', caseSensitive: false).hasMatch(low)) ||
+        (_path.hasMatch(t) && _connectWord.hasMatch(low))) {
       if (app.remoteMode) return _remote(t);
       if (!app.isHub) {
         out(T.s('프로젝트 연결은 PC(허브)에서 합니다. 설정 → 허브 연결에서 PC와 연결하면 휴대폰에서도 말로 할 수 있습니다.'));
@@ -487,8 +489,9 @@ class Commands {
     }
 
     // 개인정보 차단 / 코드 보호 토글 ("개인정보 차단 켜", "코드 보호 꺼")
-    if (RegExp(r'개인정보|프라이버시|pii').hasMatch(low) && RegExp(r'차단|보호|가림|마스킹|켜|꺼|끄').hasMatch(low)) {
-      final on = !RegExp(r'꺼|끄|해제|비활성|off|풀어').hasMatch(low);
+    if (RegExp(r'개인정보|프라이버시|pii|privacy|personal\s*data', caseSensitive: false).hasMatch(low) &&
+        RegExp(r'차단|보호|가림|마스킹|켜|꺼|끄|block|mask|protect|on|off', caseSensitive: false).hasMatch(low)) {
+      final on = !RegExp(r'꺼|끄|해제|비활성|off|풀어|disable|unblock', caseSensitive: false).hasMatch(low);
       s.blockPii = on;
       await s.save();
       out(on
@@ -497,8 +500,10 @@ class Commands {
       return true;
     }
     if (RegExp(r'코드\s*보호|소스\s*보호|코드.*(외부|공유).*(차단|막)|개발\s*방식.*(차단|보호)').hasMatch(low) ||
-        (RegExp(r'코드\s*보호').hasMatch(low) && RegExp(r'켜|꺼|끄').hasMatch(low))) {
-      final on = !RegExp(r'꺼|끄|해제|비활성|off|풀어').hasMatch(low);
+        (RegExp(r'코드\s*보호').hasMatch(low) && RegExp(r'켜|꺼|끄').hasMatch(low)) ||
+        (RegExp(r'code\s*(protection|protect|guard)', caseSensitive: false).hasMatch(low) &&
+            RegExp(r'on|off|켜|꺼|끄|enable|disable', caseSensitive: false).hasMatch(low))) {
+      final on = !RegExp(r'꺼|끄|해제|비활성|off|풀어|disable', caseSensitive: false).hasMatch(low);
       s.protectProjectCode = on;
       await s.save();
       out(on
