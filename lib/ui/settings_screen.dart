@@ -150,36 +150,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             save();
           },
         ),
-        Text(T.s('업체 순서·모델·하루 토큰 예산은 키·모델 → 순서·모델 탭에서 바꿉니다.')),
-      ]),
-      section(T.s('AI 고급 (최신 기능)'), Icons.auto_awesome, [
-        Text(T.s('추론(생각) 강도'), style: th.textTheme.labelLarge),
-        const SizedBox(height: 6),
-        Wrap(spacing: 8, children: [
-          for (final e in {'off': T.s('기본'), 'low': T.s('낮음'), 'medium': T.s('보통'), 'high': T.s('높음'), 'max': T.s('최대')}.entries)
-            ChoiceChip(
-              label: Text(e.value),
-              selected: st.thinkingEffort == e.key,
-              onSelected: (_) {
-                st.thinkingEffort = e.key;
-                save();
-              },
-            ),
-        ]),
-        Padding(
-          padding: const EdgeInsets.only(top: 4, bottom: 8),
-          child: Text(T.s('높일수록 어려운 문제를 더 깊이 생각합니다(추론형 모델). Claude·ChatGPT에 자동 적용.')),
-        ),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(T.s('구조화 출력 (JSON) 모드')),
-          subtitle: Text(T.s('답을 항상 올바른 JSON으로 받습니다. 다른 프로그램과 연동할 때 편합니다.')),
-          value: st.jsonMode,
-          onChanged: (v) {
-            st.jsonMode = v;
-            save();
-          },
-        ),
+        Text(T.s('추론 강도·JSON 모드 같은 AI 고급 설정은 왼쪽 Free AI 메뉴 맨 위에 있습니다.')),
       ]),
       if (app.isHub)
         section(T.s('성능 (CPU·메모리)'), Icons.speed, [

@@ -85,6 +85,26 @@ class CliManager {
     }
   }
 
+  /// Node.js(npm) 설치. 성공하면 null, 실패하면 이유.
+  Future<String?> installNode() async {
+    if (await which('npm')) return null;
+    final r = await _sh('winget install -e --id OpenJS.NodeJS.LTS --silent --accept-source-agreements --accept-package-agreements');
+    if (r.exitCode != 0 && !await which('npm')) return _tail(r.stderr.toString().isEmpty ? r.stdout : r.stderr);
+    return null;
+  }
+
+  /// CLI 한 개 설치(npm 전역). 성공하면 null, 실패하면 이유.
+  Future<String?> installCli(CliTool tool) async {
+    if (await which(tool.exe)) {
+      installed[tool.id] = true;
+      return null;
+    }
+    final r = await _sh('npm install -g ${tool.npmPackage}');
+    if (r.exitCode != 0) return _tail(r.stderr.toString().isEmpty ? r.stdout : r.stderr);
+    installed[tool.id] = true;
+    return null;
+  }
+
   /// "XXX 연동해줘" 처리: Node.js → CLI 설치 → 로그인 창 → 상태 연결.
   Stream<String> connect(CliTool tool) async* {
     if (await which(tool.exe)) {
@@ -148,6 +168,34 @@ class CliManager {
     }
   }
 
+  /// Claude Code 상태줄이 남긴 원본 JSON(없으면 null) — 사용량 화면이 그대로 읽는다.
+  String? claudeStatusRaw() {
+    try {
+      final f = File(_statusFile);
+      return f.existsSync() ? f.readAsStringSync() : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Codex CLI의 가장 최근 세션 기록에서 한도 정보가 담긴 마지막 줄과 그 파일 시각.
+  (String, DateTime)? codexRateLimitLine() {
+    try {
+      final home = Platform.environment['USERPROFILE'] ?? Platform.environment['HOME'] ?? '';
+      final dir = Directory('$home${Platform.pathSeparator}.codex${Platform.pathSeparator}sessions');
+      if (!dir.existsSync()) return null;
+      final files = dir.listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.jsonl')).toList()
+        ..sort((a, b) => b.lastModifiedSync().compareTo(a.lastModifiedSync()));
+      for (final f in files.take(5)) {
+        final lines = f.readAsLinesSync();
+        for (final line in lines.reversed) {
+          if (line.contains('"rate_limits"')) return (line, f.lastModifiedSync());
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
   /// Claude Code 5시간·7일 사용률 중 큰 값 (모르면 null).
   double? claudeUsedPercent() {
     try {
@@ -164,8 +212,9 @@ class CliManager {
     }
   }
 
-  List<String> _args(String cli, Project p, String prompt, String permission) {
-    final s = p.sessions[cli];
+  /// [entry] = 세션을 따로 기억할 이름('claude@free'는 구독 Claude 세션과 섞이면 안 된다).
+  List<String> _args(String cli, Project p, String prompt, String permission, {String? entry}) {
+    final s = p.sessions[entry ?? cli];
     switch (cli) {
       case 'claude':
         return ['claude', '-p', prompt, '--output-format', 'stream-json', '--verbose', '--permission-mode', permission,
@@ -185,7 +234,11 @@ class CliManager {
       caseSensitive: false);
 
   /// 프로젝트에 명령을 보내고, 한도가 다가오거나 막히면 다음 CLI로 인계해 이어간다.
-  Stream<JobEvent> run(Project p, String prompt, {String permission = 'acceptEdits', int switchAt = 90}) async* {
+  ///
+  /// [order]를 주면 프로젝트 기본 순서 대신 그 순서로 돈다(AI 프레임). 항목은 CLI id 또는
+  /// 'claude@free'처럼 `cli@표시` 꼴 — 같은 CLI를 [env](항목 → 환경변수)로 다른 백엔드에 붙여 쓴다.
+  Stream<JobEvent> run(Project p, String prompt,
+      {String permission = 'acceptEdits', int switchAt = 90, List<String>? order, Map<String, Map<String, String>> env = const {}}) async* {
     if (!Guard.I.safeToRunSensitive) {
       yield JobEvent(T.s('보안: 디버거가 감지되어 실행을 멈췄습니다.'), kind: 'error');
       return;
@@ -195,10 +248,16 @@ class CliManager {
     try {
       final transcript = StringBuffer();
       var instruction = prompt;
-      final order = p.order.where((c) => installed[c] ?? true).toList();
+      final seq = (order ?? p.order).where((c) => installed[c.split('@').first] ?? true).toList();
+      if (seq.isEmpty) {
+        yield JobEvent(T.s('이 프레임에서 프로젝트를 돌릴 AI가 연결돼 있지 않습니다. 상단 프레임 바에서 연결해 주세요.'), kind: 'error');
+        return;
+      }
+      order = seq;
       for (var i = 0; i < order.length; i++) {
-        final cli = order[i];
-        if (cli == 'claude') {
+        final entry = order[i];
+        final cli = entry.split('@').first;
+        if (entry == 'claude') {
           final used = claudeUsedPercent();
           if (used != null && used >= switchAt && i + 1 < order.length) {
             yield JobEvent(T.s('Claude 사용량 {0}% → {1}로 인계', [used.round(), order[i + 1]]), kind: 'switch');
@@ -206,9 +265,10 @@ class CliManager {
           }
         }
         p.activeCli = cli;
-        yield JobEvent(T.s('{0} 실행', [cliTools.firstWhere((t) => t.id == cli).name]), kind: 'info');
-        final args = _args(cli, p, instruction, permission);
-        final proc = await Process.start(args.first, args.sublist(1), workingDirectory: p.path, runInShell: Platform.isWindows);
+        yield JobEvent(T.s('{0} 실행', ['${cliTools.firstWhere((t) => t.id == cli).name}${entry.contains('@') ? ' · Free AI' : ''}']), kind: 'info');
+        final args = _args(cli, p, instruction, permission, entry: entry);
+        final proc = await Process.start(args.first, args.sublist(1),
+            workingDirectory: p.path, runInShell: Platform.isWindows, environment: env[entry]);
         JobLimits.instance.attach(proc.pid);
         _procs.add(proc);
         var hitLimit = false;
@@ -217,7 +277,7 @@ class CliManager {
           proc.stderr.transform(utf8.decoder).transform(const LineSplitter()),
         ]);
         await for (final line in lines) {
-          final shown = _readable(cli, line, p);
+          final shown = _readable(cli, line, p, entry: entry);
           if (shown != null && shown.isNotEmpty) {
             transcript.writeln(shown);
             yield JobEvent(shown);
@@ -251,13 +311,46 @@ class CliManager {
     }
   }
 
+  /// 대화 한 번: CLI를 비대화(print) 모드로 불러 답만 받는다. 프로젝트 폴더가 아닌 빈 작업 폴더에서
+  /// 돌리므로 파일을 건드리지 않는다. 프롬프트는 표준입력으로 넘긴다(길이·따옴표 문제 없음).
+  Future<String> ask(String cliId, String prompt, {Duration timeout = const Duration(minutes: 3)}) async {
+    final args = switch (cliId) {
+      'claude' => ['claude', '-p', '--output-format', 'text'],
+      'gemini' => ['gemini'],
+      'codex' => ['codex', 'exec', '--skip-git-repo-check', '-'],
+      _ => throw StateError('unknown cli $cliId'),
+    };
+    final dir = Directory('${Directory.systemTemp.path}${Platform.pathSeparator}royalboss_chat');
+    await dir.create(recursive: true);
+    final proc = await Process.start(args.first, args.sublist(1), workingDirectory: dir.path, runInShell: Platform.isWindows);
+    _procs.add(proc);
+    try {
+      proc.stdin.add(utf8.encode(prompt));
+      await proc.stdin.close();
+      final out = proc.stdout.transform(utf8.decoder).join();
+      final err = proc.stderr.transform(utf8.decoder).join();
+      final code = await proc.exitCode.timeout(timeout, onTimeout: () {
+        proc.kill();
+        return -1;
+      });
+      final text = (await out).trim();
+      if (code != 0 || text.isEmpty) {
+        final e = (await err).trim();
+        throw StateError(e.isNotEmpty ? _tail(e) : (text.isNotEmpty ? _tail(text) : 'exit $code'));
+      }
+      return text;
+    } finally {
+      _procs.remove(proc);
+    }
+  }
+
   /// stream-json 줄에서 사람이 읽을 부분만 뽑고, 세션 id를 기억한다.
-  String? _readable(String cli, String line, Project p) {
+  String? _readable(String cli, String line, Project p, {String? entry}) {
     if (!line.startsWith('{')) return line;
     try {
       final j = jsonDecode(line) as Map<String, dynamic>;
       final sid = j['session_id'] ?? j['sessionId'] ?? j['thread_id'];
-      if (sid is String && sid.isNotEmpty) p.sessions[cli] = sid;
+      if (sid is String && sid.isNotEmpty) p.sessions[entry ?? cli] = sid;
       final type = j['type'];
       if (type == 'assistant') {
         final content = (j['message']?['content'] as List?) ?? [];

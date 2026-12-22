@@ -9,6 +9,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../core/catalog.dart';
 import '../core/errors.dart';
 import '../core/feedback_guard.dart';
+import '../core/frame.dart';
+import '../core/free_ai.dart';
+import '../core/incidents.dart';
 import '../core/google_loopback.dart';
 import '../core/group_auth.dart';
 import '../core/guard.dart';
@@ -132,6 +135,174 @@ class AppState extends ChangeNotifier {
     refresh();
   }
   final CliManager cli = CliManager();
+
+  // ───── AI 프레임 (상단 프레임 바) ─────
+  AiFrame get frame => router.frame;
+  late final FreeHub freeHub = FreeHub(settings);
+  /// 지금 연결(설치·실행) 중인 프레임 항목 id — 화면에서 진행 표시.
+  String? frameBusy;
+
+  /// 프레임 항목이 바로 쓸 수 있게 연결돼 있는가.
+  bool frameConnected(String id) => switch (id) {
+        'claude' => (cli.installed['claude'] ?? false) || KeyStore.has('claude'),
+        'gemini' => (cli.installed['gemini'] ?? false) || KeyStore.has('gemini'),
+        'openai' => (cli.installed['codex'] ?? false) || KeyStore.has('chatgpt'),
+        'freellmapi' => freeHub.freeLlmApi.ok,
+        'ollama' => freeHub.ollama.ok || settings.adminOllamaModels.isNotEmpty,
+        'free' => (settings.freeLlmApiEnabled && freeHub.freeLlmApi.ok) ||
+            (settings.ollamaEnabled && (freeHub.ollama.ok || settings.adminOllamaModels.isNotEmpty)) ||
+            frame.freeApiActive,
+        'direct' => frame.freeApiActive,
+        _ => false,
+      };
+
+  Future<void> selectFrameMain(String id) async {
+    frame.selectMain(id);
+    await settings.save();
+    notifyListeners();
+  }
+
+  Future<void> selectFrameCompanion(String id) async {
+    frame.selectCompanion(id);
+    await settings.save();
+    notifyListeners();
+  }
+
+  /// FreeLLMapi·Ollama 켜기/끄기. 끄면 그 프로그램도 닫아 PC 자원을 돌려준다.
+  Future<void> setFreeComponent(String which, bool on) async {
+    if (which == 'ollama') {
+      settings.ollamaEnabled = on;
+    } else {
+      settings.freeLlmApiEnabled = on;
+    }
+    await settings.save();
+    notifyListeners();
+    if (isHub && !on) unawaited(freeHub.stop(which));
+    if (on) unawaited(refreshFrame());
+  }
+
+  Future<bool> setFreeApi(bool on) async {
+    final ok = frame.setFreeApi(on);
+    await settings.save();
+    notifyListeners();
+    return ok;
+  }
+
+  /// 연결 상태를 다시 확인한다(CLI 설치 여부, FreeLLMapi·Ollama 응답). 화면을 열 때·1분마다.
+  Future<void> refreshFrame() async {
+    try {
+      if (isHub) {
+        await cli.detect();
+        final before = settings.freeLlmApiUrl;
+        await freeHub.probeAll();
+        if (settings.freeLlmApiUrl != before) {
+          await settings.save();
+          await catalog.load();
+        }
+        // 이 PC의 Ollama가 떠 있으면 업체로 등록(이미 있으면 모델 목록만 새로).
+        if (freeHub.ollama.ok && settings.ollamaEnabled) {
+          final local = LocalAI(settings);
+          try {
+            final found = (await local.detect()).where((p) => p.id == 'local-ollama').toList();
+            final have = catalog.byId('local-ollama');
+            if (found.isNotEmpty && (have == null || have.models.join(',') != found.first.models.join(','))) {
+              await catalog.addProviders(found);
+            }
+          } finally {
+            local.close();
+          }
+        }
+      }
+    } catch (e) {
+      ErrorLog.add(T.s('프레임 상태 확인 실패: {0}', [e]));
+    }
+    notifyListeners();
+  }
+
+  /// 반짝이는 연결 아이콘을 눌렀을 때: 설치 → 실행 → 연결까지 알아서 한다. 진행은 채팅에 적는다.
+  Future<void> connectFrame(String id) async {
+    if (frameBusy != null) return;
+    frameBusy = id;
+    notifyListeners();
+    try {
+      if (!isHub) {
+        say(T.s('{0} 연결은 PC(허브)에서 합니다. 휴대폰은 허브와 연결하면 PC의 구성을 그대로 씁니다.', [AiFrame.names[id] ?? id]));
+        return;
+      }
+      if (AiFrame.majors.contains(id)) {
+        final tool = cliTools.firstWhere((t) => t.id == AiFrame.cliOf[id]);
+        await for (final line in cli.connect(tool)) {
+          say(line);
+        }
+        for (final p in projects) {
+          if (!p.order.contains(tool.id)) p.order.add(tool.id);
+        }
+        await saveLocal();
+      } else if (id == 'free') {
+        if (settings.freeLlmApiEnabled) await _connectFree('freellmapi');
+        if (settings.ollamaEnabled && !freeHub.ollama.ok) await _connectFree('ollama');
+      } else if (id == 'freellmapi' || id == 'ollama') {
+        await _connectFree(id);
+      }
+    } catch (e, st) {
+      ErrorLog.add(e, st);
+      say(T.s('연결 중 문제가 생겼습니다: {0}', [ErrorLog.redact('$e')]));
+    } finally {
+      frameBusy = null;
+      await refreshFrame();
+    }
+  }
+
+  Future<void> _connectFree(String which) async {
+    final name = AiFrame.names[which]!;
+    var st = which == 'ollama' ? await freeHub.probeOllama() : await freeHub.probeFreeLlmApi();
+    if (st.state == FreeState.off) {
+      say(T.s('{0}를 실행합니다…', [name]));
+      if (!await freeHub.launch(which)) {
+        say(T.s('{0}가 설치돼 있지 않아 설치합니다. 몇 분 걸릴 수 있어요…', [name]));
+        var failed = '';
+        await for (final ev in freeHub.install(which)) {
+          if (ev.startsWith('failed')) failed = ev.substring(ev.indexOf(':') + 1);
+          if (ev == 'unsupported') failed = T.s('이 기기에서는 자동 설치를 지원하지 않습니다');
+        }
+        if (failed.isNotEmpty) {
+          say(T.s('{0} 설치에 실패했습니다: {1}', [name, failed]));
+          return;
+        }
+        say(T.s('{0} 설치 완료. 실행합니다…', [name]));
+        await freeHub.launch(which);
+      }
+      st = await freeHub.waitFor(which);
+    }
+    if (st.state == FreeState.off) {
+      say(T.s('{0}가 아직 응답하지 않습니다. 잠시 뒤 연결 아이콘을 다시 눌러 주세요.', [name]));
+    } else if (st.state == FreeState.needsKey) {
+      pendingKeyProvider = 'freellmapi';
+      say(T.s('FreeLLMapi가 켜져 있습니다. 트레이 아이콘 창에 있는 통합 키(freellmapi-…)를 복사해 여기에 붙여넣으면 연결이 끝납니다.'));
+    } else {
+      say(which == 'ollama'
+          ? T.s('Ollama 연결 완료. 모델 {0}개를 쓸 수 있습니다.', [st.models.length])
+          : T.s('FreeLLMapi 연결 완료.'));
+    }
+  }
+
+  /// 프레임에 맞는 프로젝트 실행 순서. 프레임 미선택이면 null(프로젝트 기본 순서).
+  /// 'claude@free' = Claude Code를 FreeLLMapi에 붙여 무료 풀로 돌리는 항목.
+  (List<String>?, Map<String, Map<String, String>>) frameJobPlan() {
+    if (!frame.active) return (null, const {});
+    final key = KeyStore.get('freellmapi');
+    final freeOk = settings.freeLlmApiEnabled && key.isNotEmpty;
+    final env = {
+      'claude@free': {
+        'ANTHROPIC_BASE_URL': settings.freeLlmApiUrl,
+        'ANTHROPIC_AUTH_TOKEN': key,
+        'CLAUDE_CODE_AUTO_MODE_SERVER': '0',
+      },
+    };
+    if (frame.isFree) return (freeOk ? ['claude@free'] : <String>[], env);
+    return ([AiFrame.cliOf[frame.main]!, if (frame.companion == 'freellmapi' && freeOk) 'claude@free'], env);
+  }
+
   Gateway? gateway;
   Heartbeat? heartbeat;
 
@@ -159,12 +330,25 @@ class AppState extends ChangeNotifier {
     a._loadLocal();
     a.router.onRecord = a._saveRecordsSoon;
     a.router.onPiiConsent = (p, f) async => await (a.piiConsentHandler?.call(p, f) ?? Future<bool>.value(false));
+    a.router.cliReady = (id) => a.isHub && (a.cli.installed[id] ?? false);
+    a.router.onCliChat = (id, prompt) => a.cli.ask(id, prompt);
+    IncidentLog.init(s, appVersion: appVersion, appBuild: appBuild);
+    ErrorLog.onAdd = (m) => IncidentLog.record('error', m);
     return a;
   }
 
   // ───── 시작 ─────
   Future<void> start() async {
+    // 지난 실행이 시작 20초를 못 버티고 꺼졌으면 비정상 종료로 기록(관리자 보고).
+    if (settings.crashCount >= 1) IncidentLog.record('crash', T.s('지난 실행이 시작 직후 비정상 종료됨'));
     await settings.markStarting();
+    final hang = HangWatch();
+    Timer.periodic(hang.period, (_) {
+      final sec = hang.tick();
+      if (sec != null) IncidentLog.record('hang', '화면 멈춤 ${sec}s');
+    });
+    unawaited(refreshFrame());
+    Timer.periodic(const Duration(minutes: 1), (_) => unawaited(refreshFrame()));
     await Guard.I.rememberSelf();
     if (Guard.I.debuggerPresent) notice = T.s('보안: 디버거가 감지되었습니다. 키·프로젝트 실행이 잠깁니다.');
     catalog.startAutoRefresh(notifyListeners); // 최초 실행 1분 안 + 하루 1회
@@ -556,7 +740,11 @@ class AppState extends ChangeNotifier {
   /// 테스트·확장용 주입점: 한 번의 프로젝트 실행 스트림(기본은 CLI 실행).
   Stream<JobEvent> Function(Project p, String prompt)? projectRunner;
   Stream<JobEvent> _runOnceStream(Project p, String prompt) =>
-      (projectRunner ?? (pp, s) => cli.run(pp, s, permission: settings.permissionMode, switchAt: settings.switchAtPercent))(p, prompt);
+      (projectRunner ??
+          (pp, s) {
+            final (order, env) = frameJobPlan();
+            return cli.run(pp, s, permission: settings.permissionMode, switchAt: settings.switchAtPercent, order: order, env: env);
+          })(p, prompt);
 
   /// 한 번 실행하며 무한루프·반복실패를 감지한다. done으로 끝나면 ok, 에러로 끝나면 failed,
   /// 같은 출력이 계속 반복되거나 이벤트가 폭주하면 looped(둘 다 자동 복구 대상).
@@ -764,10 +952,16 @@ class AppState extends ChangeNotifier {
   // ───── 원격 명령 (관리 서버 → 이 기기) ─────
   Map<String, dynamic> _status() => {
         'version': appVersion,
+        'build': appBuild,
+        'frame': frame.label,
         'current': router.current?.name,
         'running': cli.running,
         'locked': locked,
       };
+
+  /// 테스트용: start()를 돌리지 않고(타이머 없이) 실제와 같은 보고기를 만든다.
+  @visibleForTesting
+  Heartbeat heartbeatForTest() => Heartbeat(settings, policy, catalog, onCommand: _remoteCommand, status: _status);
 
   @visibleForTesting
   Future<String> remoteCommandForTest(String cmd, Map<String, dynamic> args) => _remoteCommand(cmd, args);

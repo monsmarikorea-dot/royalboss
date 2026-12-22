@@ -3,21 +3,26 @@ import 'dart:ui' show DisplayFeatureType;
 import 'package:material_ui/material_ui.dart';
 
 import '../app/app_state.dart';
+import '../core/frame.dart';
 import '../core/i18n.dart';
 import 'background.dart';
 import 'chat_screen.dart';
 import 'feedback_screen.dart';
+import 'frame_bar.dart';
+import 'free_ai_screen.dart';
 import 'group_gate.dart';
 import 'keys_screen.dart';
 import 'projects_screen.dart';
 import 'settings_screen.dart';
 import 'status_bar.dart';
+import 'usage_screen.dart';
 
 /// 화면 크기에 맞춰 바뀌는 뼈대 (Material 3 창 크기 구간).
 ///  - 좁음(<600, 휴대폰): 아래 탭
-///  - 중간(600~839, 접은 폴더블·태블릿 세로): 왼쪽 레일
-///  - 넓음(≥840, PC·펼친 폴더블): 레일 + 오른쪽 상태 패널
+///  - 중간(600~839, 접은 폴더블·태블릿 세로): 왼쪽 사이드바
+///  - 넓음(≥840, PC·펼친 폴더블): 사이드바 + 오른쪽 상태 패널
 ///  - 폴더블 힌지가 세로로 있으면 힌지를 피해서 두 화면으로 나눔
+/// 맨 위에는 항상 AI 프레임 바(ROYAL 로고 · 버전 · 프레임 선택)가 놓인다.
 enum NavMode { phone, foldable, medium, desktop }
 
 /// 폭(+세로 힌지 유무)만으로 레이아웃 구간을 고르는 순수 함수.
@@ -29,6 +34,27 @@ NavMode navModeFor(double width, {bool verticalHinge = false}) {
   return NavMode.medium;
 }
 
+/// 화면 하나(왼쪽 메뉴·아래 탭의 한 칸).
+class NavDest {
+  const NavDest(this.id, this.icon, this.label, [this.badge = 0]);
+  final String id;
+  final IconData icon;
+  final String label;
+  final int badge;
+}
+
+/// 지금 설정에서 보여야 하는 화면 목록(순서 포함) — 순수 함수라 규칙을 테스트로 고정한다.
+/// 키·모델은 Free API를 켰을 때만 나오고, 그 자리(기본)는 Free AI 화면이다.
+List<NavDest> navDests(AiFrame frame, {int keyBadge = 0}) => [
+      NavDest('chat', Icons.chat_bubble_outline, T.of('chat')),
+      NavDest('projects', Icons.folder_outlined, T.of('projects')),
+      const NavDest('freeai', Icons.hub_outlined, 'Free AI'),
+      if (frame.keysMenuVisible) NavDest('keys', Icons.key_outlined, T.of('keys'), keyBadge),
+      NavDest('usage', Icons.data_usage, T.s('토큰')),
+      NavDest('feedback', Icons.lightbulb_outline, T.of('feedback')),
+      NavDest('settings', Icons.tune, T.of('settings')),
+    ];
+
 class Shell extends StatefulWidget {
   const Shell(this.app, {super.key});
   final AppState app;
@@ -37,7 +63,7 @@ class Shell extends StatefulWidget {
 }
 
 class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
-  int tab = 0;
+  String tab = 'chat';
   late final AnimationController blink = AnimationController(vsync: this, duration: const Duration(milliseconds: 700))..repeat(reverse: true);
 
   @override
@@ -50,48 +76,80 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
 
   int get keyBadge => app.catalog.news.length + app.catalog.newIds.length;
 
-  List<(IconData, String, int)> get dests => [
-        (Icons.chat_bubble_outline, T.of('chat'), 0),
-        (Icons.folder_outlined, T.of('projects'), 0),
-        (Icons.key_outlined, T.of('keys'), keyBadge),
-        (Icons.lightbulb_outline, T.of('feedback'), 0),
-        (Icons.tune, T.of('settings'), 0),
-      ];
+  List<NavDest> get dests => navDests(app.frame, keyBadge: keyBadge);
+
+  /// 지금 보이는 탭(키·모델이 숨겨졌는데 그 탭에 있었다면 Free AI로).
+  String get _tab => dests.any((d) => d.id == tab) ? tab : 'freeai';
+
+  void _go(String id) => setState(() => tab = id);
 
   Widget page() {
+    final t = _tab;
     // 그룹 게이트: 허용되기 전엔 프로젝트 채팅·프로젝트 화면을 잠근다(설정/키 화면은 열어 둠).
-    if (!app.chatUnlocked && (tab == 0 || tab == 1)) return GroupGate(app);
-    return switch (tab) {
-      0 => ChatScreen(app),
-      1 => ProjectsScreen(app),
-      2 => KeysScreen(app),
-      3 => FeedbackScreen(app),
+    if (!app.chatUnlocked && (t == 'chat' || t == 'projects')) return GroupGate(app);
+    return switch (t) {
+      'chat' => ChatScreen(app),
+      'projects' => ProjectsScreen(app),
+      'freeai' => FreeAiScreen(app, onOpenKeys: () => _go('keys')),
+      'keys' => KeysScreen(app),
+      'usage' => UsageScreen(app),
+      'feedback' => FeedbackScreen(app),
       _ => SettingsScreen(app),
     };
   }
 
   Widget _badge(Widget icon, int n) => n == 0 ? icon : Badge(label: Text('$n'), child: icon);
 
+  /// 토큰 메뉴 아이콘: 고른 메이저의 남은 한도를 고리로 보여 준다(정보가 없으면 기본 아이콘).
+  Widget _usageIcon(double size) {
+    final w = UsageScreen.windowsFor(app);
+    if (w.isEmpty) return Icon(Icons.data_usage, size: size);
+    final left = w.map((x) => x.remainingPercent).reduce((a, b) => a < b ? a : b);
+    final cs = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CircularProgressIndicator(
+        value: left / 100,
+        strokeWidth: 3,
+        backgroundColor: cs.outlineVariant,
+        color: left < 15 ? cs.error : cs.primary,
+      ),
+    );
+  }
+
+  String? _usageTrailing() {
+    final w = UsageScreen.windowsFor(app);
+    if (w.isEmpty) return null;
+    final left = w.map((x) => x.remainingPercent).reduce((a, b) => a < b ? a : b);
+    return '${left.round()}%';
+  }
+
   /// 참고 이미지 구조의 좌측 사이드바(PC·태블릿): 상단 아이콘줄 → 새 세션 → 만들기(하위) →
   /// 고정됨(프로젝트) → 폴더·최근 → 하단 고정(화면 바로가기). 프로젝트·세션을 그대로 노출한다.
   Widget _sidebar() {
     final cs = Theme.of(context).colorScheme;
     final fs = app.settings.fontScale;
+    final cur = _tab;
     Widget sectionLabel(String s) => Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
           child: Text(s,
               style: TextStyle(fontSize: 11 * fs, color: cs.onSurfaceVariant, fontWeight: FontWeight.w600, letterSpacing: 0.4)),
         );
-    Widget navTile(IconData ic, String label, int toTab, {int badge = 0, VoidCallback? onTap, Widget? trailing}) => ListTile(
+    Widget navTile(Widget leading, String label, String toTab, {VoidCallback? onTap, String? trailing, Key? key}) => ListTile(
+          key: key,
           dense: true,
-          selected: toTab >= 0 && tab == toTab,
-          leading: _badge(Icon(ic, size: 20), badge),
+          selected: toTab.isNotEmpty && cur == toTab,
+          leading: leading,
           title: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5 * fs)),
-          trailing: trailing,
-          onTap: onTap ?? () => setState(() => tab = toTab),
+          trailing: trailing == null ? null : Text(trailing, style: TextStyle(fontSize: 11.5 * fs, color: cs.onSurfaceVariant, fontWeight: FontWeight.w700)),
+          onTap: onTap ?? () => _go(toTab),
         );
+    void newSession() => setState(() {
+          app.clearChat();
+          tab = 'chat';
+        });
     final projects = app.projects;
-    final d = dests;
     return SizedBox(
       key: const Key('royalSidebar'),
       width: 248,
@@ -101,19 +159,10 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
           child: Row(children: [
             const IconButton(icon: Icon(Icons.menu, size: 20), onPressed: null),
             const Spacer(),
-            IconButton(
-              icon: const Icon(Icons.add_comment_outlined, size: 20),
-              onPressed: () => setState(() {
-                app.clearChat();
-                tab = 0;
-              }),
-            ),
+            IconButton(icon: const Icon(Icons.add_comment_outlined, size: 20), onPressed: newSession),
           ]),
         ),
-        navTile(Icons.add_comment_outlined, T.s('새 세션'), 0, onTap: () => setState(() {
-              app.clearChat();
-              tab = 0;
-            })),
+        navTile(const Icon(Icons.add_comment_outlined, size: 20), T.s('새 세션'), '', onTap: newSession),
         Theme(
           data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
           child: ExpansionTile(
@@ -122,8 +171,8 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
             title: Text(T.s('만들기'), style: TextStyle(fontSize: 13.5 * fs)),
             childrenPadding: const EdgeInsets.only(left: 12),
             children: [
-              navTile(Icons.folder_open_outlined, T.s('프로젝트 연결'), 1),
-              navTile(Icons.smart_toy_outlined, T.s('AI 연동'), 2),
+              navTile(const Icon(Icons.folder_open_outlined, size: 20), T.s('프로젝트 연결'), '', onTap: () => _go('projects')),
+              navTile(const Icon(Icons.smart_toy_outlined, size: 20), T.s('AI 연동'), '', onTap: () => _go('freeai')),
             ],
           ),
         ),
@@ -146,14 +195,21 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
                     height: 8,
                     decoration: BoxDecoration(color: p.order.isNotEmpty ? cs.primary : cs.outlineVariant, shape: BoxShape.circle),
                   ),
-                  onTap: () => setState(() => tab = 1),
+                  onTap: () => _go('projects'),
                 ),
             sectionLabel(T.s('폴더')),
-            navTile(Icons.history, T.s('최근 항목'), 1),
+            navTile(const Icon(Icons.history, size: 20), T.s('최근 항목'), '', onTap: () => _go('projects')),
           ]),
         ),
         const Divider(height: 1),
-        for (var i = 0; i < d.length; i++) navTile(d[i].$1, d[i].$2, i, badge: d[i].$3),
+        for (final d in dests)
+          navTile(
+            d.id == 'usage' ? _usageIcon(18) : _badge(Icon(d.icon, size: 20), d.badge),
+            d.id == 'usage' && app.frame.isMajor ? T.s('{0} 토큰', [AiFrame.names[app.frame.main]!]) : d.label,
+            d.id,
+            trailing: d.id == 'usage' ? _usageTrailing() : null,
+            key: Key('nav.${d.id}'),
+          ),
       ]),
     );
   }
@@ -165,87 +221,34 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
     final hinge = mq.displayFeatures.where((f) =>
         (f.type == DisplayFeatureType.hinge || f.type == DisplayFeatureType.fold) && f.bounds.height > f.bounds.width && f.bounds.left > 0);
     final mode = navModeFor(w, verticalHinge: hinge.isNotEmpty);
-    final body = RbBackground(kind: app.settings.background, child: SafeArea(child: page()));
+    // 상단 프레임 바가 위쪽 안전영역을 차지하므로 본문은 위쪽 여백을 다시 잡지 않는다.
+    final body = RbBackground(kind: app.settings.background, child: SafeArea(top: false, child: page()));
 
-    final appBar = AppBar(
-      titleSpacing: 16,
-      title: Row(children: [
-        // 시그니처 워드마크: ROYAL은 포인트 색, BOSS는 본문 색 (절제된 고급 느낌)
-        Text.rich(
-          TextSpan(children: [
-            TextSpan(text: 'ROYAL', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
-            const TextSpan(text: 'BOSS'),
-          ]),
-          style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 2.0, fontSize: 16 * app.settings.fontScale),
+    final top = Column(mainAxisSize: MainAxisSize.min, children: [
+      FrameBar(app, blink: blink, compact: mode == NavMode.phone, onUpdate: () => _update(context)),
+      if (app.notice != null)
+        MaterialBanner(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          content: Text(app.notice!, maxLines: 2, overflow: TextOverflow.ellipsis),
+          actions: [TextButton(onPressed: () => setState(() => app.notice = null), child: Text(T.s('닫기')))],
         ),
-        // 지금 메인 채팅에서 쓰는 AI를 보이게 표시(설정 또는 "클로드로 답해"로 바꿈).
-        // 좁은 화면에서 앱바가 넘치지 않도록 Flexible+FittedBox로 줄어들게 한다.
-        Flexible(
-          child: Builder(builder: (_) {
-            final sel = app.settings.selectedProvider;
-            final name = sel.isEmpty ? T.s('자동') : (app.catalog.byId(sel)?.name ?? sel);
-            final mode = app.settings.switchMode == 'manual' ? T.s('수동') : T.s('자동');
-            return Padding(
-              padding: const EdgeInsets.only(left: 10),
-              child: Tooltip(
-                message: T.s('메인 채팅 AI: {0} · 전환 {1} (설정에서 변경)', [name, mode]),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Chip(
-                    avatar: const Icon(Icons.smart_toy_outlined, size: 16),
-                    label: Text('AI · $name'),
-                    visualDensity: VisualDensity.compact,
-                  ),
-                ),
-              ),
-            );
-          }),
-        ),
-        if (app.settings.safeMode) ...[
-          const SizedBox(width: 12),
-          Chip(label: Text(T.of('safeMode')), visualDensity: VisualDensity.compact),
-        ],
-      ]),
-      actions: [
-        if (app.updates.available)
-          FadeTransition(
-            opacity: Tween(begin: 0.35, end: 1.0).animate(blink),
-            child: TextButton.icon(
-              icon: const Badge(smallSize: 8, child: Icon(Icons.system_update_alt)),
-              label: Text('${T.of('checkUpdate')} v${app.updates.latestVersion}'),
-              onPressed: () => _update(context),
-            ),
-          ),
-        if (app.locked)
-          Padding(
-            padding: const EdgeInsets.all(8),
-            child: Tooltip(message: T.s('관리자가 잠금을 설정했습니다'), child: const Icon(Icons.lock, color: Colors.redAccent)),
-          ),
-        const SizedBox(width: 8),
-      ],
-      bottom: app.notice == null
-          ? null
-          : PreferredSize(
-              preferredSize: const Size.fromHeight(40),
-              child: MaterialBanner(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                content: Text(app.notice!, maxLines: 2, overflow: TextOverflow.ellipsis),
-                actions: [TextButton(onPressed: () => setState(() => app.notice = null), child: Text(T.s('닫기')))],
-              ),
-            ),
-    );
+    ]);
 
     if (mode == NavMode.phone) {
+      final d = dests;
+      final i = d.indexWhere((x) => x.id == _tab);
       return Scaffold(
-        appBar: appBar,
-        body: Column(children: [StatusBar(app), Expanded(child: body)]),
+        body: Column(children: [top, StatusBar(app), Expanded(child: body)]),
         bottomNavigationBar: NavigationBar(
-          selectedIndex: tab,
+          selectedIndex: i < 0 ? 0 : i,
           height: 64,
-          labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
-          onDestinationSelected: (i) => setState(() => tab = i),
-          destinations: [for (final d in dests) NavigationDestination(icon: _badge(Icon(d.$1), d.$3), label: d.$2)],
+          // 대상이 6개를 넘으면 칸이 좁아 긴 글자(독일어 등)가 넘친다 → 아이콘만, 이름은 길게 누르면 보인다.
+          labelBehavior: d.length > 5 ? NavigationDestinationLabelBehavior.alwaysHide : NavigationDestinationLabelBehavior.onlyShowSelected,
+          onDestinationSelected: (n) => _go(d[n].id),
+          destinations: [
+            for (final x in d)
+              NavigationDestination(key: Key('nav.${x.id}'), icon: _badge(Icon(x.icon), x.badge), label: x.label, tooltip: x.label),
+          ],
         ),
       );
     }
@@ -269,8 +272,10 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
       content = Column(children: [StatusBar(app), Expanded(child: body)]);
     }
     return Scaffold(
-      appBar: appBar,
-      body: Row(children: [_sidebar(), const VerticalDivider(width: 1), Expanded(child: content)]),
+      body: Column(children: [
+        top,
+        Expanded(child: Row(children: [_sidebar(), const VerticalDivider(width: 1), Expanded(child: content)])),
+      ]),
     );
   }
 

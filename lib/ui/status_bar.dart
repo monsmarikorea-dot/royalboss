@@ -63,7 +63,7 @@ class StatusPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final th = Theme.of(context);
-    final order = app.router.candidates().take(8).toList();
+    final order = (app.frame.active ? app.router.activeOrder : app.router.candidates()).take(8).toList();
     final cu = app.isHub ? app.cli.claudeUsedPercent() : null;
     Widget h(String s) => Padding(padding: const EdgeInsets.fromLTRB(0, 16, 0, 6), child: Text(s, style: th.textTheme.labelLarge));
     return ListView(padding: const EdgeInsets.all(16), children: [

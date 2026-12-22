@@ -4387,18 +4387,898 @@
 "申請されたグループ（{0}）がありません。先にグループを作成してください",
 "申请的群组（{0}）不存在。请先创建群组",
 "Die beantragte Gruppe ({0}) existiert nicht. Bitte zuerst die Gruppe anlegen"
+],
+"클라이언트 로그": [
+"Client logs",
+"クライアントログ",
+"客户端日志",
+"Client-Protokolle"
+],
+"기록이 없습니다": [
+"No such record",
+"記録がありません",
+"没有该记录",
+"Kein Eintrag vorhanden"
+],
+"클라이언트 로그 {0}: {1}": [
+"Client log {0}: {1}",
+"クライアントログ {0}: {1}",
+"客户端日志 {0}：{1}",
+"Client-Protokoll {0}: {1}"
+],
+"Ollama 공유 {0}": [
+"Ollama sharing {0}",
+"Ollama共有 {0}",
+"Ollama 共享 {0}",
+"Ollama-Freigabe {0}"
+],
+"켬": [
+"on",
+"オン",
+"开",
+"an"
+],
+"끔": [
+"off",
+"オフ",
+"关",
+"aus"
+],
+"공유 중인 Ollama가 없습니다": [
+"No shared Ollama available",
+"共有中のOllamaがありません",
+"没有共享的 Ollama",
+"Kein freigegebenes Ollama vorhanden"
+],
+"Ollama가 응답하지 않습니다": [
+"Ollama is not responding",
+"Ollamaが応答しません",
+"Ollama 没有响应",
+"Ollama antwortet nicht"
+],
+"패치 후 재발 없음": [
+"No recurrence after patch",
+"パッチ後の再発なし",
+"补丁后未再出现",
+"Nach Patch nicht mehr aufgetreten"
+],
+"재발": [
+"Recurred",
+"再発",
+"再次出现",
+"Erneut aufgetreten"
+],
+"클라이언트 로그 ({0})": [
+"Client logs ({0})",
+"クライアントログ ({0})",
+"客户端日志（{0}）",
+"Client-Protokolle ({0})"
+],
+"클라이언트의 정지·멈춤·오류가 자동으로 모입니다. 다음 패치 대기열 {0}건 · 접속한 최신 클라이언트 빌드 {1}": [
+"Client crashes, freezes and errors are collected automatically. Next patch queue: {0} · newest connected client build: {1}",
+"クライアントの停止・フリーズ・エラーが自動で集まります。次のパッチ待ち {0}件 · 接続中の最新クライアントビルド {1}",
+"客户端的崩溃、卡死和错误会自动汇总。下次补丁队列 {0} 项 · 已连接的最新客户端版本号 {1}",
+"Abstürze, Hänger und Fehler der Clients werden automatisch gesammelt. Nächste Patch-Warteschlange: {0} · neuester verbundener Client-Build: {1}"
+],
+"아직 보고된 문제가 없습니다": [
+"No problems reported yet",
+"まだ報告された問題はありません",
+"尚无上报的问题",
+"Noch keine Probleme gemeldet"
+],
+"{0}회 · 기기 {1}대 · 빌드 {2}~{3}": [
+"{0} times · {1} devices · builds {2}–{3}",
+"{0}回 · 端末{1}台 · ビルド {2}〜{3}",
+"{0} 次 · {1} 台设备 · 版本号 {2}~{3}",
+"{0}-mal · {1} Geräte · Builds {2}–{3}"
+],
+"버전 {0} · 마지막 {1}": [
+"Version {0} · last {1}",
+"バージョン {0} · 最後 {1}",
+"版本 {0} · 最近 {1}",
+"Version {0} · zuletzt {1}"
+],
+"Free AI · Ollama 공유": [
+"Free AI · Ollama sharing",
+"Free AI · Ollama共有",
+"Free AI · Ollama 共享",
+"Free AI · Ollama-Freigabe"
+],
+"이 서버 PC의 Ollama를 멤버에게 내주기": [
+"Share this server PC's Ollama with members",
+"このサーバーPCのOllamaをメンバーに提供する",
+"把本服务器电脑的 Ollama 提供给成员",
+"Ollama dieses Server-PCs für Mitglieder freigeben"
+],
+"Ollama를 설치하지 않은 PC에서 FreeLLMapi 토큰이 바닥나면, 이 서버의 오프라인 모델로 이어서 작업합니다.": [
+"When FreeLLMapi tokens run out on a PC without Ollama, work continues on this server's offline models.",
+"Ollamaを入れていないPCでFreeLLMapiのトークンが尽きたら、このサーバーのオフラインモデルで作業を続けます。",
+"未安装 Ollama 的电脑上 FreeLLMapi 令牌用完时，会接着使用本服务器的离线模型继续工作。",
+"Wenn auf einem PC ohne Ollama die FreeLLMapi-Tokens ausgehen, läuft die Arbeit mit den Offline-Modellen dieses Servers weiter."
+],
+"이 PC에서 실행 중인 Ollama를 찾지 못했습니다": [
+"No running Ollama found on this PC",
+"このPCで実行中のOllamaが見つかりません",
+"未在本机找到正在运行的 Ollama",
+"Auf diesem PC wurde kein laufendes Ollama gefunden"
+],
+"공유 꺼짐": [
+"Sharing off",
+"共有オフ",
+"共享已关闭",
+"Freigabe aus"
+],
+"공유 중인 모델 {0}개: {1}": [
+"Sharing {0} models: {1}",
+"共有中のモデル {0}個: {1}",
+"正在共享 {0} 个模型：{1}",
+"{0} Modelle freigegeben: {1}"
+],
+"{0} 연결하기 — 누르면 설치부터 연결까지 자동으로 진행합니다": [
+"Connect {0} — one click installs and connects automatically",
+"{0}を接続 — 押すとインストールから接続まで自動で進みます",
+"连接 {0} — 点击后自动完成安装到连接",
+"{0} verbinden – ein Klick installiert und verbindet automatisch"
+],
+"메인": [
+"Main",
+"メイン",
+"主力",
+"Haupt"
+],
+"함께": [
+"With",
+"併用",
+"搭配",
+"Dazu"
+],
+"지금: {0}": [
+"Now: {0}",
+"現在: {0}",
+"当前：{0}",
+"Jetzt: {0}"
+],
+"AI 프레임을 선택하세요": [
+"Choose an AI frame",
+"AIフレームを選んでください",
+"请选择 AI 框架",
+"KI-Frame wählen"
+],
+"비활성": [
+"Disabled",
+"無効",
+"已停用",
+"Deaktiviert"
+],
+"연결됨": [
+"Connected",
+"接続済み",
+"已连接",
+"Verbunden"
+],
+"통합 키 필요": [
+"Unified key needed",
+"統合キーが必要",
+"需要统一密钥",
+"Sammelschlüssel nötig"
+],
+"관리자 서버 사용": [
+"Using admin server",
+"管理サーバーを使用",
+"使用管理服务器",
+"Über Admin-Server"
+],
+"연결 안 됨": [
+"Not connected",
+"未接続",
+"未连接",
+"Nicht verbunden"
+],
+"모델 {0}개: {1}": [
+"{0} models: {1}",
+"モデル {0}個: {1}",
+"{0} 个模型：{1}",
+"{0} Modelle: {1}"
+],
+"연결하기": [
+"Connect",
+"接続する",
+"连接",
+"Verbinden"
+],
+"{0}를 찾지 못했습니다. 연결하기를 눌러 설치하세요.": [
+"{0} was not found. Press Connect to install it.",
+"{0}が見つかりません。「接続する」を押してインストールしてください。",
+"未找到 {0}。请点击“连接”进行安装。",
+"{0} wurde nicht gefunden. Zum Installieren „Verbinden“ drücken."
+],
+"상태 새로고침": [
+"Refresh status",
+"状態を更新",
+"刷新状态",
+"Status aktualisieren"
+],
+"Free AI 연결": [
+"Free AI connections",
+"Free AI 接続",
+"Free AI 连接",
+"Free-AI-Verbindungen"
+],
+"여러 무료 AI를 하나로 묶어 주는 프로그램입니다. 이 PC에서 따로 실행되고, ROYALBOSS가 통합 키 하나로 붙습니다.": [
+"A program that bundles many free AIs into one. It runs separately on this PC and ROYALBOSS connects with a single unified key.",
+"複数の無料AIを一つにまとめるプログラムです。このPCで別に動き、ROYALBOSSは統合キー一つで接続します。",
+"把多个免费 AI 汇成一个的程序。它在本机单独运行，ROYALBOSS 用一个统一密钥连接。",
+"Ein Programm, das viele kostenlose KIs bündelt. Es läuft separat auf diesem PC, ROYALBOSS verbindet sich mit einem einzigen Sammelschlüssel."
+],
+"이 PC 안에서 도는 오프라인 AI입니다. 인터넷 없이도 쓰고, 내용이 밖으로 나가지 않습니다.": [
+"Offline AI that runs inside this PC. Works without internet and nothing leaves the machine.",
+"このPCの中で動くオフラインAIです。ネットなしで使え、内容が外に出ません。",
+"在本机内部运行的离线 AI。无需联网即可使用，内容不会外传。",
+"Offline-KI, die auf diesem PC läuft. Funktioniert ohne Internet, nichts verlässt den Rechner."
+],
+"관리자 서버 Ollama: 공유된 모델 없음": [
+"Admin server Ollama: no shared models",
+"管理サーバーOllama: 共有モデルなし",
+"管理服务器 Ollama：没有共享模型",
+"Admin-Server-Ollama: keine freigegebenen Modelle"
+],
+"관리자 서버 Ollama: 모델 {0}개 공유 중 — 이 PC에 Ollama가 없어도 FreeLLMapi가 바닥나면 여기로 이어집니다.": [
+"Admin server Ollama: sharing {0} models — even without Ollama on this PC, work continues here when FreeLLMapi runs out.",
+"管理サーバーOllama: モデル{0}個を共有中 — このPCにOllamaがなくても、FreeLLMapiが尽きたらこちらに切り替わります。",
+"管理服务器 Ollama：正在共享 {0} 个模型 — 即使本机没有 Ollama，FreeLLMapi 用完后也会接到这里。",
+"Admin-Server-Ollama: {0} Modelle freigegeben – auch ohne Ollama auf diesem PC geht es hier weiter, wenn FreeLLMapi erschöpft ist."
+],
+"무료 업체 키를 직접 넣어 메이저 AI와 바로 붙여 씁니다. 켜면 왼쪽에 키·모델 메뉴가 나타납니다.": [
+"Enter free provider keys yourself and use them directly alongside the major AI. Turning this on shows the Keys & Models menu on the left.",
+"無料プロバイダーのキーを自分で入れて、メジャーAIと直接組み合わせて使います。オンにすると左にキー・モデルメニューが出ます。",
+"自行填入免费服务商密钥，直接与主力 AI 搭配使用。开启后左侧会出现“密钥·模型”菜单。",
+"Eigene Schlüssel kostenloser Anbieter eintragen und direkt mit der großen KI nutzen. Beim Einschalten erscheint links das Menü „Schlüssel & Modelle“."
+],
+"FreeLLMapi나 Ollama 중 하나를 비활성화하면 켤 수 있습니다.": [
+"Available once you disable either FreeLLMapi or Ollama.",
+"FreeLLMapiかOllamaのどちらかを無効にするとオンにできます。",
+"停用 FreeLLMapi 或 Ollama 之一后即可开启。",
+"Verfügbar, sobald FreeLLMapi oder Ollama deaktiviert ist."
+],
+"키·모델 열기": [
+"Open Keys & Models",
+"キー・モデルを開く",
+"打开密钥·模型",
+"Schlüssel & Modelle öffnen"
+],
+"지금 프레임이 일하는 방식": [
+"How the current frame works",
+"現在のフレームの動き方",
+"当前框架的工作方式",
+"So arbeitet der aktuelle Frame"
+],
+"아직 프레임을 고르지 않았습니다. 상단에서 메인 AI를 고르면 그 구성으로 일합니다. 고르기 전에는 예전처럼 자동으로 연결된 AI를 씁니다.": [
+"No frame chosen yet. Pick a main AI at the top and work runs with that setup. Until then, automatically connected AIs are used as before.",
+"まだフレームを選んでいません。上部でメインAIを選ぶとその構成で動きます。選ぶまでは従来どおり自動接続のAIを使います。",
+"尚未选择框架。在顶部选择主力 AI 后将按该配置工作。选择之前仍像以前一样使用自动连接的 AI。",
+"Noch kein Frame gewählt. Oben eine Haupt-KI wählen, dann wird mit dieser Zusammenstellung gearbeitet. Bis dahin werden wie bisher automatisch verbundene KIs genutzt."
+],
+"Free AI 프레임: FreeLLMapi와 Ollama를 함께 씁니다. FreeLLMapi가 바닥나면 이 PC의 Ollama, 그것도 없으면 관리자 서버의 Ollama로 이어집니다.": [
+"Free AI frame: FreeLLMapi and Ollama are used together. When FreeLLMapi runs out, this PC's Ollama takes over, and if there is none, the admin server's Ollama.",
+"Free AIフレーム: FreeLLMapiとOllamaを併用します。FreeLLMapiが尽きたらこのPCのOllama、それもなければ管理サーバーのOllamaに切り替わります。",
+"Free AI 框架：同时使用 FreeLLMapi 和 Ollama。FreeLLMapi 用完后接本机 Ollama，若没有则接管理服务器的 Ollama。",
+"Free-AI-Frame: FreeLLMapi und Ollama werden gemeinsam genutzt. Ist FreeLLMapi erschöpft, übernimmt Ollama auf diesem PC, sonst das Ollama des Admin-Servers."
+],
+"{0}만 씁니다. 상단 \"함께\"에서 Free AI를 고르면 가벼운 일은 Free AI가 맡습니다.": [
+"Only {0} is used. Pick a Free AI under \"With\" at the top and light work goes to the Free AI.",
+"{0}だけを使います。上部の「併用」でFree AIを選ぶと、軽い作業はFree AIが担当します。",
+"仅使用 {0}。在顶部“搭配”中选择 Free AI 后，轻量工作交给 Free AI。",
+"Es wird nur {0} genutzt. Oben unter „Dazu“ eine Free AI wählen, dann übernimmt sie die leichten Aufgaben."
+],
+"개발·코딩처럼 무거운 일은 {0}, 리서치·회의·토론·아이디어·간단한 질문은 {1}가 맡습니다. 한쪽이 막히면 다른 쪽이 이어받습니다.": [
+"Heavy work such as development and coding goes to {0}; research, meetings, discussion, ideas and simple questions go to {1}. If one is blocked, the other takes over.",
+"開発・コーディングのような重い作業は{0}、リサーチ・会議・討論・アイデア・簡単な質問は{1}が担当します。片方が詰まるともう片方が引き継ぎます。",
+"开发、编码等重活由 {0} 负责，调研、会议、讨论、点子和简单问题由 {1} 负责。一方受阻时另一方接手。",
+"Schwere Arbeit wie Entwicklung und Programmierung übernimmt {0}; Recherche, Besprechungen, Diskussionen, Ideen und einfache Fragen übernimmt {1}. Ist eine Seite blockiert, springt die andere ein."
+],
+"5시간 한도": [
+"5-hour limit",
+"5時間の上限",
+"5 小时额度",
+"5-Stunden-Limit"
+],
+"7일 한도": [
+"7-day limit",
+"7日間の上限",
+"7 天额度",
+"7-Tage-Limit"
+],
+"사용 한도": [
+"Usage limit",
+"利用上限",
+"使用额度",
+"Nutzungslimit"
+],
+"{0}일 한도": [
+"{0}-day limit",
+"{0}日間の上限",
+"{0} 天额度",
+"{0}-Tage-Limit"
+],
+"{0}시간 한도": [
+"{0}-hour limit",
+"{0}時間の上限",
+"{0} 小时额度",
+"{0}-Stunden-Limit"
+],
+"{0}분 한도": [
+"{0}-minute limit",
+"{0}分の上限",
+"{0} 分钟额度",
+"{0}-Minuten-Limit"
+],
+"1분 미만": [
+"under 1 min",
+"1分未満",
+"不到 1 分钟",
+"unter 1 Min."
+],
+"{0}시간 {1}분": [
+"{0} h {1} min",
+"{0}時間{1}分",
+"{0} 小时 {1} 分钟",
+"{0} Std. {1} Min."
+],
+"{0}일 {1}시간": [
+"{0} d {1} h",
+"{0}日{1}時間",
+"{0} 天 {1} 小时",
+"{0} T. {1} Std."
+],
+"상단에서 메이저 AI(Claude Code · Gemini · OpenAI)를 고르면 그 AI의 남은 토큰과 예상 사용 가능 시간을 여기서 보여 줍니다.": [
+"Pick a major AI (Claude Code · Gemini · OpenAI) at the top to see its remaining tokens and estimated time left here.",
+"上部でメジャーAI（Claude Code · Gemini · OpenAI）を選ぶと、そのAIの残りトークンと利用可能な予想時間をここに表示します。",
+"在顶部选择主力 AI（Claude Code · Gemini · OpenAI）后，这里会显示它的剩余令牌和预计可用时间。",
+"Oben eine große KI (Claude Code · Gemini · OpenAI) wählen, dann erscheinen hier deren verbleibende Tokens und die geschätzte Restzeit."
+],
+"{0} 토큰": [
+"{0} tokens",
+"{0} トークン",
+"{0} 令牌",
+"{0}-Tokens"
+],
+"공식 사용량 페이지": [
+"Official usage page",
+"公式の利用状況ページ",
+"官方用量页面",
+"Offizielle Nutzungsseite"
+],
+"Gemini는 남은 한도를 기기에 알려주지 않습니다. 아래는 ROYALBOSS가 센 사용량이고, 정확한 남은 양은 공식 사용량 페이지에서 볼 수 있습니다.": [
+"Gemini does not report its remaining limit to the device. Below is the usage counted by ROYALBOSS; see the official usage page for the exact remainder.",
+"Geminiは残りの上限を端末に知らせません。下はROYALBOSSが数えた利用量で、正確な残量は公式の利用状況ページで確認できます。",
+"Gemini 不会把剩余额度告知设备。下面是 ROYALBOSS 统计的用量，准确剩余量请查看官方用量页面。",
+"Gemini meldet das verbleibende Limit nicht an das Gerät. Unten steht die von ROYALBOSS gezählte Nutzung; den genauen Rest zeigt die offizielle Nutzungsseite."
+],
+"{0}가 아직 한도 정보를 남기지 않았습니다. {0}로 한 번 작업하면 여기에 남은 양이 나타납니다.": [
+"{0} has not reported limit information yet. Run one task with {0} and the remainder appears here.",
+"{0}はまだ上限情報を残していません。{0}で一度作業すると、ここに残量が表示されます。",
+"{0} 尚未留下额度信息。用 {0} 执行一次任务后，这里会显示剩余量。",
+"{0} hat noch keine Limit-Informationen hinterlassen. Nach einer Aufgabe mit {0} erscheint hier der Rest."
+],
+"남음 {0}%": [
+"{0}% left",
+"残り {0}%",
+"剩余 {0}%",
+"{0} % übrig"
+],
+"사용 {0}%": [
+"{0}% used",
+"使用 {0}%",
+"已用 {0}%",
+"{0} % genutzt"
+],
+"리셋: {0} ({1} 뒤)": [
+"Resets: {0} (in {1})",
+"リセット: {0}（{1}後）",
+"重置：{0}（{1}后）",
+"Zurücksetzung: {0} (in {1})"
+],
+"한도를 다 썼습니다. 리셋을 기다리거나 다른 프레임으로 바꾸세요.": [
+"The limit is used up. Wait for the reset or switch to another frame.",
+"上限を使い切りました。リセットを待つか、別のフレームに切り替えてください。",
+"额度已用完。请等待重置或切换到其他框架。",
+"Das Limit ist aufgebraucht. Auf die Zurücksetzung warten oder einen anderen Frame wählen."
+],
+"예상 사용 가능 시간: 지금 속도면 리셋 때까지 충분합니다.": [
+"Estimated time left: at the current pace it lasts until the reset.",
+"利用可能な予想時間: 今のペースならリセットまで足ります。",
+"预计可用时间：按当前速度足够用到重置。",
+"Geschätzte Restzeit: Beim aktuellen Tempo reicht es bis zur Zurücksetzung."
+],
+"예상 사용 가능 시간: 지금 속도면 약 {0} 뒤 바닥납니다.": [
+"Estimated time left: at the current pace it runs out in about {0}.",
+"利用可能な予想時間: 今のペースだと約{0}後に尽きます。",
+"预计可用时间：按当前速度约 {0} 后用完。",
+"Geschätzte Restzeit: Beim aktuellen Tempo ist in etwa {0} Schluss."
+],
+"ROYALBOSS가 센 사용량": [
+"Usage counted by ROYALBOSS",
+"ROYALBOSSが数えた利用量",
+"ROYALBOSS 统计的用量",
+"Von ROYALBOSS gezählte Nutzung"
+],
+"오늘 {0} 대화 요청: {1}회": [
+"{0} chat requests today: {1}",
+"今日の{0}会話リクエスト: {1}回",
+"今天 {0} 对话请求：{1} 次",
+"Heutige {0}-Chat-Anfragen: {1}"
+],
+"API 키 사용: 오늘 {0} tok · 이번 달 {1} tok": [
+"API key usage: {0} tok today · {1} tok this month",
+"APIキー利用: 今日 {0} tok · 今月 {1} tok",
+"API 密钥用量：今天 {0} tok · 本月 {1} tok",
+"API-Schlüssel-Nutzung: heute {0} Tok · diesen Monat {1} Tok"
+],
+"오늘 예산으로 남은 토큰: {0} tok": [
+"Tokens left in today's budget: {0} tok",
+"今日の予算の残りトークン: {0} tok",
+"今日预算剩余令牌：{0} tok",
+"Im heutigen Budget übrig: {0} Tok"
+],
+"실행 중인 프로젝트 작업: {0}개": [
+"Running project jobs: {0}",
+"実行中のプロジェクト作業: {0}件",
+"正在运行的项目任务：{0} 个",
+"Laufende Projektaufgaben: {0}"
+],
+"한도 숫자는 각 브랜드가 알려줄 때만 표시합니다.": [
+"Limit figures are shown only when the brand reports them.",
+"上限の数値は各ブランドが知らせたときだけ表示します。",
+"额度数字仅在各品牌提供时显示。",
+"Limit-Werte werden nur angezeigt, wenn die jeweilige Marke sie meldet."
+],
+"한도 숫자는 {0}가 알려준 값 그대로입니다. 예상 시간만 지금까지의 사용 속도로 계산한 값입니다.": [
+"Limit figures are exactly as reported by {0}. Only the time estimate is calculated from your usage pace so far.",
+"上限の数値は{0}が知らせた値そのままです。予想時間だけがこれまでの利用ペースから計算した値です。",
+"额度数字为 {0} 提供的原值。只有预计时间是根据目前的使用速度计算的。",
+"Die Limit-Werte stammen unverändert von {0}. Nur die Zeitschätzung wird aus dem bisherigen Nutzungstempo berechnet."
+],
+"{0} 연결은 PC(허브)에서 합니다. 휴대폰은 허브와 연결하면 PC의 구성을 그대로 씁니다.": [
+"{0} is connected on the PC (hub). A phone linked to the hub uses the PC's setup as is.",
+"{0}の接続はPC（ハブ）で行います。スマホはハブとつなぐとPCの構成をそのまま使います。",
+"{0} 在电脑（主机）上连接。手机连接主机后直接使用电脑的配置。",
+"{0} wird am PC (Hub) verbunden. Ein mit dem Hub gekoppeltes Handy nutzt die Einrichtung des PCs."
+],
+"이미 돼 있음": [
+"Already done",
+"すでに完了",
+"已就绪",
+"Bereits erledigt"
+],
+"진행 중…": [
+"In progress…",
+"進行中…",
+"进行中…",
+"Läuft…"
+],
+"직접 해 주세요": [
+"Your turn",
+"ご自身で操作",
+"需要您操作",
+"Bitte selbst erledigen"
+],
+"{0} 연결": [
+"Connect {0}",
+"{0} 接続",
+"连接 {0}",
+"{0} verbinden"
+],
+"설치와 실행은 자동으로 진행합니다. 계정 로그인처럼 직접 해야 하는 단계에서만 멈춰서 안내합니다.": [
+"Installation and launch run automatically. It only pauses with guidance at steps you must do yourself, such as signing in.",
+"インストールと起動は自動で進みます。アカウントのログインなどご自身で行う手順でだけ止まって案内します。",
+"安装和启动自动进行。只有账号登录等必须亲自操作的步骤才会暂停并给出指引。",
+"Installation und Start laufen automatisch. Nur bei Schritten, die Sie selbst erledigen müssen (z. B. Anmeldung), wird angehalten und angeleitet."
+],
+"로그인 완료": [
+"I've signed in",
+"ログイン完了",
+"已完成登录",
+"Anmeldung erledigt"
+],
+"다시 시도": [
+"Try again",
+"再試行",
+"重试",
+"Erneut versuchen"
+],
+"{0} 연결이 끝났습니다. 이제 상단에서 골라 바로 쓸 수 있어요.": [
+"{0} is connected. You can now pick it at the top and use it right away.",
+"{0}の接続が完了しました。上部で選んですぐ使えます。",
+"{0} 已连接。现在可以在顶部选择并立即使用。",
+"{0} ist verbunden. Jetzt oben auswählen und sofort nutzen."
+],
+"토큰": [
+"Tokens",
+"トークン",
+"令牌",
+"Tokens"
+],
+"새 세션": [
+"New session",
+"新しいセッション",
+"新会话",
+"Neue Sitzung"
+],
+"만들기": [
+"Create",
+"作成",
+"创建",
+"Erstellen"
+],
+"프로젝트 연결": [
+"Connect project",
+"プロジェクト接続",
+"连接项目",
+"Projekt verbinden"
+],
+"AI 연동": [
+"Connect AI",
+"AI連携",
+"连接 AI",
+"KI verbinden"
+],
+"고정됨": [
+"Pinned",
+"ピン留め",
+"已固定",
+"Angeheftet"
+],
+"고정된 프로젝트가 없습니다": [
+"No pinned projects",
+"ピン留めしたプロジェクトはありません",
+"没有已固定的项目",
+"Keine angehefteten Projekte"
+],
+"폴더": [
+"Folders",
+"フォルダー",
+"文件夹",
+"Ordner"
+],
+"최근 항목": [
+"Recent",
+"最近の項目",
+"最近项目",
+"Zuletzt verwendet"
+],
+"추론 강도·JSON 모드 같은 AI 고급 설정은 왼쪽 Free AI 메뉴 맨 위에 있습니다.": [
+"Advanced AI settings such as reasoning effort and JSON mode are at the top of the Free AI menu on the left.",
+"推論の強さ・JSONモードなどのAI詳細設定は、左のFree AIメニューの一番上にあります。",
+"推理强度、JSON 模式等 AI 高级设置位于左侧 Free AI 菜单的最上方。",
+"Erweiterte KI-Einstellungen wie Denkaufwand und JSON-Modus stehen ganz oben im Menü „Free AI“ links."
+],
+"AI 프레임을 해제했습니다. 예전처럼 자동으로 연결된 AI를 씁니다.": [
+"AI frame cleared. Automatically connected AIs are used as before.",
+"AIフレームを解除しました。従来どおり自動接続のAIを使います。",
+"已取消 AI 框架。仍像以前一样使用自动连接的 AI。",
+"KI-Frame aufgehoben. Es werden wie bisher automatisch verbundene KIs genutzt."
+],
+"지금 AI 프레임: {0}": [
+"Current AI frame: {0}",
+"現在のAIフレーム: {0}",
+"当前 AI 框架：{0}",
+"Aktueller KI-Frame: {0}"
+],
+"아직 AI 프레임을 고르지 않았습니다. 예: \"클로드 프레임\", \"제미나이 + 올라마 프레임\", \"Free AI 프레임\"": [
+"No AI frame chosen yet. e.g. \"claude frame\", \"gemini + ollama frame\", \"Free AI frame\"",
+"まだAIフレームを選んでいません。例: 「claude frame」「gemini + ollama frame」「Free AI frame」",
+"尚未选择 AI 框架。例如：“claude frame”“gemini + ollama frame”“Free AI frame”",
+"Noch kein KI-Frame gewählt. z. B. „claude frame“, „gemini + ollama frame“, „Free AI frame“"
+],
+"AI 프레임을 바꿨습니다: {0}": [
+"AI frame changed: {0}",
+"AIフレームを変更しました: {0}",
+"已切换 AI 框架：{0}",
+"KI-Frame geändert: {0}"
+],
+"프레임 상태 확인 실패: {0}": [
+"Frame status check failed: {0}",
+"フレーム状態の確認に失敗: {0}",
+"框架状态检查失败：{0}",
+"Frame-Statusprüfung fehlgeschlagen: {0}"
+],
+"연결 중 문제가 생겼습니다: {0}": [
+"A problem occurred while connecting: {0}",
+"接続中に問題が起きました: {0}",
+"连接时出现问题：{0}",
+"Beim Verbinden ist ein Problem aufgetreten: {0}"
+],
+"{0}를 실행합니다…": [
+"Starting {0}…",
+"{0}を起動します…",
+"正在启动 {0}…",
+"{0} wird gestartet…"
+],
+"{0}가 설치돼 있지 않아 설치합니다. 몇 분 걸릴 수 있어요…": [
+"{0} is not installed, installing it now. This may take a few minutes…",
+"{0}が入っていないのでインストールします。数分かかる場合があります…",
+"未安装 {0}，正在安装。可能需要几分钟…",
+"{0} ist nicht installiert und wird jetzt installiert. Das kann einige Minuten dauern…"
+],
+"이 기기에서는 자동 설치를 지원하지 않습니다": [
+"Automatic installation is not supported on this device",
+"この端末では自動インストールに対応していません",
+"此设备不支持自动安装",
+"Automatische Installation wird auf diesem Gerät nicht unterstützt"
+],
+"{0} 설치에 실패했습니다: {1}": [
+"Failed to install {0}: {1}",
+"{0}のインストールに失敗しました: {1}",
+"{0} 安装失败：{1}",
+"Installation von {0} fehlgeschlagen: {1}"
+],
+"{0} 설치 완료. 실행합니다…": [
+"{0} installed. Starting it…",
+"{0}のインストール完了。起動します…",
+"{0} 安装完成，正在启动…",
+"{0} installiert. Wird gestartet…"
+],
+"{0}가 아직 응답하지 않습니다. 잠시 뒤 연결 아이콘을 다시 눌러 주세요.": [
+"{0} is not responding yet. Press the connect icon again in a moment.",
+"{0}がまだ応答しません。少ししてから接続アイコンをもう一度押してください。",
+"{0} 尚未响应。请稍后再次点击连接图标。",
+"{0} antwortet noch nicht. Bitte gleich noch einmal auf das Verbinden-Symbol drücken."
+],
+"FreeLLMapi가 켜져 있습니다. 트레이 아이콘 창에 있는 통합 키(freellmapi-…)를 복사해 여기에 붙여넣으면 연결이 끝납니다.": [
+"FreeLLMapi is running. Copy the unified key (freellmapi-…) from its tray window and paste it here to finish connecting.",
+"FreeLLMapiは起動しています。トレイアイコンの画面にある統合キー（freellmapi-…）をコピーしてここに貼り付けると接続完了です。",
+"FreeLLMapi 已启动。复制托盘图标窗口中的统一密钥（freellmapi-…）并粘贴到这里即可完成连接。",
+"FreeLLMapi läuft. Den Sammelschlüssel (freellmapi-…) aus dem Tray-Fenster kopieren und hier einfügen, dann ist die Verbindung fertig."
+],
+"Ollama 연결 완료. 모델 {0}개를 쓸 수 있습니다.": [
+"Ollama connected. {0} models are available.",
+"Ollama接続完了。モデル{0}個が使えます。",
+"Ollama 已连接。可使用 {0} 个模型。",
+"Ollama verbunden. {0} Modelle stehen bereit."
+],
+"FreeLLMapi 연결 완료.": [
+"FreeLLMapi connected.",
+"FreeLLMapi接続完了。",
+"FreeLLMapi 已连接。",
+"FreeLLMapi verbunden."
+],
+"지난 실행이 시작 직후 비정상 종료됨": [
+"The previous run ended abnormally right after start",
+"前回の起動直後に異常終了",
+"上次运行在启动后立即异常退出",
+"Der letzte Start wurde direkt nach dem Start unerwartet beendet"
+],
+"이 키로는 FreeLLMapi가 응답하지 않습니다. 키를 다시 복사해 주세요.": [
+"FreeLLMapi does not respond with this key. Please copy the key again.",
+"このキーではFreeLLMapiが応答しません。キーをもう一度コピーしてください。",
+"FreeLLMapi 不接受此密钥。请重新复制密钥。",
+"Mit diesem Schlüssel antwortet FreeLLMapi nicht. Bitte den Schlüssel erneut kopieren."
+],
+"FreeLLMapi 설치": [
+"Install FreeLLMapi",
+"FreeLLMapiをインストール",
+"安装 FreeLLMapi",
+"FreeLLMapi installieren"
+],
+"FreeLLMapi 실행": [
+"Start FreeLLMapi",
+"FreeLLMapiを起動",
+"启动 FreeLLMapi",
+"FreeLLMapi starten"
+],
+"통합 키 붙여넣기": [
+"Paste the unified key",
+"統合キーを貼り付け",
+"粘贴统一密钥",
+"Sammelschlüssel einfügen"
+],
+"작업 표시줄 오른쪽 아래의 FreeLLMapi 아이콘을 누르면 작은 창이 뜹니다. 거기 있는 통합 키(freellmapi-로 시작)를 복사해 아래 칸에 붙여넣고 확인을 누르세요.": [
+"Click the FreeLLMapi icon at the bottom right of the taskbar and a small window opens. Copy the unified key there (starts with freellmapi-), paste it in the box below and press Confirm.",
+"タスクバー右下のFreeLLMapiアイコンを押すと小さな画面が開きます。そこの統合キー（freellmapi-で始まる）をコピーして下の欄に貼り付け、確認を押してください。",
+"点击任务栏右下角的 FreeLLMapi 图标会弹出一个小窗口。复制其中的统一密钥（以 freellmapi- 开头），粘贴到下方输入框并点击确认。",
+"Unten rechts in der Taskleiste auf das FreeLLMapi-Symbol klicken, dann öffnet sich ein kleines Fenster. Den Sammelschlüssel dort (beginnt mit freellmapi-) kopieren, unten einfügen und bestätigen."
+],
+"FreeLLMapi 창 열기": [
+"Open FreeLLMapi window",
+"FreeLLMapiの画面を開く",
+"打开 FreeLLMapi 窗口",
+"FreeLLMapi-Fenster öffnen"
+],
+"무료 업체 키 넣기 (선택)": [
+"Add free provider keys (optional)",
+"無料プロバイダーのキーを入れる（任意）",
+"填入免费服务商密钥（可选）",
+"Schlüssel kostenloser Anbieter eintragen (optional)"
+],
+"FreeLLMapi 창의 Keys 화면에서 쓰고 싶은 무료 업체의 키를 넣으면 쓸 수 있는 양이 늘어납니다. 나중에 해도 됩니다. 다 했거나 건너뛰려면 다음을 누르세요.": [
+"On the Keys page of the FreeLLMapi window, add keys for the free providers you want and your available capacity grows. You can do this later. Press Next when done or to skip.",
+"FreeLLMapi画面のKeysページで使いたい無料プロバイダーのキーを入れると使える量が増えます。後でもかまいません。終わったら、または飛ばすなら「次へ」を押してください。",
+"在 FreeLLMapi 窗口的 Keys 页面填入想用的免费服务商密钥，可用额度会增加。也可以以后再做。完成或想跳过时请点击“下一步”。",
+"Auf der Seite „Keys“ im FreeLLMapi-Fenster Schlüssel der gewünschten kostenlosen Anbieter eintragen, dann steigt das verfügbare Kontingent. Das geht auch später. Zum Abschließen oder Überspringen „Weiter“ drücken."
+],
+"연결 확인": [
+"Verify connection",
+"接続を確認",
+"验证连接",
+"Verbindung prüfen"
+],
+"Ollama 설치": [
+"Install Ollama",
+"Ollamaをインストール",
+"安装 Ollama",
+"Ollama installieren"
+],
+"Ollama 실행": [
+"Start Ollama",
+"Ollamaを起動",
+"启动 Ollama",
+"Ollama starten"
+],
+"기본 모델 받기": [
+"Download a default model",
+"標準モデルを取得",
+"下载默认模型",
+"Standardmodell laden"
+],
+"Node.js 준비": [
+"Prepare Node.js",
+"Node.jsを準備",
+"准备 Node.js",
+"Node.js vorbereiten"
+],
+"{0} 설치": [
+"Install {0}",
+"{0}をインストール",
+"安装 {0}",
+"{0} installieren"
+],
+"계정 로그인": [
+"Sign in to your account",
+"アカウントにログイン",
+"登录账号",
+"Am Konto anmelden"
+],
+"로그인 창을 열었습니다. 브라우저에서 {0} 계정으로 로그인하고 승인을 누르세요. 계정이 없으면 먼저 가입한 뒤 로그인하면 됩니다. 끝나면 아래 로그인 완료를 누르세요.": [
+"A sign-in window is open. In the browser, sign in with your {0} account and approve. If you have no account, sign up first and then sign in. When done, press \"I've signed in\" below.",
+"ログイン画面を開きました。ブラウザで{0}のアカウントにログインして承認を押してください。アカウントがなければ先に登録してからログインします。終わったら下の「ログイン完了」を押してください。",
+"已打开登录窗口。请在浏览器中用 {0} 账号登录并点击批准。没有账号请先注册再登录。完成后点击下方的“已完成登录”。",
+"Ein Anmeldefenster ist geöffnet. Im Browser mit dem {0}-Konto anmelden und bestätigen. Ohne Konto zuerst registrieren, dann anmelden. Danach unten „Anmeldung erledigt“ drücken."
+],
+"로그인 창 다시 열기": [
+"Open sign-in window again",
+"ログイン画面をもう一度開く",
+"重新打开登录窗口",
+"Anmeldefenster erneut öffnen"
+],
+"계정 가입 페이지": [
+"Sign-up page",
+"アカウント登録ページ",
+"账号注册页面",
+"Registrierungsseite"
+],
+"사용량 표시 켜기": [
+"Turn on usage display",
+"利用量表示をオン",
+"开启用量显示",
+"Nutzungsanzeige einschalten"
+],
+"아직 로그인이 확인되지 않습니다. 브라우저에서 승인까지 마친 뒤 다시 로그인 완료를 눌러 주세요.": [
+"Sign-in is not confirmed yet. Finish the approval in the browser, then press \"I've signed in\" again.",
+"まだログインを確認できません。ブラウザで承認まで終えてから、もう一度「ログイン完了」を押してください。",
+"尚未确认登录。请在浏览器中完成批准后，再次点击“已完成登录”。",
+"Die Anmeldung ist noch nicht bestätigt. Erst im Browser bestätigen, dann erneut „Anmeldung erledigt“ drücken."
+],
+"연결 확인에 실패했습니다: {0}": [
+"Connection check failed: {0}",
+"接続確認に失敗しました: {0}",
+"连接验证失败：{0}",
+"Verbindungsprüfung fehlgeschlagen: {0}"
+],
+"{0}가 아직 응답하지 않습니다. 잠시 뒤 다시 시도를 눌러 주세요.": [
+"{0} is not responding yet. Press Try again in a moment.",
+"{0}がまだ応答しません。少ししてから「再試行」を押してください。",
+"{0} 尚未响应。请稍后点击“重试”。",
+"{0} antwortet noch nicht. Bitte gleich „Erneut versuchen“ drücken."
+],
+"통합 키를 붙여넣어 주세요. (freellmapi-로 시작)": [
+"Please paste the unified key. (starts with freellmapi-)",
+"統合キーを貼り付けてください。（freellmapi-で始まる）",
+"请粘贴统一密钥。（以 freellmapi- 开头）",
+"Bitte den Sammelschlüssel einfügen. (beginnt mit freellmapi-)"
+],
+"FreeLLMapi 연결을 확인하지 못했습니다. 다시 시도를 눌러 주세요.": [
+"Could not verify the FreeLLMapi connection. Press Try again.",
+"FreeLLMapiの接続を確認できませんでした。「再試行」を押してください。",
+"无法验证 FreeLLMapi 连接。请点击“重试”。",
+"Die FreeLLMapi-Verbindung konnte nicht geprüft werden. Bitte „Erneut versuchen“ drücken."
+],
+"Ollama 연결을 확인하지 못했습니다. 다시 시도를 눌러 주세요.": [
+"Could not verify the Ollama connection. Press Try again.",
+"Ollamaの接続を確認できませんでした。「再試行」を押してください。",
+"无法验证 Ollama 连接。请点击“重试”。",
+"Die Ollama-Verbindung konnte nicht geprüft werden. Bitte „Erneut versuchen“ drücken."
+],
+"이 프레임에서 프로젝트를 돌릴 AI가 연결돼 있지 않습니다. 상단 프레임 바에서 연결해 주세요.": [
+"No AI is connected to run projects in this frame. Connect one from the frame bar at the top.",
+"このフレームでプロジェクトを動かすAIが接続されていません。上部のフレームバーから接続してください。",
+"此框架下没有可运行项目的已连接 AI。请在顶部框架栏中连接。",
+"In diesem Frame ist keine KI für Projekte verbunden. Bitte oben in der Frame-Leiste verbinden."
+],
+"선택한 AI 프레임({0})에 지금 쓸 수 있는 AI가 없습니다. 상단 프레임 바에서 반짝이는 연결 아이콘을 눌러 연결하거나 다른 프레임을 고르세요.\n{1}": [
+"No AI is usable right now in the selected AI frame ({0}). Press the blinking connect icon in the frame bar at the top, or choose another frame.\n{1}",
+"選択したAIフレーム（{0}）で今使えるAIがありません。上部フレームバーの点滅する接続アイコンを押して接続するか、別のフレームを選んでください。\n{1}",
+"所选 AI 框架（{0}）当前没有可用的 AI。请点击顶部框架栏中闪烁的连接图标进行连接，或选择其他框架。\n{1}",
+"Im gewählten KI-Frame ({0}) ist gerade keine KI nutzbar. Oben in der Frame-Leiste auf das blinkende Verbinden-Symbol drücken oder einen anderen Frame wählen.\n{1}"
+],
+"구독": [
+"subscription",
+"サブスク",
+"订阅",
+"Abo"
+],
+"이 기기에서는 CLI를 실행할 수 없습니다": [
+"The CLI cannot run on this device",
+"この端末ではCLIを実行できません",
+"此设备无法运行 CLI",
+"Die CLI kann auf diesem Gerät nicht ausgeführt werden"
+],
+"새 문제": [
+"New problem",
+"新しい問題",
+"新问题",
+"Neues Problem"
+],
+"패치 대기": [
+"Queued for patch",
+"パッチ待ち",
+"等待补丁",
+"Für Patch vorgemerkt"
+],
+"패치 완료": [
+"Patched",
+"パッチ済み",
+"已修补",
+"Gepatcht"
+],
+"무시": [
+"Ignore",
+"無視",
+"忽略",
+"Ignorieren"
+],
+"비정상 종료": [
+"Crash",
+"異常終了",
+"异常退出",
+"Absturz"
+],
+"화면 멈춤": [
+"Freeze",
+"画面フリーズ",
+"界面卡死",
+"Hänger"
+],
+"작업 멈춤": [
+"Stalled task",
+"作業の停止",
+"任务停滞",
+"Aufgabe hängt"
+],
+"잘못된 동작": [
+"Wrong behavior",
+"誤動作",
+"行为异常",
+"Fehlverhalten"
+],
+"관리자 서버 Ollama": [
+"Admin server Ollama",
+"管理サーバーOllama",
+"管理服务器 Ollama",
+"Admin-Server-Ollama"
 ]
 }
 JSON*/
 const Map<String, List<String>> kStrings = {
-  '새 세션': ['New session', '新しいセッション', '新会话', 'Neue Sitzung'],
-  '만들기': ['Create', '作成', '新建', 'Erstellen'],
-  '고정됨': ['Pinned', '固定済み', '已固定', 'Angeheftet'],
-  '폴더': ['Folders', 'フォルダ', '文件夹', 'Ordner'],
-  '최근 항목': ['Recent', '最近の項目', '最近', 'Zuletzt'],
-  '프로젝트 연결': ['Connect project', 'プロジェクト連携', '连接项目', 'Projekt verbinden'],
-  'AI 연동': ['Connect AI', 'AI連携', '连接 AI', 'KI verbinden'],
-  '고정된 프로젝트가 없습니다': ['No pinned projects yet', '固定したプロジェクトがありません', '暂无固定项目', 'Noch keine angehefteten Projekte'],
   '자동': ['Auto', '自動', '自动', 'Auto'],
   '수동': ['Manual', '手動', '手动', 'Manuell'],
   '메인 채팅 AI: {0} · 전환 {1} (설정에서 변경)': ['Main chat AI: {0} · switching {1} (change in Settings)', 'メインチャットAI: {0} · 切替 {1}（設定で変更）', '主聊天 AI：{0} · 切换 {1}（在设置中更改）', 'Haupt-Chat-KI: {0} · Wechsel {1} (in den Einstellungen ändern)'],
@@ -5130,4 +6010,152 @@ const Map<String, List<String>> kStrings = {
   '허용되지 않는 로그인 경로입니다': ['This sign-in route is not allowed', '許可されていないログイン経路です', '不允许的登录途径', 'Dieser Anmeldeweg ist nicht erlaubt'],
   '그룹 이름을 입력하세요': ['Enter a group name', 'グループ名を入力してください', '请输入群组名称', 'Bitte einen Gruppennamen eingeben'],
   '신청한 그룹({0})이 없습니다. 그룹을 먼저 만드세요': ['The requested group ({0}) does not exist. Create the group first', '申請されたグループ（{0}）がありません。先にグループを作成してください', '申请的群组（{0}）不存在。请先创建群组', 'Die beantragte Gruppe ({0}) existiert nicht. Bitte zuerst die Gruppe anlegen'],
+  '클라이언트 로그': ['Client logs', 'クライアントログ', '客户端日志', 'Client-Protokolle'],
+  '기록이 없습니다': ['No such record', '記録がありません', '没有该记录', 'Kein Eintrag vorhanden'],
+  '클라이언트 로그 {0}: {1}': ['Client log {0}: {1}', 'クライアントログ {0}: {1}', '客户端日志 {0}：{1}', 'Client-Protokoll {0}: {1}'],
+  'Ollama 공유 {0}': ['Ollama sharing {0}', 'Ollama共有 {0}', 'Ollama 共享 {0}', 'Ollama-Freigabe {0}'],
+  '켬': ['on', 'オン', '开', 'an'],
+  '끔': ['off', 'オフ', '关', 'aus'],
+  '공유 중인 Ollama가 없습니다': ['No shared Ollama available', '共有中のOllamaがありません', '没有共享的 Ollama', 'Kein freigegebenes Ollama vorhanden'],
+  'Ollama가 응답하지 않습니다': ['Ollama is not responding', 'Ollamaが応答しません', 'Ollama 没有响应', 'Ollama antwortet nicht'],
+  '패치 후 재발 없음': ['No recurrence after patch', 'パッチ後の再発なし', '补丁后未再出现', 'Nach Patch nicht mehr aufgetreten'],
+  '재발': ['Recurred', '再発', '再次出现', 'Erneut aufgetreten'],
+  '클라이언트 로그 ({0})': ['Client logs ({0})', 'クライアントログ ({0})', '客户端日志（{0}）', 'Client-Protokolle ({0})'],
+  '클라이언트의 정지·멈춤·오류가 자동으로 모입니다. 다음 패치 대기열 {0}건 · 접속한 최신 클라이언트 빌드 {1}': ['Client crashes, freezes and errors are collected automatically. Next patch queue: {0} · newest connected client build: {1}', 'クライアントの停止・フリーズ・エラーが自動で集まります。次のパッチ待ち {0}件 · 接続中の最新クライアントビルド {1}', '客户端的崩溃、卡死和错误会自动汇总。下次补丁队列 {0} 项 · 已连接的最新客户端版本号 {1}', 'Abstürze, Hänger und Fehler der Clients werden automatisch gesammelt. Nächste Patch-Warteschlange: {0} · neuester verbundener Client-Build: {1}'],
+  '아직 보고된 문제가 없습니다': ['No problems reported yet', 'まだ報告された問題はありません', '尚无上报的问题', 'Noch keine Probleme gemeldet'],
+  '{0}회 · 기기 {1}대 · 빌드 {2}~{3}': ['{0} times · {1} devices · builds {2}–{3}', '{0}回 · 端末{1}台 · ビルド {2}〜{3}', '{0} 次 · {1} 台设备 · 版本号 {2}~{3}', '{0}-mal · {1} Geräte · Builds {2}–{3}'],
+  '버전 {0} · 마지막 {1}': ['Version {0} · last {1}', 'バージョン {0} · 最後 {1}', '版本 {0} · 最近 {1}', 'Version {0} · zuletzt {1}'],
+  'Free AI · Ollama 공유': ['Free AI · Ollama sharing', 'Free AI · Ollama共有', 'Free AI · Ollama 共享', 'Free AI · Ollama-Freigabe'],
+  '이 서버 PC의 Ollama를 멤버에게 내주기': ['Share this server PC\'s Ollama with members', 'このサーバーPCのOllamaをメンバーに提供する', '把本服务器电脑的 Ollama 提供给成员', 'Ollama dieses Server-PCs für Mitglieder freigeben'],
+  'Ollama를 설치하지 않은 PC에서 FreeLLMapi 토큰이 바닥나면, 이 서버의 오프라인 모델로 이어서 작업합니다.': ['When FreeLLMapi tokens run out on a PC without Ollama, work continues on this server\'s offline models.', 'Ollamaを入れていないPCでFreeLLMapiのトークンが尽きたら、このサーバーのオフラインモデルで作業を続けます。', '未安装 Ollama 的电脑上 FreeLLMapi 令牌用完时，会接着使用本服务器的离线模型继续工作。', 'Wenn auf einem PC ohne Ollama die FreeLLMapi-Tokens ausgehen, läuft die Arbeit mit den Offline-Modellen dieses Servers weiter.'],
+  '이 PC에서 실행 중인 Ollama를 찾지 못했습니다': ['No running Ollama found on this PC', 'このPCで実行中のOllamaが見つかりません', '未在本机找到正在运行的 Ollama', 'Auf diesem PC wurde kein laufendes Ollama gefunden'],
+  '공유 꺼짐': ['Sharing off', '共有オフ', '共享已关闭', 'Freigabe aus'],
+  '공유 중인 모델 {0}개: {1}': ['Sharing {0} models: {1}', '共有中のモデル {0}個: {1}', '正在共享 {0} 个模型：{1}', '{0} Modelle freigegeben: {1}'],
+  '{0} 연결하기 — 누르면 설치부터 연결까지 자동으로 진행합니다': ['Connect {0} — one click installs and connects automatically', '{0}を接続 — 押すとインストールから接続まで自動で進みます', '连接 {0} — 点击后自动完成安装到连接', '{0} verbinden – ein Klick installiert und verbindet automatisch'],
+  '메인': ['Main', 'メイン', '主力', 'Haupt'],
+  '함께': ['With', '併用', '搭配', 'Dazu'],
+  '지금: {0}': ['Now: {0}', '現在: {0}', '当前：{0}', 'Jetzt: {0}'],
+  'AI 프레임을 선택하세요': ['Choose an AI frame', 'AIフレームを選んでください', '请选择 AI 框架', 'KI-Frame wählen'],
+  '비활성': ['Disabled', '無効', '已停用', 'Deaktiviert'],
+  '연결됨': ['Connected', '接続済み', '已连接', 'Verbunden'],
+  '통합 키 필요': ['Unified key needed', '統合キーが必要', '需要统一密钥', 'Sammelschlüssel nötig'],
+  '관리자 서버 사용': ['Using admin server', '管理サーバーを使用', '使用管理服务器', 'Über Admin-Server'],
+  '연결 안 됨': ['Not connected', '未接続', '未连接', 'Nicht verbunden'],
+  '모델 {0}개: {1}': ['{0} models: {1}', 'モデル {0}個: {1}', '{0} 个模型：{1}', '{0} Modelle: {1}'],
+  '연결하기': ['Connect', '接続する', '连接', 'Verbinden'],
+  '{0}를 찾지 못했습니다. 연결하기를 눌러 설치하세요.': ['{0} was not found. Press Connect to install it.', '{0}が見つかりません。「接続する」を押してインストールしてください。', '未找到 {0}。请点击“连接”进行安装。', '{0} wurde nicht gefunden. Zum Installieren „Verbinden“ drücken.'],
+  '상태 새로고침': ['Refresh status', '状態を更新', '刷新状态', 'Status aktualisieren'],
+  'Free AI 연결': ['Free AI connections', 'Free AI 接続', 'Free AI 连接', 'Free-AI-Verbindungen'],
+  '여러 무료 AI를 하나로 묶어 주는 프로그램입니다. 이 PC에서 따로 실행되고, ROYALBOSS가 통합 키 하나로 붙습니다.': ['A program that bundles many free AIs into one. It runs separately on this PC and ROYALBOSS connects with a single unified key.', '複数の無料AIを一つにまとめるプログラムです。このPCで別に動き、ROYALBOSSは統合キー一つで接続します。', '把多个免费 AI 汇成一个的程序。它在本机单独运行，ROYALBOSS 用一个统一密钥连接。', 'Ein Programm, das viele kostenlose KIs bündelt. Es läuft separat auf diesem PC, ROYALBOSS verbindet sich mit einem einzigen Sammelschlüssel.'],
+  '이 PC 안에서 도는 오프라인 AI입니다. 인터넷 없이도 쓰고, 내용이 밖으로 나가지 않습니다.': ['Offline AI that runs inside this PC. Works without internet and nothing leaves the machine.', 'このPCの中で動くオフラインAIです。ネットなしで使え、内容が外に出ません。', '在本机内部运行的离线 AI。无需联网即可使用，内容不会外传。', 'Offline-KI, die auf diesem PC läuft. Funktioniert ohne Internet, nichts verlässt den Rechner.'],
+  '관리자 서버 Ollama: 공유된 모델 없음': ['Admin server Ollama: no shared models', '管理サーバーOllama: 共有モデルなし', '管理服务器 Ollama：没有共享模型', 'Admin-Server-Ollama: keine freigegebenen Modelle'],
+  '관리자 서버 Ollama: 모델 {0}개 공유 중 — 이 PC에 Ollama가 없어도 FreeLLMapi가 바닥나면 여기로 이어집니다.': ['Admin server Ollama: sharing {0} models — even without Ollama on this PC, work continues here when FreeLLMapi runs out.', '管理サーバーOllama: モデル{0}個を共有中 — このPCにOllamaがなくても、FreeLLMapiが尽きたらこちらに切り替わります。', '管理服务器 Ollama：正在共享 {0} 个模型 — 即使本机没有 Ollama，FreeLLMapi 用完后也会接到这里。', 'Admin-Server-Ollama: {0} Modelle freigegeben – auch ohne Ollama auf diesem PC geht es hier weiter, wenn FreeLLMapi erschöpft ist.'],
+  '무료 업체 키를 직접 넣어 메이저 AI와 바로 붙여 씁니다. 켜면 왼쪽에 키·모델 메뉴가 나타납니다.': ['Enter free provider keys yourself and use them directly alongside the major AI. Turning this on shows the Keys & Models menu on the left.', '無料プロバイダーのキーを自分で入れて、メジャーAIと直接組み合わせて使います。オンにすると左にキー・モデルメニューが出ます。', '自行填入免费服务商密钥，直接与主力 AI 搭配使用。开启后左侧会出现“密钥·模型”菜单。', 'Eigene Schlüssel kostenloser Anbieter eintragen und direkt mit der großen KI nutzen. Beim Einschalten erscheint links das Menü „Schlüssel & Modelle“.'],
+  'FreeLLMapi나 Ollama 중 하나를 비활성화하면 켤 수 있습니다.': ['Available once you disable either FreeLLMapi or Ollama.', 'FreeLLMapiかOllamaのどちらかを無効にするとオンにできます。', '停用 FreeLLMapi 或 Ollama 之一后即可开启。', 'Verfügbar, sobald FreeLLMapi oder Ollama deaktiviert ist.'],
+  '키·모델 열기': ['Open Keys & Models', 'キー・モデルを開く', '打开密钥·模型', 'Schlüssel & Modelle öffnen'],
+  '지금 프레임이 일하는 방식': ['How the current frame works', '現在のフレームの動き方', '当前框架的工作方式', 'So arbeitet der aktuelle Frame'],
+  '아직 프레임을 고르지 않았습니다. 상단에서 메인 AI를 고르면 그 구성으로 일합니다. 고르기 전에는 예전처럼 자동으로 연결된 AI를 씁니다.': ['No frame chosen yet. Pick a main AI at the top and work runs with that setup. Until then, automatically connected AIs are used as before.', 'まだフレームを選んでいません。上部でメインAIを選ぶとその構成で動きます。選ぶまでは従来どおり自動接続のAIを使います。', '尚未选择框架。在顶部选择主力 AI 后将按该配置工作。选择之前仍像以前一样使用自动连接的 AI。', 'Noch kein Frame gewählt. Oben eine Haupt-KI wählen, dann wird mit dieser Zusammenstellung gearbeitet. Bis dahin werden wie bisher automatisch verbundene KIs genutzt.'],
+  'Free AI 프레임: FreeLLMapi와 Ollama를 함께 씁니다. FreeLLMapi가 바닥나면 이 PC의 Ollama, 그것도 없으면 관리자 서버의 Ollama로 이어집니다.': ['Free AI frame: FreeLLMapi and Ollama are used together. When FreeLLMapi runs out, this PC\'s Ollama takes over, and if there is none, the admin server\'s Ollama.', 'Free AIフレーム: FreeLLMapiとOllamaを併用します。FreeLLMapiが尽きたらこのPCのOllama、それもなければ管理サーバーのOllamaに切り替わります。', 'Free AI 框架：同时使用 FreeLLMapi 和 Ollama。FreeLLMapi 用完后接本机 Ollama，若没有则接管理服务器的 Ollama。', 'Free-AI-Frame: FreeLLMapi und Ollama werden gemeinsam genutzt. Ist FreeLLMapi erschöpft, übernimmt Ollama auf diesem PC, sonst das Ollama des Admin-Servers.'],
+  '{0}만 씁니다. 상단 "함께"에서 Free AI를 고르면 가벼운 일은 Free AI가 맡습니다.': ['Only {0} is used. Pick a Free AI under "With" at the top and light work goes to the Free AI.', '{0}だけを使います。上部の「併用」でFree AIを選ぶと、軽い作業はFree AIが担当します。', '仅使用 {0}。在顶部“搭配”中选择 Free AI 后，轻量工作交给 Free AI。', 'Es wird nur {0} genutzt. Oben unter „Dazu“ eine Free AI wählen, dann übernimmt sie die leichten Aufgaben.'],
+  '개발·코딩처럼 무거운 일은 {0}, 리서치·회의·토론·아이디어·간단한 질문은 {1}가 맡습니다. 한쪽이 막히면 다른 쪽이 이어받습니다.': ['Heavy work such as development and coding goes to {0}; research, meetings, discussion, ideas and simple questions go to {1}. If one is blocked, the other takes over.', '開発・コーディングのような重い作業は{0}、リサーチ・会議・討論・アイデア・簡単な質問は{1}が担当します。片方が詰まるともう片方が引き継ぎます。', '开发、编码等重活由 {0} 负责，调研、会议、讨论、点子和简单问题由 {1} 负责。一方受阻时另一方接手。', 'Schwere Arbeit wie Entwicklung und Programmierung übernimmt {0}; Recherche, Besprechungen, Diskussionen, Ideen und einfache Fragen übernimmt {1}. Ist eine Seite blockiert, springt die andere ein.'],
+  '5시간 한도': ['5-hour limit', '5時間の上限', '5 小时额度', '5-Stunden-Limit'],
+  '7일 한도': ['7-day limit', '7日間の上限', '7 天额度', '7-Tage-Limit'],
+  '사용 한도': ['Usage limit', '利用上限', '使用额度', 'Nutzungslimit'],
+  '{0}일 한도': ['{0}-day limit', '{0}日間の上限', '{0} 天额度', '{0}-Tage-Limit'],
+  '{0}시간 한도': ['{0}-hour limit', '{0}時間の上限', '{0} 小时额度', '{0}-Stunden-Limit'],
+  '{0}분 한도': ['{0}-minute limit', '{0}分の上限', '{0} 分钟额度', '{0}-Minuten-Limit'],
+  '1분 미만': ['under 1 min', '1分未満', '不到 1 分钟', 'unter 1 Min.'],
+  '{0}시간 {1}분': ['{0} h {1} min', '{0}時間{1}分', '{0} 小时 {1} 分钟', '{0} Std. {1} Min.'],
+  '{0}일 {1}시간': ['{0} d {1} h', '{0}日{1}時間', '{0} 天 {1} 小时', '{0} T. {1} Std.'],
+  '상단에서 메이저 AI(Claude Code · Gemini · OpenAI)를 고르면 그 AI의 남은 토큰과 예상 사용 가능 시간을 여기서 보여 줍니다.': ['Pick a major AI (Claude Code · Gemini · OpenAI) at the top to see its remaining tokens and estimated time left here.', '上部でメジャーAI（Claude Code · Gemini · OpenAI）を選ぶと、そのAIの残りトークンと利用可能な予想時間をここに表示します。', '在顶部选择主力 AI（Claude Code · Gemini · OpenAI）后，这里会显示它的剩余令牌和预计可用时间。', 'Oben eine große KI (Claude Code · Gemini · OpenAI) wählen, dann erscheinen hier deren verbleibende Tokens und die geschätzte Restzeit.'],
+  '{0} 토큰': ['{0} tokens', '{0} トークン', '{0} 令牌', '{0}-Tokens'],
+  '공식 사용량 페이지': ['Official usage page', '公式の利用状況ページ', '官方用量页面', 'Offizielle Nutzungsseite'],
+  'Gemini는 남은 한도를 기기에 알려주지 않습니다. 아래는 ROYALBOSS가 센 사용량이고, 정확한 남은 양은 공식 사용량 페이지에서 볼 수 있습니다.': ['Gemini does not report its remaining limit to the device. Below is the usage counted by ROYALBOSS; see the official usage page for the exact remainder.', 'Geminiは残りの上限を端末に知らせません。下はROYALBOSSが数えた利用量で、正確な残量は公式の利用状況ページで確認できます。', 'Gemini 不会把剩余额度告知设备。下面是 ROYALBOSS 统计的用量，准确剩余量请查看官方用量页面。', 'Gemini meldet das verbleibende Limit nicht an das Gerät. Unten steht die von ROYALBOSS gezählte Nutzung; den genauen Rest zeigt die offizielle Nutzungsseite.'],
+  '{0}가 아직 한도 정보를 남기지 않았습니다. {0}로 한 번 작업하면 여기에 남은 양이 나타납니다.': ['{0} has not reported limit information yet. Run one task with {0} and the remainder appears here.', '{0}はまだ上限情報を残していません。{0}で一度作業すると、ここに残量が表示されます。', '{0} 尚未留下额度信息。用 {0} 执行一次任务后，这里会显示剩余量。', '{0} hat noch keine Limit-Informationen hinterlassen. Nach einer Aufgabe mit {0} erscheint hier der Rest.'],
+  '남음 {0}%': ['{0}% left', '残り {0}%', '剩余 {0}%', '{0} % übrig'],
+  '사용 {0}%': ['{0}% used', '使用 {0}%', '已用 {0}%', '{0} % genutzt'],
+  '리셋: {0} ({1} 뒤)': ['Resets: {0} (in {1})', 'リセット: {0}（{1}後）', '重置：{0}（{1}后）', 'Zurücksetzung: {0} (in {1})'],
+  '한도를 다 썼습니다. 리셋을 기다리거나 다른 프레임으로 바꾸세요.': ['The limit is used up. Wait for the reset or switch to another frame.', '上限を使い切りました。リセットを待つか、別のフレームに切り替えてください。', '额度已用完。请等待重置或切换到其他框架。', 'Das Limit ist aufgebraucht. Auf die Zurücksetzung warten oder einen anderen Frame wählen.'],
+  '예상 사용 가능 시간: 지금 속도면 리셋 때까지 충분합니다.': ['Estimated time left: at the current pace it lasts until the reset.', '利用可能な予想時間: 今のペースならリセットまで足ります。', '预计可用时间：按当前速度足够用到重置。', 'Geschätzte Restzeit: Beim aktuellen Tempo reicht es bis zur Zurücksetzung.'],
+  '예상 사용 가능 시간: 지금 속도면 약 {0} 뒤 바닥납니다.': ['Estimated time left: at the current pace it runs out in about {0}.', '利用可能な予想時間: 今のペースだと約{0}後に尽きます。', '预计可用时间：按当前速度约 {0} 后用完。', 'Geschätzte Restzeit: Beim aktuellen Tempo ist in etwa {0} Schluss.'],
+  'ROYALBOSS가 센 사용량': ['Usage counted by ROYALBOSS', 'ROYALBOSSが数えた利用量', 'ROYALBOSS 统计的用量', 'Von ROYALBOSS gezählte Nutzung'],
+  '오늘 {0} 대화 요청: {1}회': ['{0} chat requests today: {1}', '今日の{0}会話リクエスト: {1}回', '今天 {0} 对话请求：{1} 次', 'Heutige {0}-Chat-Anfragen: {1}'],
+  'API 키 사용: 오늘 {0} tok · 이번 달 {1} tok': ['API key usage: {0} tok today · {1} tok this month', 'APIキー利用: 今日 {0} tok · 今月 {1} tok', 'API 密钥用量：今天 {0} tok · 本月 {1} tok', 'API-Schlüssel-Nutzung: heute {0} Tok · diesen Monat {1} Tok'],
+  '오늘 예산으로 남은 토큰: {0} tok': ['Tokens left in today\'s budget: {0} tok', '今日の予算の残りトークン: {0} tok', '今日预算剩余令牌：{0} tok', 'Im heutigen Budget übrig: {0} Tok'],
+  '실행 중인 프로젝트 작업: {0}개': ['Running project jobs: {0}', '実行中のプロジェクト作業: {0}件', '正在运行的项目任务：{0} 个', 'Laufende Projektaufgaben: {0}'],
+  '한도 숫자는 각 브랜드가 알려줄 때만 표시합니다.': ['Limit figures are shown only when the brand reports them.', '上限の数値は各ブランドが知らせたときだけ表示します。', '额度数字仅在各品牌提供时显示。', 'Limit-Werte werden nur angezeigt, wenn die jeweilige Marke sie meldet.'],
+  '한도 숫자는 {0}가 알려준 값 그대로입니다. 예상 시간만 지금까지의 사용 속도로 계산한 값입니다.': ['Limit figures are exactly as reported by {0}. Only the time estimate is calculated from your usage pace so far.', '上限の数値は{0}が知らせた値そのままです。予想時間だけがこれまでの利用ペースから計算した値です。', '额度数字为 {0} 提供的原值。只有预计时间是根据目前的使用速度计算的。', 'Die Limit-Werte stammen unverändert von {0}. Nur die Zeitschätzung wird aus dem bisherigen Nutzungstempo berechnet.'],
+  '{0} 연결은 PC(허브)에서 합니다. 휴대폰은 허브와 연결하면 PC의 구성을 그대로 씁니다.': ['{0} is connected on the PC (hub). A phone linked to the hub uses the PC\'s setup as is.', '{0}の接続はPC（ハブ）で行います。スマホはハブとつなぐとPCの構成をそのまま使います。', '{0} 在电脑（主机）上连接。手机连接主机后直接使用电脑的配置。', '{0} wird am PC (Hub) verbunden. Ein mit dem Hub gekoppeltes Handy nutzt die Einrichtung des PCs.'],
+  '이미 돼 있음': ['Already done', 'すでに完了', '已就绪', 'Bereits erledigt'],
+  '진행 중…': ['In progress…', '進行中…', '进行中…', 'Läuft…'],
+  '직접 해 주세요': ['Your turn', 'ご自身で操作', '需要您操作', 'Bitte selbst erledigen'],
+  '{0} 연결': ['Connect {0}', '{0} 接続', '连接 {0}', '{0} verbinden'],
+  '설치와 실행은 자동으로 진행합니다. 계정 로그인처럼 직접 해야 하는 단계에서만 멈춰서 안내합니다.': ['Installation and launch run automatically. It only pauses with guidance at steps you must do yourself, such as signing in.', 'インストールと起動は自動で進みます。アカウントのログインなどご自身で行う手順でだけ止まって案内します。', '安装和启动自动进行。只有账号登录等必须亲自操作的步骤才会暂停并给出指引。', 'Installation und Start laufen automatisch. Nur bei Schritten, die Sie selbst erledigen müssen (z. B. Anmeldung), wird angehalten und angeleitet.'],
+  '로그인 완료': ['I\'ve signed in', 'ログイン完了', '已完成登录', 'Anmeldung erledigt'],
+  '다시 시도': ['Try again', '再試行', '重试', 'Erneut versuchen'],
+  '{0} 연결이 끝났습니다. 이제 상단에서 골라 바로 쓸 수 있어요.': ['{0} is connected. You can now pick it at the top and use it right away.', '{0}の接続が完了しました。上部で選んですぐ使えます。', '{0} 已连接。现在可以在顶部选择并立即使用。', '{0} ist verbunden. Jetzt oben auswählen und sofort nutzen.'],
+  '토큰': ['Tokens', 'トークン', '令牌', 'Tokens'],
+  '새 세션': ['New session', '新しいセッション', '新会话', 'Neue Sitzung'],
+  '만들기': ['Create', '作成', '创建', 'Erstellen'],
+  '프로젝트 연결': ['Connect project', 'プロジェクト接続', '连接项目', 'Projekt verbinden'],
+  'AI 연동': ['Connect AI', 'AI連携', '连接 AI', 'KI verbinden'],
+  '고정됨': ['Pinned', 'ピン留め', '已固定', 'Angeheftet'],
+  '고정된 프로젝트가 없습니다': ['No pinned projects', 'ピン留めしたプロジェクトはありません', '没有已固定的项目', 'Keine angehefteten Projekte'],
+  '폴더': ['Folders', 'フォルダー', '文件夹', 'Ordner'],
+  '최근 항목': ['Recent', '最近の項目', '最近项目', 'Zuletzt verwendet'],
+  '추론 강도·JSON 모드 같은 AI 고급 설정은 왼쪽 Free AI 메뉴 맨 위에 있습니다.': ['Advanced AI settings such as reasoning effort and JSON mode are at the top of the Free AI menu on the left.', '推論の強さ・JSONモードなどのAI詳細設定は、左のFree AIメニューの一番上にあります。', '推理强度、JSON 模式等 AI 高级设置位于左侧 Free AI 菜单的最上方。', 'Erweiterte KI-Einstellungen wie Denkaufwand und JSON-Modus stehen ganz oben im Menü „Free AI“ links.'],
+  'AI 프레임을 해제했습니다. 예전처럼 자동으로 연결된 AI를 씁니다.': ['AI frame cleared. Automatically connected AIs are used as before.', 'AIフレームを解除しました。従来どおり自動接続のAIを使います。', '已取消 AI 框架。仍像以前一样使用自动连接的 AI。', 'KI-Frame aufgehoben. Es werden wie bisher automatisch verbundene KIs genutzt.'],
+  '지금 AI 프레임: {0}': ['Current AI frame: {0}', '現在のAIフレーム: {0}', '当前 AI 框架：{0}', 'Aktueller KI-Frame: {0}'],
+  '아직 AI 프레임을 고르지 않았습니다. 예: "클로드 프레임", "제미나이 + 올라마 프레임", "Free AI 프레임"': ['No AI frame chosen yet. e.g. "claude frame", "gemini + ollama frame", "Free AI frame"', 'まだAIフレームを選んでいません。例: 「claude frame」「gemini + ollama frame」「Free AI frame」', '尚未选择 AI 框架。例如：“claude frame”“gemini + ollama frame”“Free AI frame”', 'Noch kein KI-Frame gewählt. z. B. „claude frame“, „gemini + ollama frame“, „Free AI frame“'],
+  'AI 프레임을 바꿨습니다: {0}': ['AI frame changed: {0}', 'AIフレームを変更しました: {0}', '已切换 AI 框架：{0}', 'KI-Frame geändert: {0}'],
+  '프레임 상태 확인 실패: {0}': ['Frame status check failed: {0}', 'フレーム状態の確認に失敗: {0}', '框架状态检查失败：{0}', 'Frame-Statusprüfung fehlgeschlagen: {0}'],
+  '연결 중 문제가 생겼습니다: {0}': ['A problem occurred while connecting: {0}', '接続中に問題が起きました: {0}', '连接时出现问题：{0}', 'Beim Verbinden ist ein Problem aufgetreten: {0}'],
+  '{0}를 실행합니다…': ['Starting {0}…', '{0}を起動します…', '正在启动 {0}…', '{0} wird gestartet…'],
+  '{0}가 설치돼 있지 않아 설치합니다. 몇 분 걸릴 수 있어요…': ['{0} is not installed, installing it now. This may take a few minutes…', '{0}が入っていないのでインストールします。数分かかる場合があります…', '未安装 {0}，正在安装。可能需要几分钟…', '{0} ist nicht installiert und wird jetzt installiert. Das kann einige Minuten dauern…'],
+  '이 기기에서는 자동 설치를 지원하지 않습니다': ['Automatic installation is not supported on this device', 'この端末では自動インストールに対応していません', '此设备不支持自动安装', 'Automatische Installation wird auf diesem Gerät nicht unterstützt'],
+  '{0} 설치에 실패했습니다: {1}': ['Failed to install {0}: {1}', '{0}のインストールに失敗しました: {1}', '{0} 安装失败：{1}', 'Installation von {0} fehlgeschlagen: {1}'],
+  '{0} 설치 완료. 실행합니다…': ['{0} installed. Starting it…', '{0}のインストール完了。起動します…', '{0} 安装完成，正在启动…', '{0} installiert. Wird gestartet…'],
+  '{0}가 아직 응답하지 않습니다. 잠시 뒤 연결 아이콘을 다시 눌러 주세요.': ['{0} is not responding yet. Press the connect icon again in a moment.', '{0}がまだ応答しません。少ししてから接続アイコンをもう一度押してください。', '{0} 尚未响应。请稍后再次点击连接图标。', '{0} antwortet noch nicht. Bitte gleich noch einmal auf das Verbinden-Symbol drücken.'],
+  'FreeLLMapi가 켜져 있습니다. 트레이 아이콘 창에 있는 통합 키(freellmapi-…)를 복사해 여기에 붙여넣으면 연결이 끝납니다.': ['FreeLLMapi is running. Copy the unified key (freellmapi-…) from its tray window and paste it here to finish connecting.', 'FreeLLMapiは起動しています。トレイアイコンの画面にある統合キー（freellmapi-…）をコピーしてここに貼り付けると接続完了です。', 'FreeLLMapi 已启动。复制托盘图标窗口中的统一密钥（freellmapi-…）并粘贴到这里即可完成连接。', 'FreeLLMapi läuft. Den Sammelschlüssel (freellmapi-…) aus dem Tray-Fenster kopieren und hier einfügen, dann ist die Verbindung fertig.'],
+  'Ollama 연결 완료. 모델 {0}개를 쓸 수 있습니다.': ['Ollama connected. {0} models are available.', 'Ollama接続完了。モデル{0}個が使えます。', 'Ollama 已连接。可使用 {0} 个模型。', 'Ollama verbunden. {0} Modelle stehen bereit.'],
+  'FreeLLMapi 연결 완료.': ['FreeLLMapi connected.', 'FreeLLMapi接続完了。', 'FreeLLMapi 已连接。', 'FreeLLMapi verbunden.'],
+  '지난 실행이 시작 직후 비정상 종료됨': ['The previous run ended abnormally right after start', '前回の起動直後に異常終了', '上次运行在启动后立即异常退出', 'Der letzte Start wurde direkt nach dem Start unerwartet beendet'],
+  '이 키로는 FreeLLMapi가 응답하지 않습니다. 키를 다시 복사해 주세요.': ['FreeLLMapi does not respond with this key. Please copy the key again.', 'このキーではFreeLLMapiが応答しません。キーをもう一度コピーしてください。', 'FreeLLMapi 不接受此密钥。请重新复制密钥。', 'Mit diesem Schlüssel antwortet FreeLLMapi nicht. Bitte den Schlüssel erneut kopieren.'],
+  'FreeLLMapi 설치': ['Install FreeLLMapi', 'FreeLLMapiをインストール', '安装 FreeLLMapi', 'FreeLLMapi installieren'],
+  'FreeLLMapi 실행': ['Start FreeLLMapi', 'FreeLLMapiを起動', '启动 FreeLLMapi', 'FreeLLMapi starten'],
+  '통합 키 붙여넣기': ['Paste the unified key', '統合キーを貼り付け', '粘贴统一密钥', 'Sammelschlüssel einfügen'],
+  '작업 표시줄 오른쪽 아래의 FreeLLMapi 아이콘을 누르면 작은 창이 뜹니다. 거기 있는 통합 키(freellmapi-로 시작)를 복사해 아래 칸에 붙여넣고 확인을 누르세요.': ['Click the FreeLLMapi icon at the bottom right of the taskbar and a small window opens. Copy the unified key there (starts with freellmapi-), paste it in the box below and press Confirm.', 'タスクバー右下のFreeLLMapiアイコンを押すと小さな画面が開きます。そこの統合キー（freellmapi-で始まる）をコピーして下の欄に貼り付け、確認を押してください。', '点击任务栏右下角的 FreeLLMapi 图标会弹出一个小窗口。复制其中的统一密钥（以 freellmapi- 开头），粘贴到下方输入框并点击确认。', 'Unten rechts in der Taskleiste auf das FreeLLMapi-Symbol klicken, dann öffnet sich ein kleines Fenster. Den Sammelschlüssel dort (beginnt mit freellmapi-) kopieren, unten einfügen und bestätigen.'],
+  'FreeLLMapi 창 열기': ['Open FreeLLMapi window', 'FreeLLMapiの画面を開く', '打开 FreeLLMapi 窗口', 'FreeLLMapi-Fenster öffnen'],
+  '무료 업체 키 넣기 (선택)': ['Add free provider keys (optional)', '無料プロバイダーのキーを入れる（任意）', '填入免费服务商密钥（可选）', 'Schlüssel kostenloser Anbieter eintragen (optional)'],
+  'FreeLLMapi 창의 Keys 화면에서 쓰고 싶은 무료 업체의 키를 넣으면 쓸 수 있는 양이 늘어납니다. 나중에 해도 됩니다. 다 했거나 건너뛰려면 다음을 누르세요.': ['On the Keys page of the FreeLLMapi window, add keys for the free providers you want and your available capacity grows. You can do this later. Press Next when done or to skip.', 'FreeLLMapi画面のKeysページで使いたい無料プロバイダーのキーを入れると使える量が増えます。後でもかまいません。終わったら、または飛ばすなら「次へ」を押してください。', '在 FreeLLMapi 窗口的 Keys 页面填入想用的免费服务商密钥，可用额度会增加。也可以以后再做。完成或想跳过时请点击“下一步”。', 'Auf der Seite „Keys“ im FreeLLMapi-Fenster Schlüssel der gewünschten kostenlosen Anbieter eintragen, dann steigt das verfügbare Kontingent. Das geht auch später. Zum Abschließen oder Überspringen „Weiter“ drücken.'],
+  '연결 확인': ['Verify connection', '接続を確認', '验证连接', 'Verbindung prüfen'],
+  'Ollama 설치': ['Install Ollama', 'Ollamaをインストール', '安装 Ollama', 'Ollama installieren'],
+  'Ollama 실행': ['Start Ollama', 'Ollamaを起動', '启动 Ollama', 'Ollama starten'],
+  '기본 모델 받기': ['Download a default model', '標準モデルを取得', '下载默认模型', 'Standardmodell laden'],
+  'Node.js 준비': ['Prepare Node.js', 'Node.jsを準備', '准备 Node.js', 'Node.js vorbereiten'],
+  '{0} 설치': ['Install {0}', '{0}をインストール', '安装 {0}', '{0} installieren'],
+  '계정 로그인': ['Sign in to your account', 'アカウントにログイン', '登录账号', 'Am Konto anmelden'],
+  '로그인 창을 열었습니다. 브라우저에서 {0} 계정으로 로그인하고 승인을 누르세요. 계정이 없으면 먼저 가입한 뒤 로그인하면 됩니다. 끝나면 아래 로그인 완료를 누르세요.': ['A sign-in window is open. In the browser, sign in with your {0} account and approve. If you have no account, sign up first and then sign in. When done, press "I\'ve signed in" below.', 'ログイン画面を開きました。ブラウザで{0}のアカウントにログインして承認を押してください。アカウントがなければ先に登録してからログインします。終わったら下の「ログイン完了」を押してください。', '已打开登录窗口。请在浏览器中用 {0} 账号登录并点击批准。没有账号请先注册再登录。完成后点击下方的“已完成登录”。', 'Ein Anmeldefenster ist geöffnet. Im Browser mit dem {0}-Konto anmelden und bestätigen. Ohne Konto zuerst registrieren, dann anmelden. Danach unten „Anmeldung erledigt“ drücken.'],
+  '로그인 창 다시 열기': ['Open sign-in window again', 'ログイン画面をもう一度開く', '重新打开登录窗口', 'Anmeldefenster erneut öffnen'],
+  '계정 가입 페이지': ['Sign-up page', 'アカウント登録ページ', '账号注册页面', 'Registrierungsseite'],
+  '사용량 표시 켜기': ['Turn on usage display', '利用量表示をオン', '开启用量显示', 'Nutzungsanzeige einschalten'],
+  '아직 로그인이 확인되지 않습니다. 브라우저에서 승인까지 마친 뒤 다시 로그인 완료를 눌러 주세요.': ['Sign-in is not confirmed yet. Finish the approval in the browser, then press "I\'ve signed in" again.', 'まだログインを確認できません。ブラウザで承認まで終えてから、もう一度「ログイン完了」を押してください。', '尚未确认登录。请在浏览器中完成批准后，再次点击“已完成登录”。', 'Die Anmeldung ist noch nicht bestätigt. Erst im Browser bestätigen, dann erneut „Anmeldung erledigt“ drücken.'],
+  '연결 확인에 실패했습니다: {0}': ['Connection check failed: {0}', '接続確認に失敗しました: {0}', '连接验证失败：{0}', 'Verbindungsprüfung fehlgeschlagen: {0}'],
+  '{0}가 아직 응답하지 않습니다. 잠시 뒤 다시 시도를 눌러 주세요.': ['{0} is not responding yet. Press Try again in a moment.', '{0}がまだ応答しません。少ししてから「再試行」を押してください。', '{0} 尚未响应。请稍后点击“重试”。', '{0} antwortet noch nicht. Bitte gleich „Erneut versuchen“ drücken.'],
+  '통합 키를 붙여넣어 주세요. (freellmapi-로 시작)': ['Please paste the unified key. (starts with freellmapi-)', '統合キーを貼り付けてください。（freellmapi-で始まる）', '请粘贴统一密钥。（以 freellmapi- 开头）', 'Bitte den Sammelschlüssel einfügen. (beginnt mit freellmapi-)'],
+  'FreeLLMapi 연결을 확인하지 못했습니다. 다시 시도를 눌러 주세요.': ['Could not verify the FreeLLMapi connection. Press Try again.', 'FreeLLMapiの接続を確認できませんでした。「再試行」を押してください。', '无法验证 FreeLLMapi 连接。请点击“重试”。', 'Die FreeLLMapi-Verbindung konnte nicht geprüft werden. Bitte „Erneut versuchen“ drücken.'],
+  'Ollama 연결을 확인하지 못했습니다. 다시 시도를 눌러 주세요.': ['Could not verify the Ollama connection. Press Try again.', 'Ollamaの接続を確認できませんでした。「再試行」を押してください。', '无法验证 Ollama 连接。请点击“重试”。', 'Die Ollama-Verbindung konnte nicht geprüft werden. Bitte „Erneut versuchen“ drücken.'],
+  '이 프레임에서 프로젝트를 돌릴 AI가 연결돼 있지 않습니다. 상단 프레임 바에서 연결해 주세요.': ['No AI is connected to run projects in this frame. Connect one from the frame bar at the top.', 'このフレームでプロジェクトを動かすAIが接続されていません。上部のフレームバーから接続してください。', '此框架下没有可运行项目的已连接 AI。请在顶部框架栏中连接。', 'In diesem Frame ist keine KI für Projekte verbunden. Bitte oben in der Frame-Leiste verbinden.'],
+  '선택한 AI 프레임({0})에 지금 쓸 수 있는 AI가 없습니다. 상단 프레임 바에서 반짝이는 연결 아이콘을 눌러 연결하거나 다른 프레임을 고르세요.\n{1}': ['No AI is usable right now in the selected AI frame ({0}). Press the blinking connect icon in the frame bar at the top, or choose another frame.\n{1}', '選択したAIフレーム（{0}）で今使えるAIがありません。上部フレームバーの点滅する接続アイコンを押して接続するか、別のフレームを選んでください。\n{1}', '所选 AI 框架（{0}）当前没有可用的 AI。请点击顶部框架栏中闪烁的连接图标进行连接，或选择其他框架。\n{1}', 'Im gewählten KI-Frame ({0}) ist gerade keine KI nutzbar. Oben in der Frame-Leiste auf das blinkende Verbinden-Symbol drücken oder einen anderen Frame wählen.\n{1}'],
+  '구독': ['subscription', 'サブスク', '订阅', 'Abo'],
+  '이 기기에서는 CLI를 실행할 수 없습니다': ['The CLI cannot run on this device', 'この端末ではCLIを実行できません', '此设备无法运行 CLI', 'Die CLI kann auf diesem Gerät nicht ausgeführt werden'],
+  '새 문제': ['New problem', '新しい問題', '新问题', 'Neues Problem'],
+  '패치 대기': ['Queued for patch', 'パッチ待ち', '等待补丁', 'Für Patch vorgemerkt'],
+  '패치 완료': ['Patched', 'パッチ済み', '已修补', 'Gepatcht'],
+  '무시': ['Ignore', '無視', '忽略', 'Ignorieren'],
+  '비정상 종료': ['Crash', '異常終了', '异常退出', 'Absturz'],
+  '화면 멈춤': ['Freeze', '画面フリーズ', '界面卡死', 'Hänger'],
+  '작업 멈춤': ['Stalled task', '作業の停止', '任务停滞', 'Aufgabe hängt'],
+  '잘못된 동작': ['Wrong behavior', '誤動作', '行为异常', 'Fehlverhalten'],
+  '관리자 서버 Ollama': ['Admin server Ollama', '管理サーバーOllama', '管理服务器 Ollama', 'Admin-Server-Ollama'],
 };

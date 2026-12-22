@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import '../core/frame.dart';
 import '../core/i18n.dart';
 import '../core/keys.dart';
 import '../core/localai.dart';
@@ -85,6 +86,35 @@ class Commands {
           ..add(ChatMessage('user', T.s('[{0} 키를 붙여넣음 · 보안 저장소에만 보관]', [p.name])));
       }
       out(await app.saveKey(p, km.group(0)!));
+      return true;
+    }
+
+    // 1-1. AI 프레임 바꾸기 — "클로드 프레임", "제미나이 + 올라마 프레임", "Free AI 프레임", "프레임 해제"
+    if (RegExp(r'프레임|frame', caseSensitive: false).hasMatch(low)) {
+      final f = app.frame;
+      if (RegExp(r'해제|끄|없애|off|clear|none', caseSensitive: false).hasMatch(low)) {
+        await app.selectFrameMain('');
+        out(T.s('AI 프레임을 해제했습니다. 예전처럼 자동으로 연결된 AI를 씁니다.'));
+        return true;
+      }
+      final tool = cliByText(low.replaceAll('freellmapi', '').replaceAll('free ai', ''));
+      final major = tool == null ? null : AiFrame.cliOf.entries.firstWhere((e) => e.value == tool.id).key;
+      final wantsFreeLlm = RegExp(r'freellm|프리llm|프리엘엘엠', caseSensitive: false).hasMatch(low);
+      final wantsOllama = RegExp(r'ollama|올라마', caseSensitive: false).hasMatch(low);
+      if (major != null) {
+        await app.selectFrameMain(major);
+        final c = wantsFreeLlm ? 'freellmapi' : (wantsOllama ? 'ollama' : '');
+        if (c.isNotEmpty && f.companion != c) await app.selectFrameCompanion(c);
+        if (c.isEmpty && app.settings.frameCompanion.isNotEmpty && RegExp(r'만|only', caseSensitive: false).hasMatch(low)) {
+          await app.selectFrameCompanion(app.settings.frameCompanion);
+        }
+      } else if (RegExp(r'free ?ai|프리 ?ai|무료', caseSensitive: false).hasMatch(low) || wantsFreeLlm || wantsOllama) {
+        await app.selectFrameMain('free');
+      } else {
+        out(f.active ? T.s('지금 AI 프레임: {0}', [f.label]) : T.s('아직 AI 프레임을 고르지 않았습니다. 예: "클로드 프레임", "제미나이 + 올라마 프레임", "Free AI 프레임"'));
+        return true;
+      }
+      out(T.s('AI 프레임을 바꿨습니다: {0}', [f.label]));
       return true;
     }
 

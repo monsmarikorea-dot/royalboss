@@ -1,7 +1,8 @@
 import 'i18n.dart';
 
 /// 공통 데이터 모델.
-enum ApiKind { openai, anthropic }
+/// cli = 이 PC에 설치된 코딩 CLI(Claude Code·Gemini CLI·Codex CLI)를 구독 그대로 불러 쓰는 업체.
+enum ApiKind { openai, anthropic, cli }
 
 enum Tier { premium, keyed, keyless }
 
@@ -58,7 +59,7 @@ class Provider {
   String modality;
   bool get isMedia => modality != 'text';
 
-  bool get needsKey => tier != Tier.keyless;
+  bool get needsKey => tier != Tier.keyless && kind != ApiKind.cli;
 
   Map<String, dynamic> toJson() => {
         'id': id,

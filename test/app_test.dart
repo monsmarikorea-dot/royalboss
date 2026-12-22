@@ -291,9 +291,11 @@ void main() {
     for (final (name, size) in [('휴대폰', const Size(390, 844)), ('접은 폴더블', const Size(700, 900)), ('PC', const Size(1440, 900)), ('작은 창', const Size(320, 480))]) {
       testWidgets('$name ${size.width.toInt()}px: 4개 화면 모두 오류 없이 그림', (t) async {
         await pumpAt(t, size);
-        expect(find.text('ROYALBOSS'), findsOneWidget);
-        for (final label in ['프로젝트', '키·모델', '개선 요청', '설정', '채팅']) {
-          await t.tap(find.text(label).last);
+        expect(find.byKey(const Key('frameBar')), findsOneWidget);
+        expect(find.byKey(const Key('royalLogo')), findsOneWidget);
+        expect(find.byKey(const Key('nav.keys')), findsNothing, reason: '키·모델은 기본 숨김');
+        for (final label in ['projects', 'freeai', 'usage', 'feedback', 'settings', 'chat']) {
+          await t.tap(find.byKey(Key('nav.$label')).last);
           await t.pump(const Duration(milliseconds: 300));
           expect(t.takeException(), isNull, reason: '$name/$label');
         }
@@ -315,13 +317,17 @@ void main() {
       late AppState a;
       await t.runAsync(() async {
         a = await AppState.create();
+        // 키·모델 메뉴는 Free API를 켜야 나온다 (Ollama를 끄면 켤 수 있다).
+        await a.setFreeComponent('ollama', false);
+        await a.setFreeApi(true);
         await a.catalog.receiveNews([{'id': 'newco', 'name': 'NewCo', 'baseUrl': 'https://api.newco.ai/v1', 'keyUrl': 'https://newco.ai/k'}]);
       });
       t.view.physicalSize = const Size(1440, 900);
       t.view.devicePixelRatio = 1;
       addTearDown(t.view.reset);
       await t.pumpWidget(RoyalBossApp(a));
-      await t.tap(find.text('키·모델').last);
+      await t.pump(const Duration(milliseconds: 100));
+      await t.tap(find.byKey(const Key('nav.keys')).last);
       await t.pump(const Duration(milliseconds: 300));
       expect(find.textContaining('새 API 업체 1곳'), findsOneWidget);
       expect(find.text('키 미등록'), findsOneWidget);

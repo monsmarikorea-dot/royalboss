@@ -24,7 +24,13 @@ void main() {
       testWidgets('$lang · $name: 모든 탭이 오류·넘침 없이 그려지고 번역돼 있다', (t) async {
         SharedPreferences.setMockInitialValues({});
         late AppState a;
-        await t.runAsync(() async => a = await AppState.create());
+        await t.runAsync(() async {
+          a = await AppState.create();
+          // 키·모델 화면까지 보려면 Free API를 켠다 (기본은 숨김).
+          await a.setFreeComponent('ollama', false);
+          await a.setFreeApi(true);
+          await a.selectFrameMain('claude');
+        });
         a.settings.lang = lang;
         T.lang = lang;
         addTearDown(() => T.lang = 'ko');
@@ -45,8 +51,8 @@ void main() {
         }
 
         scan('chat');
-        for (final key in ['projects', 'keys', 'feedback', 'settings', 'chat']) {
-          await t.tap(find.text(T.of(key)).last);
+        for (final key in ['projects', 'freeai', 'keys', 'usage', 'feedback', 'settings', 'chat']) {
+          await t.tap(find.byKey(Key('nav.$key')).last);
           await t.pump(const Duration(milliseconds: 300));
           expect(t.takeException(), isNull, reason: '$lang/$name/$key');
           scan(key);

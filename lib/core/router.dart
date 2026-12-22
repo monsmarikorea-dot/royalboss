@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 import 'catalog.dart';
 import 'keys.dart';
+import 'frame.dart';
 import 'models.dart';
 import 'pii.dart';
 import 'settings.dart';
@@ -76,6 +77,12 @@ class LlmRouter {
   /// 개인정보 차단이 켜져 있을 때 메이저3(Claude·ChatGPT·Gemini)로 원문을 보내려면
   /// 매번 사용자 동의를 받는다. UI가 이 콜백을 연결한다. 없으면(테스트/헤드리스) 거부=가림.
   Future<bool> Function(Provider provider, List<PiiFinding> found)? onPiiConsent;
+
+  /// AI 프레임: 메이저 CLI(구독)로 대화하기. 앱(허브)이 CLI 실행기를 연결한다.
+  /// cliReady(cli id) = 이 PC에 설치돼 쓸 수 있는가, onCliChat(cli id, 프롬프트) = 답 한 번 받기.
+  bool Function(String cliId)? cliReady;
+  Future<String> Function(String cliId, String prompt)? onCliChat;
+  late final AiFrame frame = AiFrame(settings);
 
   // 키 풀: "<업체>\n<키>" → 그 키가 429에 걸려 잠시 쉬는 시각
   final Map<String, DateTime> _keyCooldown = {};
@@ -162,8 +169,9 @@ class LlmRouter {
   /// 작업 종류에 따른 전략. FreeLLMAPI 강제 규칙: settings.forceFreeFor 에 든 종류
   /// (백업·테스트·리서치·회의·리뷰/톡 답변·뮤직 등)는 요청이 뭐든 **무조건 무료 티어**로 돈다.
   /// 그 밖(메인 대화·핵심 코딩)은 [fallback] 전략 그대로.
+  /// 프레임을 골랐으면 그 종류는 프레임의 Free AI 쪽(light)으로 간다(동반이 없으면 메이저만).
   String strategyFor(String taskKind, {String fallback = 'auto'}) =>
-      settings.forceFreeFor.contains(taskKind) ? 'auto:free' : fallback;
+      settings.forceFreeFor.contains(taskKind) ? (frame.active ? 'frame:light' : 'auto:free') : fallback;
 
   /// 'task:<종류>' 형태의 모델 지정을 강제 규칙으로 바꾼다(외부 도구·게이트웨이가 작업 종류를 넘길 때).
   String resolveStrategy(String requested) {
@@ -175,6 +183,12 @@ class LlmRouter {
   /// 라우팅 전략: auto(품질 우선), auto:fast(빠른 업체 우선), auto:free(무료만), auto:<업체id>(그 업체만)
   List<Provider> ordered(String strategy) {
     // 대화(텍스트) 라우팅: 텍스트 종목 업체끼리만. (이미지·음악 등 미디어는 mediaOrdered로 따로.)
+    // AI 프레임을 골랐으면 기본 전략은 프레임을 따른다: auto→메이저 쪽(heavy), auto:free→Free AI 쪽(light).
+    if (frame.active) {
+      if (strategy == 'auto') strategy = 'frame:heavy';
+      if (strategy == 'auto:free') strategy = 'frame:light';
+    }
+    if (strategy.startsWith('frame:')) return _frameOrdered(strategy.substring(6));
     var c = candidates().where((p) => p.modality == 'text').toList();
     if (strategy == 'auto:fast') {
       int avg(Provider p) {
@@ -233,11 +247,33 @@ class LlmRouter {
     return u;
   }
 
-  bool hasCredential(Provider p) => !p.needsKey || KeyStore.has(p.id);
+  bool hasCredential(Provider p) {
+    if (p.kind == ApiKind.cli) return cliReady?.call(p.id.substring(4)) ?? false;
+    if (p.id == 'admin-ollama') return settings.accountToken.isNotEmpty;
+    return !p.needsKey || KeyStore.has(p.id);
+  }
+
+  /// 프레임 전략의 시도 순서: 프레임이 정한 풀(업체 id · '@direct') 순서 그대로.
+  /// '@direct' = 내장 무료 키·모델(프리미엄·프레임 관리 업체·로컬 제외) 전체.
+  List<Provider> _frameOrdered(String role) {
+    final all = candidates(frame: true).where((p) => p.modality == 'text').toList();
+    final out = <Provider>[];
+    for (final sel in frame.pool(role == 'light' ? 'light' : 'heavy')) {
+      if (sel == '@direct') {
+        out.addAll(all.where((p) => p.tier != Tier.premium && !AiFrame.managed(p.id) && !p.id.startsWith('local-') && !out.contains(p)));
+      } else {
+        out.addAll(all.where((p) => p.id == sel && !out.contains(p)));
+      }
+    }
+    return out;
+  }
 
   /// 시도 순서: 사용자 우선순위 → 등급(유료 > 키 넣은 무료 > 키 없는 무료) → 품질.
-  List<Provider> candidates() {
-    final list = catalog.providers.where((p) => settings.isEnabled(p.id) && hasCredential(p)).toList();
+  /// 프레임 관리 업체(CLI·FreeLLMapi·관리자 Ollama)는 [frame]일 때만 넣는다 — 예전 자동 라우팅은 그대로.
+  List<Provider> candidates({bool frame = false}) {
+    final list = catalog.providers
+        .where((p) => (frame || !AiFrame.managed(p.id)) && settings.isEnabled(p.id) && hasCredential(p))
+        .toList();
     int tierRank(Provider p) => p.tier.index;
     list.sort((a, b) {
       final pa = settings.priorityOf(a.id, 1000 + tierRank(a) * 100 - a.quality);
@@ -281,15 +317,18 @@ class LlmRouter {
     return null;
   }
 
+  /// 지금 대화에 실제로 쓰이는 순서(프레임을 골랐으면 프레임 순서).
+  List<Provider> get activeOrder => ordered('auto');
+
   Provider? get current {
-    for (final p in candidates().where((p) => p.modality == 'text')) {
+    for (final p in activeOrder) {
       if (skipReason(p) == null) return p;
     }
     return null;
   }
 
   Provider? nextAfter(Provider? p) {
-    final c = candidates().where((x) => x.modality == 'text' && skipReason(x) == null).toList();
+    final c = activeOrder.where((x) => skipReason(x) == null).toList();
     final i = p == null ? -1 : c.indexOf(p);
     return i + 1 < c.length ? c[i + 1] : null;
   }
@@ -312,7 +351,8 @@ class LlmRouter {
 
   /// 믿을 수 있는 업체: 내 기기에서 도는 로컬 AI, 또는 관리 서버가 승인한 업체.
   /// 이들에게는 개인정보·코드가 그대로 가도 된다(기기 안 또는 승인됨).
-  bool _codeSafe(Provider p) => p.id.startsWith('local-') || piiAllowed(p);
+  /// 내 구독으로 도는 코딩 CLI(Claude Code·Gemini CLI·Codex CLI)도 여기에 든다(개인정보·코드 허용 대상).
+  bool _codeSafe(Provider p) => p.id.startsWith('local-') || p.kind == ApiKind.cli || piiAllowed(p);
 
   /// 메이저 3개사(Claude·ChatGPT·Gemini) 직결인지. 개인정보 차단을 꺼도 이 3곳만 허용,
   /// 켜면 이 3곳도 매번 동의를 받아야 원문이 나간다.
@@ -422,6 +462,11 @@ class LlmRouter {
 
   Future<RouteResult> chat(List<ChatMessage> history, {String strategy = 'auto', Map<String, dynamic>? extra}) async {
     strategy = resolveStrategy(strategy); // 'task:<종류>' → FreeLLMAPI 강제 규칙(무료 티어) 적용
+    // AI 프레임: 기본 전략이면 마지막 사용자 말이 개발(heavy)인지 가벼운 일(light)인지에 따라 풀을 고른다.
+    if (frame.active && strategy == 'auto') {
+      final lastUser = history.lastWhere((m) => m.role == 'user' && !m.system, orElse: () => ChatMessage('user', ''));
+      strategy = 'frame:${AiFrame.classify(lastUser.content)}';
+    }
     if (strategy == 'fusion' && extra == null) return fusion(history);
     final cacheKey = jsonEncode([strategy, extra, for (final m in history) if (!m.system) [m.role, m.content]]);
     if (cacheEnabled && _cache.containsKey(cacheKey)) return _cache[cacheKey]!;
@@ -559,6 +604,9 @@ class LlmRouter {
     if (hardCapped) {
       throw BudgetError(T.s('예산 하드 상한에 걸려 사용 가능한 AI를 모두 멈췄습니다. 설정에서 상한을 조정하거나 내일 다시 시도하세요.\n{0}', [log.join('\n')]));
     }
+    if (strategy.startsWith('frame:')) {
+      throw NoProviderError(T.s('선택한 AI 프레임({0})에 지금 쓸 수 있는 AI가 없습니다. 상단 프레임 바에서 반짝이는 연결 아이콘을 눌러 연결하거나 다른 프레임을 고르세요.\n{1}', [frame.label, log.join('\n')]));
+    }
     throw NoProviderError(T.s('사용 가능한 AI가 없습니다.\n{0}', [log.join('\n')]));
   }
 
@@ -600,6 +648,7 @@ class LlmRouter {
 
   /// 업체마다 가장 품질 좋은 모델을 고른다 (/models 조회 후 이름 규칙으로 순위).
   Future<String> _modelFor(Provider p) async {
+    if (p.kind == ApiKind.cli) return T.s('구독');
     final chosen = settings.model[p.id];
     if (chosen != null && chosen.isNotEmpty) return chosen;
     if (p.models.isNotEmpty && p.tier != Tier.premium) return p.models.first;
@@ -638,6 +687,7 @@ class LlmRouter {
 
   /// 지금 쓸 키: 쿨다운 안 걸린 첫 키, 전부 쉬는 중이면 가장 먼저 풀리는 키.
   String _activeKey(Provider p) {
+    if (p.id == 'admin-ollama') return settings.accountToken; // 관리자 서버 공유 Ollama는 내 접속 토큰으로
     final keys = KeyStore.keysFor(p.id);
     if (keys.isEmpty) return p.anonKey ?? '';
     final now = DateTime.now();
@@ -681,7 +731,7 @@ class LlmRouter {
   /// 키 확인용 짧은 테스트.
   /// 주기적 키 상태 점검: 키가 있는(또는 키 없는) 켜진 업체의 모델 목록을 가볍게 확인.
   Future<void> healthCheck() async {
-    for (final p in candidates()) {
+    for (final p in candidates().where((p) => p.kind != ApiKind.cli)) {
       final u = usageOf(p.id);
       try {
         await listModels(p);
@@ -788,7 +838,26 @@ class LlmRouter {
     // Gemini(OpenAI 호환)는 thinking이 실험적이라 지금은 넣지 않음(400 방지).
   }
 
+  /// 메이저 CLI(구독)로 답 한 번 받기. 한도·오류는 다른 업체와 같은 방식으로 다음 AI에 인계된다.
+  Future<(String, List<dynamic>?)> _callCli(Provider p, List<ChatMessage> msgs, String? handoff) async {
+    final ask = onCliChat;
+    if (ask == null) throw _ApiError(0, T.s('이 기기에서는 CLI를 실행할 수 없습니다'));
+    String text;
+    try {
+      text = await ask(p.id.substring(4), cliPrompt(msgs, handoff))
+          .timeout(Duration(seconds: settings.requestTimeoutSec * 2), onTimeout: () => throw _ApiError(0, T.s('시간 초과')));
+    } on _ApiError {
+      rethrow;
+    } catch (e) {
+      final m = '$e';
+      throw _ApiError(RegExp(r'limit|quota|429|credits', caseSensitive: false).hasMatch(m) ? 429 : 0, m.length > 200 ? m.substring(0, 200) : m);
+    }
+    if (text.trim().isEmpty) throw _ApiError(0, T.s('빈 응답(내용 없음) — 다음 AI로 인계'));
+    return (text.trim(), null);
+  }
+
   Future<(String, List<dynamic>?)> _call(Provider p, String model, List<ChatMessage> msgs, String? handoff, [Map<String, dynamic>? extra]) async {
+    if (p.kind == ApiKind.cli) return _callCli(p, msgs, handoff);
     final body = requestBody(p, model, msgs, handoff, extra);
     final payload = jsonEncode(body);
     final path = p.kind == ApiKind.anthropic ? '/messages' : '/chat/completions';
@@ -874,6 +943,22 @@ class LlmRouter {
       u.cooldownUntil = DateTime.now().add(const Duration(seconds: 60));
     }
   }
+}
+
+/// 대화 기록 → CLI에 한 번에 넘길 프롬프트(가장 최근 사용자 말이 맨 끝).
+String cliPrompt(List<ChatMessage> msgs, [String? handoff]) {
+  final b = StringBuffer();
+  if (handoff != null) b.writeln(handoff);
+  final prior = msgs.length > 1 ? msgs.sublist(0, msgs.length - 1) : const <ChatMessage>[];
+  if (prior.isNotEmpty) {
+    b.writeln('[이전 대화]');
+    for (final m in prior) {
+      b.writeln('${m.role == 'user' ? 'User' : 'Assistant'}: ${m.content}');
+    }
+    b.writeln('[지금 요청]');
+  }
+  if (msgs.isNotEmpty) b.write(msgs.last.content);
+  return b.toString();
 }
 
 class NoProviderError implements Exception {

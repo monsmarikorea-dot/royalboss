@@ -6,7 +6,7 @@ import 'package:royalboss/app/app_state.dart';
 import 'package:royalboss/core/i18n.dart';
 import 'package:royalboss/main.dart';
 import 'package:royalboss/ui/chat_screen.dart';
-import 'package:royalboss/ui/keys_screen.dart';
+import 'package:royalboss/ui/free_ai_screen.dart';
 import 'package:royalboss/ui/projects_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -41,8 +41,8 @@ void main() {
       expect(find.text(T.s(s)), findsWidgets, reason: '"$s" 섹션이 사이드바에 있어야 함');
     }
     // 하단 5개 대상이 모두 라벨로 존재
-    for (final key in ['chat', 'projects', 'keys', 'feedback', 'settings']) {
-      expect(find.text(T.of(key)), findsWidgets, reason: '하단 대상 "$key" 라벨');
+    for (final key in ['chat', 'projects', 'freeai', 'usage', 'feedback', 'settings']) {
+      expect(find.byKey(Key('nav.$key')), findsOneWidget, reason: '하단 대상 "$key"');
     }
   });
 
@@ -57,22 +57,30 @@ void main() {
     expect(find.byType(ChatScreen), findsOneWidget, reason: '새 세션 후 채팅 탭');
   });
 
-  testWidgets('"만들기" 하위메뉴가 각 탭으로 라우팅된다 (프로젝트 연결→프로젝트, AI 연동→키)', (t) async {
+  testWidgets('"만들기" 하위메뉴가 각 탭으로 라우팅된다 (프로젝트 연결→프로젝트, AI 연동→Free AI)', (t) async {
     await pumpPc(t);
     // ExpansionTile을 펼쳐 자식이 생성되게 한다 (펼침 애니메이션이 끝날 때까지 대기)
     await t.tap(find.text(T.s('만들기')));
-    await t.pumpAndSettle();
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    await t.pump(const Duration(milliseconds: 400));
     await t.tap(find.text(T.s('프로젝트 연결')));
-    await t.pumpAndSettle();
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    await t.pump(const Duration(milliseconds: 400));
     expect(find.byType(ProjectsScreen), findsOneWidget, reason: '프로젝트 연결 → 프로젝트 화면');
     // 만들기가 접혔을 수 있으니 다시 펼친 뒤 AI 연동
     if (find.text(T.s('AI 연동')).evaluate().isEmpty) {
       await t.tap(find.text(T.s('만들기')));
-      await t.pumpAndSettle();
+      await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    await t.pump(const Duration(milliseconds: 400));
     }
     await t.tap(find.text(T.s('AI 연동')));
-    await t.pumpAndSettle();
-    expect(find.byType(KeysScreen), findsOneWidget, reason: 'AI 연동 → 키·모델 화면');
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.byType(FreeAiScreen), findsOneWidget, reason: 'AI 연동 → Free AI 화면');
   });
 
   testWidgets('고정됨: 프로젝트가 없으면 안내, 가져오면 이름이 뜬다', (t) async {

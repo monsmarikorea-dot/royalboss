@@ -50,6 +50,9 @@ class AdminServer {
     db.putIfAbsent('rendezvous', () => <String, dynamic>{'gistId': '', 'token': '', 'readUrl': ''});
     db.putIfAbsent('groups', () => <String, dynamic>{});
     db.putIfAbsent('members', () => <dynamic>[]);
+    db.putIfAbsent('incidents', () => <dynamic>[]);
+    db.putIfAbsent('ollamaShare', () => true);
+    db.putIfAbsent('maxClientBuild', () => 0);
     await _ensureIdentity();
   }
 
@@ -264,6 +267,122 @@ class AdminServer {
     n['approvedAt'] = DateTime.now().toIso8601String();
     _log(by, T.s('새 업체 {0}: {1}', [approve ? T.s('승인') : T.s('거절'), n['name']]));
     await _save();
+  }
+
+  // ───── 클라이언트 로그(정지·멈춤·오류) → 패치 대기열 ─────
+  /// 같은 문제(sig)는 한 줄로 묶는다: {sig, kind, message, count, devices[], accounts[], versions[],
+  /// firstBuild, lastBuild, first, last, status(open|queued|done|ignored), note}
+  List<dynamic> get incidents => db['incidents'] as List;
+  int get maxClientBuild => (db['maxClientBuild'] as num?)?.toInt() ?? 0;
+  int get openIncidents => incidents.cast<Map>().where((i) => incidentState(i) == 'open' || incidentState(i) == 'recurred').length;
+  static const incidentStatus = {'open': '새 문제', 'queued': '패치 대기', 'done': '패치 완료', 'ignored': '무시'};
+  static const incidentKinds = {'crash': '비정상 종료', 'hang': '화면 멈춤', 'stall': '작업 멈춤', 'error': '오류', 'misbehave': '잘못된 동작'};
+
+  /// 화면에 보여줄 상태. 저장된 상태에 더해 자동 판정 두 가지가 붙는다:
+  ///  - verified: 문제가 났던 빌드보다 새 빌드의 클라이언트가 접속 중인데 재발 보고가 없음(패치 후 재발 없음)
+  ///  - recurred: '패치 완료'로 표시한 뒤 더 새 빌드에서 또 보고됨(재발)
+  String incidentState(Map i) {
+    final status = '${i['status'] ?? 'open'}';
+    final last = (i['lastBuild'] as num?)?.toInt() ?? 0;
+    final fixed = (i['fixedBuild'] as num?)?.toInt() ?? 0;
+    if (status == 'ignored') return 'ignored';
+    if (status == 'done') return fixed > 0 && last > fixed ? 'recurred' : 'done';
+    if (maxClientBuild > last && last > 0) return 'verified';
+    return status;
+  }
+
+  /// 하트비트에 실려 온 문제 기록을 합친다.
+  void recordIncidents(String account, String device, int build, List<dynamic> items) {
+    for (final raw in items.take(50)) {
+      if (raw is! Map) continue;
+      final sig = '${raw['sig'] ?? ''}';
+      if (sig.isEmpty || sig.length > 64) continue;
+      final n = ((raw['count'] as num?)?.toInt() ?? 1).clamp(1, 100000);
+      final b = (raw['build'] as num?)?.toInt() ?? build;
+      final msg = '${raw['message'] ?? ''}';
+      var i = incidents.cast<Map>().firstWhere((x) => x['sig'] == sig, orElse: () => {});
+      if (i.isEmpty) {
+        i = <String, dynamic>{
+          'sig': sig, 'kind': '${raw['kind'] ?? 'error'}', 'message': msg.length > 200 ? msg.substring(0, 200) : msg,
+          'count': 0, 'devices': <dynamic>[], 'accounts': <dynamic>[], 'versions': <dynamic>[],
+          'firstBuild': b, 'lastBuild': b, 'first': raw['first'] ?? DateTime.now().toIso8601String(), 'status': 'open', 'note': '',
+        };
+        incidents.insert(0, i);
+        if (incidents.length > 500) incidents.removeLast();
+      }
+      i['count'] = ((i['count'] as num?)?.toInt() ?? 0) + n;
+      i['last'] = raw['last'] ?? DateTime.now().toIso8601String();
+      if (b > ((i['lastBuild'] as num?)?.toInt() ?? 0)) i['lastBuild'] = b;
+      for (final (k, v) in [('devices', device), ('accounts', account), ('versions', '${raw['version'] ?? ''}')]) {
+        final l = (i[k] as List);
+        if (v.isNotEmpty && !l.contains(v) && l.length < 50) l.add(v);
+      }
+    }
+  }
+
+  Future<void> setIncident(String sig, {String? status, String? note, String by = 'admin'}) async {
+    final i = incidents.cast<Map>().firstWhere((x) => x['sig'] == sig, orElse: () => {});
+    if (i.isEmpty) throw StateError(T.s('기록이 없습니다'));
+    if (status != null) {
+      if (!incidentStatus.containsKey(status)) throw StateError(T.s('모르는 상태'));
+      i['status'] = status;
+      // '패치 완료'로 표시할 때의 최신 빌드를 기억해 두고, 그보다 새 빌드에서 또 나오면 재발로 본다.
+      if (status == 'done') i['fixedBuild'] = maxClientBuild > ((i['lastBuild'] as num?)?.toInt() ?? 0) ? maxClientBuild : i['lastBuild'];
+    }
+    if (note != null) i['note'] = note;
+    _log(by, T.s('클라이언트 로그 {0}: {1}', [T.s(incidentStatus[i['status']] ?? ''), sig]));
+    await _save();
+  }
+
+  /// 다음 패치에서 고칠 목록: 새 문제·패치 대기·재발, 많이 난 순. 서버 데이터 폴더에 patch_queue.json 으로도 쓴다.
+  List<Map<String, dynamic>> patchQueue() {
+    final q = incidents.cast<Map>().where((i) => const {'open', 'queued', 'recurred'}.contains(incidentState(i))).map((i) => {
+          'sig': i['sig'], 'kind': i['kind'], 'message': i['message'], 'count': i['count'], 'state': incidentState(i),
+          'devices': (i['devices'] as List).length, 'versions': i['versions'], 'firstBuild': i['firstBuild'],
+          'lastBuild': i['lastBuild'], 'first': i['first'], 'last': i['last'], 'note': i['note'] ?? '',
+        }).toList()
+      ..sort((a, b) => ((b['count'] as num?) ?? 0).compareTo((a['count'] as num?) ?? 0));
+    return q;
+  }
+
+  Future<void> _writePatchQueue() async {
+    try {
+      final f = File('${dataFile.parent.path}${Platform.pathSeparator}patch_queue.json');
+      await f.writeAsString(const JsonEncoder.withIndent(' ').convert({
+        'generated': DateTime.now().toIso8601String(), 'maxClientBuild': maxClientBuild, 'items': patchQueue(),
+      }));
+    } catch (_) {}
+  }
+
+  // ───── Ollama 공유 (Free AI의 마지막 보루) ─────
+  /// 이 서버 PC에 설치된 Ollama를 멤버가 쓸 수 있게 내준다. Ollama가 없는 PC에서 FreeLLMapi가 바닥났을 때 이어 쓴다.
+  bool get ollamaShare => db['ollamaShare'] != false;
+  String ollamaUrl = 'http://127.0.0.1:11434';
+  http.Client ollamaClient = http.Client();
+  List<String> _ollamaModels = const [];
+  DateTime? _ollamaChecked;
+
+  Future<void> setOllamaShare(bool on, {String by = 'admin'}) async {
+    db['ollamaShare'] = on;
+    _ollamaChecked = null;
+    _log(by, T.s('Ollama 공유 {0}', [on ? T.s('켬') : T.s('끔')]));
+    await _save();
+  }
+
+  /// 공유 중인 모델 이름(1분 캐시). 공유를 껐거나 Ollama가 없으면 빈 목록.
+  Future<List<String>> sharedOllamaModels({bool force = false}) async {
+    if (!ollamaShare) return const [];
+    final c = _ollamaChecked;
+    if (!force && c != null && DateTime.now().difference(c) < const Duration(minutes: 1)) return _ollamaModels;
+    _ollamaChecked = DateTime.now();
+    try {
+      final r = await ollamaClient.get(Uri.parse('$ollamaUrl/api/tags')).timeout(const Duration(seconds: 2));
+      if (r.statusCode == 200) {
+        final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map;
+        return _ollamaModels = ((j['models'] as List?) ?? []).map((m) => '${(m as Map)['name']}').where((x) => x.isNotEmpty).toList();
+      }
+    } catch (_) {}
+    return _ollamaModels = const [];
   }
 
   // ───── 기능 개선 요청 ─────
@@ -923,16 +1042,39 @@ class AdminServer {
             'current': body['current'], 'running': body['running'], 'cpu': body['cpu'], 'mem': body['mem'],
             'seen': DateTime.now().toIso8601String(), 'ip': ip,
           };
+          final build = (body['build'] as num?)?.toInt() ?? 0;
+          if (build > maxClientBuild) db['maxClientBuild'] = build;
+          if (body['incidents'] is List) recordIncidents('${a['id']}', dev, build, body['incidents'] as List);
           final mine = commands.cast<Map>().where((c) => c['device'] == dev && c['status'] == 'queued').toList();
           for (final c in mine) {
             c['status'] = 'sent';
           }
           await _save();
+          if (body['incidents'] is List) await _writePatchQueue();
           return _json(res, 200, {'commands': mine, 'perms': a['perms'], 'policyVersion': db['policyVersion'],
             'updatePolicy': updatePolicy,
             'providerNews': newsSince('${body['newsSince'] ?? ''}'), 'publicUrl': db['publicUrl'],
             'rootKey': rootPub, 'revoked': revoked.toList(),
+            'adminOllama': await sharedOllamaModels(),
             'feedback': feedback.cast<Map>().where((f) => f['account'] == a['id']).take(50).toList()});
+        }
+        // 공유 Ollama: OpenAI 호환 주소를 그대로 이 PC의 Ollama로 넘긴다(로그인한 멤버만).
+        if (path.startsWith('/api/ollama/v1/')) {
+          if ((await sharedOllamaModels()).isEmpty) return _json(res, 503, {'error': T.s('공유 중인 Ollama가 없습니다')});
+          final sub = path.substring('/api/ollama'.length);
+          try {
+            final r = req.method == 'POST'
+                ? await ollamaClient
+                    .post(Uri.parse('$ollamaUrl$sub'), headers: {'content-type': 'application/json'}, body: jsonEncode({...body, 'stream': false}))
+                    .timeout(const Duration(minutes: 5))
+                : await ollamaClient.get(Uri.parse('$ollamaUrl$sub')).timeout(const Duration(seconds: 10));
+            res.statusCode = r.statusCode;
+            res.headers.contentType = ContentType.json;
+            res.add(r.bodyBytes);
+            return;
+          } catch (e) {
+            return _json(res, 502, {'error': T.s('Ollama가 응답하지 않습니다')});
+          }
         }
         if (path == '/api/ack' && req.method == 'POST') {
           final c = commands.cast<Map>().firstWhere((x) => x['id'] == body['id'], orElse: () => {});
@@ -995,6 +1137,9 @@ class AdminServer {
               'requests': requests.take(200).toList(),
               'audit': audit.take(200).toList(),
               'feedback': feedback.take(200).toList(), 'newFeedback': newFeedback,
+              'incidents': [for (final i in incidents.take(200).cast<Map>()) {...i, 'state': incidentState(i)}],
+              'openIncidents': openIncidents, 'maxClientBuild': maxClientBuild,
+              'ollamaShare': ollamaShare, 'ollamaModels': await sharedOllamaModels(),
               'providerNews': providerNews.take(50).toList(), 'scoutAt': db['scoutAt'], 'publicUrl': db['publicUrl'],
               'updatePolicy': updatePolicy,
               'schedules': schedules.take(100).toList(),
@@ -1027,6 +1172,15 @@ class AdminServer {
           case ('POST', 'feedback'):
             await setFeedback('${body['id']}', status: body['status'] as String?, reply: body['reply'] as String?);
             return _json(res, 200, {'ok': true});
+          case ('POST', 'incident'):
+            await setIncident('${body['sig']}', status: body['status'] as String?, note: body['note'] as String?);
+            await _writePatchQueue();
+            return _json(res, 200, {'ok': true});
+          case ('GET', 'patch_queue'):
+            return _json(res, 200, {'maxClientBuild': maxClientBuild, 'items': patchQueue()});
+          case ('POST', 'ollama_share'):
+            await setOllamaShare(body['on'] == true);
+            return _json(res, 200, {'ok': true, 'models': await sharedOllamaModels(force: true)});
           case ('POST', 'feedback_seen'):
             await markFeedbackSeen();
             return _json(res, 200, {'ok': true});

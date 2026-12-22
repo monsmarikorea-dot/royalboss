@@ -134,6 +134,7 @@ class KeyStore {
   /// 붙여넣은 키 모양으로 업체를 알아낸다.
   static String? detectProvider(String key) {
     final k = key.trim();
+    if (k.startsWith('freellmapi-')) return 'freellmapi';
     if (k.startsWith('sk-ant-')) return 'claude';
     if (k.startsWith('sk-or-')) return 'openrouter';
     if (k.startsWith('gsk_')) return 'groq';
@@ -147,5 +148,5 @@ class KeyStore {
   }
 
   static final keyPattern = RegExp(
-      r'(sk-ant-[A-Za-z0-9_\-]{20,}|sk-or-[A-Za-z0-9_\-]{20,}|sk-proj-[A-Za-z0-9_\-]{20,}|sk-[A-Za-z0-9_\-]{20,}|gsk_[A-Za-z0-9]{20,}|AIza[A-Za-z0-9_\-]{30,}|nvapi-[A-Za-z0-9_\-]{20,}|csk-[A-Za-z0-9]{20,}|xai-[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,})');
+      r'(freellmapi-[A-Za-z0-9_\-]{8,}|sk-ant-[A-Za-z0-9_\-]{20,}|sk-or-[A-Za-z0-9_\-]{20,}|sk-proj-[A-Za-z0-9_\-]{20,}|sk-[A-Za-z0-9_\-]{20,}|gsk_[A-Za-z0-9]{20,}|AIza[A-Za-z0-9_\-]{30,}|nvapi-[A-Za-z0-9_\-]{20,}|csk-[A-Za-z0-9]{20,}|xai-[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,})');
 }

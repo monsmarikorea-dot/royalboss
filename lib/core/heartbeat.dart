@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import 'catalog.dart';
+import 'incidents.dart';
 import 'policy.dart';
 import 'settings.dart';
 import 'i18n.dart';
@@ -49,13 +50,16 @@ class Heartbeat {
     if (!policy.connected) return;
     await flushFeedback();
     try {
+      final incidents = IncidentLog.snapshot();
       final r = await _post('/api/heartbeat', {
         'device': deviceId,
         'platform': Platform.operatingSystem,
         'newsSince': settings.getString('newsSince') ?? '',
+        if (incidents.isNotEmpty) 'incidents': incidents,
         ...status(),
       });
       _fails = 0;
+      if (r.statusCode == 200 && incidents.isNotEmpty) IncidentLog.sent(incidents);
       if (r.statusCode == 401) {
         policy.status = T.s('관리 서버 인증 실패 (다시 로그인 필요)');
         settings.piiAllowed = [];
@@ -72,6 +76,12 @@ class Heartbeat {
       if (rootKey.isNotEmpty && settings.adminRootKey.isEmpty) settings.adminRootKey = rootKey;
       if (j['revoked'] is List) settings.adminRevoked = (j['revoked'] as List).map((e) => '$e').toList();
       if (j['feedback'] is List) await settings.setString('feedback.server', jsonEncode(j['feedback']));
+      // 관리자 서버가 공유하는 Ollama 모델(Free AI의 마지막 보루). 바뀌면 업체 목록을 다시 만든다.
+      final shared = ((j['adminOllama'] as List?) ?? const []).map((e) => '$e').toList();
+      if (shared.join('\n') != settings.adminOllamaModels.join('\n')) {
+        settings.adminOllamaModels = shared;
+        await catalog.load();
+      }
       final pub = '${j['publicUrl'] ?? ''}';
       if (pub.isNotEmpty && !settings.adminKnownUrls.contains(pub)) settings.adminKnownUrls.add(pub);
       // 새 업체 소식

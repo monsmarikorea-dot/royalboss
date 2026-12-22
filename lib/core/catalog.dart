@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 
+import 'frame.dart';
 import 'models.dart';
 import 'settings.dart';
 
@@ -37,6 +38,22 @@ class Catalog {
           baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
           keyUrl: 'https://aistudio.google.com/app/apikey', models: [], quality: 96,
         ),
+      ];
+
+  /// AI 프레임이 직접 관리하는 업체: 메이저 3사의 CLI(구독), FreeLLMAPI, 관리자 서버 Ollama.
+  /// 키·모델 화면과 예전 자동 라우팅에는 나오지 않고, 프레임을 골랐을 때만 쓰인다.
+  static List<Provider> frameProviders(Settings s) => [
+        Provider(id: 'cli-claude', name: 'Claude Code', kind: ApiKind.cli, tier: Tier.premium, baseUrl: '', quality: 100),
+        Provider(id: 'cli-codex', name: 'OpenAI Codex', kind: ApiKind.cli, tier: Tier.premium, baseUrl: '', quality: 98),
+        Provider(id: 'cli-gemini', name: 'Gemini CLI', kind: ApiKind.cli, tier: Tier.premium, baseUrl: '', quality: 96),
+        Provider(
+            id: 'freellmapi', name: 'FreeLLMapi', tier: Tier.keyed, quality: 70,
+            baseUrl: '${s.freeLlmApiUrl.replaceAll(RegExp(r'/+$'), '')}/v1',
+            keyUrl: 'https://github.com/tashfeenahmed/freellmapi', models: ['auto']),
+        if (s.adminOllamaModels.isNotEmpty && s.adminUrl.isNotEmpty)
+          Provider(
+              id: 'admin-ollama', name: '관리자 서버 Ollama', tier: Tier.keyed, quality: 50,
+              baseUrl: '${s.adminUrl.replaceAll(RegExp(r'/+$'), '')}/api/ollama/v1', models: [...s.adminOllamaModels]),
       ];
 
   /// 키 없이 바로 연결되는 무료 업체.
@@ -290,7 +307,7 @@ class Catalog {
       ..addAll(parse(md))
       ..addAll(keyless());
     final have = providers.map((p) => p.id).toSet();
-    for (final p in [...keyedNoCard(), ...mediaProviders(), ...extra, ...custom]) {
+    for (final p in [...keyedNoCard(), ...mediaProviders(), ...extra, ...custom, ...frameProviders(settings)]) {
       if (have.add(p.id)) providers.add(p);
     }
     // 카드(신용카드) 입력이 필요한 무료 키 발급 업체는 제외한다. 단 메이저 3개사는 예외로 유지.
@@ -336,6 +353,9 @@ class Catalog {
       return false;
     }
   }
+
+  /// 키·모델 화면에 보일 업체(프레임이 직접 관리하는 업체는 뺀다).
+  List<Provider> get listed => providers.where((p) => !AiFrame.managed(p.id)).toList();
 
   Provider? byId(String id) {
     for (final p in providers) {

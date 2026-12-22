@@ -68,13 +68,19 @@ class _KeysScreenState extends State<KeysScreen> {
         ]),
         AnimatedBuilder(
           animation: app,
-          builder: (context, _) => Column(mainAxisSize: MainAxisSize.min, children: [_expiryBanner(context), _qwenCard(context)]),
+          // 작은 화면에서 안내 카드가 목록 자리를 다 차지하지 않게 높이를 묶고, 넘치면 안에서 스크롤.
+          builder: (context, _) => ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.3),
+            child: SingleChildScrollView(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [_expiryBanner(context), _qwenCard(context)]),
+            ),
+          ),
         ),
         Expanded(
           child: TabBarView(children: [
-            _list(app.catalog.providers.where((p) => !connected(p)).toList(), showNews: true),
-            _list(app.catalog.providers.where(connected).toList()),
-            _list(app.catalog.providers, search: true),
+            _list(app.catalog.listed.where((p) => !connected(p)).toList(), showNews: true),
+            _list(app.catalog.listed.where(connected).toList()),
+            _list(app.catalog.listed, search: true),
             _order(),
             _analytics(),
           ]),

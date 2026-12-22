@@ -11,6 +11,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import 'admin/admin_ai.dart';
 import 'admin/admin_server.dart';
+import 'admin/client_logs_page.dart';
 import 'admin/groups_page.dart';
 import 'admin/system_care.dart';
 import 'admin/tunnel.dart';
@@ -198,6 +199,7 @@ class _AdminHomeState extends State<AdminHome> {
       (Icons.chat_bubble_outline, T.s('ROYALBOSS 앱'), 0),
       (Icons.dashboard_outlined, T.s('대시보드'), pendingN),
       (Icons.lightbulb_outline, T.s('개선 요청'), s.newFeedback),
+      (Icons.bug_report_outlined, T.s('클라이언트 로그'), s.openIncidents),
       (Icons.monitor_heart_outlined, T.s('시스템'), 0),
       (Icons.groups_outlined, T.s('그룹'), s.members.cast<Map>().where((m) => m['status'] == 'pending').length),
       (Icons.people_outline, T.s('계정'), 0),
@@ -206,7 +208,7 @@ class _AdminHomeState extends State<AdminHome> {
       (Icons.receipt_long_outlined, T.s('로그'), 0),
     ];
     // 맨 앞 탭 = 클라이언트 앱 전체(관리자는 클라 기능을 똑같이 쓰고, 같은 화면으로 업데이트 확인).
-    final pages = [Shell(c.app), _dashboard(), _feedback(), _system(), GroupsPage(s), _accounts(), AdminChat(c), _access(), _log()];
+    final pages = [Shell(c.app), _dashboard(), _feedback(), ClientLogsPage(s), _system(), GroupsPage(s), _accounts(), AdminChat(c), _access(), _log()];
     final wide = MediaQuery.of(context).size.width >= 600;
     Widget icon((IconData, String, int) d) => d.$3 == 0 ? Icon(d.$1) : Badge(label: Text('${d.$3}'), child: Icon(d.$1));
     return Scaffold(
