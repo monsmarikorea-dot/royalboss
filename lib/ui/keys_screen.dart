@@ -42,18 +42,18 @@ class _KeysScreenState extends State<KeysScreen> {
                       ? Row(children: [
                           const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
                           const SizedBox(width: 8),
-                          Expanded(child: Text('업데이트 검색 중… 남은 약 ${us.remaining.inMinutes + 1}분', overflow: TextOverflow.ellipsis)),
+                          Expanded(child: Text(T.s('업데이트 검색 중… 남은 약 {0}분', [us.remaining.inMinutes + 1]), overflow: TextOverflow.ellipsis)),
                         ])
-                      : Text(us.status.isEmpty ? '더 나은 무료 업체·조건을 찾아 바로 설치합니다' : us.status,
+                      : Text(us.status.isEmpty ? T.s('더 나은 무료 업체·조건을 찾아 바로 설치합니다') : us.status,
                           maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
                 ),
                 const SizedBox(width: 8),
                 us.running
-                    ? TextButton(onPressed: us.cancel, child: const Text('취소'))
+                    ? TextButton(onPressed: us.cancel, child: Text(T.s('취소')))
                     : OutlinedButton.icon(
                         onPressed: () => us.start(),
                         icon: const Icon(Icons.travel_explore, size: 18),
-                        label: const Text('업데이트 검색'),
+                        label: Text(T.s('업데이트 검색')),
                       ),
               ]),
             );
@@ -92,7 +92,7 @@ class _KeysScreenState extends State<KeysScreen> {
       return Padding(
         padding: const EdgeInsets.only(left: 4),
         child: Tooltip(
-          message: {'R': '신뢰성', 'S': '속도', 'I': '지능'}[k]!,
+          message: {'R': T.s('신뢰성'), 'S': T.s('속도'), 'I': T.s('지능')}[k]!,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
             decoration: BoxDecoration(color: c.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(5)),
@@ -203,7 +203,7 @@ class _KeysScreenState extends State<KeysScreen> {
           color: th.colorScheme.primary.withValues(alpha: 0.12),
           child: ListTile(
             leading: const Badge(child: Icon(Icons.notifications_active_outlined)),
-            title: Text('새 API 업체 ${news.length}곳 (관리자 승인)'),
+            title: Text(T.s('새 API 업체 {0}곳 (관리자 승인)', [news.length])),
             subtitle: Text(news.map((p) => p.name).join(', '), maxLines: 2, overflow: TextOverflow.ellipsis),
             trailing: const Icon(Icons.add),
             onTap: () async {
@@ -216,16 +216,16 @@ class _KeysScreenState extends State<KeysScreen> {
       if (search) ...[
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
-          child: TextField(decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: '업체 찾기', isDense: true), onChanged: (v) => setState(() => q = v.toLowerCase())),
+          child: TextField(decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: T.s('업체 찾기'), isDense: true), onChanged: (v) => setState(() => q = v.toLowerCase())),
         ),
         Wrap(spacing: 8, children: [
-          OutlinedButton.icon(icon: const Icon(Icons.add), label: const Text('업체 직접 추가'), onPressed: _addCustom),
-          OutlinedButton.icon(icon: const Icon(Icons.file_download_outlined), label: const Text('.env 가져오기'), onPressed: _importEnv),
-          OutlinedButton.icon(icon: const Icon(Icons.file_upload_outlined), label: const Text('키 내보내기'), onPressed: _exportEnv),
+          OutlinedButton.icon(icon: const Icon(Icons.add), label: Text(T.s('업체 직접 추가')), onPressed: _addCustom),
+          OutlinedButton.icon(icon: const Icon(Icons.file_download_outlined), label: Text(T.s('.env 가져오기')), onPressed: _importEnv),
+          OutlinedButton.icon(icon: const Icon(Icons.file_upload_outlined), label: Text(T.s('키 내보내기')), onPressed: _exportEnv),
         ]),
         const SizedBox(height: 8),
       ],
-      if (list.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('표시할 업체가 없습니다', style: TextStyle(color: th.hintColor)))),
+      if (list.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Center(child: Text(T.s('표시할 업체가 없습니다'), style: TextStyle(color: th.hintColor)))),
       for (final p in list) _ProviderTile(app, p, onChanged: () => setState(() {})),
     ]);
   }
@@ -237,15 +237,15 @@ class _KeysScreenState extends State<KeysScreen> {
       context: context,
       builder: (d) => StatefulBuilder(
         builder: (d, set) => AlertDialog(
-          title: const Text('업체 직접 추가 (OpenAI 호환)'),
+          title: Text(T.s('업체 직접 추가 (OpenAI 호환)')),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(controller: name, decoration: const InputDecoration(labelText: '이름 (예: 내 PC Ollama)')),
-            TextField(controller: url, decoration: const InputDecoration(labelText: '주소 (예: http://localhost:11434/v1)')),
-            CheckboxListTile(contentPadding: EdgeInsets.zero, value: needsKey, onChanged: (v) => set(() => needsKey = v ?? false), title: const Text('API 키가 필요함')),
+            TextField(controller: name, decoration: InputDecoration(labelText: T.s('이름 (예: 내 PC Ollama)'))),
+            TextField(controller: url, decoration: InputDecoration(labelText: T.s('주소 (예: http://localhost:11434/v1)'))),
+            CheckboxListTile(contentPadding: EdgeInsets.zero, value: needsKey, onChanged: (v) => set(() => needsKey = v ?? false), title: Text(T.s('API 키가 필요함'))),
           ]),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('취소')),
-            FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('추가')),
+            TextButton(onPressed: () => Navigator.pop(d, false), child: Text(T.s('취소'))),
+            FilledButton(onPressed: () => Navigator.pop(d, true), child: Text(T.s('추가'))),
           ],
         ),
       ),
@@ -253,7 +253,7 @@ class _KeysScreenState extends State<KeysScreen> {
     if (ok != true) return;
     try {
       final p = await app.catalog.addCustom(name.text, url.text, needsKey: needsKey);
-      _toast('${p.name}을(를) 추가했습니다');
+      _toast(T.s('{0}을(를) 추가했습니다', [p.name]));
     } catch (e) {
       _toast('$e');
     }
@@ -265,18 +265,18 @@ class _KeysScreenState extends State<KeysScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
-        title: const Text('.env 붙여넣기'),
+        title: Text(T.s('.env 붙여넣기')),
         content: TextField(controller: t, minLines: 4, maxLines: 10, decoration: const InputDecoration(hintText: 'GROQ_API_KEY=gsk_...\nOPENROUTER_API_KEY=sk-or-...')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('취소')),
-          FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('가져오기')),
+          TextButton(onPressed: () => Navigator.pop(d, false), child: Text(T.s('취소'))),
+          FilledButton(onPressed: () => Navigator.pop(d, true), child: Text(T.s('가져오기'))),
         ],
       ),
     );
     if (ok != true) return;
     final saved = await KeyStore.importEnv(t.text, app.catalog.providers.map((p) => p.id));
     t.clear();
-    _toast(saved.isEmpty ? '알아본 키가 없습니다' : '${saved.length}개 저장: ${saved.join(', ')}');
+    _toast(saved.isEmpty ? T.s('알아본 키가 없습니다') : T.s('{0}개 저장: {1}', [saved.length, saved.join(', ')]));
     app.refresh();
     setState(() {});
   }
@@ -285,17 +285,17 @@ class _KeysScreenState extends State<KeysScreen> {
     final sure = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
-        title: const Text('키 내보내기'),
-        content: const Text('저장된 키가 그대로 보입니다. 다른 사람이 보지 않는 곳에서만 복사하세요.'),
+        title: Text(T.s('키 내보내기')),
+        content: Text(T.s('저장된 키가 그대로 보입니다. 다른 사람이 보지 않는 곳에서만 복사하세요.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('취소')),
-          FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('복사')),
+          TextButton(onPressed: () => Navigator.pop(d, false), child: Text(T.s('취소'))),
+          FilledButton(onPressed: () => Navigator.pop(d, true), child: Text(T.s('복사'))),
         ],
       ),
     );
     if (sure != true) return;
     await Clipboard.setData(ClipboardData(text: KeyStore.exportEnv(app.catalog.providers.map((p) => p.id))));
-    _toast('.env 형식으로 클립보드에 복사했습니다');
+    _toast(T.s('.env 형식으로 클립보드에 복사했습니다'));
   }
 
   void _toast(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
@@ -307,19 +307,19 @@ class _KeysScreenState extends State<KeysScreen> {
       Padding(
         padding: const EdgeInsets.all(12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('위에서부터 먼저 씁니다. 끌어서 순서를 바꾸세요. 사용량이 ${app.settings.switchAtPercent}%가 되면 다음 줄로 넘어갑니다.', style: th.textTheme.bodySmall),
+          Text(T.s('위에서부터 먼저 씁니다. 끌어서 순서를 바꾸세요. 사용량이 {0}%가 되면 다음 줄로 넘어갑니다.', [app.settings.switchAtPercent]), style: th.textTheme.bodySmall),
           Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
             TextButton.icon(
               icon: const Icon(Icons.bookmark_add_outlined),
-              label: const Text('지금 순서를 이름 붙여 저장'),
+              label: Text(T.s('지금 순서를 이름 붙여 저장')),
               onPressed: () async {
                 final t = TextEditingController();
                 final name = await showDialog<String>(
                   context: context,
                   builder: (d) => AlertDialog(
-                    title: const Text('순서 이름 (채팅·API에서 auto:이름 으로 사용)'),
+                    title: Text(T.s('순서 이름 (채팅·API에서 auto:이름 으로 사용)')),
                     content: TextField(controller: t, autofocus: true),
-                    actions: [FilledButton(onPressed: () => Navigator.pop(d, t.text.trim()), child: const Text('저장'))],
+                    actions: [FilledButton(onPressed: () => Navigator.pop(d, t.text.trim()), child: Text(T.s('저장')))],
                   ),
                 );
                 if (name == null || name.isEmpty) return;
@@ -374,7 +374,7 @@ class _KeysScreenState extends State<KeysScreen> {
                       isDense: true,
                       value: models.contains(cur) ? cur : '',
                       items: [
-                        const DropdownMenuItem(value: '', child: Text('모델 자동 선택 (최신·최고)')),
+                        DropdownMenuItem(value: '', child: Text(T.s('모델 자동 선택 (최신·최고)'))),
                         for (final m in models) DropdownMenuItem(value: m, child: Text(m, overflow: TextOverflow.ellipsis)),
                       ],
                       onChanged: (v) {
@@ -385,7 +385,7 @@ class _KeysScreenState extends State<KeysScreen> {
                     ),
                   ),
                   IconButton(
-                    tooltip: '모델 목록 새로 받기',
+                    tooltip: T.s('모델 목록 새로 받기'),
                     icon: const Icon(Icons.refresh, size: 18),
                     onPressed: () async {
                       try {
@@ -402,7 +402,7 @@ class _KeysScreenState extends State<KeysScreen> {
                       child: TextFormField(
                         initialValue: '${app.settings.dailyTokenBudget[p.id] ?? 0}',
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(labelText: '하루 토큰', isDense: true),
+                        decoration: InputDecoration(labelText: T.s('하루 토큰'), isDense: true),
                         onChanged: (v) {
                           app.settings.dailyTokenBudget[p.id] = int.tryParse(v) ?? 0;
                           app.settings.save();
@@ -414,7 +414,7 @@ class _KeysScreenState extends State<KeysScreen> {
                       child: TextFormField(
                         initialValue: '${app.settings.monthlyTokenBudget[p.id] ?? 0}',
                         keyboardType: TextInputType.number,
-                        decoration: InputDecoration(labelText: '월 토큰', isDense: true, helperText: '${app.router.usageOf(p.id).tokensMonth} 사용'),
+                        decoration: InputDecoration(labelText: T.s('월 토큰'), isDense: true, helperText: T.s('{0} 사용', [app.router.usageOf(p.id).tokensMonth])),
                         onChanged: (v) {
                           app.settings.monthlyTokenBudget[p.id] = int.tryParse(v) ?? 0;
                           app.settings.save();
@@ -455,7 +455,7 @@ class _KeysScreenState extends State<KeysScreen> {
         );
     return ListView(padding: const EdgeInsets.all(12), children: [
       Wrap(spacing: 6, children: [
-        for (final (d, l) in [(1, '24시간'), (7, '7일'), (30, '30일'), (90, '90일')])
+        for (final (d, l) in [(1, T.s('24시간')), (7, T.s('7일')), (30, T.s('30일')), (90, T.s('90일'))])
           ChoiceChip(label: Text(l), selected: rangeDays == d, onSelected: (_) => setState(() => rangeDays = d)),
       ]),
       const SizedBox(height: 8),
@@ -464,21 +464,21 @@ class _KeysScreenState extends State<KeysScreen> {
         stat('p95', pct(0.95)),
       ]),
       Row(children: [
-        stat('요청', '$total'),
-        stat('성공률', total == 0 ? '-' : '${(ok * 100 / total).round()}%'),
-        stat('오늘 토큰', '${app.router.usage.values.fold<int>(0, (a, u) => a + u.tokensToday)}'),
+        stat(T.s('요청'), '$total'),
+        stat(T.s('성공률'), total == 0 ? '-' : '${(ok * 100 / total).round()}%'),
+        stat(T.s('오늘 토큰'), '${app.router.usage.values.fold<int>(0, (a, u) => a + u.tokensToday)}'),
       ]),
       const SizedBox(height: 8),
-      Text('업체별', style: th.textTheme.titleSmall),
+      Text(T.s('업체별'), style: th.textTheme.titleSmall),
       for (final e in by.entries)
         ListTile(
           dense: true,
           title: Text(app.catalog.byId(e.key)?.name ?? e.key),
-          subtitle: Text('요청 ${e.value.length} · 성공 ${e.value.where((r) => r.ok).length} · 평균 ${(e.value.fold<int>(0, (a, r) => a + r.ms as int) / e.value.length).round()}ms'),
-          trailing: Text(app.router.usageOf(e.key).lastError.isEmpty ? '' : '오류', style: const TextStyle(color: Colors.redAccent)),
+          subtitle: Text(T.s('요청 {0} · 성공 {1} · 평균 {2}ms', [e.value.length, e.value.where((r) => r.ok).length, (e.value.fold<int>(0, (a, r) => a + r.ms as int) / e.value.length).round()])),
+          trailing: Text(app.router.usageOf(e.key).lastError.isEmpty ? '' : T.s('오류'), style: const TextStyle(color: Colors.redAccent)),
         ),
       const SizedBox(height: 8),
-      Text('최근 요청', style: th.textTheme.titleSmall),
+      Text(T.s('최근 요청'), style: th.textTheme.titleSmall),
       for (final r in recs.reversed.take(50))
         ListTile(
           dense: true,
@@ -527,10 +527,10 @@ class _ProviderTileState extends State<_ProviderTile> {
   Widget build(BuildContext context) {
     final th = Theme.of(context);
     final has = !p.needsKey || KeyStore.has(p.id);
-    final tier = switch (p.tier) { Tier.premium => '유료·우선', Tier.keyed => '무료(키)', Tier.keyless => '키 없음' };
+    final tier = switch (p.tier) { Tier.premium => T.s('유료·우선'), Tier.keyed => T.s('무료(키)'), Tier.keyless => T.s('키 없음') };
     final why = widget.app.router.skipReason(p);
     final hu = widget.app.router.usageOf(p.id);
-    final health = hu.healthy == null ? null : '${hu.healthy! ? '정상' : '응답 없음'} ${hu.checkedAt!.toIso8601String().substring(11, 16)} 점검';
+    final health = hu.healthy == null ? null : T.s('{0} {1} 점검', [hu.healthy! ? T.s('정상') : T.s('응답 없음'), hu.checkedAt!.toIso8601String().substring(11, 16)]);
     return Card(
       margin: const EdgeInsets.only(bottom: 6),
       child: Column(children: [
@@ -544,7 +544,7 @@ class _ProviderTileState extends State<_ProviderTile> {
             Flexible(child: Text(p.name, overflow: TextOverflow.ellipsis)),
             if (p.keyUrl.isNotEmpty || p.needsKey)
               IconButton(
-                tooltip: '키 발급 사이트 (누를 때 주소 확인, 깨졌으면 새 주소 찾기)',
+                tooltip: T.s('키 발급 사이트 (누를 때 주소 확인, 깨졌으면 새 주소 찾기)'),
                 visualDensity: VisualDensity.compact,
                 iconSize: 18,
                 icon: const Icon(Icons.open_in_new),
@@ -577,7 +577,7 @@ class _ProviderTileState extends State<_ProviderTile> {
                     child: TextField(
                       controller: key,
                       obscureText: true,
-                      decoration: InputDecoration(isDense: true, hintText: KeyStore.has(p.id) ? '저장됨 · 바꾸려면 새 키 붙여넣기' : 'API 키 붙여넣기'),
+                      decoration: InputDecoration(isDense: true, hintText: KeyStore.has(p.id) ? T.s('저장됨 · 바꾸려면 새 키 붙여넣기') : T.s('API 키 붙여넣기')),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -594,11 +594,11 @@ class _ProviderTileState extends State<_ProviderTile> {
                             });
                             widget.onChanged();
                           },
-                    child: const Text('저장·확인'),
+                    child: Text(T.s('저장·확인')),
                   ),
                   if (KeyStore.has(p.id))
                     IconButton(
-                      tooltip: '키 지우기',
+                      tooltip: T.s('키 지우기'),
                       icon: const Icon(Icons.delete_outline),
                       onPressed: () async {
                         msg = await widget.app.saveKey(p, '');
@@ -607,11 +607,11 @@ class _ProviderTileState extends State<_ProviderTile> {
                     ),
                 ])
               else
-                const Text('키 없이 자동 연결된 업체입니다.'),
+                Text(T.s('키 없이 자동 연결된 업체입니다.')),
               if (p.id.startsWith('custom-'))
                 TextButton.icon(
                   icon: const Icon(Icons.delete_outline),
-                  label: const Text('이 업체 삭제'),
+                  label: Text(T.s('이 업체 삭제')),
                   onPressed: () async {
                     await widget.app.catalog.removeCustom(p.id);
                     widget.onChanged();
@@ -620,7 +620,7 @@ class _ProviderTileState extends State<_ProviderTile> {
               if (msg.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(msg, style: th.textTheme.bodySmall)),
               Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: Text('주소: ${p.baseUrl}\n개인정보: ${widget.app.router.piiAllowed(p) ? '관리자 허용' : '보내지 않음 (자동 가림)'}', style: th.textTheme.bodySmall),
+                child: Text(T.s('주소: {0}\n개인정보: {1}', [p.baseUrl, widget.app.router.piiAllowed(p) ? T.s('관리자 허용') : T.s('보내지 않음 (자동 가림)')]), style: th.textTheme.bodySmall),
               ),
             ]),
           ),

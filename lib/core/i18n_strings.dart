@@ -397,6 +397,366 @@
 "回答: {0}",
 "回复：{0}",
 "Antwort: {0}"
+],
+"업데이트 검색 중… 남은 약 {0}분": [
+"Searching for updates… about {0} min left",
+"更新を検索中… 残り約{0}分",
+"正在搜索更新… 大约还需 {0} 分钟",
+"Suche nach Updates… noch ca. {0} Min."
+],
+"더 나은 무료 업체·조건을 찾아 바로 설치합니다": [
+"Finds better free providers and terms and installs them right away",
+"より良い無料プロバイダー・条件を探してすぐに導入します",
+"查找更好的免费服务商和条件并立即安装",
+"Sucht bessere kostenlose Anbieter und Konditionen und richtet sie sofort ein"
+],
+"업데이트 검색": [
+"Search updates",
+"更新を検索",
+"搜索更新",
+"Updates suchen"
+],
+"신뢰성": [
+"Reliability",
+"信頼性",
+"可靠性",
+"Zuverlässigkeit"
+],
+"속도": [
+"Speed",
+"速度",
+"速度",
+"Tempo"
+],
+"지능": [
+"Intelligence",
+"知能",
+"智能",
+"Intelligenz"
+],
+"새 API 업체 {0}곳 (관리자 승인)": [
+"{0} new API provider(s) (admin approved)",
+"新しいAPIプロバイダー {0}件（管理者承認）",
+"{0} 个新的 API 服务商（管理员已批准）",
+"{0} neue API-Anbieter (vom Administrator freigegeben)"
+],
+"업체 찾기": [
+"Find provider",
+"プロバイダーを検索",
+"查找服务商",
+"Anbieter suchen"
+],
+"업체 직접 추가": [
+"Add provider manually",
+"プロバイダーを手動で追加",
+"手动添加服务商",
+"Anbieter manuell hinzufügen"
+],
+".env 가져오기": [
+"Import .env",
+".env を取り込む",
+"导入 .env",
+".env importieren"
+],
+"키 내보내기": [
+"Export keys",
+"キーを書き出す",
+"导出密钥",
+"Schlüssel exportieren"
+],
+"표시할 업체가 없습니다": [
+"No providers to show",
+"表示するプロバイダーがありません",
+"没有可显示的服务商",
+"Keine Anbieter vorhanden"
+],
+"업체 직접 추가 (OpenAI 호환)": [
+"Add provider manually (OpenAI-compatible)",
+"プロバイダーを手動で追加（OpenAI互換）",
+"手动添加服务商（兼容 OpenAI）",
+"Anbieter manuell hinzufügen (OpenAI-kompatibel)"
+],
+"이름 (예: 내 PC Ollama)": [
+"Name (e.g. My PC Ollama)",
+"名前（例: 自分のPCのOllama）",
+"名称（例如：我的电脑 Ollama）",
+"Name (z. B. Mein PC Ollama)"
+],
+"주소 (예: http://localhost:11434/v1)": [
+"Address (e.g. http://localhost:11434/v1)",
+"アドレス（例: http://localhost:11434/v1）",
+"地址（例如：http://localhost:11434/v1）",
+"Adresse (z. B. http://localhost:11434/v1)"
+],
+"API 키가 필요함": [
+"Requires an API key",
+"APIキーが必要",
+"需要 API 密钥",
+"API-Schlüssel erforderlich"
+],
+"추가": [
+"Add",
+"追加",
+"添加",
+"Hinzufügen"
+],
+"{0}을(를) 추가했습니다": [
+"Added {0}",
+"{0} を追加しました",
+"已添加 {0}",
+"{0} hinzugefügt"
+],
+".env 붙여넣기": [
+"Paste .env",
+".env を貼り付け",
+"粘贴 .env",
+".env einfügen"
+],
+"가져오기": [
+"Import",
+"取り込む",
+"导入",
+"Importieren"
+],
+"알아본 키가 없습니다": [
+"No keys recognized",
+"認識できるキーがありません",
+"没有识别到密钥",
+"Keine Schlüssel erkannt"
+],
+"{0}개 저장: {1}": [
+"Saved {0}: {1}",
+"{0}件保存: {1}",
+"已保存 {0} 个：{1}",
+"{0} gespeichert: {1}"
+],
+"저장된 키가 그대로 보입니다. 다른 사람이 보지 않는 곳에서만 복사하세요.": [
+"Saved keys will be shown in plain text. Copy them only where nobody else can see.",
+"保存されたキーがそのまま表示されます。他人に見られない場所でのみコピーしてください。",
+"已保存的密钥会以明文显示。请只在无人旁观时复制。",
+"Gespeicherte Schlüssel werden im Klartext angezeigt. Nur kopieren, wenn niemand zusieht."
+],
+".env 형식으로 클립보드에 복사했습니다": [
+"Copied to the clipboard in .env format",
+".env 形式でクリップボードにコピーしました",
+"已按 .env 格式复制到剪贴板",
+"Im .env-Format in die Zwischenablage kopiert"
+],
+"위에서부터 먼저 씁니다. 끌어서 순서를 바꾸세요. 사용량이 {0}%가 되면 다음 줄로 넘어갑니다.": [
+"Used from the top down. Drag to reorder. At {0}% usage it moves on to the next line.",
+"上から順に使います。ドラッグで順序を変更できます。使用量が{0}%になると次の行に移ります。",
+"从上往下依次使用。拖动可调整顺序。用量达到 {0}% 时切换到下一行。",
+"Wird von oben nach unten verwendet. Zum Ändern ziehen. Bei {0} % Nutzung geht es mit der nächsten Zeile weiter."
+],
+"지금 순서를 이름 붙여 저장": [
+"Save this order under a name",
+"現在の順序に名前を付けて保存",
+"为当前顺序命名并保存",
+"Diese Reihenfolge unter einem Namen speichern"
+],
+"순서 이름 (채팅·API에서 auto:이름 으로 사용)": [
+"Order name (use as auto:name in chat and API)",
+"順序の名前（チャット・APIで auto:名前 として使用）",
+"顺序名称（在聊天和 API 中以 auto:名称 使用）",
+"Name der Reihenfolge (in Chat und API als auto:Name)"
+],
+"저장": [
+"Save",
+"保存",
+"保存",
+"Speichern"
+],
+"모델 자동 선택 (최신·최고)": [
+"Choose model automatically (newest, best)",
+"モデルを自動選択（最新・最高）",
+"自动选择模型（最新·最佳）",
+"Modell automatisch wählen (neuestes, bestes)"
+],
+"모델 목록 새로 받기": [
+"Refresh model list",
+"モデル一覧を再取得",
+"重新获取模型列表",
+"Modellliste neu laden"
+],
+"하루 토큰": [
+"Tokens per day",
+"1日のトークン",
+"每日令牌",
+"Tokens pro Tag"
+],
+"월 토큰": [
+"Tokens per month",
+"月間トークン",
+"每月令牌",
+"Tokens pro Monat"
+],
+"{0} 사용": [
+"{0} used",
+"{0} 使用",
+"已用 {0}",
+"{0} verbraucht"
+],
+"24시간": [
+"24 hours",
+"24時間",
+"24 小时",
+"24 Stunden"
+],
+"7일": [
+"7 days",
+"7日",
+"7 天",
+"7 Tage"
+],
+"30일": [
+"30 days",
+"30日",
+"30 天",
+"30 Tage"
+],
+"90일": [
+"90 days",
+"90日",
+"90 天",
+"90 Tage"
+],
+"요청": [
+"Requests",
+"リクエスト",
+"请求",
+"Anfragen"
+],
+"성공률": [
+"Success rate",
+"成功率",
+"成功率",
+"Erfolgsquote"
+],
+"오늘 토큰": [
+"Tokens today",
+"今日のトークン",
+"今日令牌",
+"Tokens heute"
+],
+"업체별": [
+"By provider",
+"プロバイダー別",
+"按服务商",
+"Nach Anbieter"
+],
+"요청 {0} · 성공 {1} · 평균 {2}ms": [
+"{0} requests · {1} ok · avg {2} ms",
+"リクエスト {0} · 成功 {1} · 平均 {2}ms",
+"请求 {0} · 成功 {1} · 平均 {2}ms",
+"{0} Anfragen · {1} ok · Ø {2} ms"
+],
+"오류": [
+"Error",
+"エラー",
+"错误",
+"Fehler"
+],
+"최근 요청": [
+"Recent requests",
+"最近のリクエスト",
+"最近的请求",
+"Letzte Anfragen"
+],
+"유료·우선": [
+"Paid · priority",
+"有料・優先",
+"付费·优先",
+"Bezahlt · bevorzugt"
+],
+"무료(키)": [
+"Free (key)",
+"無料（キー）",
+"免费（需密钥）",
+"Kostenlos (Schlüssel)"
+],
+"키 없음": [
+"No key",
+"キー不要",
+"无需密钥",
+"Ohne Schlüssel"
+],
+"정상": [
+"OK",
+"正常",
+"正常",
+"OK"
+],
+"응답 없음": [
+"No response",
+"応答なし",
+"无响应",
+"Keine Antwort"
+],
+"{0} {1} 점검": [
+"{0} · checked {1}",
+"{0} · {1} 点検",
+"{0} · {1} 检查",
+"{0} · geprüft {1}"
+],
+"키 발급 사이트 (누를 때 주소 확인, 깨졌으면 새 주소 찾기)": [
+"Key sign-up site (checked when you tap; finds a new address if broken)",
+"キー発行サイト（押した時にアドレスを確認し、壊れていれば新しいアドレスを探します）",
+"密钥申请网站（点击时检查地址，失效则查找新地址）",
+"Seite zur Schlüsselvergabe (beim Antippen geprüft; bei defektem Link wird eine neue Adresse gesucht)"
+],
+"저장됨 · 바꾸려면 새 키 붙여넣기": [
+"Saved · paste a new key to replace",
+"保存済み · 変更するには新しいキーを貼り付け",
+"已保存 · 粘贴新密钥即可更换",
+"Gespeichert · zum Ersetzen neuen Schlüssel einfügen"
+],
+"API 키 붙여넣기": [
+"Paste API key",
+"APIキーを貼り付け",
+"粘贴 API 密钥",
+"API-Schlüssel einfügen"
+],
+"저장·확인": [
+"Save & verify",
+"保存・確認",
+"保存并验证",
+"Speichern & prüfen"
+],
+"키 지우기": [
+"Delete key",
+"キーを削除",
+"删除密钥",
+"Schlüssel löschen"
+],
+"키 없이 자동 연결된 업체입니다.": [
+"This provider is connected automatically without a key.",
+"キーなしで自動接続されたプロバイダーです。",
+"该服务商无需密钥即可自动连接。",
+"Dieser Anbieter ist ohne Schlüssel automatisch verbunden."
+],
+"이 업체 삭제": [
+"Delete this provider",
+"このプロバイダーを削除",
+"删除此服务商",
+"Diesen Anbieter löschen"
+],
+"주소: {0}\n개인정보: {1}": [
+"Address: {0}\nPersonal data: {1}",
+"アドレス: {0}\n個人情報: {1}",
+"地址：{0}\n个人信息：{1}",
+"Adresse: {0}\nPersönliche Daten: {1}"
+],
+"관리자 허용": [
+"allowed by admin",
+"管理者が許可",
+"管理员已允许",
+"vom Administrator erlaubt"
+],
+"보내지 않음 (자동 가림)": [
+"not sent (masked automatically)",
+"送信しない（自動でマスク）",
+"不发送（自动遮蔽）",
+"werden nicht gesendet (automatisch maskiert)"
 ]
 }
 JSON*/
@@ -467,4 +827,64 @@ const Map<String, List<String>> kStrings = {
   '아직 보낸 요청이 없습니다': ['No requests sent yet', '送信したリクエストはまだありません', '还没有发送过建议', 'Noch keine Wünsche gesendet'],
   '보내는 중 (관리 서버 연결 시 자동 전송)': ['Sending (goes out automatically when the admin server is reachable)', '送信中（管理サーバー接続時に自動送信）', '发送中（连接到管理服务器后自动发送）', 'Wird gesendet (automatisch, sobald der Verwaltungsserver erreichbar ist)'],
   '답변: {0}': ['Reply: {0}', '回答: {0}', '回复：{0}', 'Antwort: {0}'],
+  '업데이트 검색 중… 남은 약 {0}분': ['Searching for updates… about {0} min left', '更新を検索中… 残り約{0}分', '正在搜索更新… 大约还需 {0} 分钟', 'Suche nach Updates… noch ca. {0} Min.'],
+  '더 나은 무료 업체·조건을 찾아 바로 설치합니다': ['Finds better free providers and terms and installs them right away', 'より良い無料プロバイダー・条件を探してすぐに導入します', '查找更好的免费服务商和条件并立即安装', 'Sucht bessere kostenlose Anbieter und Konditionen und richtet sie sofort ein'],
+  '업데이트 검색': ['Search updates', '更新を検索', '搜索更新', 'Updates suchen'],
+  '신뢰성': ['Reliability', '信頼性', '可靠性', 'Zuverlässigkeit'],
+  '속도': ['Speed', '速度', '速度', 'Tempo'],
+  '지능': ['Intelligence', '知能', '智能', 'Intelligenz'],
+  '새 API 업체 {0}곳 (관리자 승인)': ['{0} new API provider(s) (admin approved)', '新しいAPIプロバイダー {0}件（管理者承認）', '{0} 个新的 API 服务商（管理员已批准）', '{0} neue API-Anbieter (vom Administrator freigegeben)'],
+  '업체 찾기': ['Find provider', 'プロバイダーを検索', '查找服务商', 'Anbieter suchen'],
+  '업체 직접 추가': ['Add provider manually', 'プロバイダーを手動で追加', '手动添加服务商', 'Anbieter manuell hinzufügen'],
+  '.env 가져오기': ['Import .env', '.env を取り込む', '导入 .env', '.env importieren'],
+  '키 내보내기': ['Export keys', 'キーを書き出す', '导出密钥', 'Schlüssel exportieren'],
+  '표시할 업체가 없습니다': ['No providers to show', '表示するプロバイダーがありません', '没有可显示的服务商', 'Keine Anbieter vorhanden'],
+  '업체 직접 추가 (OpenAI 호환)': ['Add provider manually (OpenAI-compatible)', 'プロバイダーを手動で追加（OpenAI互換）', '手动添加服务商（兼容 OpenAI）', 'Anbieter manuell hinzufügen (OpenAI-kompatibel)'],
+  '이름 (예: 내 PC Ollama)': ['Name (e.g. My PC Ollama)', '名前（例: 自分のPCのOllama）', '名称（例如：我的电脑 Ollama）', 'Name (z. B. Mein PC Ollama)'],
+  '주소 (예: http://localhost:11434/v1)': ['Address (e.g. http://localhost:11434/v1)', 'アドレス（例: http://localhost:11434/v1）', '地址（例如：http://localhost:11434/v1）', 'Adresse (z. B. http://localhost:11434/v1)'],
+  'API 키가 필요함': ['Requires an API key', 'APIキーが必要', '需要 API 密钥', 'API-Schlüssel erforderlich'],
+  '추가': ['Add', '追加', '添加', 'Hinzufügen'],
+  '{0}을(를) 추가했습니다': ['Added {0}', '{0} を追加しました', '已添加 {0}', '{0} hinzugefügt'],
+  '.env 붙여넣기': ['Paste .env', '.env を貼り付け', '粘贴 .env', '.env einfügen'],
+  '가져오기': ['Import', '取り込む', '导入', 'Importieren'],
+  '알아본 키가 없습니다': ['No keys recognized', '認識できるキーがありません', '没有识别到密钥', 'Keine Schlüssel erkannt'],
+  '{0}개 저장: {1}': ['Saved {0}: {1}', '{0}件保存: {1}', '已保存 {0} 个：{1}', '{0} gespeichert: {1}'],
+  '저장된 키가 그대로 보입니다. 다른 사람이 보지 않는 곳에서만 복사하세요.': ['Saved keys will be shown in plain text. Copy them only where nobody else can see.', '保存されたキーがそのまま表示されます。他人に見られない場所でのみコピーしてください。', '已保存的密钥会以明文显示。请只在无人旁观时复制。', 'Gespeicherte Schlüssel werden im Klartext angezeigt. Nur kopieren, wenn niemand zusieht.'],
+  '.env 형식으로 클립보드에 복사했습니다': ['Copied to the clipboard in .env format', '.env 形式でクリップボードにコピーしました', '已按 .env 格式复制到剪贴板', 'Im .env-Format in die Zwischenablage kopiert'],
+  '위에서부터 먼저 씁니다. 끌어서 순서를 바꾸세요. 사용량이 {0}%가 되면 다음 줄로 넘어갑니다.': ['Used from the top down. Drag to reorder. At {0}% usage it moves on to the next line.', '上から順に使います。ドラッグで順序を変更できます。使用量が{0}%になると次の行に移ります。', '从上往下依次使用。拖动可调整顺序。用量达到 {0}% 时切换到下一行。', 'Wird von oben nach unten verwendet. Zum Ändern ziehen. Bei {0} % Nutzung geht es mit der nächsten Zeile weiter.'],
+  '지금 순서를 이름 붙여 저장': ['Save this order under a name', '現在の順序に名前を付けて保存', '为当前顺序命名并保存', 'Diese Reihenfolge unter einem Namen speichern'],
+  '순서 이름 (채팅·API에서 auto:이름 으로 사용)': ['Order name (use as auto:name in chat and API)', '順序の名前（チャット・APIで auto:名前 として使用）', '顺序名称（在聊天和 API 中以 auto:名称 使用）', 'Name der Reihenfolge (in Chat und API als auto:Name)'],
+  '저장': ['Save', '保存', '保存', 'Speichern'],
+  '모델 자동 선택 (최신·최고)': ['Choose model automatically (newest, best)', 'モデルを自動選択（最新・最高）', '自动选择模型（最新·最佳）', 'Modell automatisch wählen (neuestes, bestes)'],
+  '모델 목록 새로 받기': ['Refresh model list', 'モデル一覧を再取得', '重新获取模型列表', 'Modellliste neu laden'],
+  '하루 토큰': ['Tokens per day', '1日のトークン', '每日令牌', 'Tokens pro Tag'],
+  '월 토큰': ['Tokens per month', '月間トークン', '每月令牌', 'Tokens pro Monat'],
+  '{0} 사용': ['{0} used', '{0} 使用', '已用 {0}', '{0} verbraucht'],
+  '24시간': ['24 hours', '24時間', '24 小时', '24 Stunden'],
+  '7일': ['7 days', '7日', '7 天', '7 Tage'],
+  '30일': ['30 days', '30日', '30 天', '30 Tage'],
+  '90일': ['90 days', '90日', '90 天', '90 Tage'],
+  '요청': ['Requests', 'リクエスト', '请求', 'Anfragen'],
+  '성공률': ['Success rate', '成功率', '成功率', 'Erfolgsquote'],
+  '오늘 토큰': ['Tokens today', '今日のトークン', '今日令牌', 'Tokens heute'],
+  '업체별': ['By provider', 'プロバイダー別', '按服务商', 'Nach Anbieter'],
+  '요청 {0} · 성공 {1} · 평균 {2}ms': ['{0} requests · {1} ok · avg {2} ms', 'リクエスト {0} · 成功 {1} · 平均 {2}ms', '请求 {0} · 成功 {1} · 平均 {2}ms', '{0} Anfragen · {1} ok · Ø {2} ms'],
+  '오류': ['Error', 'エラー', '错误', 'Fehler'],
+  '최근 요청': ['Recent requests', '最近のリクエスト', '最近的请求', 'Letzte Anfragen'],
+  '유료·우선': ['Paid · priority', '有料・優先', '付费·优先', 'Bezahlt · bevorzugt'],
+  '무료(키)': ['Free (key)', '無料（キー）', '免费（需密钥）', 'Kostenlos (Schlüssel)'],
+  '키 없음': ['No key', 'キー不要', '无需密钥', 'Ohne Schlüssel'],
+  '정상': ['OK', '正常', '正常', 'OK'],
+  '응답 없음': ['No response', '応答なし', '无响应', 'Keine Antwort'],
+  '{0} {1} 점검': ['{0} · checked {1}', '{0} · {1} 点検', '{0} · {1} 检查', '{0} · geprüft {1}'],
+  '키 발급 사이트 (누를 때 주소 확인, 깨졌으면 새 주소 찾기)': ['Key sign-up site (checked when you tap; finds a new address if broken)', 'キー発行サイト（押した時にアドレスを確認し、壊れていれば新しいアドレスを探します）', '密钥申请网站（点击时检查地址，失效则查找新地址）', 'Seite zur Schlüsselvergabe (beim Antippen geprüft; bei defektem Link wird eine neue Adresse gesucht)'],
+  '저장됨 · 바꾸려면 새 키 붙여넣기': ['Saved · paste a new key to replace', '保存済み · 変更するには新しいキーを貼り付け', '已保存 · 粘贴新密钥即可更换', 'Gespeichert · zum Ersetzen neuen Schlüssel einfügen'],
+  'API 키 붙여넣기': ['Paste API key', 'APIキーを貼り付け', '粘贴 API 密钥', 'API-Schlüssel einfügen'],
+  '저장·확인': ['Save & verify', '保存・確認', '保存并验证', 'Speichern & prüfen'],
+  '키 지우기': ['Delete key', 'キーを削除', '删除密钥', 'Schlüssel löschen'],
+  '키 없이 자동 연결된 업체입니다.': ['This provider is connected automatically without a key.', 'キーなしで自動接続されたプロバイダーです。', '该服务商无需密钥即可自动连接。', 'Dieser Anbieter ist ohne Schlüssel automatisch verbunden.'],
+  '이 업체 삭제': ['Delete this provider', 'このプロバイダーを削除', '删除此服务商', 'Diesen Anbieter löschen'],
+  '주소: {0}\n개인정보: {1}': ['Address: {0}\nPersonal data: {1}', 'アドレス: {0}\n個人情報: {1}', '地址：{0}\n个人信息：{1}', 'Adresse: {0}\nPersönliche Daten: {1}'],
+  '관리자 허용': ['allowed by admin', '管理者が許可', '管理员已允许', 'vom Administrator erlaubt'],
+  '보내지 않음 (자동 가림)': ['not sent (masked automatically)', '送信しない（自動でマスク）', '不发送（自动遮蔽）', 'werden nicht gesendet (automatisch maskiert)'],
 };
