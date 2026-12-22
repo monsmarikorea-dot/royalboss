@@ -25,6 +25,7 @@ Future<Settings> freshSettings() async {
   SharedPreferences.setMockInitialValues({});
   final s = await Settings.load();
   s.adminUrl = 'http://hub.local:31600';
+  s.googleRequired = true; // 이 파일은 구글 로그인을 요구하는 서버 기준(구글 없는 방식은 device_enroll_e2e_test)
   return s;
 }
 
@@ -43,6 +44,7 @@ void main() {
       final s = await freshSettings();
       var serverStatus = 'pending';
       final client = MockClient((req) async {
+        if (req.method == 'GET') return http.Response('{}', 200); // healthz
         final body = jsonDecode(req.body) as Map;
         expect(body['idToken'], 'tok-123'); // 서버가 구글에 검증할 토큰 전달
         if (req.url.path == '/api/enroll') {

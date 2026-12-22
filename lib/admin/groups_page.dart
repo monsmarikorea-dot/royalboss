@@ -91,13 +91,12 @@ class _GroupsPageState extends State<GroupsPage> {
     final up = s.updatePolicy;
     return ListView(padding: const EdgeInsets.all(16), children: [
       Card(
-        color: s.googleConfigured ? null : th.colorScheme.error.withValues(alpha: 0.10),
         child: ListTile(
-          leading: Icon(s.googleConfigured ? Icons.verified_user_outlined : Icons.warning_amber_outlined),
-          title: Text(s.googleConfigured ? '구글 로그인 사용 중' : '구글 로그인 설정이 필요합니다'),
+          leading: Icon(s.googleConfigured ? Icons.verified_user_outlined : Icons.devices_other_outlined),
+          title: Text(s.googleConfigured ? '구글 로그인 사용 중' : '구글 로그인 없이 운영 중'),
           subtitle: Text(s.googleConfigured
               ? '클라이언트 ID: ${s.googleClientId}'
-              : '설정 전에는 클라이언트가 구글로 로그인·신청할 수 없습니다. Google Cloud에서 발급한 OAuth 클라이언트 ID(데스크톱 앱)를 넣어 주세요.'),
+              : '지금은 클라이언트가 그룹 이름만으로 신청합니다. 신청자를 구글이 확인해 주지 않으므로 기기 이름과 IP를 보고 허용하세요. 구글 로그인은 나중에 여기서 켤 수 있습니다.'),
           trailing: OutlinedButton(onPressed: _googleDialog, child: Text(s.googleConfigured ? '변경' : '설정')),
         ),
       ),
@@ -160,7 +159,7 @@ class _GroupsPageState extends State<GroupsPage> {
           ),
         ),
       const SizedBox(height: 16),
-      Text('구글 계정 (${members.length})', style: th.textTheme.titleMedium),
+      Text('신청 계정 (${members.length})', style: th.textTheme.titleMedium),
       if (members.isEmpty)
         const Padding(padding: EdgeInsets.only(top: 8), child: Text('아직 이용 신청한 계정이 없습니다.')),
       for (final m in members) _member(m),

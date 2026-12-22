@@ -33,9 +33,9 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  testWidgets('구글 로그인 설정: 미설정 경고 → 입력·저장 → 사용 중 표시', (t) async {
+  testWidgets('구글 로그인 설정: 구글 없이 운영 → 입력·저장 → 사용 중 표시', (t) async {
     await show(t);
-    expect(find.text('구글 로그인 설정이 필요합니다'), findsOneWidget);
+    expect(find.text('구글 로그인 없이 운영 중'), findsOneWidget);
     await act(t, find.text('설정'));
     await t.enterText(find.widgetWithText(TextField, '클라이언트 ID'), 'abc.apps.googleusercontent.com');
     await t.enterText(find.widgetWithText(TextField, '클라이언트 보안 비밀'), 'sec');

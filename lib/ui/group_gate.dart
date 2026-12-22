@@ -47,7 +47,7 @@ class _GroupGateState extends State<GroupGate> {
             Text(a.chatLockReason, textAlign: TextAlign.center),
             if (a.settings.googleEmail.isNotEmpty) ...[
               const SizedBox(height: 8),
-              Text('계정: ${a.settings.googleEmail}',
+              Text('${a.settings.googleRequired ? '계정' : '이 기기'}: ${a.settings.googleEmail}',
                   style: Theme.of(context).textTheme.bodySmall),
             ],
             const SizedBox(height: 20),
@@ -67,8 +67,8 @@ class _GroupGateState extends State<GroupGate> {
                             _msg = st == 'allowed' ? '승인되었습니다!' : '이용 신청을 보냈습니다. 승인을 기다려 주세요.';
                             a.refresh();
                           }),
-                  icon: const Icon(Icons.login),
-                  label: const Text('구글로 로그인·신청'),
+                  icon: Icon(a.settings.googleRequired ? Icons.login : Icons.how_to_reg_outlined),
+                  label: Text(a.settings.googleRequired ? '구글로 로그인·신청' : '이용 신청'),
                 ),
               ),
               const SizedBox(width: 8),

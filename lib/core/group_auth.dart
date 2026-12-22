@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:http/http.dart' as http;
 
@@ -84,7 +85,7 @@ class GroupAuth {
       case 'blocked':
         return '이 계정은 차단되었습니다. 관리자에게 문의하세요.';
       default:
-        return '구글 로그인 후 그룹 이용 신청을 해 주세요.';
+        return settings.googleRequired ? '구글 로그인 후 그룹 이용 신청을 해 주세요.' : '그룹 이름을 입력하고 이용 신청을 해 주세요.';
     }
   }
 
@@ -129,8 +130,10 @@ class GroupAuth {
         final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map;
         final tag = '${j['qwenLatestTag'] ?? ''}';
         final gate = j['groupGate'] is bool ? j['groupGate'] as bool : settings.groupGateEnabled;
-        if (gate != settings.groupGateEnabled || (tag.isNotEmpty && tag != settings.qwenLatestTag)) {
+        final greq = j['googleRequired'] is bool ? j['googleRequired'] as bool : settings.googleRequired;
+        if (gate != settings.groupGateEnabled || greq != settings.googleRequired || (tag.isNotEmpty && tag != settings.qwenLatestTag)) {
           settings.groupGateEnabled = gate;
+          settings.googleRequired = greq;
           if (tag.isNotEmpty) settings.qwenLatestTag = tag;
           await settings.save();
         }
@@ -147,13 +150,22 @@ class GroupAuth {
     if (settings.adminUrl.isEmpty && !await locateServer(groupName)) {
       throw '"${groupName.trim()}" 그룹이 있는 서버를 같은 네트워크에서 찾지 못했습니다. 그룹 이름을 확인하거나 설정에 서버 주소를 넣어 주세요';
     }
-    final token = await google.signIn();
-    if (token == null) throw google.lastError.isNotEmpty ? google.lastError : '구글 로그인이 취소되었거나 실패했습니다';
-    _lastIdToken = token;
+    await refreshGate(); // 서버가 구글 로그인을 요구하는지 확인
+    String? token;
+    if (settings.googleRequired) {
+      token = await google.signIn();
+      if (token == null) throw google.lastError.isNotEmpty ? google.lastError : '구글 로그인이 취소되었거나 실패했습니다';
+      _lastIdToken = token;
+    } else if (settings.deviceId.isEmpty) {
+      // 구글 없이 신청: 이 기기를 가리키는 고정 ID를 한 번 만든다.
+      final r = Random.secure();
+      settings.deviceId = List.generate(32, (_) => r.nextInt(16).toRadixString(16)).join();
+      await settings.save();
+    }
     final r = await _c
         .post(_u('/api/enroll'),
             headers: {'content-type': 'application/json'},
-            body: jsonEncode({'idToken': token, 'groupName': groupName, 'device': device}))
+            body: jsonEncode({if (token != null) 'idToken': token else 'deviceId': settings.deviceId, 'groupName': groupName, 'device': device}))
         .timeout(const Duration(seconds: 15));
     final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map;
     if (r.statusCode != 200) throw '${j['error'] ?? '가입 신청 실패'}';

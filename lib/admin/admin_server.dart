@@ -568,6 +568,28 @@ class AdminServer {
   /// 그룹 인증이 필요한 서버인가(그룹이 하나라도 있으면 필요). 클라이언트가 이 값으로 채팅을 잠근다.
   bool get groupGate => groups.isNotEmpty;
 
+  /// 신청자 확인 방식: 구글 로그인이 설정돼 있으면 google, 아니면 device(구글 없이 기기 단위 신청).
+  /// device 방식은 신청자를 구글이 보증하지 않으므로, 관리자가 목록의 기기 이름·IP를 보고 허용한다.
+  bool get googleRequired => googleConfigured || googleVerify != null;
+
+  /// 구글 없이 신청하는 기기의 목록용 ID. 같은 기기(deviceId)는 항상 같은 ID로 돌아온다.
+  String? deviceMemberId(String deviceId, String name) {
+    final d = deviceId.trim();
+    if (d.length < 16) return null;
+    for (final m in members.cast<Map>()) {
+      if (m['deviceId'] == d) return '${m['email']}';
+    }
+    var n = name.trim().replaceAll(RegExp(r'[\s#@]+'), '-');
+    if (n.isEmpty) n = 'pc';
+    if (n.length > 40) n = n.substring(0, 40);
+    // 목록에 보이는 ID가 다른 기기와 겹치면(우연이든 흉내든) 더 긴 꼬리를 붙여 반드시 다른 줄이 되게 한다.
+    for (var len = 8; len <= d.length; len += 4) {
+      final id = '${n.toLowerCase()}#${d.substring(0, len).toLowerCase()}';
+      if (memberByEmail(id) == null) return id;
+    }
+    return null;
+  }
+
   static String _memberAccountId(String email) => 'g:${email.toLowerCase()}';
 
   /// 허용된 구글 멤버의 접속 세션(토큰). 허용이 아니면 null.
@@ -660,7 +682,7 @@ class AdminServer {
 
   /// 클라이언트 자가 가입(이용 신청). 차단된 계정은 거부. 이미 허용이면 유지.
   Future<Map<String, dynamic>> enroll(String email, String groupName,
-      {String device = '', String ip = '', String location = ''}) async {
+      {String device = '', String ip = '', String location = '', String deviceId = ''}) async {
     final e = email.toLowerCase().trim();
     if (e.isEmpty) throw '로그인이 필요합니다';
     var m = memberByEmail(e);
@@ -680,6 +702,7 @@ class AdminServer {
         'ip': ip,
         'location': location,
         'status': 'pending',
+        if (deviceId.isNotEmpty) 'deviceId': deviceId,
         'key': randomToken(),
         'created': DateTime.now().toIso8601String(),
         'lastSeen': DateTime.now().toIso8601String(),
@@ -768,6 +791,7 @@ class AdminServer {
           'serverId': serverId,
           'groupGate': groupGate,
           'googleClientId': googleClientId,
+          'googleRequired': googleRequired,
           'qwenLatestTag': qwenLatestTag,
           'uptimeSec': _startedAt == null ? 0 : DateTime.now().difference(_startedAt!).inSeconds,
           'accounts': accounts.length,
@@ -784,6 +808,7 @@ class AdminServer {
           'serverId': serverId,
           'groupGate': groupGate,
           'googleClientId': googleClientId,
+          'googleRequired': googleRequired,
           'qwenLatestTag': qwenLatestTag,
           'proof': Discovery.sign(serverKey, '$nonce:$serverId'),
           // 관리자 PC 신원 증명: 루트가 서명한 인증서 + 이 PC가 개인키로 한 nonce 서명
@@ -830,10 +855,21 @@ class AdminServer {
         }
       }
       if (path == '/api/enroll' && req.method == 'POST') {
-        final email = await verifyGoogle('${body['idToken'] ?? ''}');
-        if (email == null) return _json(res, 401, {'error': '구글 로그인 확인에 실패했습니다'});
+        final String? email;
+        var deviceId = '';
+        if (googleRequired) {
+          email = await verifyGoogle('${body['idToken'] ?? ''}');
+          if (email == null) return _json(res, 401, {'error': '구글 로그인 확인에 실패했습니다'});
+        } else {
+          deviceId = '${body['deviceId'] ?? ''}'.trim();
+          email = deviceMemberId(deviceId, '${body['device'] ?? ''}');
+          if (email == null) return _json(res, 400, {'error': '기기 정보가 없어 신청할 수 없습니다'});
+          if (_groupIdByName('${body['groupName'] ?? ''}') == null) {
+            return _json(res, 404, {'error': '그런 이름의 그룹이 없습니다'}); // 아무 이름으로 목록을 채우지 못하게
+          }
+        }
         final m = await enroll(email, '${body['groupName'] ?? ''}',
-            device: '${body['device'] ?? ''}', ip: ip, location: '${body['location'] ?? ''}');
+            device: '${body['device'] ?? ''}', ip: ip, location: '${body['location'] ?? ''}', deviceId: deviceId);
         // memberKey: 이후 상태 확인은 구글 재로그인 없이 이 키로 한다(구글 토큰은 1시간이면 만료).
         return _json(res, 200, {'email': email, 'status': m['status'], 'groupId': m['groupId'],
           'allowed': m['status'] == 'allowed', 'groupGate': groupGate, 'memberKey': m['key'],
@@ -957,7 +993,7 @@ class AdminServer {
               'updatePolicy': updatePolicy,
               'schedules': schedules.take(100).toList(),
               'groups': groups.values.toList(),
-              'members': [for (final m in members.take(500).cast<Map>()) Map.of(m)..remove('key')], // 가입 계정: email·groupName·ip·location·status
+              'members': [for (final m in members.take(500).cast<Map>()) Map.of(m)..remove('key')..remove('deviceId')], // 가입 계정: email·groupName·ip·location·status
               'identity': {
                 'adminId': serverId,
                 'rootPub': rootPub,

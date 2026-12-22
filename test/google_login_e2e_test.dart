@@ -156,12 +156,6 @@ void main() {
     expect(await ex({'code': 'c1', 'codeVerifier': 'v', 'redirectUri': 'https://evil.example/cb'}), 400);
   });
 
-  test('서버에 구글 로그인이 설정되지 않았으면 그렇게 안내', () async {
-    await s.setGoogleOAuth('', '');
-    await expectLater(auth().signInAndEnroll('영업팀'), throwsA(contains('설정되지')));
-    expect(browserOpened, 0);
-  });
-
   test('시크릿은 서버 밖으로 나가지 않는다(healthz에는 클라이언트 ID만)', () async {
     final h = (await http.get(Uri.parse('${st.adminUrl}/healthz'))).body;
     expect(h, contains(clientId));
