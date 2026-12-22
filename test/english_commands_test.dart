@@ -17,6 +17,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   tearDown(() => T.lang = 'ko');
   _extra();
+  _extra2();
 
   test('영어로 자동/수동 전환', () async {
     final a = await fresh();
@@ -79,5 +80,20 @@ void _extra() {
     // 한국어 회귀
     await a.send('프로젝트 연결해줘');
     expect(a.chat.where((m) => m.role == 'assistant'), isNotEmpty);
+  });
+}
+
+void _extra2() {
+  test('영어로 데이터 레지던시 설정', () async {
+    final a = await fresh();
+    await a.send('data residency korea');
+    expect(a.settings.dataRegion, 'kr');
+    await a.send('keep data in europe');
+    expect(a.settings.dataRegion, 'eu');
+    await a.send('data anywhere');
+    expect(a.settings.dataRegion, 'any');
+    // 한국어 회귀
+    await a.send('데이터 지역 일본으로');
+    expect(a.settings.dataRegion, 'jp');
   });
 }

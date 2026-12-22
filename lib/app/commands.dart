@@ -515,7 +515,9 @@ class Commands {
     // 데이터 레지던시 ("데이터 지역 한국으로", "데이터 해외로 보내지마")
     if (RegExp(r'데이터\s*(지역|레지던시|국가)|데이터.*(해외|국내)|레지던시').hasMatch(low) ||
         RegExp(r'(해외|국외).*(보내지|나가지|금지|차단)').hasMatch(low) ||
-        (low.contains('데이터') && RegExp(r'한국|국내|유럽|미국|일본|중국|korea|europe|usa|japan|china|제한없|전체').hasMatch(low))) {
+        RegExp(r'data\s*(residency|region|location)|keep\s*data\s*(in|within)', caseSensitive: false).hasMatch(low) ||
+        (low.contains('데이터') && RegExp(r'한국|국내|유럽|미국|일본|중국|korea|europe|usa|japan|china|제한없|전체').hasMatch(low)) ||
+        (RegExp(r'\bdata\b', caseSensitive: false).hasMatch(low) && RegExp(r'korea|europe|usa|japan|china|anywhere|unrestricted', caseSensitive: false).hasMatch(low))) {
       const regionNames = {
         '한국': 'kr', '국내': 'kr', 'korea': 'kr', 'kr': 'kr',
         '유럽': 'eu', 'eu': 'eu', 'europe': 'eu',
@@ -523,6 +525,7 @@ class Commands {
         '일본': 'jp', 'jp': 'jp', 'japan': 'jp',
         '중국': 'cn', 'cn': 'cn', 'china': 'cn',
         '제한없': 'any', '전체': 'any', '아무': 'any', 'any': 'any',
+        'anywhere': 'any', 'unrestricted': 'any',
       };
       var picked = '';
       for (final e in regionNames.entries) {
