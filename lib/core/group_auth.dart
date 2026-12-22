@@ -9,6 +9,7 @@ import 'settings.dart';
 /// 테스트·미구성 환경에서는 가짜/스텁을 주입한다. idToken은 서버가 구글에 검증한다.
 abstract class GoogleSignInProvider {
   Future<String?> signIn(); // 성공 시 idToken, 취소/실패 시 null
+  String get lastError; // 실패 사유(없으면 빈 문자열)
   Future<void> signOut();
   String get email; // 마지막 로그인 이메일(표시용)
 }
@@ -17,6 +18,8 @@ abstract class GoogleSignInProvider {
 class StubGoogleSignIn implements GoogleSignInProvider {
   @override
   String email = '';
+  @override
+  String get lastError => '이 기기에서는 구글 로그인을 아직 지원하지 않습니다';
   @override
   Future<String?> signIn() async => null;
   @override
@@ -142,7 +145,7 @@ class GroupAuth {
       throw '"${groupName.trim()}" 그룹이 있는 서버를 같은 네트워크에서 찾지 못했습니다. 그룹 이름을 확인하거나 설정에 서버 주소를 넣어 주세요';
     }
     final token = await google.signIn();
-    if (token == null) throw '구글 로그인이 취소되었거나 실패했습니다';
+    if (token == null) throw google.lastError.isNotEmpty ? google.lastError : '구글 로그인이 취소되었거나 실패했습니다';
     _lastIdToken = token;
     final r = await _c
         .post(_u('/api/enroll'),

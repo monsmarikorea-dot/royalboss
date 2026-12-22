@@ -17,6 +17,28 @@ class _GroupsPageState extends State<GroupsPage> {
 
   void _toast(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
 
+  Future<void> _googleDialog() async {
+    final id = TextEditingController(text: s.googleClientId), secret = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: const Text('구글 로그인 설정'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: id, decoration: const InputDecoration(labelText: '클라이언트 ID')),
+          TextField(
+              controller: secret,
+              obscureText: true,
+              decoration: const InputDecoration(labelText: '클라이언트 보안 비밀', helperText: '비워 두면 기존 값을 유지합니다')),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('취소')),
+          FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('저장')),
+        ],
+      ),
+    );
+    if (ok == true) await _try(() => s.setGoogleOAuth(id.text, secret.text), '저장했습니다');
+  }
+
   Future<bool> _confirm(String q) async =>
       await showDialog<bool>(
         context: context,
@@ -57,6 +79,18 @@ class _GroupsPageState extends State<GroupsPage> {
           : '${a['email']}'.compareTo('${b['email']}'));
     final up = s.updatePolicy;
     return ListView(padding: const EdgeInsets.all(16), children: [
+      Card(
+        color: s.googleConfigured ? null : th.colorScheme.error.withValues(alpha: 0.10),
+        child: ListTile(
+          leading: Icon(s.googleConfigured ? Icons.verified_user_outlined : Icons.warning_amber_outlined),
+          title: Text(s.googleConfigured ? '구글 로그인 사용 중' : '구글 로그인 설정이 필요합니다'),
+          subtitle: Text(s.googleConfigured
+              ? '클라이언트 ID: ${s.googleClientId}'
+              : '설정 전에는 클라이언트가 구글로 로그인·신청할 수 없습니다. Google Cloud에서 발급한 OAuth 클라이언트 ID(데스크톱 앱)를 넣어 주세요.'),
+          trailing: OutlinedButton(onPressed: _googleDialog, child: Text(s.googleConfigured ? '변경' : '설정')),
+        ),
+      ),
+      const SizedBox(height: 12),
       Text('그룹 (${groups.length})', style: th.textTheme.titleMedium),
       const SizedBox(height: 8),
       Row(children: [

@@ -33,9 +33,20 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  testWidgets('구글 로그인 설정: 미설정 경고 → 입력·저장 → 사용 중 표시', (t) async {
+    await show(t);
+    expect(find.text('구글 로그인 설정이 필요합니다'), findsOneWidget);
+    await act(t, find.text('설정'));
+    await t.enterText(find.widgetWithText(TextField, '클라이언트 ID'), 'abc.apps.googleusercontent.com');
+    await t.enterText(find.widgetWithText(TextField, '클라이언트 보안 비밀'), 'sec');
+    await act(t, find.text('저장'));
+    expect(s.googleClientId, 'abc.apps.googleusercontent.com');
+    expect(find.text('구글 로그인 사용 중'), findsOneWidget);
+  });
+
   testWidgets('그룹 만들기 → 목록에 표시', (t) async {
     await show(t);
-    await t.enterText(find.byType(TextField), '영업팀');
+    await t.enterText(find.widgetWithText(TextField, '새 그룹 이름'), '영업팀');
     await act(t, find.text('그룹 만들기'));
     expect(s.groups.values.any((g) => (g as Map)['name'] == '영업팀'), isTrue);
     expect(find.text('영업팀'), findsOneWidget, reason: '입력칸은 비워지고 목록에만 남는다');

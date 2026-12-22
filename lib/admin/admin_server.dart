@@ -503,20 +503,57 @@ class AdminServer {
   /// 구글 idToken → 이메일 검증기(주입형). 기본은 Google tokeninfo. 테스트는 가짜 주입.
   Future<String?> Function(String idToken)? googleVerify;
 
+  // 구글 OAuth 설정(관리자 툴에서 입력). 클라이언트 ID는 공개값, 시크릿은 서버에만 둔다.
+  String get googleClientId => '${db['googleClientId'] ?? ''}';
+  bool get googleConfigured => googleClientId.isNotEmpty;
+  Future<void> setGoogleOAuth(String clientId, String clientSecret, {String by = 'admin'}) async {
+    db['googleClientId'] = clientId.trim();
+    if (clientSecret.trim().isNotEmpty || clientId.trim().isEmpty) db['googleClientSecret'] = clientSecret.trim();
+    _log(by, '구글 로그인 설정 변경');
+    await _save();
+  }
+
+  /// 구글 엔드포인트(테스트에서 가짜 서버로 바꿔 종단 검증).
+  String googleTokenUrl = 'https://oauth2.googleapis.com/token';
+  String googleTokenInfoUrl = 'https://oauth2.googleapis.com/tokeninfo';
+
+  /// idToken을 구글에 확인하고 이메일을 돌려준다. **우리 클라이언트 ID로 발급된 토큰만** 받는다
+  /// (aud 검사 — 다른 앱이 받은 같은 사용자의 토큰으로 사칭하는 것을 막는다).
   Future<String?> verifyGoogle(String idToken) async {
     if (googleVerify != null) return googleVerify!(idToken);
+    if (!googleConfigured || idToken.isEmpty) return null;
     try {
-      final r = await HttpClient()
-          .getUrl(Uri.parse('https://oauth2.googleapis.com/tokeninfo?id_token=$idToken'))
-          .then((q) => q.close())
-          .timeout(const Duration(seconds: 6));
+      final r = await http
+          .post(Uri.parse(googleTokenInfoUrl), body: {'id_token': idToken})
+          .timeout(const Duration(seconds: 8));
       if (r.statusCode != 200) return null;
-      final j = jsonDecode(await utf8.decodeStream(r)) as Map;
+      final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map;
+      if ('${j['aud']}' != googleClientId) return null;
+      final exp = int.tryParse('${j['exp'] ?? ''}') ?? 0;
+      if (exp != 0 && exp * 1000 < DateTime.now().millisecondsSinceEpoch) return null;
       final email = '${j['email'] ?? ''}'.toLowerCase();
       return (j['email_verified'] == true || j['email_verified'] == 'true') && email.isNotEmpty ? email : null;
     } catch (_) {
       return null;
     }
+  }
+
+  /// 브라우저 로그인으로 받은 인가 코드를 구글 토큰으로 바꾼다(PKCE). 시크릿은 서버 밖으로 안 나간다.
+  Future<String> exchangeGoogleCode(String code, String codeVerifier, String redirectUri) async {
+    if (!googleConfigured) throw '관리자 툴에서 구글 로그인(클라이언트 ID)을 먼저 설정해야 합니다';
+    final u = Uri.tryParse(redirectUri);
+    if (u == null || u.scheme != 'http' || (u.host != '127.0.0.1' && u.host != 'localhost')) {
+      throw '허용되지 않는 로그인 경로입니다';
+    }
+    final r = await http.post(Uri.parse(googleTokenUrl), body: {
+      'grant_type': 'authorization_code', 'code': code, 'code_verifier': codeVerifier,
+      'client_id': googleClientId, 'client_secret': '${db['googleClientSecret'] ?? ''}', 'redirect_uri': redirectUri,
+    }).timeout(const Duration(seconds: 12));
+    final j = jsonDecode(utf8.decode(r.bodyBytes));
+    if (r.statusCode != 200 || j is! Map || '${j['id_token'] ?? ''}'.isEmpty) {
+      throw '구글 로그인 확인에 실패했습니다';
+    }
+    return '${j['id_token']}';
   }
 
   /// 그룹 인증이 필요한 서버인가(그룹이 하나라도 있으면 필요). 클라이언트가 이 값으로 채팅을 잠근다.
@@ -721,6 +758,7 @@ class AdminServer {
           'service': 'admin',
           'serverId': serverId,
           'groupGate': groupGate,
+          'googleClientId': googleClientId,
           'uptimeSec': _startedAt == null ? 0 : DateTime.now().difference(_startedAt!).inSeconds,
           'accounts': accounts.length,
           'devices': devices.length,
@@ -735,6 +773,7 @@ class AdminServer {
           'service': 'admin',
           'serverId': serverId,
           'groupGate': groupGate,
+          'googleClientId': googleClientId,
           'proof': Discovery.sign(serverKey, '$nonce:$serverId'),
           // 관리자 PC 신원 증명: 루트가 서명한 인증서 + 이 PC가 개인키로 한 nonce 서명
           'cert': identity?.cert?.toJson(),
@@ -770,6 +809,14 @@ class AdminServer {
       // 처음 붙는 클라이언트가 '내 그룹이 있는 서버'를 고르기 위한 확인(로그인 전).
       if (path == '/api/group_exists' && req.method == 'POST') {
         return _json(res, 200, {'exists': _groupIdByName('${body['name'] ?? ''}') != null, 'serverId': serverId});
+      }
+      if (path == '/api/google_exchange' && req.method == 'POST') {
+        try {
+          final t = await exchangeGoogleCode('${body['code'] ?? ''}', '${body['codeVerifier'] ?? ''}', '${body['redirectUri'] ?? ''}');
+          return _json(res, 200, {'idToken': t});
+        } catch (e) {
+          return _json(res, 400, {'error': '$e'});
+        }
       }
       if (path == '/api/enroll' && req.method == 'POST') {
         final email = await verifyGoogle('${body['idToken'] ?? ''}');

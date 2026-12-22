@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../core/catalog.dart';
 import '../core/errors.dart';
 import '../core/feedback_guard.dart';
+import '../core/google_loopback.dart';
 import '../core/group_auth.dart';
 import '../core/guard.dart';
 import '../core/heartbeat.dart';
@@ -50,7 +51,11 @@ class AppState extends ChangeNotifier {
   late final Updates updates;
   late final Commands commands;
   late final UpdateSearch updateSearch = UpdateSearch(this);
-  late final GroupAuth groupAuth = GroupAuth(settings);
+  // 구글 로그인: 데스크톱은 브라우저 로그인(loopback+PKCE). 휴대폰은 아직 미지원(안내만).
+  late final GroupAuth groupAuth = GroupAuth(settings,
+      google: isHub
+          ? LoopbackGoogleSignIn(settings, openBrowser: (u) => launchUrl(u, mode: LaunchMode.externalApplication))
+          : null);
   // 그룹 게이트: 허용 전이면 프로젝트 채팅을 잠근다(단독/게이트 없는 서버면 항상 열림).
   bool get chatUnlocked => groupAuth.chatUnlocked;
   String get chatLockReason => groupAuth.lockReason;

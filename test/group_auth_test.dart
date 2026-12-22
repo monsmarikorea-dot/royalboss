@@ -11,6 +11,8 @@ class FakeGoogle implements GoogleSignInProvider {
   FakeGoogle(this._token, this.email);
   final String? _token;
   @override
+  String lastError = '';
+  @override
   String email;
   @override
   Future<String?> signIn() async => _token;
