@@ -63,7 +63,7 @@ class _GroupGateState extends State<GroupGate> {
                   onPressed: _busy
                       ? null
                       : () => _run(() async {
-                            final st = await a.groupAuth.signInAndEnroll(_group.text);
+                            final st = await a.groupEnroll(_group.text);
                             _msg = st == 'allowed' ? '승인되었습니다!' : '이용 신청을 보냈습니다. 승인을 기다려 주세요.';
                             a.refresh();
                           }),
@@ -76,7 +76,7 @@ class _GroupGateState extends State<GroupGate> {
                 onPressed: _busy
                     ? null
                     : () => _run(() async {
-                          await a.groupAuth.refreshStatus();
+                          await a.groupRefresh();
                           a.refresh();
                         }),
                 icon: const Icon(Icons.refresh),

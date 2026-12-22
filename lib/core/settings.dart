@@ -106,6 +106,8 @@ class Settings extends ChangeNotifier {
   Map<String, String> keyExpiry = {};
 
   // Qwen 최신버전 — 설치된 모델 태그 / 최신으로 알려진 태그(옵트인 업데이트 알림용).
+  String memberKey = ''; // 가입 때 서버가 준 상태 확인용 키(구글 재로그인 없이 폴링)
+  String authVia = ''; // 접속 토큰을 받은 경로: ''(비밀번호 계정) | google(그룹 허용)
   String qwenInstalledTag = '';
   String qwenLatestTag = '';
 
@@ -159,7 +161,7 @@ class Settings extends ChangeNotifier {
         'adminRootKey': adminRootKey, 'adminRevoked': adminRevoked,
         'googleEmail': googleEmail, 'groupNameWanted': groupNameWanted,
         'memberStatus': memberStatus, 'groupGateEnabled': groupGateEnabled, 'groupId': groupId,
-        'keyExpiry': keyExpiry, 'qwenInstalledTag': qwenInstalledTag, 'qwenLatestTag': qwenLatestTag,
+        'keyExpiry': keyExpiry, 'authVia': authVia, 'memberKey': memberKey, 'qwenInstalledTag': qwenInstalledTag, 'qwenLatestTag': qwenLatestTag,
         'updateSource': updateSource,
         'autoRestart': autoRestart, 'selfCheck': selfCheck, 'piiAllowed': piiAllowed,
         'localAiOnAndroid': localAiOnAndroid, 'thinkingEffort': thinkingEffort, 'jsonMode': jsonMode,
@@ -225,6 +227,8 @@ class Settings extends ChangeNotifier {
     groupId = j['groupId'] as String? ?? groupId;
     final ke = j['keyExpiry'];
     if (ke is Map) keyExpiry = ke.map((k, v) => MapEntry('$k', '$v'));
+    authVia = j['authVia'] as String? ?? authVia;
+    memberKey = j['memberKey'] as String? ?? memberKey;
     qwenInstalledTag = j['qwenInstalledTag'] as String? ?? qwenInstalledTag;
     qwenLatestTag = j['qwenLatestTag'] as String? ?? qwenLatestTag;
     adminRevoked = (j['adminRevoked'] as List?)?.cast<String>() ?? adminRevoked;

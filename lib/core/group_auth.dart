@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'discovery.dart';
 import 'settings.dart';
 
 /// 구글 로그인 제공자(주입형). 실제 구현은 플랫폼의 google_sign_in 플러그인으로 연결하고,
@@ -27,12 +28,37 @@ class StubGoogleSignIn implements GoogleSignInProvider {
 /// 흐름: 구글 로그인 → 그룹 이름 입력 + 이용 신청(enroll) → 관리자가 '허용'하면 allowed →
 /// 채팅 잠금 해제. 상태는 서버에 물어 갱신(refreshStatus). 차단(blocked)은 허용보다 우선.
 class GroupAuth {
-  GroupAuth(this.settings, {http.Client? client, GoogleSignInProvider? google})
+  GroupAuth(this.settings, {http.Client? client, GoogleSignInProvider? google, this.candidates})
       : _c = client ?? http.Client(),
         google = google ?? StubGoogleSignIn();
   final Settings settings;
   final http.Client _c;
   final GoogleSignInProvider google;
+
+  /// 서버 후보 주소를 내는 함수(테스트 주입용). 기본: 같은 PC(루프백) + 같은 네트워크 방송 탐색.
+  final Future<List<String>> Function()? candidates;
+
+  Future<List<String>> _candidates() async =>
+      candidates != null ? candidates!() : [...Discovery.loopbackCandidates(), ...await Discovery.lanSearch(service: 'admin')];
+
+  /// 서버 주소를 몰라도 그룹 이름만으로 그 그룹이 있는 관리 서버를 찾아 붙는다.
+  /// (같은 PC 또는 같은 네트워크. 밖에서 접속할 때는 설정에 서버 주소를 넣는다.)
+  Future<bool> locateServer(String groupName) async {
+    for (final url in await _candidates()) {
+      try {
+        final r = await _c
+            .post(Uri.parse('$url/api/group_exists'),
+                headers: {'content-type': 'application/json'}, body: jsonEncode({'name': groupName}))
+            .timeout(const Duration(seconds: 4));
+        if (r.statusCode == 200 && (jsonDecode(utf8.decode(r.bodyBytes)) as Map)['exists'] == true) {
+          settings.adminUrl = url;
+          await settings.save();
+          return true;
+        }
+      } catch (_) {}
+    }
+    return false;
+  }
 
   String _lastIdToken = '';
 
@@ -59,14 +85,65 @@ class GroupAuth {
     }
   }
 
+  /// 서버 응답(가입/상태)을 설정에 반영: 상태·그룹·게이트 여부, 허용이면 접속 토큰까지.
+  /// 허용이 아니면 구글로 받았던 토큰은 지운다(취소·차단·삭제 즉시 반영).
+  void _applyStatus(Map j) {
+    settings.googleEmail = '${j['email'] ?? settings.googleEmail}';
+    settings.memberStatus = '${j['status'] ?? settings.memberStatus}';
+    if ('${j['groupId'] ?? ''}'.isNotEmpty) settings.groupId = '${j['groupId']}';
+    if (j['groupGate'] is bool) settings.groupGateEnabled = j['groupGate'] as bool;
+    updateReady = j['updateReady'] == true;
+    if ('${j['memberKey'] ?? ''}'.isNotEmpty) settings.memberKey = '${j['memberKey']}';
+    final sess = j['session'];
+    if (sess is Map && settings.memberStatus == 'allowed') {
+      final root = '${sess['rootKey'] ?? ''}';
+      if (root.isNotEmpty) {
+        if (settings.adminRootKey.isEmpty) {
+          settings.adminRootKey = root;
+        } else if (settings.adminRootKey != root) {
+          throw '이 관리 서버의 신원 키가 기존에 신뢰한 키와 다릅니다. 가짜 서버일 수 있어 연결을 멈췄습니다.';
+        }
+      }
+      settings.account = settings.googleEmail;
+      settings.accountToken = '${sess['token']}';
+      settings.adminServerId = '${sess['serverId'] ?? settings.adminServerId}';
+      settings.adminKey = '${sess['serverKey'] ?? settings.adminKey}';
+      settings.authVia = 'google';
+    } else if (settings.authVia == 'google') {
+      settings.accountToken = '';
+    }
+  }
+
+  /// 내 그룹이 업데이트 배포 대상인가(마지막 상태 확인 기준).
+  bool updateReady = false;
+
+  /// 이 서버가 그룹 인증을 요구하는지 확인(로그인 전에도 잠글 수 있게). 실패하면 기존 값 유지.
+  Future<bool> refreshGate() async {
+    if (settings.adminUrl.isEmpty) return settings.groupGateEnabled;
+    try {
+      final r = await _c.get(_u('/healthz')).timeout(const Duration(seconds: 8));
+      if (r.statusCode == 200) {
+        final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map;
+        if (j['groupGate'] is bool && j['groupGate'] != settings.groupGateEnabled) {
+          settings.groupGateEnabled = j['groupGate'] as bool;
+          await settings.save();
+        }
+      }
+    } catch (_) {}
+    return settings.groupGateEnabled;
+  }
+
   Uri _u(String p) => Uri.parse('${settings.adminUrl.replaceAll(RegExp(r'/$'), '')}$p');
 
   /// 구글 로그인 → 그룹 이름으로 이용 신청. 반환: 현재 상태 문자열.
   Future<String> signInAndEnroll(String groupName, {String device = ''}) async {
+    if (groupName.trim().isEmpty) throw '그룹 이름을 입력해 주세요';
+    if (settings.adminUrl.isEmpty && !await locateServer(groupName)) {
+      throw '"${groupName.trim()}" 그룹이 있는 서버를 같은 네트워크에서 찾지 못했습니다. 그룹 이름을 확인하거나 설정에 서버 주소를 넣어 주세요';
+    }
     final token = await google.signIn();
     if (token == null) throw '구글 로그인이 취소되었거나 실패했습니다';
     _lastIdToken = token;
-    if (settings.adminUrl.isEmpty) throw '먼저 관리 서버에 연결해 주세요';
     final r = await _c
         .post(_u('/api/enroll'),
             headers: {'content-type': 'application/json'},
@@ -74,33 +151,34 @@ class GroupAuth {
         .timeout(const Duration(seconds: 15));
     final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map;
     if (r.statusCode != 200) throw '${j['error'] ?? '가입 신청 실패'}';
-    settings.googleEmail = '${j['email'] ?? google.email}';
     settings.groupNameWanted = groupName.trim();
-    settings.memberStatus = '${j['status'] ?? 'pending'}';
-    settings.groupId = '${j['groupId'] ?? settings.groupId}';
     settings.groupGateEnabled = true;
+    _applyStatus(j);
     await settings.save();
     return settings.memberStatus;
   }
 
   /// 서버에 현재 허용 상태를 다시 묻는다(승인됐는지 폴링). idToken이 없으면 다시 로그인.
-  Future<String> refreshStatus() async {
+  Future<String> refreshStatus({int build = 0}) async {
     if (settings.adminUrl.isEmpty) return settings.memberStatus;
-    var token = _lastIdToken;
-    if (token.isEmpty) {
-      final t = await google.signIn();
-      if (t == null) return settings.memberStatus;
-      token = _lastIdToken = t;
+    // 가입 때 받은 memberKey로 묻는다(구글 재로그인 없음). 키가 없을 때만 구글 토큰으로.
+    final Map<String, dynamic> body = {'build': build};
+    if (settings.memberKey.isNotEmpty) {
+      body['memberKey'] = settings.memberKey;
+    } else {
+      var token = _lastIdToken;
+      if (token.isEmpty) {
+        final t = await google.signIn();
+        if (t == null) return settings.memberStatus;
+        token = _lastIdToken = t;
+      }
+      body['idToken'] = token;
     }
     final r = await _c
-        .post(_u('/api/member_status'),
-            headers: {'content-type': 'application/json'}, body: jsonEncode({'idToken': token}))
+        .post(_u('/api/member_status'), headers: {'content-type': 'application/json'}, body: jsonEncode(body))
         .timeout(const Duration(seconds: 15));
     if (r.statusCode != 200) return settings.memberStatus;
-    final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map;
-    settings.googleEmail = '${j['email'] ?? settings.googleEmail}';
-    settings.memberStatus = '${j['status'] ?? settings.memberStatus}';
-    if ('${j['groupId'] ?? ''}'.isNotEmpty) settings.groupId = '${j['groupId']}';
+    _applyStatus(jsonDecode(utf8.decode(r.bodyBytes)) as Map);
     await settings.save();
     return settings.memberStatus;
   }
@@ -110,6 +188,11 @@ class GroupAuth {
     _lastIdToken = '';
     settings.googleEmail = '';
     settings.memberStatus = '';
+    settings.memberKey = '';
+    if (settings.authVia == 'google') {
+      settings.accountToken = '';
+      settings.authVia = '';
+    }
     await settings.save();
   }
 }

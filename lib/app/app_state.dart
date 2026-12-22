@@ -55,6 +55,52 @@ class AppState extends ChangeNotifier {
   bool get chatUnlocked => groupAuth.chatUnlocked;
   String get chatLockReason => groupAuth.lockReason;
 
+  /// 구글 로그인 → 그룹 이용 신청. 허용 상태면 받은 토큰으로 바로 관리 서버에 붙는다.
+  Future<String> groupEnroll(String groupName) async {
+    final st = await groupAuth.signInAndEnroll(groupName, device: Platform.localHostname);
+    await _afterGroupStatus();
+    return st;
+  }
+
+  /// 허용 여부·그룹 업데이트 신호를 다시 확인한다(화면 버튼 + 1분 주기).
+  Future<String> groupRefresh() async {
+    await groupAuth.refreshGate();
+    final st = settings.memberKey.isEmpty && settings.googleEmail.isEmpty
+        ? settings.memberStatus
+        : await groupAuth.refreshStatus(build: appBuild);
+    await _afterGroupStatus();
+    return st;
+  }
+
+  bool _groupUpdating = false;
+  String _groupUpdateTried = '';
+  Future<void> _afterGroupStatus() async {
+    if (policy.connected) {
+      await policy.sync();
+      unawaited(heartbeat?.beat());
+    }
+    notifyListeners();
+    // 관리자가 내 그룹에 '업데이트 시작'을 눌렀으면 새 버전을 받아 자동 설치.
+    if (groupAuth.updateReady && !_groupUpdating) {
+      _groupUpdating = true;
+      try {
+        // 같은 버전 설치는 한 번만 시도(실패 시 1분마다 되풀이하지 않게).
+        if (await updates.check() && updates.available && _groupUpdateTried != updates.latestVersion) {
+          _groupUpdateTried = updates.latestVersion;
+          notice = await updates.install(onStatus: (s) {
+            notice = s;
+            notifyListeners();
+          });
+          notifyListeners();
+        }
+      } catch (e) {
+        ErrorLog.add('그룹 업데이트 실패: $e');
+      } finally {
+        _groupUpdating = false;
+      }
+    }
+  }
+
   // API 키 만료 경고 — 키/상태 화면 배지 + 재발급 안내.
   List<KeyExpiryStatus> get keyExpiryWarnings => KeyExpiry.warnings(settings.keyExpiry);
   int get keyExpiryBadge => KeyExpiry.badgeCount(settings.keyExpiry);
@@ -118,6 +164,11 @@ class AppState extends ChangeNotifier {
       notifyListeners();
     })
       ..start();
+    // 그룹 인증: 시작할 때와 1분마다 허용 여부·그룹 업데이트 신호를 확인(실패는 조용히 다음 주기에).
+    if (settings.adminUrl.isNotEmpty) unawaited(groupRefresh().catchError((_) => ''));
+    Timer.periodic(const Duration(minutes: 1), (_) {
+      if (settings.adminUrl.isNotEmpty) unawaited(groupRefresh().catchError((_) => ''));
+    });
     if (await updates.check()) notifyListeners();
     // 주기적 키 상태 점검 (시작 1분 뒤 + 6시간마다)
     Timer(const Duration(minutes: 1), () => router.healthCheck().then((_) => notifyListeners()));

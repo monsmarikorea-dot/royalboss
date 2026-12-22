@@ -460,7 +460,10 @@ class AdminServer {
   Map<String, dynamic>? _accountByToken(String? token) {
     if (token == null) return null;
     for (final a in accounts.values) {
-      if ((a as Map)['token'] == token && (a['perms'] as Map)['disabled'] != true) return a.cast<String, dynamic>();
+      if ((a as Map)['token'] != token || (a['perms'] as Map)['disabled'] == true) continue;
+      // 구글 멤버 계정은 '지금도 허용 상태'일 때만 유효(허용 취소·차단·삭제 즉시 반영).
+      if (a['member'] != null && !isMemberAllowed('${a['member']}')) return null;
+      return a.cast<String, dynamic>();
     }
     return null;
   }
@@ -516,6 +519,43 @@ class AdminServer {
     }
   }
 
+  /// 그룹 인증이 필요한 서버인가(그룹이 하나라도 있으면 필요). 클라이언트가 이 값으로 채팅을 잠근다.
+  bool get groupGate => groups.isNotEmpty;
+
+  static String _memberAccountId(String email) => 'g:${email.toLowerCase()}';
+
+  /// 허용된 구글 멤버의 접속 세션(토큰). 허용이 아니면 null.
+  /// 멤버마다 전용 계정을 두어 heartbeat·권한·원격 명령·업데이트가 기존 계정과 같은 길로 흐른다.
+  Future<Map<String, dynamic>?> memberSession(String email) async {
+    if (!isMemberAllowed(email)) return null;
+    final id = _memberAccountId(email);
+    if (!accounts.containsKey(id)) {
+      final salt = randomToken(16);
+      accounts[id] = {
+        'id': id, 'name': email.toLowerCase(), 'member': email.toLowerCase(),
+        'salt': salt, 'hash': hashPassword(randomToken(), salt), // 비밀번호 로그인 불가(무작위)
+        'token': randomToken(), 'perms': defaultPerms(), 'created': DateTime.now().toIso8601String(),
+        'authMethod': 'google', 'totp': null, 'reauthDays': 0, 'lastAuthAt': DateTime.now().toIso8601String(),
+      };
+      _log(email, '구글 멤버 접속 계정 생성');
+      await _save();
+    }
+    final a = accounts[id] as Map;
+    return {'token': a['token'], 'perms': a['perms'], 'name': a['name'],
+      'serverId': serverId, 'serverKey': serverKey, 'rootKey': rootPub,
+      'publicUrl': db['publicUrl'], 'rendezvous': (db['rendezvous'] as Map)['readUrl']};
+  }
+
+  /// 허용이 꺼지면 발급했던 토큰을 바꿔 즉시 무효화한다.
+  void _revokeMemberSession(String email, {bool remove = false}) {
+    final id = _memberAccountId(email);
+    if (remove) {
+      accounts.remove(id);
+    } else if (accounts[id] is Map) {
+      (accounts[id] as Map)['token'] = randomToken();
+    }
+  }
+
   Future<Map<String, dynamic>> createGroup(String name, {String by = 'admin'}) async {
     final n = name.trim();
     if (n.isEmpty) throw '그룹 이름을 입력하세요';
@@ -532,7 +572,10 @@ class AdminServer {
       for (final m in members.cast<Map>()) {
         if (m['groupId'] == id) {
           m['groupId'] = '';
-          m['status'] = 'pending';
+          if (m['status'] == 'allowed') {
+            m['status'] = 'pending';
+            _revokeMemberSession('${m['email']}');
+          }
         }
       }
       _log(by, '그룹 삭제: $id');
@@ -551,6 +594,14 @@ class AdminServer {
     final e = email.toLowerCase();
     for (final m in members.cast<Map>()) {
       if ('${m['email']}'.toLowerCase() == e) return m.cast<String, dynamic>();
+    }
+    return null;
+  }
+
+  Map<String, dynamic>? memberByKey(String key) {
+    if (key.isEmpty) return null;
+    for (final m in members.cast<Map>()) {
+      if (m['key'] == key) return m.cast<String, dynamic>();
     }
     return null;
   }
@@ -583,6 +634,7 @@ class AdminServer {
         'ip': ip,
         'location': location,
         'status': 'pending',
+        'key': randomToken(),
         'created': DateTime.now().toIso8601String(),
         'lastSeen': DateTime.now().toIso8601String(),
       };
@@ -594,6 +646,7 @@ class AdminServer {
       if (device.isNotEmpty) m['device'] = device;
       if (ip.isNotEmpty) m['ip'] = ip;
       if (location.isNotEmpty) m['location'] = location;
+      m['key'] ??= randomToken();
       m['lastSeen'] = DateTime.now().toIso8601String();
       // 허용 상태는 그대로 유지, 그 외는 pending.
       if (m['status'] != 'allowed') m['status'] = 'pending';
@@ -611,6 +664,7 @@ class AdminServer {
     if (allow && !groups.containsKey(gid)) throw '신청한 그룹(${m['groupName']})이 없습니다. 그룹을 먼저 만드세요';
     m['groupId'] = gid;
     m['status'] = allow ? 'allowed' : 'pending';
+    if (!allow) _revokeMemberSession(email);
     _log(by, '${allow ? '허용' : '허용취소'}: $email');
     await _save();
   }
@@ -619,12 +673,14 @@ class AdminServer {
     final m = memberByEmail(email);
     if (m == null) return;
     m['status'] = block ? 'blocked' : 'pending';
+    if (block) _revokeMemberSession(email);
     _log(by, '${block ? '계정 차단' : '차단 해제'}: $email');
     await _save();
   }
 
   Future<void> deleteMember(String email, {String by = 'admin'}) async {
     members.removeWhere((m) => '${(m as Map)['email']}'.toLowerCase() == email.toLowerCase());
+    _revokeMemberSession(email, remove: true);
     _log(by, '계정 삭제: $email');
     await _save();
   }
@@ -664,6 +720,7 @@ class AdminServer {
           'ok': true,
           'service': 'admin',
           'serverId': serverId,
+          'groupGate': groupGate,
           'uptimeSec': _startedAt == null ? 0 : DateTime.now().difference(_startedAt!).inSeconds,
           'accounts': accounts.length,
           'devices': devices.length,
@@ -677,6 +734,7 @@ class AdminServer {
         return _json(res, 200, {
           'service': 'admin',
           'serverId': serverId,
+          'groupGate': groupGate,
           'proof': Discovery.sign(serverKey, '$nonce:$serverId'),
           // 관리자 PC 신원 증명: 루트가 서명한 인증서 + 이 PC가 개인키로 한 nonce 서명
           'cert': identity?.cert?.toJson(),
@@ -709,18 +767,35 @@ class AdminServer {
           'publicUrl': db['publicUrl'], 'rendezvous': (db['rendezvous'] as Map)['readUrl']});
       }
       // 그룹 가입(구글 로그인 후 이용 신청) — 토큰 이전 단계. idToken으로 구글 이메일 검증.
+      // 처음 붙는 클라이언트가 '내 그룹이 있는 서버'를 고르기 위한 확인(로그인 전).
+      if (path == '/api/group_exists' && req.method == 'POST') {
+        return _json(res, 200, {'exists': _groupIdByName('${body['name'] ?? ''}') != null, 'serverId': serverId});
+      }
       if (path == '/api/enroll' && req.method == 'POST') {
         final email = await verifyGoogle('${body['idToken'] ?? ''}');
         if (email == null) return _json(res, 401, {'error': '구글 로그인 확인에 실패했습니다'});
         final m = await enroll(email, '${body['groupName'] ?? ''}',
             device: '${body['device'] ?? ''}', ip: ip, location: '${body['location'] ?? ''}');
+        // memberKey: 이후 상태 확인은 구글 재로그인 없이 이 키로 한다(구글 토큰은 1시간이면 만료).
         return _json(res, 200, {'email': email, 'status': m['status'], 'groupId': m['groupId'],
-          'allowed': m['status'] == 'allowed'});
+          'allowed': m['status'] == 'allowed', 'groupGate': groupGate, 'memberKey': m['key'],
+          'session': await memberSession(email)});
       }
       if (path == '/api/member_status' && req.method == 'POST') {
-        final email = await verifyGoogle('${body['idToken'] ?? ''}');
-        if (email == null) return _json(res, 401, {'error': '구글 로그인 확인에 실패했습니다'});
-        final m = memberByEmail(email);
+        final mk = '${body['memberKey'] ?? ''}';
+        Map<String, dynamic>? m;
+        String email;
+        if (mk.isNotEmpty) {
+          m = memberByKey(mk);
+          // 삭제된 계정의 키: 오류가 아니라 '미가입' 상태로 알려 클라이언트가 스스로 잠그게 한다.
+          if (m == null) return _json(res, 200, {'status': 'none', 'allowed': false, 'groupGate': groupGate, 'updateReady': false});
+          email = '${m['email']}';
+        } else {
+          final e = await verifyGoogle('${body['idToken'] ?? ''}');
+          if (e == null) return _json(res, 401, {'error': '구글 로그인 확인에 실패했습니다'});
+          email = e;
+          m = memberByEmail(email);
+        }
         final myGroup = '${m?['groupId'] ?? ''}';
         final build = (body['build'] as num?)?.toInt() ?? 0;
         // 내 그룹 기준 업데이트 롤아웃 신호(그룹 단위 '업데이트 시작'이면 자기 그룹만 참).
@@ -730,7 +805,8 @@ class AdminServer {
           'allowed': m?['status'] == 'allowed', 'groupId': myGroup,
           'groupName': m?['groupName'] ?? '',
           'policyVersion': db['policyVersion'], 'updatePolicy': updatePolicy,
-          'updateReady': up.allowed, 'updateReason': up.reason});
+          'updateReady': up.allowed && m?['status'] == 'allowed', 'updateReason': up.reason,
+          'groupGate': groupGate, 'session': await memberSession(email)});
       }
       if (path.startsWith('/api/')) {
         final a = _accountByToken(auth);
@@ -823,7 +899,7 @@ class AdminServer {
               'updatePolicy': updatePolicy,
               'schedules': schedules.take(100).toList(),
               'groups': groups.values.toList(),
-              'members': members.take(500).toList(), // 가입 계정: email·groupName·ip·location·status
+              'members': [for (final m in members.take(500).cast<Map>()) Map.of(m)..remove('key')], // 가입 계정: email·groupName·ip·location·status
               'identity': {
                 'adminId': serverId,
                 'rootPub': rootPub,

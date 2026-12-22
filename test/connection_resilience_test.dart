@@ -107,6 +107,9 @@ void main() {
       await s.createGroup('B팀');
       await post('/api/enroll', {'idToken': 'a@x.com', 'groupName': 'A팀'});
       await post('/api/enroll', {'idToken': 'b@x.com', 'groupName': 'B팀'});
+      // 업데이트는 허용된 계정만 받는다.
+      await s.setMemberAllowed('a@x.com', true);
+      await s.setMemberAllowed('b@x.com', true);
       await s.startGroupUpdate('${a['id']}', minBuild: 1);
       final sa = await post('/api/member_status', {'idToken': 'a@x.com', 'build': 5});
       final sb = await post('/api/member_status', {'idToken': 'b@x.com', 'build': 5});
