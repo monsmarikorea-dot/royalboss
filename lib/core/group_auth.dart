@@ -106,7 +106,7 @@ class GroupAuth {
         if (settings.adminRootKey.isEmpty) {
           settings.adminRootKey = root;
         } else if (settings.adminRootKey != root) {
-          throw '이 관리 서버의 신원 키가 기존에 신뢰한 키와 다릅니다. 가짜 서버일 수 있어 연결을 멈췄습니다.';
+          throw T.s('이 관리 서버의 신원 키가 기존에 신뢰한 키와 다릅니다. 가짜 서버일 수 있어 연결을 멈췄습니다.');
         }
       }
       settings.account = settings.googleEmail;
@@ -147,9 +147,9 @@ class GroupAuth {
 
   /// 구글 로그인 → 그룹 이름으로 이용 신청. 반환: 현재 상태 문자열.
   Future<String> signInAndEnroll(String groupName, {String device = ''}) async {
-    if (groupName.trim().isEmpty) throw '그룹 이름을 입력해 주세요';
+    if (groupName.trim().isEmpty) throw T.s('그룹 이름을 입력해 주세요');
     if (settings.adminUrl.isEmpty && !await locateServer(groupName)) {
-      throw '"${groupName.trim()}" 그룹이 있는 서버를 같은 네트워크에서 찾지 못했습니다. 그룹 이름을 확인하거나 설정에 서버 주소를 넣어 주세요';
+      throw T.s('"{0}" 그룹이 있는 서버를 같은 네트워크에서 찾지 못했습니다. 그룹 이름을 확인하거나 설정에 서버 주소를 넣어 주세요', [groupName.trim()]);
     }
     await refreshGate(); // 서버가 구글 로그인을 요구하는지 확인
     String? token;

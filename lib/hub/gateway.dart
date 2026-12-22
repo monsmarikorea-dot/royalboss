@@ -6,6 +6,7 @@ import '../core/discovery.dart';
 import '../core/models.dart';
 import '../core/router.dart';
 import 'cli.dart';
+import '../core/i18n.dart';
 
 /// 허브의 로컬 API 서버.
 /// - OpenAI 호환 /v1 (chat, completions, responses, models, embeddings, images, audio, usage)
@@ -238,7 +239,7 @@ class Gateway {
     }
     if (sub == 'projects') return _json(res, 200, {'projects': projects().map((p) => p.toJson()).toList()});
     if (sub == 'run') {
-      final p = projects().firstWhere((x) => x.name == body['project'], orElse: () => throw StateError('프로젝트가 없습니다'));
+      final p = projects().firstWhere((x) => x.name == body['project'], orElse: () => throw StateError(T.s('프로젝트가 없습니다')));
       final id = 'job${DateTime.now().millisecondsSinceEpoch}';
       jobs[id] = [];
       unawaited(runProject?.call(p, '${body['prompt']}', (e) => jobs[id]!.add(e)));
@@ -258,7 +259,7 @@ class Gateway {
       await res.addStream(File(path).openRead());
       return;
     }
-    _json(res, 404, {'error': '없는 주소'});
+    _json(res, 404, {'error': T.s('없는 주소')});
   }
 
   void _json(HttpResponse res, int code, Object body) {

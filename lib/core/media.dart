@@ -75,7 +75,7 @@ class MediaGen {
           onStatus?.call(T.s('{0}로 생성했습니다.', [p.name]));
           return r;
         }
-        onStatus?.call(T.s('{0}: {1} → 다음 업체로', [p.name, r.text.isEmpty ? '실패' : r.text]));
+        onStatus?.call(T.s('{0}: {1} → 다음 업체로', [p.name, r.text.isEmpty ? T.s('실패') : r.text]));
       } catch (e) {
         onStatus?.call(T.s('{0} 오류: {1} → 다음 업체로', [p.name, e]));
       }

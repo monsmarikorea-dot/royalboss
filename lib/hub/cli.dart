@@ -236,7 +236,7 @@ class CliManager {
         }
         if (i + 1 < order.length) {
           final next = order[i + 1];
-          yield JobEvent(T.s('{0} → {1}로 인계해 이어갑니다', [hitLimit ? '한도 도달' : '오류(코드 $code)', next]), kind: 'switch');
+          yield JobEvent(T.s('{0} → {1}로 인계해 이어갑니다', [hitLimit ? T.s('한도 도달') : T.s('오류(코드 {0})', [code]), next]), kind: 'switch');
           final tail = transcript.toString();
           instruction = '[ROYALBOSS 인계] 다른 AI($cli)가 이 폴더에서 하던 작업을 이어받습니다.\n'
               '원래 목표: $prompt\n'

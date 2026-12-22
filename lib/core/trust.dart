@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart' as c;
 import 'package:cryptography/cryptography.dart';
+import 'i18n.dart';
 
 /// 관리자 PC 신원 검증 (안티-스푸핑).
 ///
@@ -182,7 +183,7 @@ class AdminIdentity {
   Future<AdminCert> issue(String adminId, String label, String pub,
       {List<String> caps = const ['update', 'command'], int days = 1825}) async {
     final rk = rootKey;
-    if (rk == null || !rk.canSign) throw StateError('이 PC는 루트 CA가 아닙니다 (루트 개인키 없음)');
+    if (rk == null || !rk.canSign) throw StateError(T.s('이 PC는 루트 CA가 아닙니다 (루트 개인키 없음)'));
     final now = DateTime.now().millisecondsSinceEpoch;
     final cert = AdminCert(
       adminId: adminId,

@@ -545,7 +545,7 @@ class AppState extends ChangeNotifier {
         break;
       }
       attempt++;
-      sink?.call(JobEvent(T.s('문제 감지({0}: {1}) → 원인 분석 후 접근을 바꿔 자동 재시도 {2}/{3}', [v.kind == 'looped' ? '무한루프' : '반복 실패', v.reason, attempt, maxFix]), kind: 'info'));
+      sink?.call(JobEvent(T.s('문제 감지({0}: {1}) → 원인 분석 후 접근을 바꿔 자동 재시도 {2}/{3}', [v.kind == 'looped' ? T.s('무한루프') : T.s('반복 실패'), v.reason, attempt, maxFix]), kind: 'info'));
       final fix = await _autoDiagnoseFix(p, log, v);
       curPrompt = '$prompt\n\n[자동 복구 $attempt/$maxFix] 직전 시도가 "${v.reason}"(으)로 막혔습니다. '
           '같은 방식을 반복하지 말고 접근을 바꿔 이어가세요: $fix';
@@ -812,7 +812,7 @@ class AppState extends ChangeNotifier {
           notifyListeners();
         });
     }
-    throw StateError('모르는 명령 $cmd');
+    throw StateError(T.s('모르는 명령 {0}', [cmd]));
   }
 
   /// 원격으로 바꿀 수 있는 설정만 허용 (개인정보 허용 목록은 여기로 못 바꿈 → 권한으로만).

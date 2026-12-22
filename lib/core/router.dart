@@ -428,10 +428,10 @@ class LlmRouter {
     // 폭주/루프 가드: 한 작업이 무한 호출로 과금 폭주하는 것을 막는다.
     _globalMinute.removeWhere((t) => t.isBefore(DateTime.now().subtract(const Duration(minutes: 1))));
     if (settings.maxRequestsPerMinute > 0 && _globalMinute.length >= settings.maxRequestsPerMinute) {
-      throw BudgetError('분당 호출 상한(${settings.maxRequestsPerMinute})에 도달해 멈췄습니다. 잠시 후 다시 시도하세요.');
+      throw BudgetError(T.s('분당 호출 상한({0})에 도달해 멈췄습니다. 잠시 후 다시 시도하세요.', [settings.maxRequestsPerMinute]));
     }
     if (settings.maxRequestsPerSession > 0 && _sessionRequests >= settings.maxRequestsPerSession) {
-      throw BudgetError('세션 호출 상한(${settings.maxRequestsPerSession})에 도달해 멈췄습니다(루프 방지). 새 작업으로 초기화하세요.');
+      throw BudgetError(T.s('세션 호출 상한({0})에 도달해 멈췄습니다(루프 방지). 새 작업으로 초기화하세요.', [settings.maxRequestsPerSession]));
     }
     final log = <String>[];
     var hardCapped = false;
@@ -476,7 +476,7 @@ class LlmRouter {
             allowRaw = true; // 차단 꺼짐 + 메이저3 → 그대로
           } else {
             allowRaw = (await onPiiConsent?.call(p, found)) ?? false; // 차단 켬 → 매번 동의
-            log.add(T.s('{0}: 개인정보 동의 {1}', [p.name, allowRaw ? '승인 → 원문 전송' : '없음 → 가림']));
+            log.add(T.s('{0}: 개인정보 동의 {1}', [p.name, allowRaw ? T.s('승인 → 원문 전송') : T.s('없음 → 가림')]));
           }
         }
         if (!allowRaw) {
@@ -557,9 +557,9 @@ class LlmRouter {
       throw NoProviderError(T.s('프로젝트 코드·개발 방식은 외부 AI로 보내지 않도록 보호 중입니다(설정에서 끌 수 있음). 로컬 AI(Ollama·LM Studio 등)를 연결하거나, 관리 서버가 승인한 업체를 쓰거나, "코드 보호 꺼"라고 하세요.\n{0}', [log.join('\n')]));
     }
     if (hardCapped) {
-      throw BudgetError('예산 하드 상한에 걸려 사용 가능한 AI를 모두 멈췄습니다. 설정에서 상한을 조정하거나 내일 다시 시도하세요.\n${log.join('\n')}');
+      throw BudgetError(T.s('예산 하드 상한에 걸려 사용 가능한 AI를 모두 멈췄습니다. 설정에서 상한을 조정하거나 내일 다시 시도하세요.\n{0}', [log.join('\n')]));
     }
-    throw NoProviderError('사용 가능한 AI가 없습니다.\n${log.join('\n')}');
+    throw NoProviderError(T.s('사용 가능한 AI가 없습니다.\n{0}', [log.join('\n')]));
   }
 
   /// 죽은 모델 대체용: 현재 모델을 빼고 다시 가장 좋은 모델을 고른다.
@@ -799,7 +799,7 @@ class LlmRouter {
       final key = _activeKey(p);
       final r = await client
           .post(Uri.parse('${p.baseUrl}$path'), headers: _headers(p, key), body: payload)
-          .timeout(Duration(seconds: settings.requestTimeoutSec), onTimeout: () => throw _ApiError(0, '시간 초과'));
+          .timeout(Duration(seconds: settings.requestTimeoutSec), onTimeout: () => throw _ApiError(0, T.s('시간 초과')));
       _readLimits(p, r.headers);
       final text = utf8.decode(r.bodyBytes);
       if (r.statusCode == 200) {
@@ -807,7 +807,7 @@ class LlmRouter {
         // "자신있게 빈 응답": 200인데 내용도 도구호출도 없으면 작업이 멈춘 것 → 실패로 보고
         // 다음(가장 잘하는) AI로 자동 인계되게 한다. (LiteLLM 'visible stream failures' 참고)
         if (parsed.$1.trim().isEmpty && (parsed.$2 == null || parsed.$2!.isEmpty)) {
-          throw _ApiError(0, '빈 응답(내용 없음) — 다음 AI로 인계');
+          throw _ApiError(0, T.s('빈 응답(내용 없음) — 다음 AI로 인계'));
         }
         return parsed;
       }

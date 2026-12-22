@@ -92,7 +92,7 @@ class AdminAssistant {
       if (i < 0 || i >= pend.length) return T.s('{0}번 요청이 없습니다.', [i + 1]);
       final ok = !num.group(2)!.contains('거');
       await server.decide('${pend[i]['id']}', ok, by: 'admin(AI)');
-      return T.s('{0}번 {1} 요청을 {2}했습니다.', [i + 1, _type(pend[i]['type']), ok ? '승인' : '거절']);
+      return T.s('{0}번 {1} 요청을 {2}했습니다.', [i + 1, _type(pend[i]['type']), ok ? T.s('승인') : T.s('거절')]);
     }
     if (low.contains('모두 승인') && !low.contains('업체')) {
       for (final r in pend) {
@@ -122,7 +122,7 @@ class AdminAssistant {
         if (low.contains('${n['id']}') || low.contains('${n['name']}'.toLowerCase())) {
           final ok = !low.contains('거절');
           await server.decideProvider('${n['id']}', ok, by: 'admin(AI)');
-          return T.s('{0}을(를) {1}했습니다.', [n['name'], ok ? '승인' : '거절']);
+          return T.s('{0}을(를) {1}했습니다.', [n['name'], ok ? T.s('승인') : T.s('거절')]);
         }
       }
     }
@@ -159,17 +159,17 @@ class AdminAssistant {
         if (pm == null) return T.s('어느 업체인지 알려 주세요. 예) {0} 개인정보 groq 허용', [acc]);
         final allow = pm.group(2) == '허용';
         await server.allowPii(acc, pm.group(1)!.toLowerCase(), allow, by: 'admin(AI)');
-        return T.s('{0}: {1}에 개인정보 {2}.', [acc, pm.group(1), allow ? '허용' : '차단']);
+        return T.s('{0}: {1}에 개인정보 {2}.', [acc, pm.group(1), allow ? T.s('허용') : T.s('차단')]);
       }
       if (low.contains('프로젝트')) {
         final auto = low.contains('자동') || low.contains('허용');
         await server.setPerm(acc, 'runProjects', auto, by: 'admin(AI)');
-        return T.s('{0}: 프로젝트 실행 {1}.', [acc, auto ? '자동 허용' : '매번 승인']);
+        return T.s('{0}: 프로젝트 실행 {1}.', [acc, auto ? T.s('자동 허용') : T.s('매번 관리자 승인')]);
       }
       if (low.contains('업데이트')) {
         final auto = low.contains('자동');
         await server.setPerm(acc, 'appUpdate', auto, by: 'admin(AI)');
-        return T.s('{0}: 앱 업데이트 {1}.', [acc, auto ? '자동' : '관리자가 시작']);
+        return T.s('{0}: 앱 업데이트 {1}.', [acc, auto ? T.s('자동') : T.s('관리자가 시작')]);
       }
       if (low.contains('정지') || low.contains('막아')) {
         await server.setPerm(acc, 'disabled', true, by: 'admin(AI)');

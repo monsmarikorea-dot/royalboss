@@ -44,7 +44,7 @@ class Policy {
       if (settings.adminRootKey.isEmpty) {
         settings.adminRootKey = root;
       } else if (settings.adminRootKey != root) {
-        throw Exception('이 관리 서버의 신원 키가 기존에 신뢰한 키와 다릅니다. 가짜 서버일 수 있어 연결을 멈췄습니다.');
+        throw Exception(T.s('이 관리 서버의 신원 키가 기존에 신뢰한 키와 다릅니다. 가짜 서버일 수 있어 연결을 멈췄습니다.'));
       }
     }
     _remember(settings.adminUrl);
@@ -130,7 +130,7 @@ class Policy {
 
   /// 승인을 요청하고, 관리자가 결정할 때까지 기다린다 (최대 [wait]).
   Future<bool> requestAndWait(String type, String detail, {Duration wait = const Duration(minutes: 30), void Function(String)? onStatus}) async {
-    if (!connected) throw Exception('관리 서버에 연결된 계정이 없습니다. 설정 → 관리 서버에서 로그인하세요.');
+    if (!connected) throw Exception(T.s('관리 서버에 연결된 계정이 없습니다. 설정 → 관리 서버에서 로그인하세요.'));
     final r = await http.post(_u('/api/requests'), headers: _h, body: jsonEncode({'type': type, 'detail': detail}));
     final id = (jsonDecode(utf8.decode(r.bodyBytes)) as Map)['id'];
     onStatus?.call(T.s('관리자 승인을 기다리는 중입니다'));

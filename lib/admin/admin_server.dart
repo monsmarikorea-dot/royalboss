@@ -86,7 +86,7 @@ class AdminServer {
     identity!.revoked = set;
     db['identity'] = identity!.toJson();
     db['policyVersion'] = (db['policyVersion'] as int? ?? 1) + 1;
-    _log(by, T.s('관리자 PC {0}: {1}', [revoke ? '폐기' : '복구', adminId]));
+    _log(by, T.s('관리자 PC {0}: {1}', [revoke ? T.s('폐기') : T.s('복구'), adminId]));
     await _save();
   }
 
@@ -102,7 +102,7 @@ class AdminServer {
   /// D:\TEMP\APP\version.json 같은 파일을 읽어 서명해서 다시 쓴다.
   Future<String> signVersionFile(String path) async {
     final f = File(path);
-    if (!await f.exists()) throw StateError('version.json 이 없습니다: $path');
+    if (!await f.exists()) throw StateError(T.s('version.json 이 없습니다: {0}', [path]));
     final m = (jsonDecode(await f.readAsString()) as Map).cast<String, dynamic>();
     final signed = await signManifest(m);
     await f.writeAsString(const JsonEncoder.withIndent(' ').convert(signed));
@@ -161,14 +161,14 @@ class AdminServer {
     // 그룹 단위 롤아웃: 정책에 groupId가 지정되면 그 그룹 소속 클라이언트만 적용.
     final pg = '${p['groupId'] ?? ''}';
     if (pg.isNotEmpty && pg != clientGroupId) {
-      return (allowed: false, needsApproval: false, reason: T.s('이 업데이트는 그룹({0}) 전용입니다(내 그룹={1}).', [pg, clientGroupId.isEmpty ? '없음' : clientGroupId]));
+      return (allowed: false, needsApproval: false, reason: T.s('이 업데이트는 그룹({0}) 전용입니다(내 그룹={1}).', [pg, clientGroupId.isEmpty ? T.s('없음') : clientGroupId]));
     }
     if (build < (p['minBuild'] as num).toInt()) return (allowed: false, needsApproval: false, reason: T.s('최소 적용 빌드({0}) 미만.', [p['minBuild']]));
     final h = (now ?? DateTime.now()).hour;
     final s = (p['windowStartHour'] as num).toInt(), e = (p['windowEndHour'] as num).toInt();
     final inWindow = s <= e ? (h >= s && h < e) : (h >= s || h < e); // 자정 넘는 구간 허용
     if (!inWindow) return (allowed: false, needsApproval: false, reason: T.s('허용 시간대({0}~{1}시) 밖(현재 {2}시).', [s, e, h]));
-    if (p['requireApproval'] == true && !approved) return (allowed: false, needsApproval: true, reason: "관리자 T.s('업데이트 시작') 승인 필요.");
+    if (p['requireApproval'] == true && !approved) return (allowed: false, needsApproval: true, reason: T.s('관리자 "업데이트 시작" 승인 필요.'));
     return (allowed: true, needsApproval: false, reason: p['autoApply'] == true ? T.s('자동 적용 허용') : T.s('적용 가능(수동 실행)'));
   }
 
@@ -259,10 +259,10 @@ class AdminServer {
   /// 새 업체 승인/거절. 승인하면 다음 하트비트에 모든 앱의 "키 미등록" 탭에 알림이 뜬다.
   Future<void> decideProvider(String id, bool approve, {String by = 'admin'}) async {
     final n = providerNews.cast<Map>().firstWhere((x) => x['id'] == id && x['status'] == 'pending', orElse: () => {});
-    if (n.isEmpty) throw StateError('대기 중인 업체가 아닙니다: $id');
+    if (n.isEmpty) throw StateError(T.s('대기 중인 업체가 아닙니다: {0}', [id]));
     n['status'] = approve ? 'approved' : 'denied';
     n['approvedAt'] = DateTime.now().toIso8601String();
-    _log(by, T.s('새 업체 {0}: {1}', [approve ? '승인' : '거절', n['name']]));
+    _log(by, T.s('새 업체 {0}: {1}', [approve ? T.s('승인') : T.s('거절'), n['name']]));
     await _save();
   }
 
@@ -283,9 +283,9 @@ class AdminServer {
 
   Future<void> setFeedback(String id, {String? status, String? reply, String by = 'admin'}) async {
     final f = feedback.cast<Map>().firstWhere((x) => x['id'] == id, orElse: () => {});
-    if (f.isEmpty) throw StateError('요청이 없습니다');
+    if (f.isEmpty) throw StateError(T.s('요청이 없습니다'));
     if (status != null) {
-      if (!feedbackStatus.containsKey(status)) throw StateError('모르는 상태');
+      if (!feedbackStatus.containsKey(status)) throw StateError(T.s('모르는 상태'));
       f['status'] = status;
     }
     if (reply != null) f['reply'] = reply;
@@ -317,7 +317,7 @@ class AdminServer {
     final rv = (db['rendezvous'] as Map).cast<String, dynamic>();
     final ok = await RendezvousPublisher.publishGist(
         gistId: '${rv['gistId']}', token: '${rv['token']}', url: url, serverId: serverId, key: serverKey);
-    _log('system', T.s('공개 주소 변경: {0}{1}', [url, ok ? ' (랑데부 갱신)' : '']));
+    _log('system', T.s('공개 주소 변경: {0}{1}', [url, ok ? T.s(' (랑데부 갱신)') : '']));
     await _save();
   }
 
@@ -331,7 +331,7 @@ class AdminServer {
   };
 
   Future<Map<String, dynamic>> queueCommand(String device, String cmd, Map<String, dynamic> args, {String by = 'admin'}) async {
-    if (!commandNames.containsKey(cmd)) throw StateError('모르는 명령: $cmd');
+    if (!commandNames.containsKey(cmd)) throw StateError(T.s('모르는 명령: {0}', [cmd]));
     // 충돌 방지: 같은 기기에 같은 명령이 이미 대기 중이면 새로 만들지 않고 인자만 갱신
     final dup = commands.cast<Map>().where((c) => c['device'] == device && c['cmd'] == cmd && c['status'] == 'queued');
     if (dup.isNotEmpty) {
@@ -395,7 +395,7 @@ class AdminServer {
   Future<Map<String, dynamic>> createAccount(String name, String password,
       {String by = 'admin', String authMethod = 'password', int reauthDays = 0}) async {
     final id = name.trim().toLowerCase().replaceAll(RegExp(r'\s+'), '_');
-    if (id.isEmpty || accounts.containsKey(id)) throw StateError('이미 있거나 잘못된 계정 이름입니다');
+    if (id.isEmpty || accounts.containsKey(id)) throw StateError(T.s('이미 있거나 잘못된 계정 이름입니다'));
     final salt = randomToken(16);
     accounts[id] = {
       'id': id, 'name': name.trim(), 'salt': salt, 'hash': hashPassword(password, salt),
@@ -405,7 +405,7 @@ class AdminServer {
       'reauthDays': reauthDays < 0 ? 0 : reauthDays,
       'lastAuthAt': DateTime.now().toIso8601String(),
     };
-    _log(by, T.s('계정 생성: {0} (인증 {1}{2})', [id, authMethod, reauthDays > 0 ? ', $reauthDays일마다 재인증' : '']));
+    _log(by, T.s('계정 생성: {0} (인증 {1}{2})', [id, authMethod, reauthDays > 0 ? T.s(', {0}일마다 재인증', [reauthDays]) : '']));
     await _save();
     return accounts[id] as Map<String, dynamic>;
   }
@@ -413,12 +413,12 @@ class AdminServer {
   /// 계정의 로그인 인증 방식을 바꾼다. 2단계로 바꾸면 새 TOTP 시크릿을 만들어 돌려준다.
   Future<Map<String, dynamic>> setAuthMethod(String id, String method, {int? reauthDays, String by = 'admin'}) async {
     final a = accounts[id] as Map?;
-    if (a == null) throw StateError('계정이 없습니다: $id');
+    if (a == null) throw StateError(T.s('계정이 없습니다: {0}', [id]));
     a['authMethod'] = method == 'password_totp' ? 'password_totp' : 'password';
     if (method == 'password_totp' && (a['totp'] == null || '${a['totp']}'.isEmpty)) a['totp'] = Totp.newSecret();
     if (reauthDays != null) a['reauthDays'] = reauthDays < 0 ? 0 : reauthDays;
     db['policyVersion'] = (db['policyVersion'] as int? ?? 1) + 1;
-    _log(by, T.s('인증 방식 변경: {0} → {1}{2}', [id, method, reauthDays != null ? ', 재인증 ${a['reauthDays']}일' : '']));
+    _log(by, T.s('인증 방식 변경: {0} → {1}{2}', [id, method, reauthDays != null ? T.s(', 재인증 {0}일', [a['reauthDays']]) : '']));
     await _save();
     return a.cast<String, dynamic>();
   }
@@ -440,7 +440,7 @@ class AdminServer {
 
   Future<void> setPerm(String id, String key, Object value, {String by = 'admin'}) async {
     final a = accounts[id] as Map?;
-    if (a == null) throw StateError('계정이 없습니다: $id');
+    if (a == null) throw StateError(T.s('계정이 없습니다: {0}', [id]));
     (a['perms'] as Map)[key] = value;
     db['policyVersion'] = (db['policyVersion'] as int? ?? 1) + 1;
     _log(by, T.s('권한 변경: {0}.{1} = {2}', [id, key, value]));
@@ -449,12 +449,12 @@ class AdminServer {
 
   Future<void> allowPii(String id, String provider, bool allow, {String by = 'admin'}) async {
     final a = accounts[id] as Map?;
-    if (a == null) throw StateError('계정이 없습니다: $id');
+    if (a == null) throw StateError(T.s('계정이 없습니다: {0}', [id]));
     final list = ((a['perms'] as Map)['piiProviders'] as List).cast<String>().toList();
     allow ? (list.contains(provider) ? null : list.add(provider)) : list.remove(provider);
     (a['perms'] as Map)['piiProviders'] = list;
     db['policyVersion'] = (db['policyVersion'] as int? ?? 1) + 1;
-    _log(by, T.s('개인정보 {0}: {1} → {2}', [allow ? '허용' : '차단', id, provider]));
+    _log(by, T.s('개인정보 {0}: {1} → {2}', [allow ? T.s('허용') : T.s('차단'), id, provider]));
     await _save();
   }
 
@@ -483,7 +483,7 @@ class AdminServer {
 
   Future<void> decide(String requestId, bool approve, {String by = 'admin'}) async {
     final r = requests.cast<Map>().firstWhere((x) => x['id'] == requestId, orElse: () => {});
-    if (r.isEmpty) throw StateError('요청이 없습니다');
+    if (r.isEmpty) throw StateError(T.s('요청이 없습니다'));
     r['status'] = approve ? 'approved' : 'denied';
     r['decided'] = DateTime.now().toIso8601String();
     if (approve && r['type'] == 'pii') await allowPii(r['account'] as String, r['detail'] as String, true, by: by);
@@ -550,10 +550,10 @@ class AdminServer {
 
   /// 브라우저 로그인으로 받은 인가 코드를 구글 토큰으로 바꾼다(PKCE). 시크릿은 서버 밖으로 안 나간다.
   Future<String> exchangeGoogleCode(String code, String codeVerifier, String redirectUri) async {
-    if (!googleConfigured) throw '관리자 툴에서 구글 로그인(클라이언트 ID)을 먼저 설정해야 합니다';
+    if (!googleConfigured) throw T.s('관리자 툴에서 구글 로그인(클라이언트 ID)을 먼저 설정해야 합니다');
     final u = Uri.tryParse(redirectUri);
     if (u == null || u.scheme != 'http' || (u.host != '127.0.0.1' && u.host != 'localhost')) {
-      throw '허용되지 않는 로그인 경로입니다';
+      throw T.s('허용되지 않는 로그인 경로입니다');
     }
     final r = await http.post(Uri.parse(googleTokenUrl), body: {
       'grant_type': 'authorization_code', 'code': code, 'code_verifier': codeVerifier,
@@ -561,7 +561,7 @@ class AdminServer {
     }).timeout(const Duration(seconds: 12));
     final j = jsonDecode(utf8.decode(r.bodyBytes));
     if (r.statusCode != 200 || j is! Map || '${j['id_token'] ?? ''}'.isEmpty) {
-      throw '구글 로그인 확인에 실패했습니다';
+      throw T.s('구글 로그인 확인에 실패했습니다');
     }
     return '${j['id_token']}';
   }
@@ -627,7 +627,7 @@ class AdminServer {
 
   Future<Map<String, dynamic>> createGroup(String name, {String by = 'admin'}) async {
     final n = name.trim();
-    if (n.isEmpty) throw '그룹 이름을 입력하세요';
+    if (n.isEmpty) throw T.s('그룹 이름을 입력하세요');
     final id = randomToken(8);
     groups[id] = {'id': id, 'name': n, 'created': DateTime.now().toIso8601String()};
     _log(by, T.s('그룹 생성: {0}', [n]));
@@ -685,7 +685,7 @@ class AdminServer {
   Future<Map<String, dynamic>> enroll(String email, String groupName,
       {String device = '', String ip = '', String location = '', String deviceId = ''}) async {
     final e = email.toLowerCase().trim();
-    if (e.isEmpty) throw '로그인이 필요합니다';
+    if (e.isEmpty) throw T.s('로그인이 필요합니다');
     var m = memberByEmail(e);
     if (m != null && m['status'] == 'blocked') {
       // 차단은 가입으로 풀 수 없다.
@@ -731,7 +731,7 @@ class AdminServer {
     if (m['status'] == 'blocked') return; // 차단은 토글로 못 품(먼저 차단 해제 필요)
     final gid = _groupIdByName('${m['groupName']}') ?? '';
     // 허용은 반드시 실제 그룹 소속으로만(그룹 없는 허용 금지).
-    if (allow && !groups.containsKey(gid)) throw '신청한 그룹(${m['groupName']})이 없습니다. 그룹을 먼저 만드세요';
+    if (allow && !groups.containsKey(gid)) throw T.s('신청한 그룹({0})이 없습니다. 그룹을 먼저 만드세요', [m['groupName']]);
     m['groupId'] = gid;
     m['status'] = allow ? 'allowed' : 'pending';
     if (!allow) _revokeMemberSession(email);

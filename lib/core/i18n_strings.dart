@@ -4165,6 +4165,228 @@
 "次のように言ってください（コマンドは韓国語で認識されます。NAME はアカウント名、かっこ内は意味）。\n· 계정 만들어 NAME 비밀번호 abcd1234（アカウント作成）\n· NAME 개인정보 groq 허용 / 차단（プロバイダーへの個人情報を許可 / ブロック）\n· NAME 프로젝트 실행 자동 허용 / 매번 승인（プロジェクト実行: 自動 / 毎回承認）\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제（更新 自動 / 管理者 · 停止 / 再開 · 削除）\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인（承認待ちを表示 · 1番を承認 · 2番を拒否 · すべて承認）\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인（新しいプロバイダーのリサーチ / 表示 / 承認）\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소（予定）\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작（デバイス: 作業停止 / ロック / 解除 / 更新開始 / 再起動）\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘（リクエスト · アドレス · ログ）",
 "请这样说（指令以韩语识别，NAME 为账号名，括号内为含义）。\n· 계정 만들어 NAME 비밀번호 abcd1234（创建账号）\n· NAME 개인정보 groq 허용 / 차단（允许 / 屏蔽对某服务商的个人信息）\n· NAME 프로젝트 실행 자동 허용 / 매번 승인（项目运行：自动 / 每次批准）\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제（更新 自动 / 管理员 · 停用 / 启用 · 删除）\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인（显示待批准 · 批准 1 号 · 拒绝 2 号 · 全部批准）\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인（调研 / 显示 / 批准新服务商）\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소（日程）\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작（设备：停止任务 / 锁定 / 解锁 / 开始更新 / 重启）\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘（建议 · 地址 · 日志）",
 "So geht es (Befehle werden auf Koreanisch erkannt; NAME ist ein Kontoname, die Bedeutung steht in Klammern).\n· 계정 만들어 NAME 비밀번호 abcd1234 (Konto erstellen)\n· NAME 개인정보 groq 허용 / 차단 (persönliche Daten für einen Anbieter erlauben / sperren)\n· NAME 프로젝트 실행 자동 허용 / 매번 승인 (Projektausführung: automatisch / jedes Mal freigeben)\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제 (Updates automatisch / Administrator · sperren / aktivieren · löschen)\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인 (offene Freigaben zeigen · Nr. 1 freigeben · Nr. 2 ablehnen · alle freigeben)\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인 (neue Anbieter recherchieren / zeigen / freigeben)\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소 (Zeitpläne)\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작 (Geräte: Aufgaben stoppen / sperren / entsperren / Update starten / neu starten)\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘 (Wünsche · Adresse · Protokoll)"
+],
+"관리자 \"업데이트 시작\" 승인 필요.": [
+"Needs the admin to approve \"Start update\".",
+"管理者の「更新開始」承認が必要です。",
+"需要管理员批准“开始更新”。",
+"Freigabe „Update starten“ durch den Administrator erforderlich."
+],
+"폐기": [
+"revoked",
+"失効",
+"吊销",
+"widerrufen"
+],
+"복구": [
+"restored",
+"復旧",
+"恢复",
+"wiederhergestellt"
+],
+" (랑데부 갱신)": [
+" (rendezvous updated)",
+"（ランデブー更新）",
+"（已更新会合位置）",
+" (Rendezvous aktualisiert)"
+],
+", {0}일마다 재인증": [
+", re-auth every {0} day(s)",
+"、{0}日ごとに再認証",
+"，每 {0} 天重新认证",
+", erneute Anmeldung alle {0} Tage"
+],
+", 재인증 {0}일": [
+", re-auth {0} day(s)",
+"、再認証 {0}日",
+"，重新认证 {0} 天",
+", erneute Anmeldung {0} Tage"
+],
+"한도 도달": [
+"limit reached",
+"上限に到達",
+"已达限额",
+"Limit erreicht"
+],
+"오류(코드 {0})": [
+"error (code {0})",
+"エラー（コード {0}）",
+"错误（代码 {0}）",
+"Fehler (Code {0})"
+],
+"승인 → 원문 전송": [
+"approved → original sent",
+"承認 → 原文を送信",
+"已同意 → 发送原文",
+"erteilt → Original gesendet"
+],
+"없음 → 가림": [
+"none → masked",
+"なし → マスク",
+"未同意 → 遮蔽",
+"keine → maskiert"
+],
+"실패": [
+"failed",
+"失敗",
+"失败",
+"fehlgeschlagen"
+],
+"무한루프": [
+"endless loop",
+"無限ループ",
+"死循环",
+"Endlosschleife"
+],
+"반복 실패": [
+"repeated failure",
+"繰り返し失敗",
+"反复失败",
+"wiederholter Fehler"
+],
+"프로젝트가 없습니다": [
+"Project not found",
+"プロジェクトがありません",
+"没有该项目",
+"Projekt nicht gefunden"
+],
+"이 PC는 루트 CA가 아닙니다 (루트 개인키 없음)": [
+"This PC is not the root CA (no root private key)",
+"このPCはルートCAではありません（ルート秘密鍵なし）",
+"此电脑不是根 CA（没有根私钥）",
+"Dieser PC ist nicht die Root-CA (kein privater Root-Schlüssel)"
+],
+"분당 호출 상한({0})에 도달해 멈췄습니다. 잠시 후 다시 시도하세요.": [
+"Stopped: the per-minute call limit ({0}) was reached. Try again shortly.",
+"毎分の呼び出し上限（{0}）に達したため停止しました。しばらくしてからもう一度お試しください。",
+"已达到每分钟调用上限（{0}），已停止。请稍后重试。",
+"Gestoppt: Aufruflimit pro Minute ({0}) erreicht. Bitte gleich noch einmal versuchen."
+],
+"세션 호출 상한({0})에 도달해 멈췄습니다(루프 방지). 새 작업으로 초기화하세요.": [
+"Stopped: the per-session call limit ({0}) was reached (loop guard). Start a new job to reset it.",
+"セッションの呼び出し上限（{0}）に達したため停止しました（ループ防止）。新しい作業でリセットしてください。",
+"已达到会话调用上限（{0}），已停止（防止循环）。请开始新任务以重置。",
+"Gestoppt: Aufruflimit pro Sitzung ({0}) erreicht (Schleifenschutz). Mit einer neuen Aufgabe zurücksetzen."
+],
+"예산 하드 상한에 걸려 사용 가능한 AI를 모두 멈췄습니다. 설정에서 상한을 조정하거나 내일 다시 시도하세요.\n{0}": [
+"All available AIs were stopped by the hard budget cap. Adjust the cap in Settings or try again tomorrow.\n{0}",
+"予算のハード上限により、利用可能なAIをすべて停止しました。設定で上限を調整するか、明日もう一度お試しください。\n{0}",
+"因预算硬上限，所有可用 AI 均已停止。请在设置中调整上限或明天再试。\n{0}",
+"Alle verfügbaren KIs wurden durch die harte Budgetgrenze gestoppt. Grenze in den Einstellungen anpassen oder morgen erneut versuchen.\n{0}"
+],
+"사용 가능한 AI가 없습니다.\n{0}": [
+"No AI is available.\n{0}",
+"利用可能なAIがありません。\n{0}",
+"没有可用的 AI。\n{0}",
+"Keine KI verfügbar.\n{0}"
+],
+"시간 초과": [
+"timed out",
+"タイムアウト",
+"超时",
+"Zeitüberschreitung"
+],
+"빈 응답(내용 없음) — 다음 AI로 인계": [
+"empty response — handing over to the next AI",
+"空の応答（内容なし）— 次のAIに引き継ぎ",
+"空响应（无内容）— 交给下一个 AI",
+"leere Antwort – Übergabe an die nächste KI"
+],
+"이 관리 서버의 신원 키가 기존에 신뢰한 키와 다릅니다. 가짜 서버일 수 있어 연결을 멈췄습니다.": [
+"This admin server's identity key differs from the one trusted before. It may be a fake server, so the connection was stopped.",
+"この管理サーバーのIDキーが、これまで信頼していたキーと異なります。偽サーバーの可能性があるため接続を中止しました。",
+"此管理服务器的身份密钥与之前信任的不同。可能是伪造服务器，已停止连接。",
+"Der Identitätsschlüssel dieses Verwaltungsservers weicht vom bisher vertrauten ab. Es könnte ein gefälschter Server sein – Verbindung gestoppt."
+],
+"관리 서버에 연결된 계정이 없습니다. 설정 → 관리 서버에서 로그인하세요.": [
+"No account is connected to the admin server. Sign in under Settings → Admin server.",
+"管理サーバーに接続されたアカウントがありません。設定 → 管理サーバーでログインしてください。",
+"没有连接到管理服务器的账号。请在 设置 → 管理服务器 中登录。",
+"Kein Konto mit dem Verwaltungsserver verbunden. Unter Einstellungen → Verwaltungsserver anmelden."
+],
+"그룹 이름을 입력해 주세요": [
+"Enter the group name",
+"グループ名を入力してください",
+"请输入群组名称",
+"Bitte den Gruppennamen eingeben"
+],
+"\"{0}\" 그룹이 있는 서버를 같은 네트워크에서 찾지 못했습니다. 그룹 이름을 확인하거나 설정에 서버 주소를 넣어 주세요": [
+"No server with the group \"{0}\" was found on this network. Check the group name or enter the server address in Settings",
+"「{0}」グループのあるサーバーが同じネットワーク内で見つかりませんでした。グループ名を確認するか、設定にサーバーアドレスを入力してください",
+"在同一网络中未找到包含“{0}”群组的服务器。请检查群组名称，或在设置中填写服务器地址",
+"Im Netzwerk wurde kein Server mit der Gruppe „{0}“ gefunden. Gruppennamen prüfen oder die Serveradresse in den Einstellungen eintragen"
+],
+"모르는 명령 {0}": [
+"Unknown command {0}",
+"不明なコマンド {0}",
+"未知指令 {0}",
+"Unbekannter Befehl {0}"
+],
+"version.json 이 없습니다: {0}": [
+"version.json not found: {0}",
+"version.json がありません: {0}",
+"找不到 version.json：{0}",
+"version.json nicht gefunden: {0}"
+],
+"대기 중인 업체가 아닙니다: {0}": [
+"Not a pending provider: {0}",
+"待機中のプロバイダーではありません: {0}",
+"不是待批准的服务商：{0}",
+"Kein wartender Anbieter: {0}"
+],
+"요청이 없습니다": [
+"No such request",
+"リクエストがありません",
+"没有该请求",
+"Anfrage nicht vorhanden"
+],
+"모르는 상태": [
+"Unknown status",
+"不明な状態",
+"未知状态",
+"Unbekannter Status"
+],
+"모르는 명령: {0}": [
+"Unknown command: {0}",
+"不明なコマンド: {0}",
+"未知指令：{0}",
+"Unbekannter Befehl: {0}"
+],
+"이미 있거나 잘못된 계정 이름입니다": [
+"The account name already exists or is invalid",
+"すでに存在するか、無効なアカウント名です",
+"账号名称已存在或无效",
+"Der Kontoname existiert bereits oder ist ungültig"
+],
+"계정이 없습니다: {0}": [
+"Account not found: {0}",
+"アカウントがありません: {0}",
+"账号不存在：{0}",
+"Konto nicht gefunden: {0}"
+],
+"관리자 툴에서 구글 로그인(클라이언트 ID)을 먼저 설정해야 합니다": [
+"Google sign-in (client ID) has to be set up in the admin tool first",
+"先に管理ツールでGoogleログイン（クライアントID）を設定する必要があります",
+"需要先在管理工具中设置 Google 登录（客户端 ID）",
+"Die Google-Anmeldung (Client-ID) muss zuerst im Verwaltungsprogramm eingerichtet werden"
+],
+"허용되지 않는 로그인 경로입니다": [
+"This sign-in route is not allowed",
+"許可されていないログイン経路です",
+"不允许的登录途径",
+"Dieser Anmeldeweg ist nicht erlaubt"
+],
+"그룹 이름을 입력하세요": [
+"Enter a group name",
+"グループ名を入力してください",
+"请输入群组名称",
+"Bitte einen Gruppennamen eingeben"
+],
+"신청한 그룹({0})이 없습니다. 그룹을 먼저 만드세요": [
+"The requested group ({0}) does not exist. Create the group first",
+"申請されたグループ（{0}）がありません。先にグループを作成してください",
+"申请的群组（{0}）不存在。请先创建群组",
+"Die beantragte Gruppe ({0}) existiert nicht. Bitte zuerst die Gruppe anlegen"
 ]
 }
 JSON*/
@@ -4863,4 +5085,41 @@ const Map<String, List<String>> kStrings = {
   '새 요청': ['New', '新規', '新建议', 'Neu'],
   '확인함': ['Seen', '確認済み', '已查看', 'Gesehen'],
   '이렇게 말하면 됩니다.\n· 계정 만들어 홍길동 비밀번호 abcd1234\n· 홍길동 개인정보 groq 허용 / 차단\n· 홍길동 프로젝트 실행 자동 허용 / 매번 승인\n· 홍길동 업데이트 자동 / 관리자 시작 · 홍길동 정지 / 다시 켜기 · 홍길동 계정 삭제\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소\n· 기기 목록 · PC이름 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘': ['Say it like this (commands are recognized in Korean; NAME is an account name, the meaning is in brackets).\n· 계정 만들어 NAME 비밀번호 abcd1234 (create account)\n· NAME 개인정보 groq 허용 / 차단 (allow / block personal data for a provider)\n· NAME 프로젝트 실행 자동 허용 / 매번 승인 (project runs: automatic / approve each time)\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제 (updates auto / admin · suspend / re-enable · delete)\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인 (show pending · approve #1 · decline #2 · approve all)\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인 (research / show / approve new providers)\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소 (schedules)\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작 (devices: stop jobs / lock / unlock / start update / restart)\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘 (requests · address · logs)', '次のように言ってください（コマンドは韓国語で認識されます。NAME はアカウント名、かっこ内は意味）。\n· 계정 만들어 NAME 비밀번호 abcd1234（アカウント作成）\n· NAME 개인정보 groq 허용 / 차단（プロバイダーへの個人情報を許可 / ブロック）\n· NAME 프로젝트 실행 자동 허용 / 매번 승인（プロジェクト実行: 自動 / 毎回承認）\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제（更新 自動 / 管理者 · 停止 / 再開 · 削除）\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인（承認待ちを表示 · 1番を承認 · 2番を拒否 · すべて承認）\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인（新しいプロバイダーのリサーチ / 表示 / 承認）\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소（予定）\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작（デバイス: 作業停止 / ロック / 解除 / 更新開始 / 再起動）\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘（リクエスト · アドレス · ログ）', '请这样说（指令以韩语识别，NAME 为账号名，括号内为含义）。\n· 계정 만들어 NAME 비밀번호 abcd1234（创建账号）\n· NAME 개인정보 groq 허용 / 차단（允许 / 屏蔽对某服务商的个人信息）\n· NAME 프로젝트 실행 자동 허용 / 매번 승인（项目运行：自动 / 每次批准）\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제（更新 自动 / 管理员 · 停用 / 启用 · 删除）\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인（显示待批准 · 批准 1 号 · 拒绝 2 号 · 全部批准）\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인（调研 / 显示 / 批准新服务商）\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소（日程）\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작（设备：停止任务 / 锁定 / 解锁 / 开始更新 / 重启）\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘（建议 · 地址 · 日志）', 'So geht es (Befehle werden auf Koreanisch erkannt; NAME ist ein Kontoname, die Bedeutung steht in Klammern).\n· 계정 만들어 NAME 비밀번호 abcd1234 (Konto erstellen)\n· NAME 개인정보 groq 허용 / 차단 (persönliche Daten für einen Anbieter erlauben / sperren)\n· NAME 프로젝트 실행 자동 허용 / 매번 승인 (Projektausführung: automatisch / jedes Mal freigeben)\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제 (Updates automatisch / Administrator · sperren / aktivieren · löschen)\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인 (offene Freigaben zeigen · Nr. 1 freigeben · Nr. 2 ablehnen · alle freigeben)\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인 (neue Anbieter recherchieren / zeigen / freigeben)\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소 (Zeitpläne)\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작 (Geräte: Aufgaben stoppen / sperren / entsperren / Update starten / neu starten)\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘 (Wünsche · Adresse · Protokoll)'],
+  '관리자 "업데이트 시작" 승인 필요.': ['Needs the admin to approve "Start update".', '管理者の「更新開始」承認が必要です。', '需要管理员批准“开始更新”。', 'Freigabe „Update starten“ durch den Administrator erforderlich.'],
+  '폐기': ['revoked', '失効', '吊销', 'widerrufen'],
+  '복구': ['restored', '復旧', '恢复', 'wiederhergestellt'],
+  ' (랑데부 갱신)': [' (rendezvous updated)', '（ランデブー更新）', '（已更新会合位置）', ' (Rendezvous aktualisiert)'],
+  ', {0}일마다 재인증': [', re-auth every {0} day(s)', '、{0}日ごとに再認証', '，每 {0} 天重新认证', ', erneute Anmeldung alle {0} Tage'],
+  ', 재인증 {0}일': [', re-auth {0} day(s)', '、再認証 {0}日', '，重新认证 {0} 天', ', erneute Anmeldung {0} Tage'],
+  '한도 도달': ['limit reached', '上限に到達', '已达限额', 'Limit erreicht'],
+  '오류(코드 {0})': ['error (code {0})', 'エラー（コード {0}）', '错误（代码 {0}）', 'Fehler (Code {0})'],
+  '승인 → 원문 전송': ['approved → original sent', '承認 → 原文を送信', '已同意 → 发送原文', 'erteilt → Original gesendet'],
+  '없음 → 가림': ['none → masked', 'なし → マスク', '未同意 → 遮蔽', 'keine → maskiert'],
+  '실패': ['failed', '失敗', '失败', 'fehlgeschlagen'],
+  '무한루프': ['endless loop', '無限ループ', '死循环', 'Endlosschleife'],
+  '반복 실패': ['repeated failure', '繰り返し失敗', '反复失败', 'wiederholter Fehler'],
+  '프로젝트가 없습니다': ['Project not found', 'プロジェクトがありません', '没有该项目', 'Projekt nicht gefunden'],
+  '이 PC는 루트 CA가 아닙니다 (루트 개인키 없음)': ['This PC is not the root CA (no root private key)', 'このPCはルートCAではありません（ルート秘密鍵なし）', '此电脑不是根 CA（没有根私钥）', 'Dieser PC ist nicht die Root-CA (kein privater Root-Schlüssel)'],
+  '분당 호출 상한({0})에 도달해 멈췄습니다. 잠시 후 다시 시도하세요.': ['Stopped: the per-minute call limit ({0}) was reached. Try again shortly.', '毎分の呼び出し上限（{0}）に達したため停止しました。しばらくしてからもう一度お試しください。', '已达到每分钟调用上限（{0}），已停止。请稍后重试。', 'Gestoppt: Aufruflimit pro Minute ({0}) erreicht. Bitte gleich noch einmal versuchen.'],
+  '세션 호출 상한({0})에 도달해 멈췄습니다(루프 방지). 새 작업으로 초기화하세요.': ['Stopped: the per-session call limit ({0}) was reached (loop guard). Start a new job to reset it.', 'セッションの呼び出し上限（{0}）に達したため停止しました（ループ防止）。新しい作業でリセットしてください。', '已达到会话调用上限（{0}），已停止（防止循环）。请开始新任务以重置。', 'Gestoppt: Aufruflimit pro Sitzung ({0}) erreicht (Schleifenschutz). Mit einer neuen Aufgabe zurücksetzen.'],
+  '예산 하드 상한에 걸려 사용 가능한 AI를 모두 멈췄습니다. 설정에서 상한을 조정하거나 내일 다시 시도하세요.\n{0}': ['All available AIs were stopped by the hard budget cap. Adjust the cap in Settings or try again tomorrow.\n{0}', '予算のハード上限により、利用可能なAIをすべて停止しました。設定で上限を調整するか、明日もう一度お試しください。\n{0}', '因预算硬上限，所有可用 AI 均已停止。请在设置中调整上限或明天再试。\n{0}', 'Alle verfügbaren KIs wurden durch die harte Budgetgrenze gestoppt. Grenze in den Einstellungen anpassen oder morgen erneut versuchen.\n{0}'],
+  '사용 가능한 AI가 없습니다.\n{0}': ['No AI is available.\n{0}', '利用可能なAIがありません。\n{0}', '没有可用的 AI。\n{0}', 'Keine KI verfügbar.\n{0}'],
+  '시간 초과': ['timed out', 'タイムアウト', '超时', 'Zeitüberschreitung'],
+  '빈 응답(내용 없음) — 다음 AI로 인계': ['empty response — handing over to the next AI', '空の応答（内容なし）— 次のAIに引き継ぎ', '空响应（无内容）— 交给下一个 AI', 'leere Antwort – Übergabe an die nächste KI'],
+  '이 관리 서버의 신원 키가 기존에 신뢰한 키와 다릅니다. 가짜 서버일 수 있어 연결을 멈췄습니다.': ['This admin server\'s identity key differs from the one trusted before. It may be a fake server, so the connection was stopped.', 'この管理サーバーのIDキーが、これまで信頼していたキーと異なります。偽サーバーの可能性があるため接続を中止しました。', '此管理服务器的身份密钥与之前信任的不同。可能是伪造服务器，已停止连接。', 'Der Identitätsschlüssel dieses Verwaltungsservers weicht vom bisher vertrauten ab. Es könnte ein gefälschter Server sein – Verbindung gestoppt.'],
+  '관리 서버에 연결된 계정이 없습니다. 설정 → 관리 서버에서 로그인하세요.': ['No account is connected to the admin server. Sign in under Settings → Admin server.', '管理サーバーに接続されたアカウントがありません。設定 → 管理サーバーでログインしてください。', '没有连接到管理服务器的账号。请在 设置 → 管理服务器 中登录。', 'Kein Konto mit dem Verwaltungsserver verbunden. Unter Einstellungen → Verwaltungsserver anmelden.'],
+  '그룹 이름을 입력해 주세요': ['Enter the group name', 'グループ名を入力してください', '请输入群组名称', 'Bitte den Gruppennamen eingeben'],
+  '"{0}" 그룹이 있는 서버를 같은 네트워크에서 찾지 못했습니다. 그룹 이름을 확인하거나 설정에 서버 주소를 넣어 주세요': ['No server with the group "{0}" was found on this network. Check the group name or enter the server address in Settings', '「{0}」グループのあるサーバーが同じネットワーク内で見つかりませんでした。グループ名を確認するか、設定にサーバーアドレスを入力してください', '在同一网络中未找到包含“{0}”群组的服务器。请检查群组名称，或在设置中填写服务器地址', 'Im Netzwerk wurde kein Server mit der Gruppe „{0}“ gefunden. Gruppennamen prüfen oder die Serveradresse in den Einstellungen eintragen'],
+  '모르는 명령 {0}': ['Unknown command {0}', '不明なコマンド {0}', '未知指令 {0}', 'Unbekannter Befehl {0}'],
+  'version.json 이 없습니다: {0}': ['version.json not found: {0}', 'version.json がありません: {0}', '找不到 version.json：{0}', 'version.json nicht gefunden: {0}'],
+  '대기 중인 업체가 아닙니다: {0}': ['Not a pending provider: {0}', '待機中のプロバイダーではありません: {0}', '不是待批准的服务商：{0}', 'Kein wartender Anbieter: {0}'],
+  '요청이 없습니다': ['No such request', 'リクエストがありません', '没有该请求', 'Anfrage nicht vorhanden'],
+  '모르는 상태': ['Unknown status', '不明な状態', '未知状态', 'Unbekannter Status'],
+  '모르는 명령: {0}': ['Unknown command: {0}', '不明なコマンド: {0}', '未知指令：{0}', 'Unbekannter Befehl: {0}'],
+  '이미 있거나 잘못된 계정 이름입니다': ['The account name already exists or is invalid', 'すでに存在するか、無効なアカウント名です', '账号名称已存在或无效', 'Der Kontoname existiert bereits oder ist ungültig'],
+  '계정이 없습니다: {0}': ['Account not found: {0}', 'アカウントがありません: {0}', '账号不存在：{0}', 'Konto nicht gefunden: {0}'],
+  '관리자 툴에서 구글 로그인(클라이언트 ID)을 먼저 설정해야 합니다': ['Google sign-in (client ID) has to be set up in the admin tool first', '先に管理ツールでGoogleログイン（クライアントID）を設定する必要があります', '需要先在管理工具中设置 Google 登录（客户端 ID）', 'Die Google-Anmeldung (Client-ID) muss zuerst im Verwaltungsprogramm eingerichtet werden'],
+  '허용되지 않는 로그인 경로입니다': ['This sign-in route is not allowed', '許可されていないログイン経路です', '不允许的登录途径', 'Dieser Anmeldeweg ist nicht erlaubt'],
+  '그룹 이름을 입력하세요': ['Enter a group name', 'グループ名を入力してください', '请输入群组名称', 'Bitte einen Gruppennamen eingeben'],
+  '신청한 그룹({0})이 없습니다. 그룹을 먼저 만드세요': ['The requested group ({0}) does not exist. Create the group first', '申請されたグループ（{0}）がありません。先にグループを作成してください', '申请的群组（{0}）不存在。请先创建群组', 'Die beantragte Gruppe ({0}) existiert nicht. Bitte zuerst die Gruppe anlegen'],
 };
