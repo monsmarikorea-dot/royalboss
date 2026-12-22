@@ -143,10 +143,12 @@ class AppState extends ChangeNotifier {
   String? frameBusy;
 
   /// 프레임 항목이 바로 쓸 수 있게 연결돼 있는가.
-  bool frameConnected(String id) => switch (id) {
-        'claude' => (cli.installed['claude'] ?? false) || KeyStore.has('claude'),
-        'gemini' => (cli.installed['gemini'] ?? false) || KeyStore.has('gemini'),
-        'openai' => (cli.installed['codex'] ?? false) || KeyStore.has('chatgpt'),
+  bool frameConnected(String id) => remoteMode ? (hubFrameConnected[id] ?? false) : _frameConnectedHere(id);
+
+  bool _frameConnectedHere(String id) => switch (id) {
+        'claude' => _cliUsable('claude') || KeyStore.has('claude'),
+        'gemini' => _cliUsable('gemini') || KeyStore.has('gemini'),
+        'openai' => _cliUsable('codex') || KeyStore.has('chatgpt'),
         'freellmapi' => freeHub.freeLlmApi.ok,
         'ollama' => freeHub.ollama.ok || settings.adminOllamaModels.isNotEmpty,
         'free' => (settings.freeLlmApiEnabled && freeHub.freeLlmApi.ok) ||
@@ -156,16 +158,97 @@ class AppState extends ChangeNotifier {
         _ => false,
       };
 
+  /// 설치는 돼 있지만 로그인이 풀린 CLI — 프레임 바에 연결 아이콘을 다시 띄워 로그인 안내로 이끈다.
+  final Set<String> cliNeedsLogin = {};
+  static final _authError = RegExp(r"authenticat|not signed in|isn't signed in|sign in|log ?in|api key|credential|unauthori[sz]ed|401", caseSensitive: false);
+
+  /// CLI에 실제로 물어볼 함수(테스트에서 바꿔 끼움).
+  @visibleForTesting
+  Future<String> Function(String cliId, String prompt)? cliAsker;
+
+  /// 구독 CLI로 답 한 번 받기. 로그인 문제면 기억해 두고 화면에 알린다.
+  Future<String> askCli(String cliId, String prompt) async {
+    try {
+      final text = await (cliAsker ?? cli.ask)(cliId, prompt);
+      // 답이 왔으면 그 CLI는 지금 쓸 수 있다 → 앞선 실패로 걸린 대기를 풀어 바로 다시 쓴다(로그인 직후 등).
+      router.usageOf('cli-$cliId')
+        ..cooldownUntil = null
+        ..circuitUntil = null;
+      if (cliNeedsLogin.remove(cliId)) notifyListeners();
+      return text;
+    } catch (e) {
+      if (_authError.hasMatch('$e') && cliNeedsLogin.add(cliId)) notifyListeners();
+      rethrow;
+    }
+  }
+
+  bool _cliUsable(String cliId) => (cli.installed[cliId] ?? false) && !cliNeedsLogin.contains(cliId);
+
   Future<void> selectFrameMain(String id) async {
     frame.selectMain(id);
     await settings.save();
     notifyListeners();
+    if (remoteMode) await syncFrameWithHub(push: true);
   }
 
   Future<void> selectFrameCompanion(String id) async {
     frame.selectCompanion(id);
     await settings.save();
     notifyListeners();
+    if (remoteMode) await syncFrameWithHub(push: true);
+  }
+
+  /// 휴대폰(허브 연결): PC가 알려준 항목별 연결 상태. 실제 일은 PC에서 하므로 PC 기준으로 보여 준다.
+  Map<String, bool> hubFrameConnected = {};
+
+  /// 허브(PC)가 휴대폰에 돌려주는 프레임 상태. [set]이 오면 PC의 프레임을 그대로 바꾼다.
+  Future<Map<String, dynamic>> _frameForPhone(Map<String, dynamic>? set) async {
+    if (set != null) {
+      if (set['main'] is String) frame.selectMain(set['main'] as String);
+      if (set['companion'] is String) {
+        final c = set['companion'] as String;
+        settings.frameCompanion = AiFrame.companions.contains(c) ? c : '';
+      }
+      await settings.save();
+      notifyListeners();
+    }
+    return {
+      'main': settings.frameMain,
+      'companion': settings.frameCompanion,
+      'label': frame.label,
+      'freeLlmApiEnabled': settings.freeLlmApiEnabled,
+      'ollamaEnabled': settings.ollamaEnabled,
+      'freeApiEnabled': settings.freeApiEnabled,
+      'connected': {for (final id in AiFrame.names.keys) id: frameConnected(id)},
+    };
+  }
+
+  /// 휴대폰 → 허브: [push]면 내 선택을 PC에 적용하고, 아니면 PC의 현재 프레임을 가져와 맞춘다.
+  Future<bool> syncFrameWithHub({bool push = false}) async {
+    try {
+      final uri = Uri.parse('${settings.hubUrl}/api/remote/frame');
+      final headers = {'authorization': 'Bearer ${settings.hubToken}', 'content-type': 'application/json'};
+      final r = push
+          ? await http
+              .post(uri, headers: headers, body: jsonEncode({'main': settings.frameMain, 'companion': settings.frameCompanion}))
+              .timeout(const Duration(seconds: 8))
+          : await http.get(uri, headers: headers).timeout(const Duration(seconds: 8));
+      if (r.statusCode != 200) return false;
+      final j = (jsonDecode(utf8.decode(r.bodyBytes)) as Map).cast<String, dynamic>();
+      if (j['main'] is! String) return false; // 프레임을 모르는 예전 버전 허브
+      settings
+        ..frameMain = j['main'] as String
+        ..frameCompanion = '${j['companion'] ?? ''}'
+        ..freeLlmApiEnabled = j['freeLlmApiEnabled'] != false
+        ..ollamaEnabled = j['ollamaEnabled'] != false
+        ..freeApiEnabled = j['freeApiEnabled'] == true;
+      hubFrameConnected = {for (final e in ((j['connected'] as Map?) ?? {}).entries) '${e.key}': e.value == true};
+      await settings.save();
+      notifyListeners();
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// FreeLLMapi·Ollama 켜기/끄기. 끄면 그 프로그램도 닫아 PC 자원을 돌려준다.
@@ -191,6 +274,10 @@ class AppState extends ChangeNotifier {
   /// 연결 상태를 다시 확인한다(CLI 설치 여부, FreeLLMapi·Ollama 응답). 화면을 열 때·1분마다.
   Future<void> refreshFrame() async {
     try {
+      if (remoteMode) {
+        await syncFrameWithHub();
+        return;
+      }
       if (isHub) {
         await cli.detect();
         final before = settings.freeLlmApiUrl;
@@ -331,7 +418,7 @@ class AppState extends ChangeNotifier {
     a.router.onRecord = a._saveRecordsSoon;
     a.router.onPiiConsent = (p, f) async => await (a.piiConsentHandler?.call(p, f) ?? Future<bool>.value(false));
     a.router.cliReady = (id) => a.isHub && (a.cli.installed[id] ?? false);
-    a.router.onCliChat = (id, prompt) => a.cli.ask(id, prompt);
+    a.router.onCliChat = a.askCli;
     IncidentLog.init(s, appVersion: appVersion, appBuild: appBuild);
     ErrorLog.onAdd = (m) => IncidentLog.record('error', m);
     return a;
@@ -388,7 +475,8 @@ class AppState extends ChangeNotifier {
       }
       gateway = Gateway(router, cli, () => projects, () => unifiedKey, updateInfo: updates.infoForHub)
         ..runProject = ((p, prompt, sink) => runProject(p, prompt, sink: sink))
-        ..runCommand = commands.handleCollect;
+        ..runCommand = commands.handleCollect
+        ..frameSync = _frameForPhone;
       // 기본 포트가 다른 프로그램에 잡혀 있으면 다음 포트로 옮겨 연다(휴대폰은 같은 망 탐색으로 새 포트를 찾는다).
       // 단, 그 포트의 주인이 이미 실행 중인 이 ROYALBOSS면 중복 실행이므로 열지 않는다.
       Object? last;

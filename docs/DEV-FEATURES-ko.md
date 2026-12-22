@@ -1,0 +1,131 @@
+# ROYALBOSS 개발 기능 요약 (빠르게 읽는 문서)
+
+> 사람과 AI가 함께 읽는 문서입니다. 새 작업을 시작하기 전에 이 파일만 읽으면 지금 무엇이 어떻게 만들어져 있는지 알 수 있게 썼습니다.
+> 기준 버전: **v1.4.0 (빌드 19)**, 2026-12-22. 요구 원문은 같은 폴더의 `ROUAL기본기능 설명.txt`.
+> 사용 설명은 `ROYALBOSS-manual-ko.md`, FreeLLMAPI 대조는 `feature-parity-2026.md`.
+
+## 1. 한 줄 정의
+
+ROYALBOSS = 온라인 API + 오프라인 AI + Claude Code · Gemini CLI · Codex CLI 프로젝트를 한곳에서 부리는 **AI 통합 컨트롤 타워**.
+결과물은 셋: 윈도우 앱(허브), 안드로이드 앱(허브에 붙는 리모컨), 윈도우 관리 프로그램(ROYALBOSS Admin).
+
+## 2. 화면 구조 (v1.4.0)
+
+```
+┌ 상단 AI 프레임 바 (파란 띠, 어느 화면에서나 보임) ───────────────────────┐
+│ ROYAL 로고 · v버전 · 업데이트 아이콘                     지금: Claude Code + Ollama │
+│ 메인 [Claude Code][Gemini][OpenAI][Free AI]  +  함께 [FreeLLMapi][Ollama]          │
+├ 왼쪽 메뉴 ─────────┬ 가운데 ──────────────────┬ 오른쪽 상태 패널 ──────┤
+│ 새 세션 / 만들기     │ 선택한 메뉴의 화면         │ 전환 순서, 여력, 작업,  │
+│ 고정됨(프로젝트)     │                            │ 관리 서버               │
+│ 폴더 / 최근 항목     │                            │                         │
+│ ─────────────       │                            │                         │
+│ 채팅 · 프로젝트      │                            │                         │
+│ Free AI · (키·모델)  │                            │                         │
+│ 토큰 · 개선 요청·설정│                            │                         │
+└─────────────────┴──────────────────────┴───────────────────┘
+```
+
+휴대폰은 프레임 바가 두 줄, 메뉴는 아래 탭(아이콘)입니다.
+
+## 3. AI 프레임 규칙 (요구 원문 → 구현)
+
+| 요구 | 구현 | 코드 |
+|---|---|---|
+| 상단에 프레임 선택, 항상 보이고 현재 프레임 강조 | 파란 띠. 고른 칩은 흰색, 오른쪽에 "지금: …" | `lib/ui/frame_bar.dart` |
+| 맨 앞 ROYAL 로고, 옆에 작은 버전 + 업데이트 아이콘 자리 | 왕관 로고, `v1.4.0`, 새 버전이 있으면 반짝이는 업데이트 아이콘 | `lib/ui/royal_logo.dart`, `frame_bar.dart` |
+| 슬롯1: Claude Code / Gemini / OpenAI / Free AI | `settings.frameMain` = `claude` `gemini` `openai` `free` (빈 값 = 미선택, 예전 자동 연결) | `lib/core/frame.dart` |
+| 슬롯2: 메이저 옆 FreeLLMapi 또는 Ollama | `settings.frameCompanion` = `freellmapi` `ollama` `direct`(Free API 켰을 때만) | `frame.dart` |
+| 메이저 + Free AI: 개발은 메이저, 리서치·회의·토론·아이디어·간단한 일은 Free AI | 마지막 사용자 말을 `AiFrame.classify`가 heavy/light로 나눔. heavy = 메이저 먼저, light = Free AI 먼저, 막히면 서로 이어받음 | `frame.dart`, `lib/core/router.dart` (`frame:heavy`, `frame:light`) |
+| Free AI 미선택이면 메이저만 | 풀에 메이저만 들어감 | `AiFrame.pool` |
+| 슬롯1 = Free AI: FreeLLMapi + Ollama 함께, 슬롯2 비활성 | 순서: FreeLLMapi → 이 PC Ollama → (Free API) → 관리자 서버 Ollama | `AiFrame.pool` |
+| Ollama 없는 사용자는 FreeLLMapi 토큰 부족 시 관리자 서버 Ollama | 관리 서버가 하트비트로 모델을 알리고 `/api/ollama/v1/*`로 넘겨줌(로그인한 멤버만) | `lib/admin/admin_server.dart`, `lib/core/heartbeat.dart`, `lib/core/catalog.dart` (`admin-ollama`) |
+| 미연결이면 연결 아이콘 반짝, 한 번 클릭으로 설치·연결 | 연결 마법사. 설치·실행은 묻지 않고 먼저 다 하고, 사람만 할 수 있는 단계에서만 안내 | `lib/app/connect_flow.dart`, `lib/ui/connect_wizard.dart` |
+| 키·모델 메뉴 기본 숨김, 그 자리에 Free AI 메뉴 | 왼쪽 메뉴: Free AI. 키·모델은 Free API를 켜야 보임 | `lib/ui/shell.dart` (`navDests`), `lib/ui/free_ai_screen.dart` |
+| Free AI 메뉴 위쪽 = 설정의 AI 고급 | 추론 강도, JSON 모드 | `lib/ui/ai_advanced.dart` |
+| FreeLLMapi·Ollama 상태, 따로 실행, 켜기·끄기 | 카드 2개 + 스위치. 끄면 그 프로그램도 닫음 | `free_ai_screen.dart`, `lib/core/free_ai.dart` |
+| FreeLLMapi나 Ollama를 끄면 Free API를 켤 수 있음 → 키·모델 표시, 메이저와 직결 | `freeApiActive = freeApiEnabled && (FreeLLMapi 꺼짐 또는 Ollama 꺼짐)` | `frame.dart` |
+| 메이저 토큰 메뉴(남은 토큰, 예상 사용 가능 시간) | 5시간·7일 한도의 남은 %, 리셋 시각, 지금 속도 기준 예상 시간 | `lib/ui/usage_screen.dart`, `lib/core/major_usage.dart` |
+| 클라이언트 정지·오동작 로그를 관리자 메뉴에, 다음 패치에 자동 개선 | 자동 수집 → 관리자 "클라이언트 로그" → `patch_queue.json` → 새 빌드에서 재발 여부 자동 판정 | `lib/core/incidents.dart`, `lib/admin/client_logs_page.dart` |
+
+### 연결 마법사 단계
+
+- 메이저(Claude Code·Gemini·OpenAI): Node.js 준비 → CLI 설치 → **계정 로그인(안내)** → 연결 확인 → (Claude만) 사용량 표시 켜기
+- FreeLLMapi: 설치(Microsoft Store 판, winget) → 실행 → **통합 키(트레이 창에서 Copy Key만 누르면 자동 인식)** → 무료 업체 키 넣기(선택 안내) → 연결 확인
+- Ollama: 설치(winget) → 실행 → 기본 모델 받기 → 연결 확인 (사람 손 0)
+- 이미 돼 있는 단계는 건너뜁니다. 자동 설치가 실패한 PC에서만 직접 설치 바로가기가 나옵니다.
+
+## 4. 핵심 구조 (어디를 고치면 되는가)
+
+| 영역 | 파일 | 역할 |
+|---|---|---|
+| 프레임 규칙 | `lib/core/frame.dart` | 설정만 읽는 순수 로직. 풀 순서·라벨·분류·Free API 조건 |
+| 라우터 | `lib/core/router.dart` | 업체 순서, 자동 전환, 개인정보·코드 보호, 예산, 구독 CLI 대화(`ApiKind.cli`) |
+| 업체 목록 | `lib/core/catalog.dart` | 내장 업체 + 프레임 관리 업체(`cli-*`, `freellmapi`, `admin-ollama`) |
+| Free AI 찾기 | `lib/core/free_ai.dart` | FreeLLMapi·Ollama 탐색, 설치, 실행, 종료 |
+| 문제 수집 | `lib/core/incidents.dart` | 같은 문제 묶기, 개인정보 제거, 화면 멈춤 감시 |
+| 사용량 | `lib/core/major_usage.dart` | Claude Code 상태줄·Codex 기록에서 한도 읽기 |
+| 앱 상태 | `lib/app/app_state.dart` | 모든 기능을 잇는 중심. 프레임 선택, 연결 상태, 허브 게이트웨이 |
+| 채팅 명령 | `lib/app/commands.dart` | "클로드 연동해줘", "제미나이 + 올라마 프레임" 등 |
+| CLI 실행 | `lib/hub/cli.dart` | 프로젝트 실행, 인계, 구독 CLI에 묻기 |
+| 허브 | `lib/hub/gateway.dart` | 로컬 API(OpenAI·Anthropic 호환), 휴대폰 원격, 프레임 동기화 |
+| 관리 서버 | `lib/admin/admin_server.dart` | 계정·그룹·승인·업데이트·클라이언트 로그·Ollama 공유 |
+| 화면 | `lib/ui/*.dart` | shell(틀), frame_bar, free_ai_screen, usage_screen, keys_screen 등 |
+| 번역 | `lib/core/i18n_strings.dart` | 한국어 원문 → 영·일·중·독. `tool/i18n/apply.py`로 추가 |
+
+### 포트
+
+| 포트 | 주인 |
+|---|---|
+| 31500 (잡혀 있으면 31501~31509) | ROYALBOSS 허브 게이트웨이. **v1.3.5까지는 31415였음** |
+| 31415~31420 | FreeLLMAPI 데스크톱 앱(31415부터 빈 포트를 찾아 올라감) |
+| 3001 | FreeLLMAPI 서버·도커 설치 |
+| 11434 | Ollama |
+| 31600 | ROYALBOSS Admin 관리 서버 |
+| 31601 (UDP) | 같은 망 자동 탐색 |
+
+## 5. 개발·배포 방법
+
+```
+flutter analyze lib test
+flutter test                      # 전체
+flutter build linux --release     # 컨테이너에서 화면 확인용
+```
+
+- 배포: `pubspec.yaml`의 version과 `lib/core/updates.dart`의 appVersion/appBuild를 함께 올리고 `main`에 올리면 GitHub Actions가 윈도우 앱·관리 프로그램·APK를 만듭니다.
+- 화면 문구는 `T.s('한국어 원문')`로 쓰고 번역표에 5개 언어를 넣어야 합니다(`test/i18n_test.dart`가 누락을 잡습니다).
+- 배포 때마다 NAS `\\bbs\M3\Temp\ROYALBOSS`에 zip 백업, 최신 2개 유지.
+
+### 테스트 파일 (프레임 관련)
+
+| 파일 | 내용 |
+|---|---|
+| `test/frame_test.dart` | 프레임 규칙, 라우터 순서, 구독 CLI 대화, 연결 마법사, Free AI 탐색, 문제 수집, 사용량 계산 |
+| `test/frame_ui_test.dart` | 프레임 바(너비 1024~1920, 휴대폰 5개 언어), 마법사 화면, Free AI 메뉴, 토큰 메뉴 |
+| `test/frame_e2e_test.dart` | 실제 관리 서버 + 실제 클라이언트: 문제 보고, 관리자 Ollama로 답 받기, 휴대폰 ↔ PC 프레임 동기화 |
+| `test/admin_incidents_test.dart` | 클라이언트 로그 집계, 패치 대기열, 재발 판정, Ollama 공유, 관리자 화면 5개 언어 |
+
+## 6. 지금 상태 (솔직하게)
+
+### 자동 테스트와 실제 실행으로 확인한 것
+- 프레임 규칙 전부, 라우터 배분과 인계, 좌측 메뉴 구성, 5개 언어 화면, 휴대폰·PC 너비별 배치
+- 관리 서버와 클라이언트를 실제로 붙인 문제 보고, 관리자 Ollama 경유 대화, 휴대폰 ↔ PC 프레임 동기화
+- 리눅스 빌드를 실제로 띄워 프레임 바·Free AI·토큰·연결 마법사 화면을 눈으로 확인
+
+### 윈도우 실기기에서 아직 확인하지 못한 것
+- winget으로 FreeLLMapi(Microsoft Store 판)·Ollama·Node.js가 실제로 설치되는지
+- 시작 메뉴 이름으로 FreeLLMapi·Ollama를 띄우는 동작
+- Claude Code·Gemini CLI·Codex CLI에 표준 입력으로 물어 답을 받는 동작(명령 형태는 맞췄으나 로그인된 PC에서 미확인)
+- Codex 사용량 기록의 실제 형식, FreeLLMapi 모델 이름 `auto`
+
+### 한계
+- Gemini는 남은 한도를 기기에 알려주지 않아 숫자 대신 공식 사용량 페이지를 엽니다.
+- "다음 패치에 자동 개선"은 **자동 수집 → 패치 대기열 → 새 빌드에서 재발 여부 자동 판정**까지입니다. 코드를 고치는 일은 패치 작업 때 대기열을 보고 합니다.
+- FreeLLMapi 통합 키는 그 앱 안에 암호화돼 있어 ROYALBOSS가 직접 읽지 못합니다. Copy Key를 한 번 눌러야 합니다.
+- 구글 로그인은 보류(나중에), 윈도우 스마트 앱 컨트롤 서명은 방식 결정 대기.
+
+## 7. 다음에 할 일 후보
+
+1. 윈도우 실기기에서 6절의 미확인 항목 확인 후 고치기
+2. 클라이언트 로그의 패치 대기열을 다음 패치 작업의 입력으로 쓰기
+3. 휴대폰 프레임 바에서 PC 연결 마법사를 원격으로 시작하기

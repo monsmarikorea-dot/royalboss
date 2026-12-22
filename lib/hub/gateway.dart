@@ -32,6 +32,9 @@ class Gateway {
   /// 휴대폰에서 보낸 채팅 명령("클로드 연동해줘" 등)을 허브에서 실행하고 안내문을 돌려준다.
   Future<List<String>> Function(String text)? runCommand;
 
+  /// 허브의 AI 프레임 상태를 돌려준다. [set]이 있으면(main·companion) 먼저 바꾼다.
+  Future<Map<String, dynamic>> Function(Map<String, dynamic>? set)? frameSync;
+
   String serverId = '';
   DiscoveryResponder? _responder;
 
@@ -238,6 +241,10 @@ class Gateway {
     if (sub == 'chat') {
       final r = await router.chat(_msgs(body['messages'] as List));
       return _json(res, 200, {'text': r.text, 'via': '${r.provider.name}/${r.model}', 'masked': r.masked.map((f) => f.kind).toList()});
+    }
+    // AI 프레임: 휴대폰이 PC(허브)의 프레임을 보고 바꾼다. POST에 main/companion이 있으면 바꾼 뒤 상태를 돌려준다.
+    if (sub == 'frame') {
+      return _json(res, 200, await frameSync?.call(req.method == 'POST' ? body : null) ?? {});
     }
     if (sub == 'command') {
       final out = await runCommand?.call('${body['text']}') ?? [];

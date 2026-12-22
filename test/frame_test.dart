@@ -389,6 +389,33 @@ void main() {
       expect(hits.last, 'admin.test/api/ollama/v1/chat/completions|Bearer member-token', reason: '멤버 토큰으로 관리자 서버를 거친다');
     });
 
+    test('로그인이 풀린 CLI는 "연결 안 됨"으로 바뀌어 연결 아이콘이 다시 뜨고, 다시 되면 풀린다', () async {
+      final a = await fresh();
+      a.cli.installed['claude'] = true;
+      a.frame.selectMain('claude');
+      expect(a.frameConnected('claude'), true);
+      a.cliAsker = (id, prompt) async => throw StateError("Authentication error · Claude Code isn't signed in");
+      await expectLater(a.router.chat([ChatMessage('user', '버그 수정해줘')]), throwsA(isA<NoProviderError>()));
+      expect(a.cliNeedsLogin, {'claude'});
+      expect(a.frameConnected('claude'), false, reason: '프레임 바에 연결 아이콘이 다시 뜬다');
+
+      // 사용자가 마법사에서 다시 로그인 → 확인 호출이 성공하면 대기가 풀려 바로 다시 쓴다.
+      a.cliAsker = (id, prompt) async => 'OK';
+      expect(await a.askCli('claude', 'Reply with the single word: OK'), 'OK');
+      expect(a.frameConnected('claude'), true);
+      final r = await a.router.chat([ChatMessage('user', '버그 다시 수정해줘')]);
+      expect(r.provider.id, 'cli-claude');
+      expect(a.frameConnected('claude'), true);
+    });
+
+    test('한도 같은 다른 오류는 로그인 문제로 치지 않는다', () async {
+      final a = await fresh();
+      a.cli.installed['codex'] = true;
+      a.cliAsker = (id, prompt) async => throw StateError('usage limit reached, try again later');
+      await expectLater(a.askCli('codex', 'x'), throwsStateError);
+      expect(a.cliNeedsLogin, isEmpty);
+    });
+
     test('프레임에 쓸 AI가 하나도 없으면 연결 안내와 함께 멈춘다', () async {
       final a = await fresh();
       a.router.cliReady = (_) => false;

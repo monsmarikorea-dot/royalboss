@@ -115,6 +115,51 @@ void main() {
     expect(ollamaSeen, contains('POST /v1/chat/completions'));
   });
 
+  test('휴대폰 ↔ PC(허브): 휴대폰에서 고른 프레임이 PC에 적용되고, PC의 상태를 휴대폰이 그대로 보여 준다', () async {
+    SharedPreferences.setMockInitialValues({});
+    final hub = await AppState.create();
+    hub.cli.installed['claude'] = true;
+    await hub.startGateway();
+    addTearDown(() async => hub.gateway?.stop());
+    expect(hub.gateway!.running, true);
+
+    final phone = await AppState.create();
+    phone.settings
+      ..hubUrl = 'http://127.0.0.1:${hub.gateway!.port}'
+      ..hubToken = hub.unifiedKey;
+
+    // 휴대폰에서 프레임을 고른다 → PC에 적용.
+    phone.frame.selectMain('gemini');
+    phone.settings.frameCompanion = 'ollama';
+    expect(await phone.syncFrameWithHub(push: true), true);
+    expect(hub.frame.label, 'Gemini + Ollama');
+    expect(phone.hubFrameConnected['claude'], true, reason: 'PC에 깔린 것은 휴대폰에서도 연결됨으로 보인다');
+    expect(phone.hubFrameConnected['gemini'], false);
+
+    // PC에서 바꾼 것을 휴대폰이 가져온다.
+    await hub.selectFrameMain('free');
+    await hub.setFreeComponent('ollama', false);
+    expect(await phone.syncFrameWithHub(), true);
+    expect(phone.frame.main, 'free');
+    expect(phone.settings.ollamaEnabled, false);
+    expect(phone.frame.label, hub.frame.label);
+
+    // 엉뚱한 값은 PC를 망가뜨리지 않는다.
+    phone.settings
+      ..frameMain = 'hacker'
+      ..frameCompanion = '../etc';
+    expect(await phone.syncFrameWithHub(push: true), true);
+    expect(hub.frame.active, false);
+    expect(hub.settings.frameCompanion, '');
+
+    // 통합 키가 틀리면 아무것도 바뀌지 않는다.
+    await hub.selectFrameMain('claude');
+    phone.settings.hubToken = 'wrong';
+    phone.settings.frameMain = 'openai';
+    expect(await phone.syncFrameWithHub(push: true), false);
+    expect(hub.frame.main, 'claude');
+  });
+
   test('관리자가 공유를 끄면 다음 하트비트에서 그 길이 사라진다', () async {
     final a = await client();
     final hb = a.heartbeatForTest();

@@ -66,8 +66,10 @@ class AppConnectOps implements ConnectOps {
   @override
   Future<String?> verifyCli(String cliId) async {
     try {
-      await app.cli.ask(cliId, 'Reply with the single word: OK', timeout: const Duration(seconds: 90));
-      return null;
+      // 로그인이 안 됐을 때 안내문을 답처럼 내놓는 CLI가 있어, 시킨 낱말이 실제로 돌아왔는지까지 본다.
+      final r = await app.askCli(cliId, 'Reply with the single word: OK');
+      if (RegExp(r'\bOK\b', caseSensitive: false).hasMatch(r)) return null;
+      return r.length > 200 ? r.substring(0, 200) : r;
     } catch (e) {
       return '$e';
     }
