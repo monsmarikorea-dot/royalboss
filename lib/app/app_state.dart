@@ -89,13 +89,15 @@ class AppState extends ChangeNotifier {
     if (groupAuth.updateReady && !_groupUpdating) {
       _groupUpdating = true;
       try {
+        final version = await (groupUpdateCheck ?? _defaultGroupUpdateCheck)();
         // 같은 버전 설치는 한 번만 시도(실패 시 1분마다 되풀이하지 않게).
-        if (await updates.check() && updates.available && _groupUpdateTried != updates.latestVersion) {
-          _groupUpdateTried = updates.latestVersion;
-          notice = await updates.install(onStatus: (s) {
-            notice = s;
-            notifyListeners();
-          });
+        if (version != null && version != _groupUpdateTried) {
+          _groupUpdateTried = version;
+          notice = await (groupUpdateInstall ??
+              () => updates.install(onStatus: (s) {
+                    notice = s;
+                    notifyListeners();
+                  }))();
           notifyListeners();
         }
       } catch (e) {
@@ -105,6 +107,16 @@ class AppState extends ChangeNotifier {
       }
     }
   }
+
+  /// 설치할 새 버전이 있으면 그 버전 문자열, 없으면 null.
+  Future<String?> _defaultGroupUpdateCheck() async =>
+      await updates.check() && updates.available ? updates.latestVersion : null;
+
+  /// 테스트 주입점: 새 버전 확인 / 설치 실행(기본은 서명 검증 설치기 updates).
+  @visibleForTesting
+  Future<String?> Function()? groupUpdateCheck;
+  @visibleForTesting
+  Future<String> Function()? groupUpdateInstall;
 
   // API 키 만료 경고 — 키/상태 화면 배지 + 재발급 안내.
   List<KeyExpiryStatus> get keyExpiryWarnings => KeyExpiry.warnings(settings.keyExpiry);
@@ -450,9 +462,39 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  /// 새 Qwen 버전 알림 대상인지(옵트인). 누르지 않으면 기존 버전 유지.
+  /// 로컬(Ollama) Qwen을 쓰는 중이고 더 새 태그가 알려졌을 때만 알림(옵트인). 누르지 않으면 기존 버전 유지.
+  bool get qwenConnected => catalog.byId('local-qwen') != null || catalog.byId('qwen') != null;
   bool get qwenUpdateAvailable =>
-      Qwen.updateAvailable(settings.qwenInstalledTag, settings.qwenLatestTag);
+      catalog.byId('local-qwen') != null && Qwen.updateAvailable(settings.qwenInstalledTag, settings.qwenLatestTag);
+
+  /// 테스트 주입점: 모델 내려받기(기본은 `ollama pull <tag>`). 성공하면 true.
+  @visibleForTesting
+  Future<bool> Function(String tag)? qwenPuller;
+
+  Future<bool> _ollamaPull(String tag) async {
+    try {
+      final r = await Process.run('ollama', ['pull', tag], runInShell: true);
+      return r.exitCode == 0;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// 사용자가 '업데이트'를 눌렀을 때만: 새 Qwen 모델을 받아 그 모델로 바꾼다. 실패하면 기존 그대로.
+  Future<String> updateQwen() async {
+    final tag = settings.qwenLatestTag.trim();
+    if (!qwenUpdateAvailable) return '이미 최신입니다.';
+    if (!await (qwenPuller ?? _ollamaPull)(tag)) {
+      return '새 버전을 받지 못했습니다. 기존 버전을 그대로 씁니다. (Ollama 실행 여부와 디스크 공간을 확인해 주세요)';
+    }
+    final prov = Qwen.providerFor(QwenPlan(QwenMode.ollama, model: tag));
+    await catalog.addProviders([prov!]);
+    settings.model.remove('local-qwen');
+    settings.qwenInstalledTag = tag;
+    await settings.save();
+    refresh();
+    return '${Qwen.label}을 새 버전으로 바꿨습니다.';
+  }
 
   Future<String> saveKey(Provider p, String key) async {
     await KeyStore.put(p.id, key);

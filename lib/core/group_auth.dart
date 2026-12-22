@@ -127,8 +127,11 @@ class GroupAuth {
       final r = await _c.get(_u('/healthz')).timeout(const Duration(seconds: 8));
       if (r.statusCode == 200) {
         final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map;
-        if (j['groupGate'] is bool && j['groupGate'] != settings.groupGateEnabled) {
-          settings.groupGateEnabled = j['groupGate'] as bool;
+        final tag = '${j['qwenLatestTag'] ?? ''}';
+        final gate = j['groupGate'] is bool ? j['groupGate'] as bool : settings.groupGateEnabled;
+        if (gate != settings.groupGateEnabled || (tag.isNotEmpty && tag != settings.qwenLatestTag)) {
+          settings.groupGateEnabled = gate;
+          if (tag.isNotEmpty) settings.qwenLatestTag = tag;
           await settings.save();
         }
       }

@@ -67,7 +67,7 @@ class _KeysScreenState extends State<KeysScreen> {
         ]),
         AnimatedBuilder(
           animation: app,
-          builder: (context, _) => _expiryBanner(context),
+          builder: (context, _) => Column(mainAxisSize: MainAxisSize.min, children: [_expiryBanner(context), _qwenCard(context)]),
         ),
         Expanded(
           child: TabBarView(children: [
@@ -104,6 +104,46 @@ class _KeysScreenState extends State<KeysScreen> {
     return Row(mainAxisSize: MainAxisSize.min, children: [
       chip('R', s.reliability), chip('S', s.speed), chip('I', s.intelligence),
     ]);
+  }
+
+  // "Qwen 최신버전": 연결 안 됐으면 연결 버튼, 새 버전이 있으면 업데이트 버튼(누를 때만 받음).
+  bool _qwenBusy = false;
+  Widget _qwenCard(BuildContext context) {
+    final upd = app.qwenUpdateAvailable;
+    if (app.qwenConnected && !upd) return const SizedBox.shrink();
+    final th = Theme.of(context);
+    Future<void> run(Future<String> Function() f) async {
+      setState(() => _qwenBusy = true);
+      final msg = await f();
+      if (!mounted) return;
+      setState(() => _qwenBusy = false);
+      _toast(msg);
+    }
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+      padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
+      decoration: BoxDecoration(
+        color: th.colorScheme.primary.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: th.colorScheme.primary.withValues(alpha: 0.35)),
+      ),
+      child: Row(children: [
+        Icon(upd ? Icons.new_releases_outlined : Icons.auto_awesome, size: 18, color: th.colorScheme.primary),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(upd ? 'Qwen 최신버전: 새 버전이 나왔습니다. 받지 않으면 지금 버전을 그대로 씁니다.' : 'Qwen 최신버전을 한 번에 연결합니다 (키가 없으면 이 PC의 Ollama로).',
+              style: th.textTheme.bodySmall),
+        ),
+        const SizedBox(width: 8),
+        _qwenBusy
+            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+            : FilledButton.tonal(
+                onPressed: () => run(upd ? app.updateQwen : app.connectQwen),
+                child: Text(upd ? '업데이트' : 'Qwen 연결'),
+              ),
+      ]),
+    );
   }
 
   // API 키 만료 경고 배너 — 만료/임박 업체와 재발급 바로가기.

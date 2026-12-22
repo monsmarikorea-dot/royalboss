@@ -17,6 +17,17 @@ class _GroupsPageState extends State<GroupsPage> {
 
   void _toast(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
 
+  Future<String?> _askText(String title, String initial) {
+    final t = TextEditingController(text: initial);
+    return showDialog<String>(
+      context: context,
+      builder: (d) => AlertDialog(title: Text(title), content: TextField(controller: t, autofocus: true), actions: [
+        TextButton(onPressed: () => Navigator.pop(d), child: const Text('취소')),
+        FilledButton(onPressed: () => Navigator.pop(d, t.text), child: const Text('확인')),
+      ]),
+    );
+  }
+
   Future<void> _googleDialog() async {
     final id = TextEditingController(text: s.googleClientId), secret = TextEditingController();
     final ok = await showDialog<bool>(
@@ -88,6 +99,22 @@ class _GroupsPageState extends State<GroupsPage> {
               ? '클라이언트 ID: ${s.googleClientId}'
               : '설정 전에는 클라이언트가 구글로 로그인·신청할 수 없습니다. Google Cloud에서 발급한 OAuth 클라이언트 ID(데스크톱 앱)를 넣어 주세요.'),
           trailing: OutlinedButton(onPressed: _googleDialog, child: Text(s.googleConfigured ? '변경' : '설정')),
+        ),
+      ),
+      Card(
+        child: ListTile(
+          leading: const Icon(Icons.auto_awesome),
+          title: const Text('Qwen 새 버전 알림'),
+          subtitle: Text(s.qwenLatestTag.isEmpty
+              ? '알릴 새 모델 태그가 없습니다. 태그를 넣으면 클라이언트에 "새 버전" 알림이 뜹니다(받을지는 각자 선택).'
+              : '알리는 태그: ${s.qwenLatestTag}'),
+          trailing: OutlinedButton(
+            onPressed: () async {
+              final t = await _askText('Qwen 최신 모델 태그 (예: qwen3)', s.qwenLatestTag);
+              if (t != null) await _try(() => s.setQwenLatestTag(t), '저장했습니다');
+            },
+            child: const Text('태그 입력'),
+          ),
         ),
       ),
       const SizedBox(height: 12),

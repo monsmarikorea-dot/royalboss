@@ -513,6 +513,15 @@ class AdminServer {
     await _save();
   }
 
+  /// 관리자가 알려 주는 Qwen 최신 모델 태그(예: qwen3.5). 클라이언트는 이 값이 자기 것과 다르면
+  /// '새 버전' 알림만 띄우고, 사용자가 누를 때만 받는다.
+  String get qwenLatestTag => '${db['qwenLatestTag'] ?? ''}';
+  Future<void> setQwenLatestTag(String tag, {String by = 'admin'}) async {
+    db['qwenLatestTag'] = tag.trim();
+    _log(by, 'Qwen 최신 태그: ${tag.trim()}');
+    await _save();
+  }
+
   /// 구글 엔드포인트(테스트에서 가짜 서버로 바꿔 종단 검증).
   String googleTokenUrl = 'https://oauth2.googleapis.com/token';
   String googleTokenInfoUrl = 'https://oauth2.googleapis.com/tokeninfo';
@@ -759,6 +768,7 @@ class AdminServer {
           'serverId': serverId,
           'groupGate': groupGate,
           'googleClientId': googleClientId,
+          'qwenLatestTag': qwenLatestTag,
           'uptimeSec': _startedAt == null ? 0 : DateTime.now().difference(_startedAt!).inSeconds,
           'accounts': accounts.length,
           'devices': devices.length,
@@ -774,6 +784,7 @@ class AdminServer {
           'serverId': serverId,
           'groupGate': groupGate,
           'googleClientId': googleClientId,
+          'qwenLatestTag': qwenLatestTag,
           'proof': Discovery.sign(serverKey, '$nonce:$serverId'),
           // 관리자 PC 신원 증명: 루트가 서명한 인증서 + 이 PC가 개인키로 한 nonce 서명
           'cert': identity?.cert?.toJson(),
