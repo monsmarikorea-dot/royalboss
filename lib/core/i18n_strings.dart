@@ -1435,6 +1435,648 @@
 "GitHubアカウントのトークン、カード不要",
 "GitHub 账号令牌，无需银行卡",
 "GitHub-Konto-Token, keine Karte nötig"
+],
+"명령으로 알아듣지 못했습니다. 일반 대화는 채팅으로 보내 주세요.": [
+"That was not understood as a command. Send ordinary conversation as chat.",
+"コマンドとして認識できませんでした。通常の会話はチャットで送ってください。",
+"没有识别为指令。普通对话请直接发送聊天。",
+"Das wurde nicht als Befehl verstanden. Normale Unterhaltung bitte als Chat senden."
+],
+"명령으로 처리하다 문제가 있어 일반 대화로 진행합니다.": [
+"There was a problem handling this as a command, so it continues as normal chat.",
+"コマンド処理で問題があったため、通常の会話として進めます。",
+"按指令处理时出现问题，改为普通对话继续。",
+"Bei der Befehlsverarbeitung gab es ein Problem; es geht als normaler Chat weiter."
+],
+"키 모양으로 업체를 알 수 없습니다. \"업체이름 키 연동해줘\"라고 먼저 말한 뒤 붙여넣어 주세요.": [
+"The provider cannot be told from the key format. Say \"업체이름 키 연동해줘\" (provider name + key) first, then paste.",
+"キーの形式からプロバイダーを判別できません。先に「업체이름 키 연동해줘」（プロバイダー名＋キー連携）と言ってから貼り付けてください。",
+"无法从密钥格式判断服务商。请先说“업체이름 키 연동해줘”（服务商名称＋密钥连接），再粘贴。",
+"Der Anbieter lässt sich am Schlüsselformat nicht erkennen. Erst „업체이름 키 연동해줘“ (Anbietername + Schlüssel) sagen, dann einfügen."
+],
+"작업 {0}개를 멈췄습니다.": [
+"Stopped {0} job(s).",
+"作業 {0}件を停止しました。",
+"已停止 {0} 个任务。",
+"{0} Aufgabe(n) gestoppt."
+],
+"이미 업데이트 검색이 진행 중입니다. 남은 시간 약 {0}분.": [
+"An update search is already running. About {0} min left.",
+"更新の検索はすでに進行中です。残り約{0}分。",
+"更新搜索已在进行中，大约还需 {0} 分钟。",
+"Eine Update-Suche läuft bereits. Noch ca. {0} Min."
+],
+"업데이트 검색을 시작합니다. 최대 10분간 더 나은 무료 업체·조건을 찾고, 찾으면 바로 설치할게요. (끝나면 결과를 알려드립니다)": [
+"Starting the update search. For up to 10 minutes it looks for better free providers and terms and installs them right away. (You get the result when it finishes.)",
+"更新の検索を開始します。最大10分間、より良い無料プロバイダー・条件を探し、見つかればすぐに導入します。（終わったら結果をお知らせします）",
+"开始搜索更新。最多 10 分钟内查找更好的免费服务商和条件，找到后立即安装。（完成后会告知结果）",
+"Die Update-Suche startet. Bis zu 10 Minuten lang wird nach besseren kostenlosen Anbietern und Konditionen gesucht und sofort eingerichtet. (Das Ergebnis folgt am Ende.)"
+],
+"지금이 최신 버전입니다.": [
+"You are on the latest version.",
+"現在が最新バージョンです。",
+"当前已是最新版本。",
+"Dies ist die neueste Version."
+],
+"새 버전 {0}이 있습니다. 관리자 승인 후 설치합니다.": [
+"Version {0} is available. It installs after admin approval.",
+"新しいバージョン {0} があります。管理者の承認後にインストールします。",
+"有新版本 {0}，将在管理员批准后安装。",
+"Version {0} ist verfügbar. Die Installation erfolgt nach Freigabe durch den Administrator."
+],
+"프로젝트 연결은 PC(허브)에서 합니다. 설정 → 허브 연결에서 PC와 연결하면 휴대폰에서도 말로 할 수 있습니다.": [
+"Projects are connected on the PC (hub). Pair with the PC under Settings → Hub connection and you can do it by chat from the phone too.",
+"プロジェクトの接続はPC（ハブ）で行います。設定 → ハブ接続でPCと接続すれば、スマホからも言葉で操作できます。",
+"项目连接在电脑（主机）上进行。在 设置 → 连接主机 与电脑配对后，手机上也能用对话操作。",
+"Projekte werden am PC (Hub) verbunden. Nach der Kopplung unter Einstellungen → Hub-Verbindung geht das auch per Chat vom Handy."
+],
+"\"{0}\" 업체를 찾지 못했습니다. 키 화면의 업체 이름으로 말해 주세요.": [
+"Provider \"{0}\" was not found. Use the provider name shown on the Keys screen.",
+"「{0}」というプロバイダーが見つかりません。キー画面のプロバイダー名で言ってください。",
+"未找到服务商“{0}”。请使用密钥页面上的服务商名称。",
+"Anbieter „{0}“ nicht gefunden. Bitte den Namen aus dem Schlüssel-Bereich verwenden."
+],
+"날짜를 읽지 못했습니다. 2027-01-31 형식으로 말해 주세요.": [
+"Could not read the date. Use the format 2027-01-31.",
+"日付を読み取れませんでした。2027-01-31 の形式で言ってください。",
+"无法识别日期。请使用 2027-01-31 这样的格式。",
+"Das Datum war nicht lesbar. Bitte im Format 2027-01-31 angeben."
+],
+"{0} 키 만료일을 지웠습니다.": [
+"Removed the key expiry date for {0}.",
+"{0} のキー有効期限を削除しました。",
+"已删除 {0} 的密钥到期日。",
+"Ablaufdatum des Schlüssels für {0} entfernt."
+],
+"{0} 키 만료일을 {1} 로 등록했습니다. 7일 전부터 경고합니다.": [
+"Key expiry for {0} set to {1}. Warnings start 7 days before.",
+"{0} のキー有効期限を {1} に登録しました。7日前から警告します。",
+"已将 {0} 的密钥到期日设为 {1}，提前 7 天开始提醒。",
+"Ablaufdatum des Schlüssels für {0} auf {1} gesetzt. Warnungen beginnen 7 Tage vorher."
+],
+"Qwen 최신버전을 연결하는 중…": [
+"Connecting the latest Qwen…",
+"Qwen 最新版を接続中…",
+"正在连接最新版 Qwen…",
+"Neueste Qwen-Version wird verbunden…"
+],
+"오프라인·로컬 AI 연결은 PC(윈도우)에서만 됩니다. 휴대폰은 PC(허브)와 연결하면 PC의 로컬 모델을 그대로 쓸 수 있어요.": [
+"Offline/local AI can only be connected on the PC (Windows). A phone paired with the PC (hub) can use the PC's local models as they are.",
+"オフライン・ローカルAIの接続はPC（Windows）でのみ可能です。スマホはPC（ハブ）と接続すればPCのローカルモデルをそのまま使えます。",
+"离线/本地 AI 只能在电脑（Windows）上连接。手机与电脑（主机）配对后即可直接使用电脑上的本地模型。",
+"Offline-/lokale KI lässt sich nur am PC (Windows) verbinden. Ein mit dem PC (Hub) gekoppeltes Handy nutzt dessen lokale Modelle direkt mit."
+],
+"이 PC에서 돌고 있는 로컬 AI를 찾는 중… (Ollama·LM Studio·llama.cpp·Jan·GPT4All·vLLM 등)": [
+"Looking for local AI running on this PC… (Ollama, LM Studio, llama.cpp, Jan, GPT4All, vLLM, etc.)",
+"このPCで動いているローカルAIを検索中…（Ollama・LM Studio・llama.cpp・Jan・GPT4All・vLLM など）",
+"正在查找本机运行的本地 AI…（Ollama·LM Studio·llama.cpp·Jan·GPT4All·vLLM 等）",
+"Suche nach lokaler KI auf diesem PC… (Ollama, LM Studio, llama.cpp, Jan, GPT4All, vLLM usw.)"
+],
+"실행 중인 로컬 AI를 찾지 못했습니다. Ollama(11434)·LM Studio(1234)·llama.cpp(8080) 같은 서버를 먼저 켠 뒤 다시 말해 주세요.": [
+"No running local AI was found. Start a server such as Ollama (11434), LM Studio (1234) or llama.cpp (8080) first, then ask again.",
+"実行中のローカルAIが見つかりませんでした。Ollama(11434)・LM Studio(1234)・llama.cpp(8080) などのサーバーを起動してから、もう一度言ってください。",
+"没有找到正在运行的本地 AI。请先启动 Ollama(11434)、LM Studio(1234)、llama.cpp(8080) 等服务，然后再说一次。",
+"Keine laufende lokale KI gefunden. Bitte zuerst einen Server wie Ollama (11434), LM Studio (1234) oder llama.cpp (8080) starten und es erneut versuchen."
+],
+"로컬 AI {0}곳을 연결했습니다. 키 없이 바로 쓸 수 있어요.\n{1}": [
+"Connected {0} local AI server(s). Ready to use without a key.\n{1}",
+"ローカルAI {0}件を接続しました。キーなしですぐに使えます。\n{1}",
+"已连接 {0} 个本地 AI，无需密钥即可使用。\n{1}",
+"{0} lokale KI-Server verbunden. Ohne Schlüssel sofort nutzbar.\n{1}"
+],
+"{0}는 PC(허브)에 설치합니다. 휴대폰을 허브와 연결하면 여기서 말해도 PC에서 설치됩니다.": [
+"{0} is installed on the PC (hub). Once the phone is paired with the hub, asking here installs it on the PC.",
+"{0} はPC（ハブ）にインストールします。スマホをハブと接続すれば、ここで言ってもPCにインストールされます。",
+"{0} 安装在电脑（主机）上。手机与主机配对后，在这里说也会在电脑上安装。",
+"{0} wird auf dem PC (Hub) installiert. Ist das Handy mit dem Hub gekoppelt, genügt die Anweisung hier."
+],
+"{0}는 키 없이 이미 연결되어 있습니다.": [
+"{0} is already connected without a key.",
+"{0} はキーなしですでに接続されています。",
+"{0} 已无需密钥连接。",
+"{0} ist bereits ohne Schlüssel verbunden."
+],
+"{0} 키 발급 페이지를 엽니다. 키를 복사해서 여기에 붙여넣기만 하면 자동으로 저장·확인합니다.": [
+"Opening the key page for {0}. Copy the key and paste it here; it is saved and verified automatically.",
+"{0} のキー発行ページを開きます。キーをコピーしてここに貼り付けるだけで、自動で保存・確認します。",
+"正在打开 {0} 的密钥申请页面。复制密钥并粘贴到这里，即可自动保存并验证。",
+"Die Schlüsselseite von {0} wird geöffnet. Schlüssel kopieren und hier einfügen – er wird automatisch gespeichert und geprüft."
+],
+"{0}에 명령을 보냅니다.": [
+"Sending the command to {0}.",
+"{0} にコマンドを送ります。",
+"正在向 {0} 发送指令。",
+"Befehl wird an {0} gesendet."
+],
+"계정·로그인 연결은 이렇게 합니다. 본인 확인(로그인 승인)만 직접 해주시면 나머지는 자동이에요.": [
+"Here is how account and sign-in connections work. You only confirm your identity (approve the sign-in); the rest is automatic.",
+"アカウント・ログインの連携は次のとおりです。本人確認（ログインの承認）だけご自身で行えば、あとは自動です。",
+"账号和登录的连接方式如下。您只需完成本人确认（批准登录），其余自动完成。",
+"So funktionieren Konto- und Anmeldeverbindungen. Sie bestätigen nur Ihre Identität (Anmeldung freigeben), der Rest läuft automatisch."
+],
+"· 클로드·제미나이·코덱스: \"클로드 연동해줘\"라고 하면 로그인 창을 열어 드려요. 창에서 로그인만 하면 끝.": [
+"· Claude, Gemini, Codex: say \"클로드 연동해줘\" and a sign-in window opens. Sign in there and you are done.",
+"· Claude・Gemini・Codex: 「클로드 연동해줘」と言うとログイン画面を開きます。そこでログインするだけで完了。",
+"· Claude·Gemini·Codex：说“클로드 연동해줘”就会打开登录窗口，在窗口中登录即可。",
+"· Claude, Gemini, Codex: „클로드 연동해줘“ sagen, dann öffnet sich ein Anmeldefenster. Dort anmelden, fertig."
+],
+"· 구글·네이버·카카오 로그인이 필요한 서비스: 연결할 때 로그인 창을 열어 드리니, 본인 확인만 하면 됩니다.": [
+"· Services that need a Google, Naver or Kakao sign-in: a sign-in window opens when connecting; just confirm your identity.",
+"· Google・Naver・Kakao ログインが必要なサービス: 接続時にログイン画面を開くので、本人確認だけ行ってください。",
+"· 需要 Google·Naver·Kakao 登录的服务：连接时会打开登录窗口，只需完成本人确认。",
+"· Dienste mit Google-, Naver- oder Kakao-Anmeldung: Beim Verbinden öffnet sich ein Anmeldefenster; nur die Identität bestätigen."
+],
+"· API 키만 있으면 되는 곳: \"업체이름 API 연동해줘\" → 키 발급 페이지를 열고, 받은 키를 여기에 붙여넣으면 자동 저장·확인돼요.": [
+"· Providers that only need an API key: \"업체이름 API 연동해줘\" → the key page opens; paste the key here and it is saved and verified automatically.",
+"· APIキーだけで使えるところ: 「업체이름 API 연동해줘」→ キー発行ページを開き、受け取ったキーをここに貼り付けると自動で保存・確認されます。",
+"· 只需 API 密钥的服务商：“업체이름 API 연동해줘” → 打开密钥申请页面，把拿到的密钥粘贴到这里即可自动保存并验证。",
+"· Anbieter, die nur einen API-Schlüssel brauchen: „업체이름 API 연동해줘“ → die Schlüsselseite öffnet sich; Schlüssel hier einfügen, er wird automatisch gespeichert und geprüft."
+],
+"어떤 걸 연결할지 말씀만 주세요. 중간에 막히면 어디서 막혔는지 알려드리고 바로 다음 단계를 안내할게요.": [
+"Just say what to connect. If something gets stuck, you are told where and guided to the next step right away.",
+"何を接続するか言うだけで大丈夫です。途中で止まったら、どこで止まったかをお伝えし、すぐ次の手順を案内します。",
+"只需告诉我要连接什么。如果中途卡住，会告诉您卡在哪里并立即引导下一步。",
+"Sagen Sie einfach, was verbunden werden soll. Wenn es hakt, erfahren Sie wo und bekommen sofort den nächsten Schritt."
+],
+"무엇을 연결할까요? 말만 하면 설치부터 연결까지 제가 알아서 할게요.": [
+"What should be connected? Just say it and everything from installation to connection is handled.",
+"何を接続しますか？言うだけで、インストールから接続まで自動で行います。",
+"要连接什么？只要说一声，从安装到连接都会自动完成。",
+"Was soll verbunden werden? Einfach sagen – von der Installation bis zur Verbindung wird alles erledigt."
+],
+"· AI 연동: \"클로드 연동해줘\" · \"제미나이 연동해줘\" · \"코덱스 연동해줘\"": [
+"· Connect an AI: \"클로드 연동해줘\" (Claude) · \"제미나이 연동해줘\" (Gemini) · \"코덱스 연동해줘\" (Codex)",
+"· AI連携: 「클로드 연동해줘」（Claude）·「제미나이 연동해줘」（Gemini）·「코덱스 연동해줘」（Codex）",
+"· 连接 AI：“클로드 연동해줘”（Claude）·“제미나이 연동해줘”（Gemini）·“코덱스 연동해줘”（Codex）",
+"· KI verbinden: „클로드 연동해줘“ (Claude) · „제미나이 연동해줘“ (Gemini) · „코덱스 연동해줘“ (Codex)"
+],
+"· API 키 업체: \"{0} API 연동해줘\" → 키 발급 페이지를 열어드려요 (예: {1} …)": [
+"· API key providers: \"{0} API 연동해줘\" → opens the key page (e.g. {1} …)",
+"· APIキーのプロバイダー: 「{0} API 연동해줘」→ キー発行ページを開きます（例: {1} …）",
+"· API 密钥服务商：“{0} API 연동해줘” → 打开密钥申请页面（例如：{1} …）",
+"· API-Schlüssel-Anbieter: „{0} API 연동해줘“ → öffnet die Schlüsselseite (z. B. {1} …)"
+],
+"· API 키 업체: \"업체이름 API 연동해줘\" → 키 발급 페이지를 열어드려요": [
+"· API key providers: \"업체이름 API 연동해줘\" → opens the key page",
+"· APIキーのプロバイダー: 「업체이름 API 연동해줘」→ キー発行ページを開きます",
+"· API 密钥服务商：“업체이름 API 연동해줘” → 打开密钥申请页面",
+"· API-Schlüssel-Anbieter: „업체이름 API 연동해줘“ → öffnet die Schlüsselseite"
+],
+"· 오프라인·로컬 AI: \"오프라인 AI 연결해줘\" → Ollama·LM Studio·llama.cpp 자동 감지·연결": [
+"· Offline/local AI: \"오프라인 AI 연결해줘\" → detects and connects Ollama, LM Studio, llama.cpp automatically",
+"· オフライン・ローカルAI: 「오프라인 AI 연결해줘」→ Ollama・LM Studio・llama.cpp を自動検出・接続",
+"· 离线/本地 AI：“오프라인 AI 연결해줘” → 自动检测并连接 Ollama·LM Studio·llama.cpp",
+"· Offline-/lokale KI: „오프라인 AI 연결해줘“ → erkennt und verbindet Ollama, LM Studio, llama.cpp automatisch"
+],
+"· 프로젝트: \"프로젝트 연결해줘\" 또는 \"D:\\PROJECT\\이름 연결해줘\"": [
+"· Projects: \"프로젝트 연결해줘\" or \"D:\\PROJECT\\name 연결해줘\"",
+"· プロジェクト: 「프로젝트 연결해줘」または「D:\\PROJECT\\名前 연결해줘」",
+"· 项目：“프로젝트 연결해줘”或“D:\\PROJECT\\名称 연결해줘”",
+"· Projekte: „프로젝트 연결해줘“ oder „D:\\PROJECT\\Name 연결해줘“"
+],
+"· 오프라인 AI·프로젝트 연결은 PC(허브)에서 돼요. 설정 → 허브 연결로 PC와 이으면 여기서 말해도 PC에서 연결됩니다.": [
+"· Offline AI and projects are connected on the PC (hub). Pair with the PC under Settings → Hub connection and asking here connects them on the PC.",
+"· オフラインAI・プロジェクトの接続はPC（ハブ）で行います。設定 → ハブ接続でPCとつなげば、ここで言ってもPCで接続されます。",
+"· 离线 AI 和项目在电脑（主机）上连接。通过 设置 → 连接主机 与电脑配对后，在这里说也会在电脑上连接。",
+"· Offline-KI und Projekte werden am PC (Hub) verbunden. Nach der Kopplung unter Einstellungen → Hub-Verbindung genügt die Anweisung hier."
+],
+"연결이 자동으로 안 되면 어디서 막혔는지 알려드리고, 쉬운 다음 단계를 바로 안내할게요.": [
+"If a connection cannot be made automatically, you are told where it got stuck and given an easy next step right away.",
+"自動で接続できない場合は、どこで止まったかをお伝えし、簡単な次の手順をすぐに案内します。",
+"如果无法自动连接，会告诉您卡在哪里，并立即给出简单的下一步。",
+"Klappt eine Verbindung nicht automatisch, erfahren Sie, wo es hakt, und bekommen sofort einen einfachen nächsten Schritt."
+],
+"폴더가 없습니다: {0}": [
+"Folder not found: {0}",
+"フォルダーがありません: {0}",
+"文件夹不存在：{0}",
+"Ordner nicht gefunden: {0}"
+],
+"{0} 프로젝트를 연결했습니다. \"@{0} 할 일\"처럼 말하면 바로 명령합니다.": [
+"Project {0} connected. Say \"@{0} task\" to command it right away.",
+"{0} プロジェクトを接続しました。「@{0} 作業」のように言うとすぐに指示します。",
+"已连接项目 {0}。说“@{0} 任务”即可立即下达指令。",
+"Projekt {0} verbunden. Mit „@{0} Aufgabe“ lässt es sich sofort steuern."
+],
+"프로젝트 폴더를 찾는 중…": [
+"Looking for project folders…",
+"プロジェクトフォルダーを検索中…",
+"正在查找项目文件夹…",
+"Projektordner werden gesucht…"
+],
+"프로젝트를 찾지 못했습니다. \"D:\\PROJECT\\이름 연결해줘\"처럼 폴더를 알려 주세요.": [
+"No projects were found. Name the folder, e.g. \"D:\\PROJECT\\name 연결해줘\".",
+"プロジェクトが見つかりませんでした。「D:\\PROJECT\\名前 연결해줘」のようにフォルダーを教えてください。",
+"没有找到项目。请像“D:\\PROJECT\\名称 연결해줘”这样告诉我文件夹。",
+"Keine Projekte gefunden. Bitte den Ordner nennen, z. B. „D:\\PROJECT\\Name 연결해줘“."
+],
+"{0}개 프로젝트를 연결했습니다: {1}\n\"@이름 할 일\"처럼 말하면 바로 명령합니다.": [
+"Connected {0} project(s): {1}\nSay \"@name task\" to command one right away.",
+"{0}件のプロジェクトを接続しました: {1}\n「@名前 作業」のように言うとすぐに指示します。",
+"已连接 {0} 个项目：{1}\n说“@名称 任务”即可立即下达指令。",
+"{0} Projekt(e) verbunden: {1}\nMit „@Name Aufgabe“ lässt sich eines sofort steuern."
+],
+"AI 전환을 자동으로 바꿨습니다. 토큰이 부족하거나 멈추면 가장 잘하는 다음 AI로 자동 인계됩니다.": [
+"AI switching is now automatic. When tokens run low or an AI stalls, the next best AI takes over automatically.",
+"AIの切替を自動にしました。トークンが不足したり止まったりすると、次に優れたAIへ自動で引き継ぎます。",
+"已将 AI 切换改为自动。额度不足或中断时，会自动交给下一个最合适的 AI。",
+"Der KI-Wechsel ist jetzt automatisch. Werden Tokens knapp oder stockt eine KI, übernimmt automatisch die nächstbeste."
+],
+"AI 전환을 수동으로 바꿨습니다. 고른 AI를 먼저 쓰되, 그 AI가 멈추면 작업이 끊기지 않게 다음 AI로 넘어갑니다.": [
+"AI switching is now manual. The chosen AI is used first, but if it stalls the next AI takes over so work never stops.",
+"AIの切替を手動にしました。選んだAIを優先しますが、止まった場合は作業が途切れないよう次のAIに移ります。",
+"已将 AI 切换改为手动。优先使用所选 AI，但它中断时会转到下一个 AI，保证任务不中断。",
+"Der KI-Wechsel ist jetzt manuell. Die gewählte KI wird zuerst genutzt; stockt sie, übernimmt die nächste, damit die Arbeit nicht abbricht."
+],
+"전환 순서를 {0} 로 정했습니다. 이 순서가 자동 능력순위보다 먼저 적용됩니다.": [
+"Switch order set to {0}. This order takes precedence over the automatic ranking.",
+"切替の順序を {0} に設定しました。この順序が自動の能力順位より優先されます。",
+"已将切换顺序设为 {0}。该顺序优先于自动能力排名。",
+"Wechselreihenfolge auf {0} festgelegt. Sie hat Vorrang vor der automatischen Rangfolge."
+],
+"메인 채팅 AI를 {0}로 설정했습니다(수동). 그래도 멈추면 다음 AI로 자동 인계됩니다.": [
+"Main chat AI set to {0} (manual). If it stalls, the next AI still takes over automatically.",
+"メインチャットAIを {0} に設定しました（手動）。それでも止まった場合は次のAIへ自動で引き継ぎます。",
+"已将主聊天 AI 设为 {0}（手动）。如果它中断，仍会自动交给下一个 AI。",
+"Haupt-Chat-KI auf {0} gesetzt (manuell). Stockt sie, übernimmt trotzdem automatisch die nächste KI."
+],
+"테마는 1~{0}번이 있습니다.": [
+"Themes are numbered 1 to {0}.",
+"テーマは 1〜{0} 番まであります。",
+"主题编号为 1~{0}。",
+"Es gibt die Designs 1 bis {0}."
+],
+"테마를 {0}(으)로 바꿨습니다.": [
+"Theme changed to {0}.",
+"テーマを {0} に変更しました。",
+"已将主题改为 {0}。",
+"Design auf {0} geändert."
+],
+"글자 크기 {0}%": [
+"Font size {0}%",
+"文字サイズ {0}%",
+"字体大小 {0}%",
+"Schriftgröße {0} %"
+],
+"개인정보 차단을 켰습니다. 로컬·관리자 승인 업체 외에는 전부 가립니다. 메이저3(Claude·ChatGPT·Gemini)로 원문을 보낼 때도 매번 동의를 받습니다.": [
+"Personal-data blocking is on. Everything is masked except for local AI and admin-approved providers. Sending originals to the big three (Claude, ChatGPT, Gemini) also asks for consent every time.",
+"個人情報ブロックをオンにしました。ローカル・管理者承認のプロバイダー以外はすべてマスクします。主要3社（Claude・ChatGPT・Gemini）へ原文を送る時も毎回同意を求めます。",
+"已开启个人信息屏蔽。除本地和管理员批准的服务商外全部遮蔽。向三大厂商（Claude·ChatGPT·Gemini）发送原文时也每次征求同意。",
+"Die Sperre für persönliche Daten ist an. Außer bei lokaler KI und freigegebenen Anbietern wird alles maskiert. Auch beim Senden von Originalen an die großen drei (Claude, ChatGPT, Gemini) wird jedes Mal um Zustimmung gebeten."
+],
+"개인정보 차단을 껐습니다. 개인정보는 메이저3(Claude·ChatGPT·Gemini)로만 원문이 가고, 그 밖의 무료·외부 업체에는 여전히 가립니다.": [
+"Personal-data blocking is off. Personal data goes in original form only to the big three (Claude, ChatGPT, Gemini); it stays masked for all other free and external providers.",
+"個人情報ブロックをオフにしました。個人情報の原文は主要3社（Claude・ChatGPT・Gemini）にのみ送られ、その他の無料・外部プロバイダーには引き続きマスクします。",
+"已关闭个人信息屏蔽。个人信息原文只发送给三大厂商（Claude·ChatGPT·Gemini），对其他免费和外部服务商仍然遮蔽。",
+"Die Sperre für persönliche Daten ist aus. Persönliche Daten gehen im Original nur an die großen drei (Claude, ChatGPT, Gemini); für alle anderen kostenlosen und externen Anbieter bleiben sie maskiert."
+],
+"프로젝트 코드·개발 방식 보호를 켰습니다. 코드가 들어있는 대화는 로컬 AI·관리자 승인 업체로만 가고, 외부 AI(메이저3 포함)로는 보내지 않습니다.": [
+"Project code protection is on. Conversations containing code go only to local AI and admin-approved providers, never to external AIs (including the big three).",
+"プロジェクトのコード・開発手法の保護をオンにしました。コードを含む会話はローカルAI・管理者承認のプロバイダーにのみ送り、外部AI（主要3社を含む）には送りません。",
+"已开启项目代码和开发方式保护。包含代码的对话只发送给本地 AI 和管理员批准的服务商，不会发送给外部 AI（包括三大厂商）。",
+"Der Schutz für Projektcode ist an. Unterhaltungen mit Code gehen nur an lokale KI und freigegebene Anbieter, nie an externe KIs (auch nicht an die großen drei)."
+],
+"코드 보호를 껐습니다. 코드도 다른 대화와 똑같이 처리됩니다(개인정보 차단 규칙은 그대로).": [
+"Code protection is off. Code is handled like any other conversation (personal-data blocking still applies).",
+"コード保護をオフにしました。コードも他の会話と同じように扱います（個人情報ブロックの規則はそのまま）。",
+"已关闭代码保护。代码与其他对话同样处理（个人信息屏蔽规则不变）。",
+"Der Code-Schutz ist aus. Code wird wie jede andere Unterhaltung behandelt (die Sperre für persönliche Daten gilt weiter)."
+],
+"데이터 지역을 한국/유럽/미국/일본/중국 중에서 정하거나 \"데이터 지역 제한없음\"이라고 말해 주세요.": [
+"Choose a data region from Korea/Europe/USA/Japan/China, or say \"데이터 지역 제한없음\" (no restriction).",
+"データ地域を韓国/ヨーロッパ/アメリカ/日本/中国から選ぶか、「데이터 지역 제한없음」（制限なし）と言ってください。",
+"请在 韩国/欧洲/美国/日本/中国 中选择数据区域，或说“데이터 지역 제한없음”（不限）。",
+"Wählen Sie eine Datenregion aus Korea/Europa/USA/Japan/China oder sagen Sie „데이터 지역 제한없음“ (keine Einschränkung)."
+],
+"데이터 지역 제한을 껐습니다(모든 업체 사용).": [
+"Data region restriction is off (all providers are used).",
+"データ地域の制限をオフにしました（すべてのプロバイダーを使用）。",
+"已关闭数据区域限制（使用所有服务商）。",
+"Die Einschränkung der Datenregion ist aus (alle Anbieter werden genutzt)."
+],
+"데이터를 {0} 지역(과 글로벌) 업체로만 보냅니다. 그 밖의 해외 업체는 건너뜁니다.": [
+"Data is sent only to providers in {0} (and global ones). Other foreign providers are skipped.",
+"データは {0} 地域（とグローバル）のプロバイダーにのみ送ります。その他の海外プロバイダーはスキップします。",
+"数据只发送给 {0} 区域（及全球）的服务商，其他海外服务商会被跳过。",
+"Daten gehen nur an Anbieter in {0} (und globale). Andere ausländische Anbieter werden übersprungen."
+],
+"시간대를 \"시간대 서울\" 또는 \"시간대 +9\"처럼 말해 주세요.": [
+"Say the time zone like \"시간대 서울\" or \"시간대 +9\".",
+"タイムゾーンは「시간대 서울」または「시간대 +9」のように言ってください。",
+"请像“시간대 서울”或“시간대 +9”这样说出时区。",
+"Die Zeitzone bitte wie „시간대 서울“ oder „시간대 +9“ angeben."
+],
+"시간대를 UTC{0}{1}:{2}(으)로 맞췄습니다. 예산은 이 시간대 자정에 초기화됩니다.": [
+"Time zone set to UTC{0}{1}:{2}. Budgets reset at midnight in this time zone.",
+"タイムゾーンを UTC{0}{1}:{2} に設定しました。予算はこのタイムゾーンの午前0時にリセットされます。",
+"已将时区设为 UTC{0}{1}:{2}。预算在该时区的午夜重置。",
+"Zeitzone auf UTC{0}{1}:{2} gesetzt. Budgets werden um Mitternacht dieser Zeitzone zurückgesetzt."
+],
+"허브 PC에 연결하지 못했습니다. PC에서 ROYALBOSS가 켜져 있는지 확인하세요.": [
+"Could not reach the hub PC. Check that ROYALBOSS is running on the PC.",
+"ハブPCに接続できませんでした。PCでROYALBOSSが起動しているか確認してください。",
+"无法连接主机电脑。请确认电脑上的 ROYALBOSS 已启动。",
+"Der Hub-PC ist nicht erreichbar. Prüfen Sie, ob ROYALBOSS auf dem PC läuft."
+],
+" → 다음: {0}": [
+" → next: {0}",
+" → 次: {0}",
+" → 下一个：{0}",
+" → danach: {0}"
+],
+"\n전환 기준: 사용량 {0}%": [
+"\nSwitch threshold: {0}% usage",
+"\n切替の基準: 使用量 {0}%",
+"\n切换阈值：用量 {0}%",
+"\nWechselschwelle: {0} % Nutzung"
+],
+"\nClaude Code 사용량: {0}%": [
+"\nClaude Code usage: {0}%",
+"\nClaude Code 使用量: {0}%",
+"\nClaude Code 用量：{0}%",
+"\nClaude-Code-Nutzung: {0} %"
+],
+"\n설치된 CLI: {0}": [
+"\nInstalled CLIs: {0}",
+"\nインストール済みCLI: {0}",
+"\n已安装的 CLI：{0}",
+"\nInstallierte CLIs: {0}"
+],
+"\n실행 중 작업: {0}개 · 연결된 프로젝트 {1}개": [
+"\nRunning jobs: {0} · connected projects: {1}",
+"\n実行中の作業: {0}件 · 接続済みプロジェクト {1}件",
+"\n运行中的任务：{0} 个 · 已连接项目 {1} 个",
+"\nLaufende Aufgaben: {0} · verbundene Projekte: {1}"
+],
+"\n관리 서버: {0}": [
+"\nAdmin server: {0}",
+"\n管理サーバー: {0}",
+"\n管理服务器：{0}",
+"\nVerwaltungsserver: {0}"
+],
+"이렇게 말하면 됩니다.\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘\n· 그록 API 연동해줘 → 열린 페이지에서 키 복사 → 여기에 붙여넣기\n· 오프라인 AI 연결해줘 (PC) → Ollama·LM Studio·llama.cpp 자동 감지·연결\n· 프로젝트 연결해줘 / D:\\PROJECT\\이름 연결해줘\n· @프로젝트이름 할 일  (예: @shop 결제 버그 고쳐줘)\n· 상태 · 멈춰 · 업데이트 · 테마 3 · 글자 크게 · 영어로 바꿔 · 대화 지우기\n· /fusion 질문 → 여러 AI 답을 합쳐서": [
+"Say it like this (commands are recognized in Korean; the meaning is in brackets).\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘 (connect Claude / Gemini / Codex)\n· 그록 API 연동해줘 (connect the Grok API) → copy the key on the page that opens → paste it here\n· 오프라인 AI 연결해줘 (connect offline AI, PC) → detects Ollama, LM Studio, llama.cpp automatically\n· 프로젝트 연결해줘 (connect projects) / D:\\PROJECT\\name 연결해줘\n· @project task  (e.g. @shop fix the payment bug)\n· status · 멈춰 (stop) · 업데이트 (update) · theme 3 · 글자 크게 (bigger text) · 한국어로 바꿔 (switch to Korean) · /clear\n· /fusion question → combines answers from several AIs",
+"次のように言ってください（コマンドは韓国語で認識されます。かっこ内は意味）。\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘（Claude / Gemini / Codex を連携）\n· 그록 API 연동해줘（Grok API を連携）→ 開いたページでキーをコピー → ここに貼り付け\n· 오프라인 AI 연결해줘（オフラインAIを接続、PC）→ Ollama・LM Studio・llama.cpp を自動検出\n· 프로젝트 연결해줘（プロジェクトを接続）/ D:\\PROJECT\\名前 연결해줘\n· @プロジェクト名 作業（例: @shop 決済バグを直して）\n· status · 멈춰（停止）· 업데이트（更新）· theme 3 · 글자 크게（文字を大きく）· 한국어로 바꿔（韓国語に切替）· /clear\n· /fusion 質問 → 複数のAIの回答を統合",
+"请这样说（指令以韩语识别，括号内为含义）。\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘（连接 Claude / Gemini / Codex）\n· 그록 API 연동해줘（连接 Grok API）→ 在打开的页面复制密钥 → 粘贴到这里\n· 오프라인 AI 연결해줘（连接离线 AI，电脑）→ 自动检测 Ollama·LM Studio·llama.cpp\n· 프로젝트 연결해줘（连接项目）/ D:\\PROJECT\\名称 연결해줘\n· @项目名 任务（例如：@shop 修复支付问题）\n· status · 멈춰（停止）· 업데이트（更新）· theme 3 · 글자 크게（放大文字）· 한국어로 바꿔（切换为韩语）· /clear\n· /fusion 问题 → 合并多个 AI 的回答",
+"So geht es (Befehle werden auf Koreanisch erkannt; die Bedeutung steht in Klammern).\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘 (Claude / Gemini / Codex verbinden)\n· 그록 API 연동해줘 (Grok-API verbinden) → Schlüssel auf der geöffneten Seite kopieren → hier einfügen\n· 오프라인 AI 연결해줘 (Offline-KI verbinden, PC) → erkennt Ollama, LM Studio, llama.cpp automatisch\n· 프로젝트 연결해줘 (Projekte verbinden) / D:\\PROJECT\\Name 연결해줘\n· @Projekt Aufgabe  (z. B. @shop Zahlungsfehler beheben)\n· status · 멈춰 (Stopp) · 업데이트 (Update) · theme 3 · 글자 크게 (größere Schrift) · 한국어로 바꿔 (auf Koreanisch umstellen) · /clear\n· /fusion Frage → kombiniert Antworten mehrerer KIs"
+],
+"지금 대화 AI: {0}": [
+"Current chat AI: {0}",
+"現在の会話AI: {0}",
+"当前对话 AI：{0}",
+"Aktuelle Chat-KI: {0}"
+],
+"· {0}: {1}": [
+"· {0}: {1}",
+"· {0}: {1}",
+"· {0}：{1}",
+"· {0}: {1}"
+],
+"모델 확인 중": [
+"checking models",
+"モデルを確認中",
+"正在确认模型",
+"Modelle werden geprüft"
+],
+"{0}개 모델 ({1})": [
+"{0} model(s) ({1})",
+"{0}モデル（{1}）",
+"{0} 个模型（{1}）",
+"{0} Modell(e) ({1})"
+],
+"[{0} 키를 붙여넣음 · 보안 저장소에만 보관]": [
+"[Pasted the {0} key · kept only in secure storage]",
+"[{0} のキーを貼り付け · セキュアストレージにのみ保管]",
+"[已粘贴 {0} 密钥 · 仅保存在安全存储中]",
+"[{0}-Schlüssel eingefügt · nur im sicheren Speicher abgelegt]"
+],
+"그룹 업데이트 실패: {0}": [
+"Group update failed: {0}",
+"グループ更新に失敗: {0}",
+"群组更新失败：{0}",
+"Gruppen-Update fehlgeschlagen: {0}"
+],
+"게이트웨이 시작 실패: {0}": [
+"Gateway failed to start: {0}",
+"ゲートウェイの起動に失敗: {0}",
+"网关启动失败：{0}",
+"Gateway-Start fehlgeschlagen: {0}"
+],
+"연결 코드 형식이 아닙니다": [
+"This is not a pairing code",
+"接続コードの形式ではありません",
+"这不是配对码的格式",
+"Das ist kein Kopplungscode"
+],
+"허브를 확인하지 못했습니다 (같은 와이파이인지, PC에서 휴대폰 연결 허용이 켜져 있는지 확인)": [
+"Could not verify the hub (check that both are on the same Wi-Fi and that phone connections are allowed on the PC)",
+"ハブを確認できませんでした（同じWi-Fiか、PCでスマホ接続の許可がオンか確認）",
+"无法确认主机（请检查是否在同一 Wi-Fi，以及电脑上是否已允许手机连接）",
+"Hub konnte nicht bestätigt werden (gleiches WLAN? Handy-Verbindungen am PC erlaubt?)"
+],
+"허브에 연결했습니다": [
+"Connected to the hub",
+"ハブに接続しました",
+"已连接到主机",
+"Mit dem Hub verbunden"
+],
+"저장된 대화·프로젝트 복구 실패: {0}": [
+"Could not restore saved chats and projects: {0}",
+"保存された会話・プロジェクトの復元に失敗: {0}",
+"恢复已保存的对话和项目失败：{0}",
+"Gespeicherte Chats und Projekte konnten nicht wiederhergestellt werden: {0}"
+],
+"관리자가 이 앱을 잠갔습니다. 관리자에게 잠금 해제를 요청하세요.": [
+"The admin has locked this app. Ask the admin to unlock it.",
+"管理者がこのアプリをロックしました。管理者にロック解除を依頼してください。",
+"管理员已锁定此应用。请联系管理员解锁。",
+"Der Administrator hat diese App gesperrt. Bitte um Entsperrung bitten."
+],
+"오류: {0}": [
+"Error: {0}",
+"エラー: {0}",
+"错误：{0}",
+"Fehler: {0}"
+],
+"개인정보 {0}건({1})을 가리고 {2}에 보냈습니다.": [
+"Masked {0} personal data item(s) ({1}) before sending to {2}.",
+"個人情報 {0}件（{1}）をマスクして {2} に送信しました。",
+"已遮蔽 {0} 项个人信息（{1}）后发送给 {2}。",
+"{0} persönliche Angabe(n) ({1}) maskiert und an {2} gesendet."
+],
+"{0} · {1} · {2}초": [
+"{0} · {1} · {2} s",
+"{0} · {1} · {2}秒",
+"{0} · {1} · {2} 秒",
+"{0} · {1} · {2} s"
+],
+"음악": [
+"music",
+"音楽",
+"音乐",
+"Musik"
+],
+"3D 모델": [
+"3D model",
+"3Dモデル",
+"3D 模型",
+"3D-Modell"
+],
+"무엇을 {0}(으)로 만들까요? 예: \"고양이 {0} 만들어줘\"": [
+"What should be made as {0}? Example: \"고양이 {0} 만들어줘\" (make a cat {0})",
+"何を{0}として作りますか？例: 「고양이 {0} 만들어줘」（猫の{0}を作って）",
+"要把什么做成{0}？例如：“고양이 {0} 만들어줘”（做一个猫的{0}）",
+"Was soll als {0} entstehen? Beispiel: „고양이 {0} 만들어줘“ (Katze als {0})"
+],
+"프로젝트 코드로 보이는 내용은 외부 생성 AI로 보내지 않습니다(코드 보호). 설정에서 끌 수 있어요.": [
+"Content that looks like project code is not sent to external generation AIs (code protection). You can turn this off in Settings.",
+"プロジェクトのコードと思われる内容は外部の生成AIに送りません（コード保護）。設定でオフにできます。",
+"看起来像项目代码的内容不会发送给外部生成 AI（代码保护）。可在设置中关闭。",
+"Inhalte, die wie Projektcode aussehen, gehen nicht an externe Generierungs-KIs (Code-Schutz). In den Einstellungen abschaltbar."
+],
+"개인정보({0})는 가린 뒤 생성합니다.": [
+"Personal data ({0}) is masked before generating.",
+"個人情報（{0}）はマスクしてから生成します。",
+"个人信息（{0}）会在遮蔽后再生成。",
+"Persönliche Daten ({0}) werden vor dem Erzeugen maskiert."
+],
+"{0} 만드는 중… (\"{1}\")": [
+"Making {0}… (\"{1}\")",
+"{0}を作成中…（「{1}」）",
+"正在生成{0}…（“{1}”）",
+"{0} wird erzeugt… („{1}“)"
+],
+"완성! {0}로 만들었어요:\n{1}": [
+"Done! Made with {0}:\n{1}",
+"完成！{0} で作りました:\n{1}",
+"完成！使用 {0} 生成：\n{1}",
+"Fertig! Erstellt mit {0}:\n{1}"
+],
+"완성! {0}로 만들었어요 (약 {1}KB). 결과 화면에서 저장/다운로드할 수 있어요.": [
+"Done! Made with {0} (about {1} KB). Save or download it from the result view.",
+"完成！{0} で作りました（約{1}KB）。結果画面で保存・ダウンロードできます。",
+"完成！使用 {0} 生成（约 {1}KB）。可在结果页面保存或下载。",
+"Fertig! Erstellt mit {0} (ca. {1} KB). In der Ergebnisansicht speichern oder herunterladen."
+],
+"{0}을 직접 API 키로 연결했습니다.": [
+"{0} connected directly with an API key.",
+"{0} をAPIキーで直接接続しました。",
+"已通过 API 密钥直接连接 {0}。",
+"{0} direkt per API-Schlüssel verbunden."
+],
+"{0}을 이 PC의 Ollama로 연결했습니다. 키 없이 바로 쓸 수 있어요.": [
+"{0} connected through Ollama on this PC. Ready to use without a key.",
+"{0} をこのPCのOllamaで接続しました。キーなしですぐに使えます。",
+"已通过本机的 Ollama 连接 {0}，无需密钥即可使用。",
+"{0} über Ollama auf diesem PC verbunden. Ohne Schlüssel sofort nutzbar."
+],
+"Ollama는 실행 중이지만 Qwen 모델이 없습니다. 터미널에서 `ollama pull {0}` 후 다시 \"Qwen 연동\"을 눌러 주세요.": [
+"Ollama is running but has no Qwen model. Run `ollama pull {0}` in a terminal, then press the Qwen connect button again.",
+"Ollama は起動していますが Qwen モデルがありません。ターミナルで `ollama pull {0}` を実行してから、もう一度 Qwen 連携ボタンを押してください。",
+"Ollama 正在运行，但没有 Qwen 模型。请在终端执行 `ollama pull {0}`，然后再次点击 Qwen 连接按钮。",
+"Ollama läuft, hat aber kein Qwen-Modell. Im Terminal `ollama pull {0}` ausführen und danach erneut auf Qwen verbinden tippen."
+],
+"Ollama가 실행 중이 아닙니다. Ollama를 설치·실행하면 \"Qwen 최신버전\"이 자동 연결됩니다(ollama.com).": [
+"Ollama is not running. Install and start Ollama and the latest Qwen connects automatically (ollama.com).",
+"Ollama が起動していません。Ollama をインストールして起動すると、Qwen 最新版が自動で接続されます（ollama.com）。",
+"Ollama 未运行。安装并启动 Ollama 后，最新版 Qwen 会自动连接（ollama.com）。",
+"Ollama läuft nicht. Nach Installation und Start von Ollama wird die neueste Qwen-Version automatisch verbunden (ollama.com)."
+],
+"휴대폰에서는 로컬 Qwen을 직접 돌릴 수 없어요. PC(허브)와 연결하면 PC의 Qwen을 그대로 쓸 수 있습니다.": [
+"A phone cannot run local Qwen itself. Pair with the PC (hub) to use the PC's Qwen as it is.",
+"スマホではローカルの Qwen を直接動かせません。PC（ハブ）と接続すれば PC の Qwen をそのまま使えます。",
+"手机无法直接运行本地 Qwen。与电脑（主机）配对后即可直接使用电脑上的 Qwen。",
+"Ein Handy kann Qwen nicht lokal ausführen. Mit dem PC (Hub) gekoppelt nutzt es dessen Qwen direkt mit."
+],
+"이미 최신입니다.": [
+"Already up to date.",
+"すでに最新です。",
+"已是最新。",
+"Bereits aktuell."
+],
+"새 버전을 받지 못했습니다. 기존 버전을 그대로 씁니다. (Ollama 실행 여부와 디스크 공간을 확인해 주세요)": [
+"The new version could not be downloaded. The current version stays in use. (Check that Ollama is running and that there is disk space.)",
+"新しいバージョンを取得できませんでした。既存のバージョンをそのまま使います。（Ollama の起動状態とディスク容量を確認してください）",
+"未能获取新版本，继续使用现有版本。（请检查 Ollama 是否运行以及磁盘空间）",
+"Die neue Version konnte nicht geladen werden. Die bisherige bleibt in Gebrauch. (Läuft Ollama? Ist genug Speicherplatz frei?)"
+],
+"{0}을 새 버전으로 바꿨습니다.": [
+"{0} switched to the new version.",
+"{0} を新しいバージョンに切り替えました。",
+"已将 {0} 切换到新版本。",
+"{0} auf die neue Version umgestellt."
+],
+"{0} 키를 지웠습니다": [
+"Deleted the {0} key",
+"{0} のキーを削除しました",
+"已删除 {0} 的密钥",
+"{0}-Schlüssel gelöscht"
+],
+"{0} 연결 성공: {1}": [
+"{0} connected: {1}",
+"{0} 接続成功: {1}",
+"{0} 连接成功：{1}",
+"{0} verbunden: {1}"
+],
+"{0} 키를 저장했지만 확인에 실패했습니다: {1}": [
+"The {0} key was saved but verification failed: {1}",
+"{0} のキーを保存しましたが、確認に失敗しました: {1}",
+"已保存 {0} 的密钥，但验证失败：{1}",
+"{0}-Schlüssel gespeichert, aber die Prüfung schlug fehl: {1}"
+],
+"경로가 필요합니다": [
+"A path is required",
+"パスが必要です",
+"需要路径",
+"Ein Pfad ist erforderlich"
+],
+"프로젝트를 찾을 수 없습니다: {0}": [
+"Project not found: {0}",
+"プロジェクトが見つかりません: {0}",
+"找不到项目：{0}",
+"Projekt nicht gefunden: {0}"
+],
+"실행은 PC(허브)에서 합니다. 허브에 연결하면 여기서 보낸 명령이 PC에서 실행됩니다": [
+"Runs happen on the PC (hub). Once connected to the hub, commands sent here run on the PC",
+"実行はPC（ハブ）で行います。ハブに接続すると、ここで送ったコマンドがPCで実行されます",
+"运行在电脑（主机）上进行。连接主机后，在这里发送的指令会在电脑上执行",
+"Ausgeführt wird am PC (Hub). Nach der Verbindung mit dem Hub laufen hier gesendete Befehle auf dem PC"
+],
+"명령 내용이 필요합니다": [
+"A command is required",
+"コマンドの内容が必要です",
+"需要指令内容",
+"Ein Befehl ist erforderlich"
+],
+"모르는 동작: {0}": [
+"Unknown action: {0}",
+"不明な操作: {0}",
+"未知操作：{0}",
+"Unbekannte Aktion: {0}"
+],
+"내용을 적어 주세요": [
+"Please write something",
+"内容を入力してください",
+"请填写内容",
+"Bitte etwas eingeben"
+],
+"저장했습니다. 관리 서버에 연결되면 자동으로 보냅니다": [
+"Saved. It is sent automatically once the admin server is connected",
+"保存しました。管理サーバーに接続されると自動で送信します",
+"已保存。连接到管理服务器后会自动发送",
+"Gespeichert. Wird automatisch gesendet, sobald der Verwaltungsserver verbunden ist"
+],
+"관리자에게 보냈습니다": [
+"Sent to the admin",
+"管理者に送信しました",
+"已发送给管理员",
+"An den Administrator gesendet"
+],
+"저장했습니다. 연결되면 자동으로 보냅니다": [
+"Saved. It is sent automatically once connected",
+"保存しました。接続されると自動で送信します",
+"已保存。连接后会自动发送",
+"Gespeichert. Wird automatisch gesendet, sobald eine Verbindung besteht"
 ]
 }
 JSON*/
@@ -1678,4 +2320,111 @@ const Map<String, List<String>> kStrings = {
   '모델마다 IP당 분당 2회': ['2 requests per minute per IP for each model', 'モデルごとにIPあたり毎分2回', '每个模型每个 IP 每分钟 2 次', 'Pro Modell 2 Anfragen pro Minute je IP'],
   'IP당 시간당 200회, :free 모델': ['200 requests per hour per IP, :free models', 'IPあたり毎時200回、:free モデル', '每个 IP 每小时 200 次，:free 模型', '200 Anfragen pro Stunde je IP, :free-Modelle'],
   'GitHub 계정 토큰, 카드 불요': ['GitHub account token, no card needed', 'GitHubアカウントのトークン、カード不要', 'GitHub 账号令牌，无需银行卡', 'GitHub-Konto-Token, keine Karte nötig'],
+  '명령으로 알아듣지 못했습니다. 일반 대화는 채팅으로 보내 주세요.': ['That was not understood as a command. Send ordinary conversation as chat.', 'コマンドとして認識できませんでした。通常の会話はチャットで送ってください。', '没有识别为指令。普通对话请直接发送聊天。', 'Das wurde nicht als Befehl verstanden. Normale Unterhaltung bitte als Chat senden.'],
+  '명령으로 처리하다 문제가 있어 일반 대화로 진행합니다.': ['There was a problem handling this as a command, so it continues as normal chat.', 'コマンド処理で問題があったため、通常の会話として進めます。', '按指令处理时出现问题，改为普通对话继续。', 'Bei der Befehlsverarbeitung gab es ein Problem; es geht als normaler Chat weiter.'],
+  '키 모양으로 업체를 알 수 없습니다. "업체이름 키 연동해줘"라고 먼저 말한 뒤 붙여넣어 주세요.': ['The provider cannot be told from the key format. Say "업체이름 키 연동해줘" (provider name + key) first, then paste.', 'キーの形式からプロバイダーを判別できません。先に「업체이름 키 연동해줘」（プロバイダー名＋キー連携）と言ってから貼り付けてください。', '无法从密钥格式判断服务商。请先说“업체이름 키 연동해줘”（服务商名称＋密钥连接），再粘贴。', 'Der Anbieter lässt sich am Schlüsselformat nicht erkennen. Erst „업체이름 키 연동해줘“ (Anbietername + Schlüssel) sagen, dann einfügen.'],
+  '작업 {0}개를 멈췄습니다.': ['Stopped {0} job(s).', '作業 {0}件を停止しました。', '已停止 {0} 个任务。', '{0} Aufgabe(n) gestoppt.'],
+  '이미 업데이트 검색이 진행 중입니다. 남은 시간 약 {0}분.': ['An update search is already running. About {0} min left.', '更新の検索はすでに進行中です。残り約{0}分。', '更新搜索已在进行中，大约还需 {0} 分钟。', 'Eine Update-Suche läuft bereits. Noch ca. {0} Min.'],
+  '업데이트 검색을 시작합니다. 최대 10분간 더 나은 무료 업체·조건을 찾고, 찾으면 바로 설치할게요. (끝나면 결과를 알려드립니다)': ['Starting the update search. For up to 10 minutes it looks for better free providers and terms and installs them right away. (You get the result when it finishes.)', '更新の検索を開始します。最大10分間、より良い無料プロバイダー・条件を探し、見つかればすぐに導入します。（終わったら結果をお知らせします）', '开始搜索更新。最多 10 分钟内查找更好的免费服务商和条件，找到后立即安装。（完成后会告知结果）', 'Die Update-Suche startet. Bis zu 10 Minuten lang wird nach besseren kostenlosen Anbietern und Konditionen gesucht und sofort eingerichtet. (Das Ergebnis folgt am Ende.)'],
+  '지금이 최신 버전입니다.': ['You are on the latest version.', '現在が最新バージョンです。', '当前已是最新版本。', 'Dies ist die neueste Version.'],
+  '새 버전 {0}이 있습니다. 관리자 승인 후 설치합니다.': ['Version {0} is available. It installs after admin approval.', '新しいバージョン {0} があります。管理者の承認後にインストールします。', '有新版本 {0}，将在管理员批准后安装。', 'Version {0} ist verfügbar. Die Installation erfolgt nach Freigabe durch den Administrator.'],
+  '프로젝트 연결은 PC(허브)에서 합니다. 설정 → 허브 연결에서 PC와 연결하면 휴대폰에서도 말로 할 수 있습니다.': ['Projects are connected on the PC (hub). Pair with the PC under Settings → Hub connection and you can do it by chat from the phone too.', 'プロジェクトの接続はPC（ハブ）で行います。設定 → ハブ接続でPCと接続すれば、スマホからも言葉で操作できます。', '项目连接在电脑（主机）上进行。在 设置 → 连接主机 与电脑配对后，手机上也能用对话操作。', 'Projekte werden am PC (Hub) verbunden. Nach der Kopplung unter Einstellungen → Hub-Verbindung geht das auch per Chat vom Handy.'],
+  '"{0}" 업체를 찾지 못했습니다. 키 화면의 업체 이름으로 말해 주세요.': ['Provider "{0}" was not found. Use the provider name shown on the Keys screen.', '「{0}」というプロバイダーが見つかりません。キー画面のプロバイダー名で言ってください。', '未找到服务商“{0}”。请使用密钥页面上的服务商名称。', 'Anbieter „{0}“ nicht gefunden. Bitte den Namen aus dem Schlüssel-Bereich verwenden.'],
+  '날짜를 읽지 못했습니다. 2027-01-31 형식으로 말해 주세요.': ['Could not read the date. Use the format 2027-01-31.', '日付を読み取れませんでした。2027-01-31 の形式で言ってください。', '无法识别日期。请使用 2027-01-31 这样的格式。', 'Das Datum war nicht lesbar. Bitte im Format 2027-01-31 angeben.'],
+  '{0} 키 만료일을 지웠습니다.': ['Removed the key expiry date for {0}.', '{0} のキー有効期限を削除しました。', '已删除 {0} 的密钥到期日。', 'Ablaufdatum des Schlüssels für {0} entfernt.'],
+  '{0} 키 만료일을 {1} 로 등록했습니다. 7일 전부터 경고합니다.': ['Key expiry for {0} set to {1}. Warnings start 7 days before.', '{0} のキー有効期限を {1} に登録しました。7日前から警告します。', '已将 {0} 的密钥到期日设为 {1}，提前 7 天开始提醒。', 'Ablaufdatum des Schlüssels für {0} auf {1} gesetzt. Warnungen beginnen 7 Tage vorher.'],
+  'Qwen 최신버전을 연결하는 중…': ['Connecting the latest Qwen…', 'Qwen 最新版を接続中…', '正在连接最新版 Qwen…', 'Neueste Qwen-Version wird verbunden…'],
+  '오프라인·로컬 AI 연결은 PC(윈도우)에서만 됩니다. 휴대폰은 PC(허브)와 연결하면 PC의 로컬 모델을 그대로 쓸 수 있어요.': ['Offline/local AI can only be connected on the PC (Windows). A phone paired with the PC (hub) can use the PC\'s local models as they are.', 'オフライン・ローカルAIの接続はPC（Windows）でのみ可能です。スマホはPC（ハブ）と接続すればPCのローカルモデルをそのまま使えます。', '离线/本地 AI 只能在电脑（Windows）上连接。手机与电脑（主机）配对后即可直接使用电脑上的本地模型。', 'Offline-/lokale KI lässt sich nur am PC (Windows) verbinden. Ein mit dem PC (Hub) gekoppeltes Handy nutzt dessen lokale Modelle direkt mit.'],
+  '이 PC에서 돌고 있는 로컬 AI를 찾는 중… (Ollama·LM Studio·llama.cpp·Jan·GPT4All·vLLM 등)': ['Looking for local AI running on this PC… (Ollama, LM Studio, llama.cpp, Jan, GPT4All, vLLM, etc.)', 'このPCで動いているローカルAIを検索中…（Ollama・LM Studio・llama.cpp・Jan・GPT4All・vLLM など）', '正在查找本机运行的本地 AI…（Ollama·LM Studio·llama.cpp·Jan·GPT4All·vLLM 等）', 'Suche nach lokaler KI auf diesem PC… (Ollama, LM Studio, llama.cpp, Jan, GPT4All, vLLM usw.)'],
+  '실행 중인 로컬 AI를 찾지 못했습니다. Ollama(11434)·LM Studio(1234)·llama.cpp(8080) 같은 서버를 먼저 켠 뒤 다시 말해 주세요.': ['No running local AI was found. Start a server such as Ollama (11434), LM Studio (1234) or llama.cpp (8080) first, then ask again.', '実行中のローカルAIが見つかりませんでした。Ollama(11434)・LM Studio(1234)・llama.cpp(8080) などのサーバーを起動してから、もう一度言ってください。', '没有找到正在运行的本地 AI。请先启动 Ollama(11434)、LM Studio(1234)、llama.cpp(8080) 等服务，然后再说一次。', 'Keine laufende lokale KI gefunden. Bitte zuerst einen Server wie Ollama (11434), LM Studio (1234) oder llama.cpp (8080) starten und es erneut versuchen.'],
+  '로컬 AI {0}곳을 연결했습니다. 키 없이 바로 쓸 수 있어요.\n{1}': ['Connected {0} local AI server(s). Ready to use without a key.\n{1}', 'ローカルAI {0}件を接続しました。キーなしですぐに使えます。\n{1}', '已连接 {0} 个本地 AI，无需密钥即可使用。\n{1}', '{0} lokale KI-Server verbunden. Ohne Schlüssel sofort nutzbar.\n{1}'],
+  '{0}는 PC(허브)에 설치합니다. 휴대폰을 허브와 연결하면 여기서 말해도 PC에서 설치됩니다.': ['{0} is installed on the PC (hub). Once the phone is paired with the hub, asking here installs it on the PC.', '{0} はPC（ハブ）にインストールします。スマホをハブと接続すれば、ここで言ってもPCにインストールされます。', '{0} 安装在电脑（主机）上。手机与主机配对后，在这里说也会在电脑上安装。', '{0} wird auf dem PC (Hub) installiert. Ist das Handy mit dem Hub gekoppelt, genügt die Anweisung hier.'],
+  '{0}는 키 없이 이미 연결되어 있습니다.': ['{0} is already connected without a key.', '{0} はキーなしですでに接続されています。', '{0} 已无需密钥连接。', '{0} ist bereits ohne Schlüssel verbunden.'],
+  '{0} 키 발급 페이지를 엽니다. 키를 복사해서 여기에 붙여넣기만 하면 자동으로 저장·확인합니다.': ['Opening the key page for {0}. Copy the key and paste it here; it is saved and verified automatically.', '{0} のキー発行ページを開きます。キーをコピーしてここに貼り付けるだけで、自動で保存・確認します。', '正在打开 {0} 的密钥申请页面。复制密钥并粘贴到这里，即可自动保存并验证。', 'Die Schlüsselseite von {0} wird geöffnet. Schlüssel kopieren und hier einfügen – er wird automatisch gespeichert und geprüft.'],
+  '{0}에 명령을 보냅니다.': ['Sending the command to {0}.', '{0} にコマンドを送ります。', '正在向 {0} 发送指令。', 'Befehl wird an {0} gesendet.'],
+  '계정·로그인 연결은 이렇게 합니다. 본인 확인(로그인 승인)만 직접 해주시면 나머지는 자동이에요.': ['Here is how account and sign-in connections work. You only confirm your identity (approve the sign-in); the rest is automatic.', 'アカウント・ログインの連携は次のとおりです。本人確認（ログインの承認）だけご自身で行えば、あとは自動です。', '账号和登录的连接方式如下。您只需完成本人确认（批准登录），其余自动完成。', 'So funktionieren Konto- und Anmeldeverbindungen. Sie bestätigen nur Ihre Identität (Anmeldung freigeben), der Rest läuft automatisch.'],
+  '· 클로드·제미나이·코덱스: "클로드 연동해줘"라고 하면 로그인 창을 열어 드려요. 창에서 로그인만 하면 끝.': ['· Claude, Gemini, Codex: say "클로드 연동해줘" and a sign-in window opens. Sign in there and you are done.', '· Claude・Gemini・Codex: 「클로드 연동해줘」と言うとログイン画面を開きます。そこでログインするだけで完了。', '· Claude·Gemini·Codex：说“클로드 연동해줘”就会打开登录窗口，在窗口中登录即可。', '· Claude, Gemini, Codex: „클로드 연동해줘“ sagen, dann öffnet sich ein Anmeldefenster. Dort anmelden, fertig.'],
+  '· 구글·네이버·카카오 로그인이 필요한 서비스: 연결할 때 로그인 창을 열어 드리니, 본인 확인만 하면 됩니다.': ['· Services that need a Google, Naver or Kakao sign-in: a sign-in window opens when connecting; just confirm your identity.', '· Google・Naver・Kakao ログインが必要なサービス: 接続時にログイン画面を開くので、本人確認だけ行ってください。', '· 需要 Google·Naver·Kakao 登录的服务：连接时会打开登录窗口，只需完成本人确认。', '· Dienste mit Google-, Naver- oder Kakao-Anmeldung: Beim Verbinden öffnet sich ein Anmeldefenster; nur die Identität bestätigen.'],
+  '· API 키만 있으면 되는 곳: "업체이름 API 연동해줘" → 키 발급 페이지를 열고, 받은 키를 여기에 붙여넣으면 자동 저장·확인돼요.': ['· Providers that only need an API key: "업체이름 API 연동해줘" → the key page opens; paste the key here and it is saved and verified automatically.', '· APIキーだけで使えるところ: 「업체이름 API 연동해줘」→ キー発行ページを開き、受け取ったキーをここに貼り付けると自動で保存・確認されます。', '· 只需 API 密钥的服务商：“업체이름 API 연동해줘” → 打开密钥申请页面，把拿到的密钥粘贴到这里即可自动保存并验证。', '· Anbieter, die nur einen API-Schlüssel brauchen: „업체이름 API 연동해줘“ → die Schlüsselseite öffnet sich; Schlüssel hier einfügen, er wird automatisch gespeichert und geprüft.'],
+  '어떤 걸 연결할지 말씀만 주세요. 중간에 막히면 어디서 막혔는지 알려드리고 바로 다음 단계를 안내할게요.': ['Just say what to connect. If something gets stuck, you are told where and guided to the next step right away.', '何を接続するか言うだけで大丈夫です。途中で止まったら、どこで止まったかをお伝えし、すぐ次の手順を案内します。', '只需告诉我要连接什么。如果中途卡住，会告诉您卡在哪里并立即引导下一步。', 'Sagen Sie einfach, was verbunden werden soll. Wenn es hakt, erfahren Sie wo und bekommen sofort den nächsten Schritt.'],
+  '무엇을 연결할까요? 말만 하면 설치부터 연결까지 제가 알아서 할게요.': ['What should be connected? Just say it and everything from installation to connection is handled.', '何を接続しますか？言うだけで、インストールから接続まで自動で行います。', '要连接什么？只要说一声，从安装到连接都会自动完成。', 'Was soll verbunden werden? Einfach sagen – von der Installation bis zur Verbindung wird alles erledigt.'],
+  '· AI 연동: "클로드 연동해줘" · "제미나이 연동해줘" · "코덱스 연동해줘"': ['· Connect an AI: "클로드 연동해줘" (Claude) · "제미나이 연동해줘" (Gemini) · "코덱스 연동해줘" (Codex)', '· AI連携: 「클로드 연동해줘」（Claude）·「제미나이 연동해줘」（Gemini）·「코덱스 연동해줘」（Codex）', '· 连接 AI：“클로드 연동해줘”（Claude）·“제미나이 연동해줘”（Gemini）·“코덱스 연동해줘”（Codex）', '· KI verbinden: „클로드 연동해줘“ (Claude) · „제미나이 연동해줘“ (Gemini) · „코덱스 연동해줘“ (Codex)'],
+  '· API 키 업체: "{0} API 연동해줘" → 키 발급 페이지를 열어드려요 (예: {1} …)': ['· API key providers: "{0} API 연동해줘" → opens the key page (e.g. {1} …)', '· APIキーのプロバイダー: 「{0} API 연동해줘」→ キー発行ページを開きます（例: {1} …）', '· API 密钥服务商：“{0} API 연동해줘” → 打开密钥申请页面（例如：{1} …）', '· API-Schlüssel-Anbieter: „{0} API 연동해줘“ → öffnet die Schlüsselseite (z. B. {1} …)'],
+  '· API 키 업체: "업체이름 API 연동해줘" → 키 발급 페이지를 열어드려요': ['· API key providers: "업체이름 API 연동해줘" → opens the key page', '· APIキーのプロバイダー: 「업체이름 API 연동해줘」→ キー発行ページを開きます', '· API 密钥服务商：“업체이름 API 연동해줘” → 打开密钥申请页面', '· API-Schlüssel-Anbieter: „업체이름 API 연동해줘“ → öffnet die Schlüsselseite'],
+  '· 오프라인·로컬 AI: "오프라인 AI 연결해줘" → Ollama·LM Studio·llama.cpp 자동 감지·연결': ['· Offline/local AI: "오프라인 AI 연결해줘" → detects and connects Ollama, LM Studio, llama.cpp automatically', '· オフライン・ローカルAI: 「오프라인 AI 연결해줘」→ Ollama・LM Studio・llama.cpp を自動検出・接続', '· 离线/本地 AI：“오프라인 AI 연결해줘” → 自动检测并连接 Ollama·LM Studio·llama.cpp', '· Offline-/lokale KI: „오프라인 AI 연결해줘“ → erkennt und verbindet Ollama, LM Studio, llama.cpp automatisch'],
+  '· 프로젝트: "프로젝트 연결해줘" 또는 "D:\\PROJECT\\이름 연결해줘"': ['· Projects: "프로젝트 연결해줘" or "D:\\PROJECT\\name 연결해줘"', '· プロジェクト: 「프로젝트 연결해줘」または「D:\\PROJECT\\名前 연결해줘」', '· 项目：“프로젝트 연결해줘”或“D:\\PROJECT\\名称 연결해줘”', '· Projekte: „프로젝트 연결해줘“ oder „D:\\PROJECT\\Name 연결해줘“'],
+  '· 오프라인 AI·프로젝트 연결은 PC(허브)에서 돼요. 설정 → 허브 연결로 PC와 이으면 여기서 말해도 PC에서 연결됩니다.': ['· Offline AI and projects are connected on the PC (hub). Pair with the PC under Settings → Hub connection and asking here connects them on the PC.', '· オフラインAI・プロジェクトの接続はPC（ハブ）で行います。設定 → ハブ接続でPCとつなげば、ここで言ってもPCで接続されます。', '· 离线 AI 和项目在电脑（主机）上连接。通过 设置 → 连接主机 与电脑配对后，在这里说也会在电脑上连接。', '· Offline-KI und Projekte werden am PC (Hub) verbunden. Nach der Kopplung unter Einstellungen → Hub-Verbindung genügt die Anweisung hier.'],
+  '연결이 자동으로 안 되면 어디서 막혔는지 알려드리고, 쉬운 다음 단계를 바로 안내할게요.': ['If a connection cannot be made automatically, you are told where it got stuck and given an easy next step right away.', '自動で接続できない場合は、どこで止まったかをお伝えし、簡単な次の手順をすぐに案内します。', '如果无法自动连接，会告诉您卡在哪里，并立即给出简单的下一步。', 'Klappt eine Verbindung nicht automatisch, erfahren Sie, wo es hakt, und bekommen sofort einen einfachen nächsten Schritt.'],
+  '폴더가 없습니다: {0}': ['Folder not found: {0}', 'フォルダーがありません: {0}', '文件夹不存在：{0}', 'Ordner nicht gefunden: {0}'],
+  '{0} 프로젝트를 연결했습니다. "@{0} 할 일"처럼 말하면 바로 명령합니다.': ['Project {0} connected. Say "@{0} task" to command it right away.', '{0} プロジェクトを接続しました。「@{0} 作業」のように言うとすぐに指示します。', '已连接项目 {0}。说“@{0} 任务”即可立即下达指令。', 'Projekt {0} verbunden. Mit „@{0} Aufgabe“ lässt es sich sofort steuern.'],
+  '프로젝트 폴더를 찾는 중…': ['Looking for project folders…', 'プロジェクトフォルダーを検索中…', '正在查找项目文件夹…', 'Projektordner werden gesucht…'],
+  '프로젝트를 찾지 못했습니다. "D:\\PROJECT\\이름 연결해줘"처럼 폴더를 알려 주세요.': ['No projects were found. Name the folder, e.g. "D:\\PROJECT\\name 연결해줘".', 'プロジェクトが見つかりませんでした。「D:\\PROJECT\\名前 연결해줘」のようにフォルダーを教えてください。', '没有找到项目。请像“D:\\PROJECT\\名称 연결해줘”这样告诉我文件夹。', 'Keine Projekte gefunden. Bitte den Ordner nennen, z. B. „D:\\PROJECT\\Name 연결해줘“.'],
+  '{0}개 프로젝트를 연결했습니다: {1}\n"@이름 할 일"처럼 말하면 바로 명령합니다.': ['Connected {0} project(s): {1}\nSay "@name task" to command one right away.', '{0}件のプロジェクトを接続しました: {1}\n「@名前 作業」のように言うとすぐに指示します。', '已连接 {0} 个项目：{1}\n说“@名称 任务”即可立即下达指令。', '{0} Projekt(e) verbunden: {1}\nMit „@Name Aufgabe“ lässt sich eines sofort steuern.'],
+  'AI 전환을 자동으로 바꿨습니다. 토큰이 부족하거나 멈추면 가장 잘하는 다음 AI로 자동 인계됩니다.': ['AI switching is now automatic. When tokens run low or an AI stalls, the next best AI takes over automatically.', 'AIの切替を自動にしました。トークンが不足したり止まったりすると、次に優れたAIへ自動で引き継ぎます。', '已将 AI 切换改为自动。额度不足或中断时，会自动交给下一个最合适的 AI。', 'Der KI-Wechsel ist jetzt automatisch. Werden Tokens knapp oder stockt eine KI, übernimmt automatisch die nächstbeste.'],
+  'AI 전환을 수동으로 바꿨습니다. 고른 AI를 먼저 쓰되, 그 AI가 멈추면 작업이 끊기지 않게 다음 AI로 넘어갑니다.': ['AI switching is now manual. The chosen AI is used first, but if it stalls the next AI takes over so work never stops.', 'AIの切替を手動にしました。選んだAIを優先しますが、止まった場合は作業が途切れないよう次のAIに移ります。', '已将 AI 切换改为手动。优先使用所选 AI，但它中断时会转到下一个 AI，保证任务不中断。', 'Der KI-Wechsel ist jetzt manuell. Die gewählte KI wird zuerst genutzt; stockt sie, übernimmt die nächste, damit die Arbeit nicht abbricht.'],
+  '전환 순서를 {0} 로 정했습니다. 이 순서가 자동 능력순위보다 먼저 적용됩니다.': ['Switch order set to {0}. This order takes precedence over the automatic ranking.', '切替の順序を {0} に設定しました。この順序が自動の能力順位より優先されます。', '已将切换顺序设为 {0}。该顺序优先于自动能力排名。', 'Wechselreihenfolge auf {0} festgelegt. Sie hat Vorrang vor der automatischen Rangfolge.'],
+  '메인 채팅 AI를 {0}로 설정했습니다(수동). 그래도 멈추면 다음 AI로 자동 인계됩니다.': ['Main chat AI set to {0} (manual). If it stalls, the next AI still takes over automatically.', 'メインチャットAIを {0} に設定しました（手動）。それでも止まった場合は次のAIへ自動で引き継ぎます。', '已将主聊天 AI 设为 {0}（手动）。如果它中断，仍会自动交给下一个 AI。', 'Haupt-Chat-KI auf {0} gesetzt (manuell). Stockt sie, übernimmt trotzdem automatisch die nächste KI.'],
+  '테마는 1~{0}번이 있습니다.': ['Themes are numbered 1 to {0}.', 'テーマは 1〜{0} 番まであります。', '主题编号为 1~{0}。', 'Es gibt die Designs 1 bis {0}.'],
+  '테마를 {0}(으)로 바꿨습니다.': ['Theme changed to {0}.', 'テーマを {0} に変更しました。', '已将主题改为 {0}。', 'Design auf {0} geändert.'],
+  '글자 크기 {0}%': ['Font size {0}%', '文字サイズ {0}%', '字体大小 {0}%', 'Schriftgröße {0} %'],
+  '개인정보 차단을 켰습니다. 로컬·관리자 승인 업체 외에는 전부 가립니다. 메이저3(Claude·ChatGPT·Gemini)로 원문을 보낼 때도 매번 동의를 받습니다.': ['Personal-data blocking is on. Everything is masked except for local AI and admin-approved providers. Sending originals to the big three (Claude, ChatGPT, Gemini) also asks for consent every time.', '個人情報ブロックをオンにしました。ローカル・管理者承認のプロバイダー以外はすべてマスクします。主要3社（Claude・ChatGPT・Gemini）へ原文を送る時も毎回同意を求めます。', '已开启个人信息屏蔽。除本地和管理员批准的服务商外全部遮蔽。向三大厂商（Claude·ChatGPT·Gemini）发送原文时也每次征求同意。', 'Die Sperre für persönliche Daten ist an. Außer bei lokaler KI und freigegebenen Anbietern wird alles maskiert. Auch beim Senden von Originalen an die großen drei (Claude, ChatGPT, Gemini) wird jedes Mal um Zustimmung gebeten.'],
+  '개인정보 차단을 껐습니다. 개인정보는 메이저3(Claude·ChatGPT·Gemini)로만 원문이 가고, 그 밖의 무료·외부 업체에는 여전히 가립니다.': ['Personal-data blocking is off. Personal data goes in original form only to the big three (Claude, ChatGPT, Gemini); it stays masked for all other free and external providers.', '個人情報ブロックをオフにしました。個人情報の原文は主要3社（Claude・ChatGPT・Gemini）にのみ送られ、その他の無料・外部プロバイダーには引き続きマスクします。', '已关闭个人信息屏蔽。个人信息原文只发送给三大厂商（Claude·ChatGPT·Gemini），对其他免费和外部服务商仍然遮蔽。', 'Die Sperre für persönliche Daten ist aus. Persönliche Daten gehen im Original nur an die großen drei (Claude, ChatGPT, Gemini); für alle anderen kostenlosen und externen Anbieter bleiben sie maskiert.'],
+  '프로젝트 코드·개발 방식 보호를 켰습니다. 코드가 들어있는 대화는 로컬 AI·관리자 승인 업체로만 가고, 외부 AI(메이저3 포함)로는 보내지 않습니다.': ['Project code protection is on. Conversations containing code go only to local AI and admin-approved providers, never to external AIs (including the big three).', 'プロジェクトのコード・開発手法の保護をオンにしました。コードを含む会話はローカルAI・管理者承認のプロバイダーにのみ送り、外部AI（主要3社を含む）には送りません。', '已开启项目代码和开发方式保护。包含代码的对话只发送给本地 AI 和管理员批准的服务商，不会发送给外部 AI（包括三大厂商）。', 'Der Schutz für Projektcode ist an. Unterhaltungen mit Code gehen nur an lokale KI und freigegebene Anbieter, nie an externe KIs (auch nicht an die großen drei).'],
+  '코드 보호를 껐습니다. 코드도 다른 대화와 똑같이 처리됩니다(개인정보 차단 규칙은 그대로).': ['Code protection is off. Code is handled like any other conversation (personal-data blocking still applies).', 'コード保護をオフにしました。コードも他の会話と同じように扱います（個人情報ブロックの規則はそのまま）。', '已关闭代码保护。代码与其他对话同样处理（个人信息屏蔽规则不变）。', 'Der Code-Schutz ist aus. Code wird wie jede andere Unterhaltung behandelt (die Sperre für persönliche Daten gilt weiter).'],
+  '데이터 지역을 한국/유럽/미국/일본/중국 중에서 정하거나 "데이터 지역 제한없음"이라고 말해 주세요.': ['Choose a data region from Korea/Europe/USA/Japan/China, or say "데이터 지역 제한없음" (no restriction).', 'データ地域を韓国/ヨーロッパ/アメリカ/日本/中国から選ぶか、「데이터 지역 제한없음」（制限なし）と言ってください。', '请在 韩国/欧洲/美国/日本/中国 中选择数据区域，或说“데이터 지역 제한없음”（不限）。', 'Wählen Sie eine Datenregion aus Korea/Europa/USA/Japan/China oder sagen Sie „데이터 지역 제한없음“ (keine Einschränkung).'],
+  '데이터 지역 제한을 껐습니다(모든 업체 사용).': ['Data region restriction is off (all providers are used).', 'データ地域の制限をオフにしました（すべてのプロバイダーを使用）。', '已关闭数据区域限制（使用所有服务商）。', 'Die Einschränkung der Datenregion ist aus (alle Anbieter werden genutzt).'],
+  '데이터를 {0} 지역(과 글로벌) 업체로만 보냅니다. 그 밖의 해외 업체는 건너뜁니다.': ['Data is sent only to providers in {0} (and global ones). Other foreign providers are skipped.', 'データは {0} 地域（とグローバル）のプロバイダーにのみ送ります。その他の海外プロバイダーはスキップします。', '数据只发送给 {0} 区域（及全球）的服务商，其他海外服务商会被跳过。', 'Daten gehen nur an Anbieter in {0} (und globale). Andere ausländische Anbieter werden übersprungen.'],
+  '시간대를 "시간대 서울" 또는 "시간대 +9"처럼 말해 주세요.': ['Say the time zone like "시간대 서울" or "시간대 +9".', 'タイムゾーンは「시간대 서울」または「시간대 +9」のように言ってください。', '请像“시간대 서울”或“시간대 +9”这样说出时区。', 'Die Zeitzone bitte wie „시간대 서울“ oder „시간대 +9“ angeben.'],
+  '시간대를 UTC{0}{1}:{2}(으)로 맞췄습니다. 예산은 이 시간대 자정에 초기화됩니다.': ['Time zone set to UTC{0}{1}:{2}. Budgets reset at midnight in this time zone.', 'タイムゾーンを UTC{0}{1}:{2} に設定しました。予算はこのタイムゾーンの午前0時にリセットされます。', '已将时区设为 UTC{0}{1}:{2}。预算在该时区的午夜重置。', 'Zeitzone auf UTC{0}{1}:{2} gesetzt. Budgets werden um Mitternacht dieser Zeitzone zurückgesetzt.'],
+  '허브 PC에 연결하지 못했습니다. PC에서 ROYALBOSS가 켜져 있는지 확인하세요.': ['Could not reach the hub PC. Check that ROYALBOSS is running on the PC.', 'ハブPCに接続できませんでした。PCでROYALBOSSが起動しているか確認してください。', '无法连接主机电脑。请确认电脑上的 ROYALBOSS 已启动。', 'Der Hub-PC ist nicht erreichbar. Prüfen Sie, ob ROYALBOSS auf dem PC läuft.'],
+  ' → 다음: {0}': [' → next: {0}', ' → 次: {0}', ' → 下一个：{0}', ' → danach: {0}'],
+  '\n전환 기준: 사용량 {0}%': ['\nSwitch threshold: {0}% usage', '\n切替の基準: 使用量 {0}%', '\n切换阈值：用量 {0}%', '\nWechselschwelle: {0} % Nutzung'],
+  '\nClaude Code 사용량: {0}%': ['\nClaude Code usage: {0}%', '\nClaude Code 使用量: {0}%', '\nClaude Code 用量：{0}%', '\nClaude-Code-Nutzung: {0} %'],
+  '\n설치된 CLI: {0}': ['\nInstalled CLIs: {0}', '\nインストール済みCLI: {0}', '\n已安装的 CLI：{0}', '\nInstallierte CLIs: {0}'],
+  '\n실행 중 작업: {0}개 · 연결된 프로젝트 {1}개': ['\nRunning jobs: {0} · connected projects: {1}', '\n実行中の作業: {0}件 · 接続済みプロジェクト {1}件', '\n运行中的任务：{0} 个 · 已连接项目 {1} 个', '\nLaufende Aufgaben: {0} · verbundene Projekte: {1}'],
+  '\n관리 서버: {0}': ['\nAdmin server: {0}', '\n管理サーバー: {0}', '\n管理服务器：{0}', '\nVerwaltungsserver: {0}'],
+  '이렇게 말하면 됩니다.\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘\n· 그록 API 연동해줘 → 열린 페이지에서 키 복사 → 여기에 붙여넣기\n· 오프라인 AI 연결해줘 (PC) → Ollama·LM Studio·llama.cpp 자동 감지·연결\n· 프로젝트 연결해줘 / D:\\PROJECT\\이름 연결해줘\n· @프로젝트이름 할 일  (예: @shop 결제 버그 고쳐줘)\n· 상태 · 멈춰 · 업데이트 · 테마 3 · 글자 크게 · 영어로 바꿔 · 대화 지우기\n· /fusion 질문 → 여러 AI 답을 합쳐서': ['Say it like this (commands are recognized in Korean; the meaning is in brackets).\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘 (connect Claude / Gemini / Codex)\n· 그록 API 연동해줘 (connect the Grok API) → copy the key on the page that opens → paste it here\n· 오프라인 AI 연결해줘 (connect offline AI, PC) → detects Ollama, LM Studio, llama.cpp automatically\n· 프로젝트 연결해줘 (connect projects) / D:\\PROJECT\\name 연결해줘\n· @project task  (e.g. @shop fix the payment bug)\n· status · 멈춰 (stop) · 업데이트 (update) · theme 3 · 글자 크게 (bigger text) · 한국어로 바꿔 (switch to Korean) · /clear\n· /fusion question → combines answers from several AIs', '次のように言ってください（コマンドは韓国語で認識されます。かっこ内は意味）。\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘（Claude / Gemini / Codex を連携）\n· 그록 API 연동해줘（Grok API を連携）→ 開いたページでキーをコピー → ここに貼り付け\n· 오프라인 AI 연결해줘（オフラインAIを接続、PC）→ Ollama・LM Studio・llama.cpp を自動検出\n· 프로젝트 연결해줘（プロジェクトを接続）/ D:\\PROJECT\\名前 연결해줘\n· @プロジェクト名 作業（例: @shop 決済バグを直して）\n· status · 멈춰（停止）· 업데이트（更新）· theme 3 · 글자 크게（文字を大きく）· 한국어로 바꿔（韓国語に切替）· /clear\n· /fusion 質問 → 複数のAIの回答を統合', '请这样说（指令以韩语识别，括号内为含义）。\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘（连接 Claude / Gemini / Codex）\n· 그록 API 연동해줘（连接 Grok API）→ 在打开的页面复制密钥 → 粘贴到这里\n· 오프라인 AI 연결해줘（连接离线 AI，电脑）→ 自动检测 Ollama·LM Studio·llama.cpp\n· 프로젝트 연결해줘（连接项目）/ D:\\PROJECT\\名称 연결해줘\n· @项目名 任务（例如：@shop 修复支付问题）\n· status · 멈춰（停止）· 업데이트（更新）· theme 3 · 글자 크게（放大文字）· 한국어로 바꿔（切换为韩语）· /clear\n· /fusion 问题 → 合并多个 AI 的回答', 'So geht es (Befehle werden auf Koreanisch erkannt; die Bedeutung steht in Klammern).\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘 (Claude / Gemini / Codex verbinden)\n· 그록 API 연동해줘 (Grok-API verbinden) → Schlüssel auf der geöffneten Seite kopieren → hier einfügen\n· 오프라인 AI 연결해줘 (Offline-KI verbinden, PC) → erkennt Ollama, LM Studio, llama.cpp automatisch\n· 프로젝트 연결해줘 (Projekte verbinden) / D:\\PROJECT\\Name 연결해줘\n· @Projekt Aufgabe  (z. B. @shop Zahlungsfehler beheben)\n· status · 멈춰 (Stopp) · 업데이트 (Update) · theme 3 · 글자 크게 (größere Schrift) · 한국어로 바꿔 (auf Koreanisch umstellen) · /clear\n· /fusion Frage → kombiniert Antworten mehrerer KIs'],
+  '지금 대화 AI: {0}': ['Current chat AI: {0}', '現在の会話AI: {0}', '当前对话 AI：{0}', 'Aktuelle Chat-KI: {0}'],
+  '· {0}: {1}': ['· {0}: {1}', '· {0}: {1}', '· {0}：{1}', '· {0}: {1}'],
+  '모델 확인 중': ['checking models', 'モデルを確認中', '正在确认模型', 'Modelle werden geprüft'],
+  '{0}개 모델 ({1})': ['{0} model(s) ({1})', '{0}モデル（{1}）', '{0} 个模型（{1}）', '{0} Modell(e) ({1})'],
+  '[{0} 키를 붙여넣음 · 보안 저장소에만 보관]': ['[Pasted the {0} key · kept only in secure storage]', '[{0} のキーを貼り付け · セキュアストレージにのみ保管]', '[已粘贴 {0} 密钥 · 仅保存在安全存储中]', '[{0}-Schlüssel eingefügt · nur im sicheren Speicher abgelegt]'],
+  '그룹 업데이트 실패: {0}': ['Group update failed: {0}', 'グループ更新に失敗: {0}', '群组更新失败：{0}', 'Gruppen-Update fehlgeschlagen: {0}'],
+  '게이트웨이 시작 실패: {0}': ['Gateway failed to start: {0}', 'ゲートウェイの起動に失敗: {0}', '网关启动失败：{0}', 'Gateway-Start fehlgeschlagen: {0}'],
+  '연결 코드 형식이 아닙니다': ['This is not a pairing code', '接続コードの形式ではありません', '这不是配对码的格式', 'Das ist kein Kopplungscode'],
+  '허브를 확인하지 못했습니다 (같은 와이파이인지, PC에서 휴대폰 연결 허용이 켜져 있는지 확인)': ['Could not verify the hub (check that both are on the same Wi-Fi and that phone connections are allowed on the PC)', 'ハブを確認できませんでした（同じWi-Fiか、PCでスマホ接続の許可がオンか確認）', '无法确认主机（请检查是否在同一 Wi-Fi，以及电脑上是否已允许手机连接）', 'Hub konnte nicht bestätigt werden (gleiches WLAN? Handy-Verbindungen am PC erlaubt?)'],
+  '허브에 연결했습니다': ['Connected to the hub', 'ハブに接続しました', '已连接到主机', 'Mit dem Hub verbunden'],
+  '저장된 대화·프로젝트 복구 실패: {0}': ['Could not restore saved chats and projects: {0}', '保存された会話・プロジェクトの復元に失敗: {0}', '恢复已保存的对话和项目失败：{0}', 'Gespeicherte Chats und Projekte konnten nicht wiederhergestellt werden: {0}'],
+  '관리자가 이 앱을 잠갔습니다. 관리자에게 잠금 해제를 요청하세요.': ['The admin has locked this app. Ask the admin to unlock it.', '管理者がこのアプリをロックしました。管理者にロック解除を依頼してください。', '管理员已锁定此应用。请联系管理员解锁。', 'Der Administrator hat diese App gesperrt. Bitte um Entsperrung bitten.'],
+  '오류: {0}': ['Error: {0}', 'エラー: {0}', '错误：{0}', 'Fehler: {0}'],
+  '개인정보 {0}건({1})을 가리고 {2}에 보냈습니다.': ['Masked {0} personal data item(s) ({1}) before sending to {2}.', '個人情報 {0}件（{1}）をマスクして {2} に送信しました。', '已遮蔽 {0} 项个人信息（{1}）后发送给 {2}。', '{0} persönliche Angabe(n) ({1}) maskiert und an {2} gesendet.'],
+  '{0} · {1} · {2}초': ['{0} · {1} · {2} s', '{0} · {1} · {2}秒', '{0} · {1} · {2} 秒', '{0} · {1} · {2} s'],
+  '음악': ['music', '音楽', '音乐', 'Musik'],
+  '3D 모델': ['3D model', '3Dモデル', '3D 模型', '3D-Modell'],
+  '무엇을 {0}(으)로 만들까요? 예: "고양이 {0} 만들어줘"': ['What should be made as {0}? Example: "고양이 {0} 만들어줘" (make a cat {0})', '何を{0}として作りますか？例: 「고양이 {0} 만들어줘」（猫の{0}を作って）', '要把什么做成{0}？例如：“고양이 {0} 만들어줘”（做一个猫的{0}）', 'Was soll als {0} entstehen? Beispiel: „고양이 {0} 만들어줘“ (Katze als {0})'],
+  '프로젝트 코드로 보이는 내용은 외부 생성 AI로 보내지 않습니다(코드 보호). 설정에서 끌 수 있어요.': ['Content that looks like project code is not sent to external generation AIs (code protection). You can turn this off in Settings.', 'プロジェクトのコードと思われる内容は外部の生成AIに送りません（コード保護）。設定でオフにできます。', '看起来像项目代码的内容不会发送给外部生成 AI（代码保护）。可在设置中关闭。', 'Inhalte, die wie Projektcode aussehen, gehen nicht an externe Generierungs-KIs (Code-Schutz). In den Einstellungen abschaltbar.'],
+  '개인정보({0})는 가린 뒤 생성합니다.': ['Personal data ({0}) is masked before generating.', '個人情報（{0}）はマスクしてから生成します。', '个人信息（{0}）会在遮蔽后再生成。', 'Persönliche Daten ({0}) werden vor dem Erzeugen maskiert.'],
+  '{0} 만드는 중… ("{1}")': ['Making {0}… ("{1}")', '{0}を作成中…（「{1}」）', '正在生成{0}…（“{1}”）', '{0} wird erzeugt… („{1}“)'],
+  '완성! {0}로 만들었어요:\n{1}': ['Done! Made with {0}:\n{1}', '完成！{0} で作りました:\n{1}', '完成！使用 {0} 生成：\n{1}', 'Fertig! Erstellt mit {0}:\n{1}'],
+  '완성! {0}로 만들었어요 (약 {1}KB). 결과 화면에서 저장/다운로드할 수 있어요.': ['Done! Made with {0} (about {1} KB). Save or download it from the result view.', '完成！{0} で作りました（約{1}KB）。結果画面で保存・ダウンロードできます。', '完成！使用 {0} 生成（约 {1}KB）。可在结果页面保存或下载。', 'Fertig! Erstellt mit {0} (ca. {1} KB). In der Ergebnisansicht speichern oder herunterladen.'],
+  '{0}을 직접 API 키로 연결했습니다.': ['{0} connected directly with an API key.', '{0} をAPIキーで直接接続しました。', '已通过 API 密钥直接连接 {0}。', '{0} direkt per API-Schlüssel verbunden.'],
+  '{0}을 이 PC의 Ollama로 연결했습니다. 키 없이 바로 쓸 수 있어요.': ['{0} connected through Ollama on this PC. Ready to use without a key.', '{0} をこのPCのOllamaで接続しました。キーなしですぐに使えます。', '已通过本机的 Ollama 连接 {0}，无需密钥即可使用。', '{0} über Ollama auf diesem PC verbunden. Ohne Schlüssel sofort nutzbar.'],
+  'Ollama는 실행 중이지만 Qwen 모델이 없습니다. 터미널에서 `ollama pull {0}` 후 다시 "Qwen 연동"을 눌러 주세요.': ['Ollama is running but has no Qwen model. Run `ollama pull {0}` in a terminal, then press the Qwen connect button again.', 'Ollama は起動していますが Qwen モデルがありません。ターミナルで `ollama pull {0}` を実行してから、もう一度 Qwen 連携ボタンを押してください。', 'Ollama 正在运行，但没有 Qwen 模型。请在终端执行 `ollama pull {0}`，然后再次点击 Qwen 连接按钮。', 'Ollama läuft, hat aber kein Qwen-Modell. Im Terminal `ollama pull {0}` ausführen und danach erneut auf Qwen verbinden tippen.'],
+  'Ollama가 실행 중이 아닙니다. Ollama를 설치·실행하면 "Qwen 최신버전"이 자동 연결됩니다(ollama.com).': ['Ollama is not running. Install and start Ollama and the latest Qwen connects automatically (ollama.com).', 'Ollama が起動していません。Ollama をインストールして起動すると、Qwen 最新版が自動で接続されます（ollama.com）。', 'Ollama 未运行。安装并启动 Ollama 后，最新版 Qwen 会自动连接（ollama.com）。', 'Ollama läuft nicht. Nach Installation und Start von Ollama wird die neueste Qwen-Version automatisch verbunden (ollama.com).'],
+  '휴대폰에서는 로컬 Qwen을 직접 돌릴 수 없어요. PC(허브)와 연결하면 PC의 Qwen을 그대로 쓸 수 있습니다.': ['A phone cannot run local Qwen itself. Pair with the PC (hub) to use the PC\'s Qwen as it is.', 'スマホではローカルの Qwen を直接動かせません。PC（ハブ）と接続すれば PC の Qwen をそのまま使えます。', '手机无法直接运行本地 Qwen。与电脑（主机）配对后即可直接使用电脑上的 Qwen。', 'Ein Handy kann Qwen nicht lokal ausführen. Mit dem PC (Hub) gekoppelt nutzt es dessen Qwen direkt mit.'],
+  '이미 최신입니다.': ['Already up to date.', 'すでに最新です。', '已是最新。', 'Bereits aktuell.'],
+  '새 버전을 받지 못했습니다. 기존 버전을 그대로 씁니다. (Ollama 실행 여부와 디스크 공간을 확인해 주세요)': ['The new version could not be downloaded. The current version stays in use. (Check that Ollama is running and that there is disk space.)', '新しいバージョンを取得できませんでした。既存のバージョンをそのまま使います。（Ollama の起動状態とディスク容量を確認してください）', '未能获取新版本，继续使用现有版本。（请检查 Ollama 是否运行以及磁盘空间）', 'Die neue Version konnte nicht geladen werden. Die bisherige bleibt in Gebrauch. (Läuft Ollama? Ist genug Speicherplatz frei?)'],
+  '{0}을 새 버전으로 바꿨습니다.': ['{0} switched to the new version.', '{0} を新しいバージョンに切り替えました。', '已将 {0} 切换到新版本。', '{0} auf die neue Version umgestellt.'],
+  '{0} 키를 지웠습니다': ['Deleted the {0} key', '{0} のキーを削除しました', '已删除 {0} 的密钥', '{0}-Schlüssel gelöscht'],
+  '{0} 연결 성공: {1}': ['{0} connected: {1}', '{0} 接続成功: {1}', '{0} 连接成功：{1}', '{0} verbunden: {1}'],
+  '{0} 키를 저장했지만 확인에 실패했습니다: {1}': ['The {0} key was saved but verification failed: {1}', '{0} のキーを保存しましたが、確認に失敗しました: {1}', '已保存 {0} 的密钥，但验证失败：{1}', '{0}-Schlüssel gespeichert, aber die Prüfung schlug fehl: {1}'],
+  '경로가 필요합니다': ['A path is required', 'パスが必要です', '需要路径', 'Ein Pfad ist erforderlich'],
+  '프로젝트를 찾을 수 없습니다: {0}': ['Project not found: {0}', 'プロジェクトが見つかりません: {0}', '找不到项目：{0}', 'Projekt nicht gefunden: {0}'],
+  '실행은 PC(허브)에서 합니다. 허브에 연결하면 여기서 보낸 명령이 PC에서 실행됩니다': ['Runs happen on the PC (hub). Once connected to the hub, commands sent here run on the PC', '実行はPC（ハブ）で行います。ハブに接続すると、ここで送ったコマンドがPCで実行されます', '运行在电脑（主机）上进行。连接主机后，在这里发送的指令会在电脑上执行', 'Ausgeführt wird am PC (Hub). Nach der Verbindung mit dem Hub laufen hier gesendete Befehle auf dem PC'],
+  '명령 내용이 필요합니다': ['A command is required', 'コマンドの内容が必要です', '需要指令内容', 'Ein Befehl ist erforderlich'],
+  '모르는 동작: {0}': ['Unknown action: {0}', '不明な操作: {0}', '未知操作：{0}', 'Unbekannte Aktion: {0}'],
+  '내용을 적어 주세요': ['Please write something', '内容を入力してください', '请填写内容', 'Bitte etwas eingeben'],
+  '저장했습니다. 관리 서버에 연결되면 자동으로 보냅니다': ['Saved. It is sent automatically once the admin server is connected', '保存しました。管理サーバーに接続されると自動で送信します', '已保存。连接到管理服务器后会自动发送', 'Gespeichert. Wird automatisch gesendet, sobald der Verwaltungsserver verbunden ist'],
+  '관리자에게 보냈습니다': ['Sent to the admin', '管理者に送信しました', '已发送给管理员', 'An den Administrator gesendet'],
+  '저장했습니다. 연결되면 자동으로 보냅니다': ['Saved. It is sent automatically once connected', '保存しました。接続されると自動で送信します', '已保存。连接后会自动发送', 'Gespeichert. Wird automatisch gesendet, sobald eine Verbindung besteht'],
 };

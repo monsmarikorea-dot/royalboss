@@ -40,7 +40,7 @@ class Commands {
     _capture = [];
     try {
       final handled = await _command(text, allowChat: false);
-      if (!handled) _capture!.add('명령으로 알아듣지 못했습니다. 일반 대화는 채팅으로 보내 주세요.');
+      if (!handled) _capture!.add(T.s('명령으로 알아듣지 못했습니다. 일반 대화는 채팅으로 보내 주세요.'));
       return _capture!;
     } finally {
       _capture = null;
@@ -52,7 +52,7 @@ class Commands {
       if (await _command(text, allowChat: true)) return;
     } catch (e) {
       // 어떤 지저분한 입력에도 앱이 죽지 않게: 명령 해석 실패는 일반 대화로 넘긴다.
-      out('명령으로 처리하다 문제가 있어 일반 대화로 진행합니다.');
+      out(T.s('명령으로 처리하다 문제가 있어 일반 대화로 진행합니다.'));
     }
     final fusion = text.startsWith('/fusion ') || text.contains('여러 AI') || text.contains('여러 ai');
     await app.askAi(fusion ? 'fusion' : (app.settings.getString('chatStrategy') ?? 'auto'));
@@ -74,7 +74,7 @@ class Commands {
       final id = app.pendingKeyProvider ?? KeyStore.detectProvider(km.group(0)!);
       final p = id == null ? null : app.catalog.byId(id);
       if (p == null) {
-        out('키 모양으로 업체를 알 수 없습니다. "업체이름 키 연동해줘"라고 먼저 말한 뒤 붙여넣어 주세요.');
+        out(T.s('키 모양으로 업체를 알 수 없습니다. "업체이름 키 연동해줘"라고 먼저 말한 뒤 붙여넣어 주세요.'));
         return true;
       }
       app.pendingKeyProvider = null;
@@ -82,7 +82,7 @@ class Commands {
       if (app.chat.isNotEmpty && app.chat.last.role == 'user') {
         app.chat
           ..removeLast()
-          ..add(ChatMessage('user', '[${p.name} 키를 붙여넣음 · 보안 저장소에만 보관]'));
+          ..add(ChatMessage('user', T.s('[{0} 키를 붙여넣음 · 보안 저장소에만 보관]', [p.name])));
       }
       out(await app.saveKey(p, km.group(0)!));
       return true;
@@ -95,7 +95,7 @@ class Commands {
         low.contains('작업 멈춰') ||
         low.contains('작업 중지')) {
       if (app.remoteMode) return _remote(t);
-      out('작업 ${app.cli.stopAll()}개를 멈췄습니다.');
+      out(T.s('작업 {0}개를 멈췄습니다.', [app.cli.stopAll()]));
       return true;
     }
 
@@ -123,19 +123,19 @@ class Commands {
     if (RegExp(r'(업데이트|업체|무료\s*ai|새것|새\s*업체|새로운).{0,6}(검색|찾아|찾기|스캔|리서치)|리서치\s*업데이트|더\s*좋은.{0,8}(찾|검색)').hasMatch(low)) {
       if (app.remoteMode) return _remote(t);
       if (app.updateSearch.running) {
-        out('이미 업데이트 검색이 진행 중입니다. 남은 시간 약 ${app.updateSearch.remaining.inMinutes}분.');
+        out(T.s('이미 업데이트 검색이 진행 중입니다. 남은 시간 약 {0}분.', [app.updateSearch.remaining.inMinutes]));
         return true;
       }
-      out('업데이트 검색을 시작합니다. 최대 10분간 더 나은 무료 업체·조건을 찾고, 찾으면 바로 설치할게요. (끝나면 결과를 알려드립니다)');
+      out(T.s('업데이트 검색을 시작합니다. 최대 10분간 더 나은 무료 업체·조건을 찾고, 찾으면 바로 설치할게요. (끝나면 결과를 알려드립니다)'));
       unawaited(app.updateSearch.start().then((_) => out(app.updateSearch.status)));
       return true;
     }
     if (low.contains('업데이트') && !low.contains('프로젝트')) {
       if (!await app.updates.check()) {
-        out('지금이 최신 버전입니다.');
+        out(T.s('지금이 최신 버전입니다.'));
         return true;
       }
-      out('새 버전 ${app.updates.latestVersion}이 있습니다. 관리자 승인 후 설치합니다.');
+      out(T.s('새 버전 {0}이 있습니다. 관리자 승인 후 설치합니다.', [app.updates.latestVersion]));
       out(await app.updates.start(onStatus: out));
       return true;
     }
@@ -154,7 +154,7 @@ class Commands {
     if (low.contains('프로젝트') && RegExp(r'연결|추가|가져|등록|불러|찾아').hasMatch(low) || (_path.hasMatch(t) && _connectWord.hasMatch(low))) {
       if (app.remoteMode) return _remote(t);
       if (!app.isHub) {
-        out('프로젝트 연결은 PC(허브)에서 합니다. 설정 → 허브 연결에서 PC와 연결하면 휴대폰에서도 말로 할 수 있습니다.');
+        out(T.s('프로젝트 연결은 PC(허브)에서 합니다. 설정 → 허브 연결에서 PC와 연결하면 휴대폰에서도 말로 할 수 있습니다.'));
         return true;
       }
       await connectProjects(t);
@@ -170,17 +170,17 @@ class Commands {
         if (p.id.toLowerCase() == who || p.name.toLowerCase() == who) prov = p;
       }
       if (prov == null) {
-        out('"$who" 업체를 찾지 못했습니다. 키 화면의 업체 이름으로 말해 주세요.');
+        out(T.s('"{0}" 업체를 찾지 못했습니다. 키 화면의 업체 이름으로 말해 주세요.', [who]));
         return true;
       }
       final v = exp.group(2)!;
       final clear = !RegExp(r'^\d').hasMatch(v);
       if (!clear && DateTime.tryParse(v) == null) {
-        out('날짜를 읽지 못했습니다. 2027-01-31 형식으로 말해 주세요.');
+        out(T.s('날짜를 읽지 못했습니다. 2027-01-31 형식으로 말해 주세요.'));
         return true;
       }
       await app.setKeyExpiry(prov.id, clear ? null : v);
-      out(clear ? '${prov.name} 키 만료일을 지웠습니다.' : '${prov.name} 키 만료일을 $v 로 등록했습니다. 7일 전부터 경고합니다.');
+      out(clear ? T.s('{0} 키 만료일을 지웠습니다.', [prov.name]) : T.s('{0} 키 만료일을 {1} 로 등록했습니다. 7일 전부터 경고합니다.', [prov.name, v]));
       return true;
     }
 
@@ -188,7 +188,7 @@ class Commands {
     if ((low.contains('qwen') || low.contains('큐원') || low.contains('쿠원') || low.contains('퀜')) &&
         (_connectWord.hasMatch(low) || low.contains('연동') || low.contains('ai') || low.contains('모델'))) {
       if (app.remoteMode) return _remote(t);
-      out('Qwen 최신버전을 연결하는 중…');
+      out(T.s('Qwen 최신버전을 연결하는 중…'));
       out(await app.connectQwen());
       return true;
     }
@@ -199,19 +199,19 @@ class Commands {
       if (app.remoteMode) return _remote(t);
       final local = LocalAI(app.settings);
       if (!local.supported) {
-        out('오프라인·로컬 AI 연결은 PC(윈도우)에서만 됩니다. 휴대폰은 PC(허브)와 연결하면 PC의 로컬 모델을 그대로 쓸 수 있어요.');
+        out(T.s('오프라인·로컬 AI 연결은 PC(윈도우)에서만 됩니다. 휴대폰은 PC(허브)와 연결하면 PC의 로컬 모델을 그대로 쓸 수 있어요.'));
         return true;
       }
-      out('이 PC에서 돌고 있는 로컬 AI를 찾는 중… (Ollama·LM Studio·llama.cpp·Jan·GPT4All·vLLM 등)');
+      out(T.s('이 PC에서 돌고 있는 로컬 AI를 찾는 중… (Ollama·LM Studio·llama.cpp·Jan·GPT4All·vLLM 등)'));
       final found = await local.detectAndRegister(app.catalog.addProviders);
       local.close();
       if (found.isEmpty) {
-        out('실행 중인 로컬 AI를 찾지 못했습니다. Ollama(11434)·LM Studio(1234)·llama.cpp(8080) 같은 서버를 먼저 켠 뒤 다시 말해 주세요.');
+        out(T.s('실행 중인 로컬 AI를 찾지 못했습니다. Ollama(11434)·LM Studio(1234)·llama.cpp(8080) 같은 서버를 먼저 켠 뒤 다시 말해 주세요.'));
       } else {
         final lines = found
-            .map((p) => '· ${p.name}: ${p.models.isEmpty ? '모델 확인 중' : '${p.models.length}개 모델 (${p.models.take(3).join(', ')}${p.models.length > 3 ? ' …' : ''})'}')
+            .map((p) => T.s('· {0}: {1}', [p.name, p.models.isEmpty ? T.s('모델 확인 중') : T.s('{0}개 모델 ({1})', [p.models.length, '${p.models.take(3).join(', ')}${p.models.length > 3 ? ' …' : ''}'])]))
             .join('\n');
-        out('로컬 AI ${found.length}곳을 연결했습니다. 키 없이 바로 쓸 수 있어요.\n$lines');
+        out(T.s('로컬 AI {0}곳을 연결했습니다. 키 없이 바로 쓸 수 있어요.\n{1}', [found.length, lines]));
       }
       return true;
     }
@@ -221,7 +221,7 @@ class Commands {
     if (tool != null && _connectWord.hasMatch(low) && !_apiWord.hasMatch(low)) {
       if (app.remoteMode) return _remote(t);
       if (!app.isHub) {
-        out('${tool.name}는 PC(허브)에 설치합니다. 휴대폰을 허브와 연결하면 여기서 말해도 PC에서 설치됩니다.');
+        out(T.s('{0}는 PC(허브)에 설치합니다. 휴대폰을 허브와 연결하면 여기서 말해도 PC에서 설치됩니다.', [tool.name]));
         return true;
       }
       await for (final s in app.cli.connect(tool)) {
@@ -238,11 +238,11 @@ class Commands {
     final prov = app.catalog.byName(low);
     if (prov != null && (_connectWord.hasMatch(low) || _apiWord.hasMatch(low))) {
       if (!prov.needsKey) {
-        out('${prov.name}는 키 없이 이미 연결되어 있습니다.');
+        out(T.s('{0}는 키 없이 이미 연결되어 있습니다.', [prov.name]));
         return true;
       }
       app.pendingKeyProvider = prov.id;
-      out('${prov.name} 키 발급 페이지를 엽니다. 키를 복사해서 여기에 붙여넣기만 하면 자동으로 저장·확인합니다.');
+      out(T.s('{0} 키 발급 페이지를 엽니다. 키를 복사해서 여기에 붙여넣기만 하면 자동으로 저장·확인합니다.', [prov.name]));
       await app.openKeyPage(prov);
       return true;
     }
@@ -252,7 +252,7 @@ class Commands {
     if (target != null) {
       if (app.remoteMode) return _remote(t);
       final (p, prompt) = target;
-      out('${p.name}에 명령을 보냅니다.');
+      out(T.s('{0}에 명령을 보냅니다.', [p.name]));
       await app.runProject(p, prompt, sink: (e) {
         if (e.kind != 'out') out(e.kind == 'switch' ? '↪ ${e.text}' : e.text);
       });
@@ -289,28 +289,28 @@ class Commands {
   String connectGuide(bool account) {
     final b = StringBuffer();
     if (account) {
-      b.writeln('계정·로그인 연결은 이렇게 합니다. 본인 확인(로그인 승인)만 직접 해주시면 나머지는 자동이에요.');
-      b.writeln('· 클로드·제미나이·코덱스: "클로드 연동해줘"라고 하면 로그인 창을 열어 드려요. 창에서 로그인만 하면 끝.');
-      b.writeln('· 구글·네이버·카카오 로그인이 필요한 서비스: 연결할 때 로그인 창을 열어 드리니, 본인 확인만 하면 됩니다.');
-      b.writeln('· API 키만 있으면 되는 곳: "업체이름 API 연동해줘" → 키 발급 페이지를 열고, 받은 키를 여기에 붙여넣으면 자동 저장·확인돼요.');
-      b.write('어떤 걸 연결할지 말씀만 주세요. 중간에 막히면 어디서 막혔는지 알려드리고 바로 다음 단계를 안내할게요.');
+      b.writeln(T.s('계정·로그인 연결은 이렇게 합니다. 본인 확인(로그인 승인)만 직접 해주시면 나머지는 자동이에요.'));
+      b.writeln(T.s('· 클로드·제미나이·코덱스: "클로드 연동해줘"라고 하면 로그인 창을 열어 드려요. 창에서 로그인만 하면 끝.'));
+      b.writeln(T.s('· 구글·네이버·카카오 로그인이 필요한 서비스: 연결할 때 로그인 창을 열어 드리니, 본인 확인만 하면 됩니다.'));
+      b.writeln(T.s('· API 키만 있으면 되는 곳: "업체이름 API 연동해줘" → 키 발급 페이지를 열고, 받은 키를 여기에 붙여넣으면 자동 저장·확인돼요.'));
+      b.write(T.s('어떤 걸 연결할지 말씀만 주세요. 중간에 막히면 어디서 막혔는지 알려드리고 바로 다음 단계를 안내할게요.'));
       return b.toString();
     }
-    b.writeln('무엇을 연결할까요? 말만 하면 설치부터 연결까지 제가 알아서 할게요.');
-    b.writeln('· AI 연동: "클로드 연동해줘" · "제미나이 연동해줘" · "코덱스 연동해줘"');
+    b.writeln(T.s('무엇을 연결할까요? 말만 하면 설치부터 연결까지 제가 알아서 할게요.'));
+    b.writeln(T.s('· AI 연동: "클로드 연동해줘" · "제미나이 연동해줘" · "코덱스 연동해줘"'));
     final keyed = app.catalog.providers.where((p) => p.needsKey).map((p) => p.name).take(3).toList();
     if (keyed.isNotEmpty) {
-      b.writeln('· API 키 업체: "${keyed.first} API 연동해줘" → 키 발급 페이지를 열어드려요 (예: ${keyed.join(', ')} …)');
+      b.writeln(T.s('· API 키 업체: "{0} API 연동해줘" → 키 발급 페이지를 열어드려요 (예: {1} …)', [keyed.first, keyed.join(', ')]));
     } else {
-      b.writeln('· API 키 업체: "업체이름 API 연동해줘" → 키 발급 페이지를 열어드려요');
+      b.writeln(T.s('· API 키 업체: "업체이름 API 연동해줘" → 키 발급 페이지를 열어드려요'));
     }
     if (app.isHub) {
-      b.writeln('· 오프라인·로컬 AI: "오프라인 AI 연결해줘" → Ollama·LM Studio·llama.cpp 자동 감지·연결');
-      b.writeln('· 프로젝트: "프로젝트 연결해줘" 또는 "D:\\PROJECT\\이름 연결해줘"');
+      b.writeln(T.s('· 오프라인·로컬 AI: "오프라인 AI 연결해줘" → Ollama·LM Studio·llama.cpp 자동 감지·연결'));
+      b.writeln(T.s('· 프로젝트: "프로젝트 연결해줘" 또는 "D:\\PROJECT\\이름 연결해줘"'));
     } else {
-      b.writeln('· 오프라인 AI·프로젝트 연결은 PC(허브)에서 돼요. 설정 → 허브 연결로 PC와 이으면 여기서 말해도 PC에서 연결됩니다.');
+      b.writeln(T.s('· 오프라인 AI·프로젝트 연결은 PC(허브)에서 돼요. 설정 → 허브 연결로 PC와 이으면 여기서 말해도 PC에서 연결됩니다.'));
     }
-    b.write('연결이 자동으로 안 되면 어디서 막혔는지 알려드리고, 쉬운 다음 단계를 바로 안내할게요.');
+    b.write(T.s('연결이 자동으로 안 되면 어디서 막혔는지 알려드리고, 쉬운 다음 단계를 바로 안내할게요.'));
     return b.toString();
   }
 
@@ -344,24 +344,24 @@ class Commands {
     if (m != null) {
       final path = m.group(1)!.trim().replaceAll(RegExp(r'\s*(연결|추가|등록).*$'), '');
       if (!Directory(path).existsSync()) {
-        out('폴더가 없습니다: $path');
+        out(T.s('폴더가 없습니다: {0}', [path]));
         return;
       }
       final p = app.addProject(path);
-      out('${p.name} 프로젝트를 연결했습니다. "@${p.name} 할 일"처럼 말하면 바로 명령합니다.');
+      out(T.s('{0} 프로젝트를 연결했습니다. "@{0} 할 일"처럼 말하면 바로 명령합니다.', [p.name]));
       return;
     }
-    out('프로젝트 폴더를 찾는 중…');
+    out(T.s('프로젝트 폴더를 찾는 중…'));
     final found = await app.cli.scanProjects(app.settings.projectRoots);
     if (found.isEmpty) {
-      out('프로젝트를 찾지 못했습니다. "D:\\PROJECT\\이름 연결해줘"처럼 폴더를 알려 주세요.');
+      out(T.s('프로젝트를 찾지 못했습니다. "D:\\PROJECT\\이름 연결해줘"처럼 폴더를 알려 주세요.'));
       return;
     }
     final names = <String>[];
     for (final d in found.take(30)) {
       names.add(app.addProject(d.path).name);
     }
-    out('${names.length}개 프로젝트를 연결했습니다: ${names.join(', ')}\n"@이름 할 일"처럼 말하면 바로 명령합니다.');
+    out(T.s('{0}개 프로젝트를 연결했습니다: {1}\n"@이름 할 일"처럼 말하면 바로 명령합니다.', [names.length, names.join(', ')]));
   }
 
   /// 문장에서 업체를 찾아 등장 순서대로 id를 돌려준다(한글 별칭 포함).
@@ -394,13 +394,13 @@ class Commands {
     if (RegExp(r'자동\s*전환|전환\s*자동|자동\s*모드|오토\s*전환').hasMatch(low)) {
       s..switchMode = 'auto'..selectedProvider = '';
       await s.save();
-      out('AI 전환을 자동으로 바꿨습니다. 토큰이 부족하거나 멈추면 가장 잘하는 다음 AI로 자동 인계됩니다.');
+      out(T.s('AI 전환을 자동으로 바꿨습니다. 토큰이 부족하거나 멈추면 가장 잘하는 다음 AI로 자동 인계됩니다.'));
       return true;
     }
     if (RegExp(r'수동\s*전환|전환\s*수동|수동\s*모드').hasMatch(low)) {
       s.switchMode = 'manual';
       await s.save();
-      out('AI 전환을 수동으로 바꿨습니다. 고른 AI를 먼저 쓰되, 그 AI가 멈추면 작업이 끊기지 않게 다음 AI로 넘어갑니다.');
+      out(T.s('AI 전환을 수동으로 바꿨습니다. 고른 AI를 먼저 쓰되, 그 AI가 멈추면 작업이 끊기지 않게 다음 AI로 넘어갑니다.'));
       return true;
     }
     if ((low.contains('순서') || low.contains('우선순위')) && (low.contains('전환') || low.contains('우선') || low.contains('순서'))) {
@@ -408,7 +408,7 @@ class Commands {
       if (ids.length >= 2) {
         s.setProviderOrder(ids);
         await s.save();
-        out('전환 순서를 ${ids.map((i) => app.catalog.byId(i)?.name ?? i).join(' → ')} 로 정했습니다. 이 순서가 자동 능력순위보다 먼저 적용됩니다.');
+        out(T.s('전환 순서를 {0} 로 정했습니다. 이 순서가 자동 능력순위보다 먼저 적용됩니다.', [ids.map((i) => app.catalog.byId(i)?.name ?? i).join(' → ')]));
         return true;
       }
     }
@@ -419,7 +419,7 @@ class Commands {
         final p = app.catalog.byId(pick.first);
         s..selectedProvider = pick.first..switchMode = 'manual';
         await s.save();
-        out('메인 채팅 AI를 ${p?.name ?? pick.first}로 설정했습니다(수동). 그래도 멈추면 다음 AI로 자동 인계됩니다.');
+        out(T.s('메인 채팅 AI를 {0}로 설정했습니다(수동). 그래도 멈추면 다음 AI로 자동 인계됩니다.', [p?.name ?? pick.first]));
         return true;
       }
     }
@@ -428,12 +428,12 @@ class Commands {
     if (th != null) {
       final n = int.parse(th.group(1) ?? th.group(2)!) - 1;
       if (n < 0 || n >= themes.length) {
-        out('테마는 1~${themes.length}번이 있습니다.');
+        out(T.s('테마는 1~{0}번이 있습니다.', [themes.length]));
         return true;
       }
       s.theme = n;
       await s.save();
-      out('테마를 ${themes[n].name}(으)로 바꿨습니다.');
+      out(T.s('테마를 {0}(으)로 바꿨습니다.', [themes[n].name]));
       return true;
     }
     // 이름(영문/한글 별칭)으로 테마 지정: "로얄로 바꿔", "민트 테마", "royal theme" 등
@@ -448,7 +448,7 @@ class Commands {
       if (byName || byAlias) {
         s.theme = i;
         await s.save();
-        out('테마를 ${themes[i].name}(으)로 바꿨습니다.');
+        out(T.s('테마를 {0}(으)로 바꿨습니다.', [themes[i].name]));
         return true;
       }
     }
@@ -458,14 +458,14 @@ class Commands {
     if (fpct != null) {
       s.fontScale = (int.parse(fpct.group(1)!) / 100).clamp(0.85, 1.45);
       await s.save();
-      out('글자 크기 ${(s.fontScale * 100).round()}%');
+      out(T.s('글자 크기 {0}%', [(s.fontScale * 100).round()]));
       return true;
     }
     if (RegExp(r'글자|글씨|폰트|font').hasMatch(low) && RegExp(r'크게|작게|키워|줄여|bigger|smaller|기본').hasMatch(low)) {
       final up = RegExp(r'크게|키워|bigger').hasMatch(low);
       s.fontScale = low.contains('기본') ? 1.0 : (s.fontScale + (up ? 0.1 : -0.1)).clamp(0.85, 1.45);
       await s.save();
-      out('글자 크기 ${(s.fontScale * 100).round()}%');
+      out(T.s('글자 크기 {0}%', [(s.fontScale * 100).round()]));
       return true;
     }
     const langs = {
@@ -490,8 +490,8 @@ class Commands {
       s.blockPii = on;
       await s.save();
       out(on
-          ? '개인정보 차단을 켰습니다. 로컬·관리자 승인 업체 외에는 전부 가립니다. 메이저3(Claude·ChatGPT·Gemini)로 원문을 보낼 때도 매번 동의를 받습니다.'
-          : '개인정보 차단을 껐습니다. 개인정보는 메이저3(Claude·ChatGPT·Gemini)로만 원문이 가고, 그 밖의 무료·외부 업체에는 여전히 가립니다.');
+          ? T.s('개인정보 차단을 켰습니다. 로컬·관리자 승인 업체 외에는 전부 가립니다. 메이저3(Claude·ChatGPT·Gemini)로 원문을 보낼 때도 매번 동의를 받습니다.')
+          : T.s('개인정보 차단을 껐습니다. 개인정보는 메이저3(Claude·ChatGPT·Gemini)로만 원문이 가고, 그 밖의 무료·외부 업체에는 여전히 가립니다.'));
       return true;
     }
     if (RegExp(r'코드\s*보호|소스\s*보호|코드.*(외부|공유).*(차단|막)|개발\s*방식.*(차단|보호)').hasMatch(low) ||
@@ -500,8 +500,8 @@ class Commands {
       s.protectProjectCode = on;
       await s.save();
       out(on
-          ? '프로젝트 코드·개발 방식 보호를 켰습니다. 코드가 들어있는 대화는 로컬 AI·관리자 승인 업체로만 가고, 외부 AI(메이저3 포함)로는 보내지 않습니다.'
-          : '코드 보호를 껐습니다. 코드도 다른 대화와 똑같이 처리됩니다(개인정보 차단 규칙은 그대로).');
+          ? T.s('프로젝트 코드·개발 방식 보호를 켰습니다. 코드가 들어있는 대화는 로컬 AI·관리자 승인 업체로만 가고, 외부 AI(메이저3 포함)로는 보내지 않습니다.')
+          : T.s('코드 보호를 껐습니다. 코드도 다른 대화와 똑같이 처리됩니다(개인정보 차단 규칙은 그대로).'));
       return true;
     }
 
@@ -527,15 +527,15 @@ class Commands {
       // "해외로 보내지마"처럼 지역을 안 밝히면 국내(kr)로 묶는다.
       if (picked.isEmpty && RegExp(r'(해외|국외).*(보내지|나가지|금지|차단)').hasMatch(low)) picked = 'kr';
       if (picked.isEmpty) {
-        out('데이터 지역을 한국/유럽/미국/일본/중국 중에서 정하거나 "데이터 지역 제한없음"이라고 말해 주세요.');
+        out(T.s('데이터 지역을 한국/유럽/미국/일본/중국 중에서 정하거나 "데이터 지역 제한없음"이라고 말해 주세요.'));
         return true;
       }
       s.dataRegion = picked;
       await s.save();
-      const label = {'kr': '한국', 'eu': '유럽', 'us': '미국', 'jp': '일본', 'cn': '중국', 'any': '제한 없음'};
+      final label = {'kr': T.s('한국'), 'eu': T.s('유럽'), 'us': T.s('미국'), 'jp': T.s('일본'), 'cn': T.s('중국'), 'any': T.s('제한 없음')};
       out(picked == 'any'
-          ? '데이터 지역 제한을 껐습니다(모든 업체 사용).'
-          : '데이터를 ${label[picked]} 지역(과 글로벌) 업체로만 보냅니다. 그 밖의 해외 업체는 건너뜁니다.');
+          ? T.s('데이터 지역 제한을 껐습니다(모든 업체 사용).')
+          : T.s('데이터를 {0} 지역(과 글로벌) 업체로만 보냅니다. 그 밖의 해외 업체는 건너뜁니다.', [label[picked]]));
       return true;
     }
 
@@ -563,14 +563,14 @@ class Commands {
         mins = hh * 60 + (hh < 0 ? -mm : mm);
       }
       if (mins == null) {
-        out('시간대를 "시간대 서울" 또는 "시간대 +9"처럼 말해 주세요.');
+        out(T.s('시간대를 "시간대 서울" 또는 "시간대 +9"처럼 말해 주세요.'));
         return true;
       }
       s.tzOffsetMinutes = mins.clamp(-720, 840);
       await s.save();
       final sign = s.tzOffsetMinutes >= 0 ? '+' : '-';
       final am = s.tzOffsetMinutes.abs();
-      out('시간대를 UTC$sign${(am ~/ 60).toString().padLeft(2, '0')}:${(am % 60).toString().padLeft(2, '0')}(으)로 맞췄습니다. 예산은 이 시간대 자정에 초기화됩니다.');
+      out(T.s('시간대를 UTC{0}{1}:{2}(으)로 맞췄습니다. 예산은 이 시간대 자정에 초기화됩니다.', [sign, (am ~/ 60).toString().padLeft(2, '0'), (am % 60).toString().padLeft(2, '0')]));
       return true;
     }
     return false;
@@ -589,7 +589,7 @@ class Commands {
       }
     } catch (e) {
       await app.findHub();
-      out('허브 PC에 연결하지 못했습니다. PC에서 ROYALBOSS가 켜져 있는지 확인하세요.');
+      out(T.s('허브 PC에 연결하지 못했습니다. PC에서 ROYALBOSS가 켜져 있는지 확인하세요.'));
     }
     return true;
   }
@@ -597,26 +597,19 @@ class Commands {
   String statusText() {
     final r = app.router;
     final cur = r.current;
-    final b = StringBuffer('지금 대화 AI: ${cur?.name ?? '없음'}');
+    final b = StringBuffer(T.s('지금 대화 AI: {0}', [cur?.name ?? T.s('없음')]));
     final nx = r.nextAfter(cur);
-    if (nx != null) b.write(' → 다음: ${nx.name}');
-    b.write('\n전환 기준: 사용량 ${app.settings.switchAtPercent}%');
+    if (nx != null) b.write(T.s(' → 다음: {0}', [nx.name]));
+    b.write(T.s('\n전환 기준: 사용량 {0}%', [app.settings.switchAtPercent]));
     final cu = app.cli.claudeUsedPercent();
-    if (cu != null) b.write('\nClaude Code 사용량: ${cu.round()}%');
-    b.write('\n설치된 CLI: ${cliTools.where((c) => app.cli.installed[c.id] == true).map((c) => c.name).join(', ').ifEmpty('없음')}');
-    b.write('\n실행 중 작업: ${app.cli.running}개 · 연결된 프로젝트 ${app.projects.length}개');
-    b.write('\n관리 서버: ${app.policy.status}');
+    if (cu != null) b.write(T.s('\nClaude Code 사용량: {0}%', [cu.round()]));
+    b.write(T.s('\n설치된 CLI: {0}', [cliTools.where((c) => app.cli.installed[c.id] == true).map((c) => c.name).join(', ').ifEmpty(T.s('없음'))]));
+    b.write(T.s('\n실행 중 작업: {0}개 · 연결된 프로젝트 {1}개', [app.cli.running, app.projects.length]));
+    b.write(T.s('\n관리 서버: {0}', [app.policy.status]));
     return b.toString();
   }
 
-  static const help = '이렇게 말하면 됩니다.\n'
-      '· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘\n'
-      '· 그록 API 연동해줘 → 열린 페이지에서 키 복사 → 여기에 붙여넣기\n'
-      '· 오프라인 AI 연결해줘 (PC) → Ollama·LM Studio·llama.cpp 자동 감지·연결\n'
-      '· 프로젝트 연결해줘 / D:\\PROJECT\\이름 연결해줘\n'
-      '· @프로젝트이름 할 일  (예: @shop 결제 버그 고쳐줘)\n'
-      '· 상태 · 멈춰 · 업데이트 · 테마 3 · 글자 크게 · 영어로 바꿔 · 대화 지우기\n'
-      '· /fusion 질문 → 여러 AI 답을 합쳐서';
+  static String get help => T.s('이렇게 말하면 됩니다.\n· 클로드 연동해줘 / 제미나이 연동해줘 / 코덱스 연동해줘\n· 그록 API 연동해줘 → 열린 페이지에서 키 복사 → 여기에 붙여넣기\n· 오프라인 AI 연결해줘 (PC) → Ollama·LM Studio·llama.cpp 자동 감지·연결\n· 프로젝트 연결해줘 / D:\\PROJECT\\이름 연결해줘\n· @프로젝트이름 할 일  (예: @shop 결제 버그 고쳐줘)\n· 상태 · 멈춰 · 업데이트 · 테마 3 · 글자 크게 · 영어로 바꿔 · 대화 지우기\n· /fusion 질문 → 여러 AI 답을 합쳐서');
 }
 
 extension on String {

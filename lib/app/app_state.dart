@@ -102,7 +102,7 @@ class AppState extends ChangeNotifier {
           notifyListeners();
         }
       } catch (e) {
-        ErrorLog.add('그룹 업데이트 실패: $e');
+        ErrorLog.add(T.s('그룹 업데이트 실패: {0}', [e]));
       } finally {
         _groupUpdating = false;
       }
@@ -208,7 +208,7 @@ class AppState extends ChangeNotifier {
       await gateway!.start(lan: settings.allowLan, serverId: id);
     } catch (e, st) {
       // 포트 사용 중 = 이미 실행 중인 ROYALBOSS (중복 실행 방지)
-      ErrorLog.add('게이트웨이 시작 실패: $e', st);
+      ErrorLog.add(T.s('게이트웨이 시작 실패: {0}', [e]), st);
     }
   }
 
@@ -254,16 +254,16 @@ class AppState extends ChangeNotifier {
 
   Future<String> pairWithHub(String code) async {
     final p = code.trim().split('|');
-    if (p.length < 2) return '연결 코드 형식이 아닙니다';
+    if (p.length < 2) return T.s('연결 코드 형식이 아닙니다');
     final id = await Discovery.verify(p[0], key: p[1], service: 'hub');
-    if (id == null) return '허브를 확인하지 못했습니다 (같은 와이파이인지, PC에서 휴대폰 연결 허용이 켜져 있는지 확인)';
+    if (id == null) return T.s('허브를 확인하지 못했습니다 (같은 와이파이인지, PC에서 휴대폰 연결 허용이 켜져 있는지 확인)');
     settings
       ..hubUrl = p[0]
       ..hubToken = p[1]
       ..hubServerId = id;
     await settings.save();
     notifyListeners();
-    return '허브에 연결했습니다';
+    return T.s('허브에 연결했습니다');
   }
 
   // ───── 저장 ─────
@@ -291,7 +291,7 @@ class AppState extends ChangeNotifier {
         ..clear()
         ..addAll(cj.map((e) => ChatMessage.fromJson((e as Map).cast<String, dynamic>())));
     } catch (e) {
-      ErrorLog.add('저장된 대화·프로젝트 복구 실패: $e');
+      ErrorLog.add(T.s('저장된 대화·프로젝트 복구 실패: {0}', [e]));
     }
   }
 
@@ -318,7 +318,7 @@ class AppState extends ChangeNotifier {
   Future<void> send(String text) async {
     if (text.trim().isEmpty || busy) return;
     if (locked) {
-      say('관리자가 이 앱을 잠갔습니다. 관리자에게 잠금 해제를 요청하세요.');
+      say(T.s('관리자가 이 앱을 잠갔습니다. 관리자에게 잠금 해제를 요청하세요.'));
       return;
     }
     chat.add(ChatMessage('user', text.trim()));
@@ -328,7 +328,7 @@ class AppState extends ChangeNotifier {
       await commands.handle(text.trim());
     } catch (e, st) {
       ErrorLog.add(e, st);
-      say('오류: ${ErrorLog.redact('$e')}');
+      say(T.s('오류: {0}', [ErrorLog.redact('$e')]));
     } finally {
       busy = false;
       await saveLocal();
@@ -352,9 +352,9 @@ class AppState extends ChangeNotifier {
     final hist = chat.where((m) => !m.system).toList();
     final r = strategy == 'fusion' ? await router.fusion(hist) : await router.chat(hist, strategy: strategy);
     if (r.masked.isNotEmpty) {
-      say('개인정보 ${r.masked.length}건(${r.masked.map((f) => f.kind).toSet().join(', ')})을 가리고 ${r.provider.name}에 보냈습니다.');
+      say(T.s('개인정보 {0}건({1})을 가리고 {2}에 보냈습니다.', [r.masked.length, r.masked.map((f) => f.kind).toSet().join(', '), r.provider.name]));
     }
-    chat.add(ChatMessage('assistant', r.text, via: '${r.provider.name} · ${r.model} · ${(r.ms / 1000).toStringAsFixed(1)}초'));
+    chat.add(ChatMessage('assistant', r.text, via: T.s('{0} · {1} · {2}초', [r.provider.name, r.model, (r.ms / 1000).toStringAsFixed(1)])));
   }
 
   /// 코딩 도구가 ROYALBOSS를 쓰도록 설정하는 방법 (FreeLLMAPI의 setup 명령 대응).
@@ -375,16 +375,16 @@ class AppState extends ChangeNotifier {
 
   /// "고양이 이미지 만들어줘" 같은 생성 명령. 같은 종목 안에서 업체 자동 전환.
   Future<void> generateMedia(String modality, String prompt, void Function(String) out) async {
-    const label = {'image': '이미지', 'music': '음악', 'video': '동영상', '3d': '3D 모델', 'animation': '애니메이션'};
+    final label = {'image': T.s('이미지'), 'music': T.s('음악'), 'video': T.s('동영상'), '3d': T.s('3D 모델'), 'animation': T.s('애니메이션')};
     final name = label[modality] ?? modality;
     if (prompt.trim().isEmpty) {
-      out('무엇을 $name(으)로 만들까요? 예: "고양이 $name 만들어줘"');
+      out(T.s('무엇을 {0}(으)로 만들까요? 예: "고양이 {0} 만들어줘"', [name]));
       return;
     }
     // 생성 프롬프트에도 코드·개인정보 가드를 적용한다(미디어 업체는 모두 외부 무료 = 메이저3 아님).
     if (settings.protectProjectCode && CodeGuard.looksLikeProjectCode(prompt)) {
       router.audit('code_blocked_media', modality);
-      out('프로젝트 코드로 보이는 내용은 외부 생성 AI로 보내지 않습니다(코드 보호). 설정에서 끌 수 있어요.');
+      out(T.s('프로젝트 코드로 보이는 내용은 외부 생성 AI로 보내지 않습니다(코드 보호). 설정에서 끌 수 있어요.'));
       return;
     }
     var safePrompt = prompt;
@@ -392,19 +392,19 @@ class AppState extends ChangeNotifier {
     if (found.isNotEmpty) {
       safePrompt = PiiGuard.mask(prompt);
       router.audit('pii_masked_media', modality, found);
-      out('개인정보(${found.map((f) => f.kind).join(', ')})는 가린 뒤 생성합니다.');
+      out(T.s('개인정보({0})는 가린 뒤 생성합니다.', [found.map((f) => f.kind).join(', ')]));
     }
-    out('$name 만드는 중… ("$safePrompt")');
+    out(T.s('{0} 만드는 중… ("{1}")', [name, safePrompt]));
     final r = await media.generate(modality, safePrompt, onStatus: out);
     if (!r.ok) {
       out(r.text);
       return;
     }
     if (r.kind == 'url') {
-      out('완성! ${r.provider}로 만들었어요:\n${r.url}');
+      out(T.s('완성! {0}로 만들었어요:\n{1}', [r.provider, r.url]));
     } else if (r.kind == 'bytes') {
       final kb = ((r.bytes?.length ?? 0) / 1024).round();
-      out('완성! ${r.provider}로 만들었어요 (약 ${kb}KB). 결과 화면에서 저장/다운로드할 수 있어요.');
+      out(T.s('완성! {0}로 만들었어요 (약 {1}KB). 결과 화면에서 저장/다운로드할 수 있어요.', [r.provider, kb]));
     } else {
       out(r.text);
     }
@@ -451,15 +451,15 @@ class AppState extends ChangeNotifier {
     }
     switch (plan.mode) {
       case QwenMode.direct:
-        return '${Qwen.label}을 직접 API 키로 연결했습니다.';
+        return T.s('{0}을 직접 API 키로 연결했습니다.', [Qwen.label]);
       case QwenMode.ollama:
-        return '${Qwen.label}을 이 PC의 Ollama로 연결했습니다. 키 없이 바로 쓸 수 있어요.';
+        return T.s('{0}을 이 PC의 Ollama로 연결했습니다. 키 없이 바로 쓸 수 있어요.', [Qwen.label]);
       case QwenMode.needPull:
-        return 'Ollama는 실행 중이지만 Qwen 모델이 없습니다. 터미널에서 `ollama pull ${plan.model}` 후 다시 "Qwen 연동"을 눌러 주세요.';
+        return T.s('Ollama는 실행 중이지만 Qwen 모델이 없습니다. 터미널에서 `ollama pull {0}` 후 다시 "Qwen 연동"을 눌러 주세요.', [plan.model]);
       case QwenMode.needOllama:
-        return 'Ollama가 실행 중이 아닙니다. Ollama를 설치·실행하면 "Qwen 최신버전"이 자동 연결됩니다(ollama.com).';
+        return T.s('Ollama가 실행 중이 아닙니다. Ollama를 설치·실행하면 "Qwen 최신버전"이 자동 연결됩니다(ollama.com).');
       case QwenMode.unsupported:
-        return '휴대폰에서는 로컬 Qwen을 직접 돌릴 수 없어요. PC(허브)와 연결하면 PC의 Qwen을 그대로 쓸 수 있습니다.';
+        return T.s('휴대폰에서는 로컬 Qwen을 직접 돌릴 수 없어요. PC(허브)와 연결하면 PC의 Qwen을 그대로 쓸 수 있습니다.');
     }
   }
 
@@ -484,9 +484,9 @@ class AppState extends ChangeNotifier {
   /// 사용자가 '업데이트'를 눌렀을 때만: 새 Qwen 모델을 받아 그 모델로 바꾼다. 실패하면 기존 그대로.
   Future<String> updateQwen() async {
     final tag = settings.qwenLatestTag.trim();
-    if (!qwenUpdateAvailable) return '이미 최신입니다.';
+    if (!qwenUpdateAvailable) return T.s('이미 최신입니다.');
     if (!await (qwenPuller ?? _ollamaPull)(tag)) {
-      return '새 버전을 받지 못했습니다. 기존 버전을 그대로 씁니다. (Ollama 실행 여부와 디스크 공간을 확인해 주세요)';
+      return T.s('새 버전을 받지 못했습니다. 기존 버전을 그대로 씁니다. (Ollama 실행 여부와 디스크 공간을 확인해 주세요)');
     }
     final prov = Qwen.providerFor(QwenPlan(QwenMode.ollama, model: tag));
     await catalog.addProviders([prov!]);
@@ -494,19 +494,19 @@ class AppState extends ChangeNotifier {
     settings.qwenInstalledTag = tag;
     await settings.save();
     refresh();
-    return '${Qwen.label}을 새 버전으로 바꿨습니다.';
+    return T.s('{0}을 새 버전으로 바꿨습니다.', [Qwen.label]);
   }
 
   Future<String> saveKey(Provider p, String key) async {
     await KeyStore.put(p.id, key);
     await catalog.markSeen(p.id);
     notifyListeners();
-    if (key.trim().isEmpty) return '${p.name} 키를 지웠습니다';
+    if (key.trim().isEmpty) return T.s('{0} 키를 지웠습니다', [p.name]);
     try {
       final r = await router.testKey(p);
-      return '${p.name} 연결 성공: $r';
+      return T.s('{0} 연결 성공: {1}', [p.name, r]);
     } catch (e) {
-      return '${p.name} 키를 저장했지만 확인에 실패했습니다: ${ErrorLog.redact('$e')}';
+      return T.s('{0} 키를 저장했지만 확인에 실패했습니다: {1}', [p.name, ErrorLog.redact('$e')]);
     }
   }
 
@@ -691,7 +691,7 @@ class AppState extends ChangeNotifier {
     final a = action.trim().toLowerCase();
     switch (a) {
       case 'import':
-        if ((path ?? '').trim().isEmpty) return {'ok': false, 'error': '경로가 필요합니다'};
+        if ((path ?? '').trim().isEmpty) return {'ok': false, 'error': T.s('경로가 필요합니다')};
         final p = importProject(path!.trim());
         return {'ok': true, 'action': 'import', 'project': projectStatus(p)};
       case 'list':
@@ -699,7 +699,7 @@ class AppState extends ChangeNotifier {
       case 'status':
         if ((name ?? '').trim().isEmpty) return {'ok': true, 'action': 'status', ...controlStatus()};
         final p = projectByName(name!);
-        if (p == null) return {'ok': false, 'error': '프로젝트를 찾을 수 없습니다: $name'};
+        if (p == null) return {'ok': false, 'error': T.s('프로젝트를 찾을 수 없습니다: {0}', [name])};
         return {'ok': true, 'action': 'status', 'project': projectStatus(p)};
       case 'stop':
         final n = cli.stopAll();
@@ -707,19 +707,19 @@ class AppState extends ChangeNotifier {
         return {'ok': true, 'action': 'stop', 'stopped': n};
       case 'remove':
         final p = projectByName(name ?? '');
-        if (p == null) return {'ok': false, 'error': '프로젝트를 찾을 수 없습니다: $name'};
+        if (p == null) return {'ok': false, 'error': T.s('프로젝트를 찾을 수 없습니다: {0}', [name])};
         removeProject(p);
         return {'ok': true, 'action': 'remove', 'name': p.name};
       case 'run':
       case 'command':
-        if (!isHub) return {'ok': false, 'error': '실행은 PC(허브)에서 합니다. 허브에 연결하면 여기서 보낸 명령이 PC에서 실행됩니다'};
+        if (!isHub) return {'ok': false, 'error': T.s('실행은 PC(허브)에서 합니다. 허브에 연결하면 여기서 보낸 명령이 PC에서 실행됩니다')};
         final p = projectByName(name ?? '');
-        if (p == null) return {'ok': false, 'error': '프로젝트를 찾을 수 없습니다: $name'};
-        if ((prompt ?? '').trim().isEmpty) return {'ok': false, 'error': '명령 내용이 필요합니다'};
+        if (p == null) return {'ok': false, 'error': T.s('프로젝트를 찾을 수 없습니다: {0}', [name])};
+        if ((prompt ?? '').trim().isEmpty) return {'ok': false, 'error': T.s('명령 내용이 필요합니다')};
         await runProject(p, prompt!.trim(), sink: sink);
         return {'ok': true, 'action': 'command', 'project': projectStatus(p)};
     }
-    return {'ok': false, 'error': '모르는 동작: $action'};
+    return {'ok': false, 'error': T.s('모르는 동작: {0}', [action])};
   }
 
   // ───── 기능 개선 요청 ─────
@@ -734,7 +734,7 @@ class AppState extends ChangeNotifier {
 
   Future<String> sendFeedback(String text) async {
     final t = text.trim();
-    if (t.isEmpty) return '내용을 적어 주세요';
+    if (t.isEmpty) return T.s('내용을 적어 주세요');
     final g = FeedbackGuard.check(t);
     if (!g.allowed) return g.reason; // 저장하지 않고 사유만 안내.
     await settings.setString('feedback.pending', jsonEncode([
@@ -742,11 +742,11 @@ class AppState extends ChangeNotifier {
       {'text': t, 'created': DateTime.now().toIso8601String(), 'category': g.category}
     ]));
     notifyListeners();
-    if (!policy.connected) return '저장했습니다. 관리 서버에 연결되면 자동으로 보냅니다';
+    if (!policy.connected) return T.s('저장했습니다. 관리 서버에 연결되면 자동으로 보냅니다');
     await heartbeat?.flushFeedback();
     await heartbeat?.beat();
     notifyListeners();
-    return feedbackPending.isEmpty ? '관리자에게 보냈습니다' : '저장했습니다. 연결되면 자동으로 보냅니다';
+    return feedbackPending.isEmpty ? T.s('관리자에게 보냈습니다') : T.s('저장했습니다. 연결되면 자동으로 보냅니다');
   }
 
   /// 새 빌드가 개선 요청을 반영하면 목록을 비운다(수칙 4-3: "빌드 후 목록은 모두 사라짐").
