@@ -161,6 +161,15 @@ class Commands {
       return true;
     }
 
+    // 5-0. "Qwen 최신버전" 자동 연동 (직접 API → 없으면 로컬 Ollama)
+    if ((low.contains('qwen') || low.contains('큐원') || low.contains('쿠원') || low.contains('퀜')) &&
+        (_connectWord.hasMatch(low) || low.contains('연동') || low.contains('ai') || low.contains('모델'))) {
+      if (app.remoteMode) return _remote(t);
+      out('Qwen 최신버전을 연결하는 중…');
+      out(await app.connectQwen());
+      return true;
+    }
+
     // 5-1. 오프라인/로컬 AI 연결 (Ollama · LM Studio · llama.cpp 등) — PC(허브)에서만
     if (_localWord.hasMatch(low) &&
         (_connectWord.hasMatch(low) || low.contains('ai') || low.contains('모델') || low.contains('취합') || low.contains('찾아'))) {

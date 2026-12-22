@@ -15,6 +15,8 @@ import '../core/heartbeat.dart';
 import '../core/key_expiry.dart';
 import '../core/keys.dart';
 import '../core/links.dart';
+import '../core/localai.dart';
+import '../core/qwen.dart';
 import '../core/media.dart';
 import '../core/models.dart';
 import '../core/pii.dart';
@@ -351,6 +353,50 @@ class AppState extends ChangeNotifier {
     if (url.isEmpty) return;
     await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
   }
+
+  /// "Qwen 최신버전" 자동 연동: 직접 키 → 없으면 로컬 Ollama의 Qwen으로 자동 연결.
+  /// 로컬 모델은 각 PC에 설치해 쓴다(서버 호스팅 아님). 안드로이드는 허브 경유.
+  Future<String> connectQwen() async {
+    final hasKey = KeyStore.has('qwen');
+    var ollamaRunning = false;
+    List<String> ollamaModels = const [];
+    final localOk = Qwen.localSupportedFor(settings);
+    if (!hasKey && localOk) {
+      final local = LocalAI(settings);
+      final found = await local.detect();
+      local.close();
+      final oll = found.where((p) => p.id == 'local-ollama').toList();
+      if (oll.isNotEmpty) {
+        ollamaRunning = true;
+        ollamaModels = oll.first.models;
+      }
+    }
+    final plan = Qwen.plan(
+        hasDirectKey: hasKey, ollamaRunning: ollamaRunning, ollamaModels: ollamaModels, localSupported: localOk);
+    final prov = Qwen.providerFor(plan);
+    if (prov != null) {
+      await catalog.addProviders([prov]);
+      settings.qwenInstalledTag = plan.model ?? settings.qwenInstalledTag;
+      await settings.save();
+      refresh();
+    }
+    switch (plan.mode) {
+      case QwenMode.direct:
+        return '${Qwen.label}을 직접 API 키로 연결했습니다.';
+      case QwenMode.ollama:
+        return '${Qwen.label}을 이 PC의 Ollama로 연결했습니다. 키 없이 바로 쓸 수 있어요.';
+      case QwenMode.needPull:
+        return 'Ollama는 실행 중이지만 Qwen 모델이 없습니다. 터미널에서 `ollama pull ${plan.model}` 후 다시 "Qwen 연동"을 눌러 주세요.';
+      case QwenMode.needOllama:
+        return 'Ollama가 실행 중이 아닙니다. Ollama를 설치·실행하면 "Qwen 최신버전"이 자동 연결됩니다(ollama.com).';
+      case QwenMode.unsupported:
+        return '휴대폰에서는 로컬 Qwen을 직접 돌릴 수 없어요. PC(허브)와 연결하면 PC의 Qwen을 그대로 쓸 수 있습니다.';
+    }
+  }
+
+  /// 새 Qwen 버전 알림 대상인지(옵트인). 누르지 않으면 기존 버전 유지.
+  bool get qwenUpdateAvailable =>
+      Qwen.updateAvailable(settings.qwenInstalledTag, settings.qwenLatestTag);
 
   Future<String> saveKey(Provider p, String key) async {
     await KeyStore.put(p.id, key);

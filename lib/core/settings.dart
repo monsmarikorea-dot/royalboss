@@ -105,6 +105,10 @@ class Settings extends ChangeNotifier {
   // API 키 만료 관리 — 업체ID→만료일(ISO-8601). 키 값 자체는 보안저장소에만, 날짜는 비밀 아님.
   Map<String, String> keyExpiry = {};
 
+  // Qwen 최신버전 — 설치된 모델 태그 / 최신으로 알려진 태그(옵트인 업데이트 알림용).
+  String qwenInstalledTag = '';
+  String qwenLatestTag = '';
+
   // 업데이트
   String updateSource = r'D:\TEMP\APP\version.json';
 
@@ -155,7 +159,7 @@ class Settings extends ChangeNotifier {
         'adminRootKey': adminRootKey, 'adminRevoked': adminRevoked,
         'googleEmail': googleEmail, 'groupNameWanted': groupNameWanted,
         'memberStatus': memberStatus, 'groupGateEnabled': groupGateEnabled, 'groupId': groupId,
-        'keyExpiry': keyExpiry,
+        'keyExpiry': keyExpiry, 'qwenInstalledTag': qwenInstalledTag, 'qwenLatestTag': qwenLatestTag,
         'updateSource': updateSource,
         'autoRestart': autoRestart, 'selfCheck': selfCheck, 'piiAllowed': piiAllowed,
         'localAiOnAndroid': localAiOnAndroid, 'thinkingEffort': thinkingEffort, 'jsonMode': jsonMode,
@@ -221,6 +225,8 @@ class Settings extends ChangeNotifier {
     groupId = j['groupId'] as String? ?? groupId;
     final ke = j['keyExpiry'];
     if (ke is Map) keyExpiry = ke.map((k, v) => MapEntry('$k', '$v'));
+    qwenInstalledTag = j['qwenInstalledTag'] as String? ?? qwenInstalledTag;
+    qwenLatestTag = j['qwenLatestTag'] as String? ?? qwenLatestTag;
     adminRevoked = (j['adminRevoked'] as List?)?.cast<String>() ?? adminRevoked;
     updateSource = j['updateSource'] as String? ?? updateSource;
     autoRestart = j['autoRestart'] as bool? ?? autoRestart;
