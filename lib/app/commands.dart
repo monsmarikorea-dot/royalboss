@@ -100,7 +100,9 @@ class Commands {
     }
 
     // 3. 대화 지우기 / 도움말 / 상태 / 업데이트
-    if (RegExp(r'(대화|채팅|기록|히스토리)\s*(지우|지워|삭제|비우|클리어)').hasMatch(low) || low == '/clear') {
+    if (RegExp(r'(대화|채팅|기록|히스토리)\s*(지우|지워|삭제|비우|클리어)').hasMatch(low) ||
+        low == '/clear' ||
+        RegExp(r'^(clear|reset)\b.*\b(chat|conversation|history)\b', caseSensitive: false).hasMatch(low)) {
       app.clearChat();
       return true;
     }
@@ -130,7 +132,7 @@ class Commands {
       unawaited(app.updateSearch.start().then((_) => out(app.updateSearch.status)));
       return true;
     }
-    if (low.contains('업데이트') && !low.contains('프로젝트')) {
+    if ((low.contains('업데이트') || RegExp(r'\b(update|upgrade)\b', caseSensitive: false).hasMatch(low)) && !low.contains('프로젝트') && !RegExp(r'\bproject\b', caseSensitive: false).hasMatch(low)) {
       if (!await app.updates.check()) {
         out(T.s('지금이 최신 버전입니다.'));
         return true;
@@ -391,13 +393,13 @@ class Commands {
     final s = app.settings;
 
     // AI 전환 모드(자동/수동) + 메인 채팅 AI 선택 + 전환 순서 지정
-    if (RegExp(r'자동\s*전환|전환\s*자동|자동\s*모드|오토\s*전환').hasMatch(low)) {
+    if (RegExp(r'자동\s*전환|전환\s*자동|자동\s*모드|오토\s*전환|auto(matic)?\s*(switch|mode|fail\s*over)|switch.*auto', caseSensitive: false).hasMatch(low)) {
       s..switchMode = 'auto'..selectedProvider = '';
       await s.save();
       out(T.s('AI 전환을 자동으로 바꿨습니다. 토큰이 부족하거나 멈추면 가장 잘하는 다음 AI로 자동 인계됩니다.'));
       return true;
     }
-    if (RegExp(r'수동\s*전환|전환\s*수동|수동\s*모드').hasMatch(low)) {
+    if (RegExp(r'수동\s*전환|전환\s*수동|수동\s*모드|manual\s*(switch|mode)|switch.*manual', caseSensitive: false).hasMatch(low)) {
       s.switchMode = 'manual';
       await s.save();
       out(T.s('AI 전환을 수동으로 바꿨습니다. 고른 AI를 먼저 쓰되, 그 AI가 멈추면 작업이 끊기지 않게 다음 AI로 넘어갑니다.'));
@@ -473,7 +475,7 @@ class Commands {
       '일본어': 'ja', 'japanese': 'ja', '중국어': 'zh', 'chinese': 'zh',
       '독일어': 'de', 'german': 'de', 'deutsch': 'de'
     };
-    if (RegExp(r'언어|language|로 바꿔|로 해줘|로 보여|로 표시|로 설정|로 변경').hasMatch(low)) {
+    if (RegExp(r'언어|language|로 바꿔|로 해줘|로 보여|로 표시|로 설정|로 변경|switch|change|set|in\s', caseSensitive: false).hasMatch(low)) {
       for (final e in langs.entries) {
         if (low.contains(e.key)) {
           s.lang = e.value;
