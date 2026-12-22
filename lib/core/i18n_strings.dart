@@ -757,6 +757,468 @@
 "送信しない（自動でマスク）",
 "不发送（自动遮蔽）",
 "werden nicht gesendet (automatisch maskiert)"
+],
+"자동 전환": [
+"Automatic switching",
+"自動切替",
+"自动切换",
+"Automatischer Wechsel"
+],
+"전환 방식": [
+"Switching mode",
+"切替方式",
+"切换方式",
+"Wechselmodus"
+],
+"자동 (멈추면 알아서 넘김)": [
+"Auto (hands over when it stalls)",
+"自動（止まったら自動で引き継ぎ）",
+"自动（中断时自动交接）",
+"Auto (übergibt bei Stillstand)"
+],
+"수동 (고른 AI 우선)": [
+"Manual (chosen AI first)",
+"手動（選んだAIを優先）",
+"手动（优先所选 AI）",
+"Manuell (gewählte KI zuerst)"
+],
+"메인 채팅에서 쓸 AI": [
+"AI for the main chat",
+"メインチャットで使うAI",
+"主聊天使用的 AI",
+"KI für den Haupt-Chat"
+],
+"자동 선택": [
+"Choose automatically",
+"自動選択",
+"自动选择",
+"Automatisch wählen"
+],
+"고른 AI가 멈추거나 토큰이 부족하면, 작업이 끊기지 않게 다음으로 잘하는 AI가 이어받습니다. 넘기는 순서는 키·모델 → 순서 탭에서 끌어 바꿉니다.": [
+"If the chosen AI stalls or runs low on tokens, the next best AI takes over so work never stops. Change the hand-over order by dragging in Keys & Models → Order.",
+"選んだAIが止まったりトークンが不足したりすると、作業が途切れないよう次に優れたAIが引き継ぎます。引き継ぎ順はキー・モデル → 順序タブでドラッグして変更します。",
+"所选 AI 中断或额度不足时，会由下一个最合适的 AI 接手，任务不会中断。交接顺序可在 密钥·模型 → 顺序 标签中拖动调整。",
+"Wenn die gewählte KI stockt oder die Tokens knapp werden, übernimmt die nächstbeste KI, damit die Arbeit nicht abbricht. Die Reihenfolge lässt sich unter Schlüssel & Modelle → Reihenfolge per Ziehen ändern."
+],
+"{0}%에서 다음 AI로": [
+"next AI at {0}%",
+"{0}%で次のAIへ",
+"{0}% 时切换到下一个 AI",
+"nächste KI bei {0} %"
+],
+"막힌 업체 쉬는 시간": [
+"Rest time for a blocked provider",
+"制限されたプロバイダーの休止時間",
+"受限服务商的冷却时间",
+"Pause für blockierte Anbieter"
+],
+"{0}분": [
+"{0} min",
+"{0}分",
+"{0} 分钟",
+"{0} Min."
+],
+"한도가 풀리면 원래 우선 AI로 돌아가기": [
+"Return to the preferred AI when its limit resets",
+"制限が解除されたら元の優先AIに戻る",
+"限额恢复后回到原来的优先 AI",
+"Zur bevorzugten KI zurückkehren, sobald das Limit zurückgesetzt ist"
+],
+"업체 순서·모델·하루 토큰 예산은 키·모델 → 순서·모델 탭에서 바꿉니다.": [
+"Provider order, models and daily token budgets are changed in Keys & Models → Order & models.",
+"プロバイダーの順序・モデル・1日のトークン予算は、キー・モデル → 順序・モデルタブで変更します。",
+"服务商顺序、模型和每日令牌预算在 密钥·模型 → 顺序·模型 标签中更改。",
+"Anbieterreihenfolge, Modelle und Tagesbudgets werden unter Schlüssel & Modelle → Reihenfolge & Modelle geändert."
+],
+"AI 고급 (최신 기능)": [
+"Advanced AI (latest features)",
+"AI詳細（最新機能）",
+"AI 高级（最新功能）",
+"KI erweitert (neueste Funktionen)"
+],
+"추론(생각) 강도": [
+"Reasoning effort",
+"推論（思考）の強さ",
+"推理（思考）强度",
+"Denkaufwand"
+],
+"기본": [
+"Default",
+"標準",
+"默认",
+"Standard"
+],
+"낮음": [
+"Low",
+"低",
+"低",
+"Niedrig"
+],
+"보통": [
+"Medium",
+"中",
+"中",
+"Mittel"
+],
+"높음": [
+"High",
+"高",
+"高",
+"Hoch"
+],
+"최대": [
+"Max",
+"最大",
+"最高",
+"Maximal"
+],
+"높일수록 어려운 문제를 더 깊이 생각합니다(추론형 모델). Claude·ChatGPT에 자동 적용.": [
+"Higher settings think harder about difficult problems (reasoning models). Applied automatically to Claude and ChatGPT.",
+"高くするほど難しい問題を深く考えます（推論型モデル）。Claude・ChatGPTに自動適用。",
+"设得越高，对难题思考得越深入（推理型模型）。自动应用于 Claude 和 ChatGPT。",
+"Je höher, desto gründlicher wird über schwierige Aufgaben nachgedacht (Reasoning-Modelle). Gilt automatisch für Claude und ChatGPT."
+],
+"구조화 출력 (JSON) 모드": [
+"Structured output (JSON) mode",
+"構造化出力（JSON）モード",
+"结构化输出（JSON）模式",
+"Strukturierte Ausgabe (JSON)"
+],
+"답을 항상 올바른 JSON으로 받습니다. 다른 프로그램과 연동할 때 편합니다.": [
+"Answers always come back as valid JSON. Handy when connecting other programs.",
+"回答を常に正しいJSONで受け取ります。他のプログラムと連携する時に便利です。",
+"回答始终为有效的 JSON，便于与其他程序对接。",
+"Antworten kommen immer als gültiges JSON. Praktisch für die Anbindung anderer Programme."
+],
+"성능 (CPU·메모리)": [
+"Performance (CPU & memory)",
+"パフォーマンス（CPU・メモリ）",
+"性能（CPU·内存）",
+"Leistung (CPU & Speicher)"
+],
+"{0}개": [
+"{0}",
+"{0}件",
+"{0} 个",
+"{0}"
+],
+"코딩 AI를 낮은 우선순위로 실행해 PC가 느려지지 않게": [
+"Runs coding AIs at low priority so the PC stays responsive",
+"コーディングAIを低優先度で実行し、PCが遅くならないようにします",
+"以低优先级运行编程 AI，避免电脑变慢",
+"Führt Coding-KIs mit niedriger Priorität aus, damit der PC flüssig bleibt"
+],
+"적용했습니다 (새로 시작하는 작업부터)": [
+"Applied (from the next job started)",
+"適用しました（新しく始める作業から）",
+"已应用（从新开始的任务起生效）",
+"Übernommen (ab der nächsten gestarteten Aufgabe)"
+],
+"지금 적용": [
+"Apply now",
+"今すぐ適用",
+"立即应用",
+"Jetzt anwenden"
+],
+"코딩 AI 프로세스에만 상한을 겁니다. 윈도우 보안·시스템 설정은 바꾸지 않습니다.": [
+"Limits apply only to coding AI processes. Windows security and system settings are not changed.",
+"上限はコーディングAIのプロセスにのみ適用します。Windowsのセキュリティ・システム設定は変更しません。",
+"上限仅作用于编程 AI 进程，不会更改 Windows 安全和系统设置。",
+"Die Grenzen gelten nur für Coding-KI-Prozesse. Windows-Sicherheit und Systemeinstellungen bleiben unverändert."
+],
+"비정상 종료 시 자동 다시 시작": [
+"Restart automatically after a crash",
+"異常終了時に自動で再起動",
+"异常退出时自动重启",
+"Nach einem Absturz automatisch neu starten"
+],
+"시작할 때 자가 점검 (설정 복구·디스크·포트)": [
+"Self-check at startup (settings repair, disk, port)",
+"起動時にセルフチェック（設定の復旧・ディスク・ポート）",
+"启动时自检（设置修复·磁盘·端口）",
+"Selbsttest beim Start (Einstellungen reparieren, Datenträger, Port)"
+],
+"개인정보 차단": [
+"Block personal data",
+"個人情報をブロック",
+"屏蔽个人信息",
+"Persönliche Daten blockieren"
+],
+"켬: 로컬·관리자 승인 업체 외에는 전부 가립니다. 메이저3(Claude·ChatGPT·Gemini)로 원문을 보낼 때도 매번 동의를 받습니다.": [
+"On: everything is masked except for local AI and admin-approved providers. Sending originals to the big three (Claude, ChatGPT, Gemini) also asks for consent every time.",
+"オン: ローカル・管理者承認のプロバイダー以外はすべてマスクします。主要3社（Claude・ChatGPT・Gemini）へ原文を送る時も毎回同意を求めます。",
+"开：除本地和管理员批准的服务商外全部遮蔽。向三大厂商（Claude·ChatGPT·Gemini）发送原文时也每次征求同意。",
+"Ein: Außer bei lokaler KI und vom Administrator freigegebenen Anbietern wird alles maskiert. Auch beim Senden von Originalen an die großen drei (Claude, ChatGPT, Gemini) wird jedes Mal um Zustimmung gebeten."
+],
+"끔: 개인정보는 메이저3(Claude·ChatGPT·Gemini)로만 원문이 가고, 그 밖의 외부 업체에는 여전히 가립니다.": [
+"Off: personal data goes in original form only to the big three (Claude, ChatGPT, Gemini); it stays masked for all other external providers.",
+"オフ: 個人情報の原文は主要3社（Claude・ChatGPT・Gemini）にのみ送られ、その他の外部プロバイダーには引き続きマスクします。",
+"关：个人信息原文只发送给三大厂商（Claude·ChatGPT·Gemini），对其他外部服务商仍然遮蔽。",
+"Aus: Persönliche Daten gehen im Original nur an die großen drei (Claude, ChatGPT, Gemini); für alle anderen externen Anbieter bleiben sie maskiert."
+],
+"프로젝트 코드·개발 방식 보호": [
+"Protect project code and development methods",
+"プロジェクトのコード・開発手法を保護",
+"保护项目代码和开发方式",
+"Projektcode und Entwicklungsmethoden schützen"
+],
+"켬: 코드가 들어있는 대화는 로컬 AI·관리자 승인 업체로만 가고, 외부 AI(메이저3 포함)로는 보내지 않습니다.": [
+"On: conversations containing code go only to local AI and admin-approved providers, never to external AIs (including the big three).",
+"オン: コードを含む会話はローカルAI・管理者承認のプロバイダーにのみ送り、外部AI（主要3社を含む）には送りません。",
+"开：包含代码的对话只发送给本地 AI 和管理员批准的服务商，不会发送给外部 AI（包括三大厂商）。",
+"Ein: Unterhaltungen mit Code gehen nur an lokale KI und vom Administrator freigegebene Anbieter, nie an externe KIs (auch nicht an die großen drei)."
+],
+"끔: 코드도 다른 대화와 똑같이 처리됩니다.": [
+"Off: code is handled like any other conversation.",
+"オフ: コードも他の会話と同じように扱います。",
+"关：代码与其他对话同样处理。",
+"Aus: Code wird wie jede andere Unterhaltung behandelt."
+],
+"가리는 항목: 주민·외국인등록번호, 카드·계좌번호, 전화번호, 이메일, 여권번호, API 키, IP 주소.\n원문을 받을 수 있는 곳: 내 PC의 로컬 AI, Claude Code · Gemini CLI · Codex CLI, 관리 서버가 승인한 업체.\nAPI 업체 승인은 관리 서버에서 관리자가 합니다. 앱에서는 풀 수 없습니다.": [
+"Masked items: national/resident ID numbers, card and account numbers, phone numbers, email addresses, passport numbers, API keys, IP addresses.\nWho may receive originals: local AI on this PC, Claude Code · Gemini CLI · Codex CLI, and providers approved by the admin server.\nAPI providers are approved by the admin on the admin server. This cannot be unlocked in the app.",
+"マスクする項目: 住民・外国人登録番号、カード・口座番号、電話番号、メール、パスポート番号、APIキー、IPアドレス。\n原文を受け取れる先: このPCのローカルAI、Claude Code · Gemini CLI · Codex CLI、管理サーバーが承認したプロバイダー。\nAPIプロバイダーの承認は管理サーバーで管理者が行います。アプリでは解除できません。",
+"遮蔽项目：身份证/外国人登记号、银行卡和账号、电话号码、电子邮箱、护照号、API 密钥、IP 地址。\n可以接收原文的对象：本机的本地 AI、Claude Code · Gemini CLI · Codex CLI，以及管理服务器批准的服务商。\nAPI 服务商由管理员在管理服务器上批准，无法在应用内解除。",
+"Maskiert werden: Ausweis- und Registriernummern, Karten- und Kontonummern, Telefonnummern, E-Mail-Adressen, Passnummern, API-Schlüssel, IP-Adressen.\nOriginale dürfen erhalten: lokale KI auf diesem PC, Claude Code · Gemini CLI · Codex CLI sowie vom Verwaltungsserver freigegebene Anbieter.\nAPI-Anbieter gibt der Administrator auf dem Verwaltungsserver frei. In der App lässt sich das nicht aufheben."
+],
+"관리자가 허용한 API: {0}": [
+"APIs allowed by the admin: {0}",
+"管理者が許可したAPI: {0}",
+"管理员允许的 API：{0}",
+"Vom Administrator erlaubte APIs: {0}"
+],
+"없음": [
+"none",
+"なし",
+"无",
+"keine"
+],
+"글로벌 · 해외": [
+"Global · international",
+"グローバル · 海外",
+"全球 · 海外",
+"Global · international"
+],
+"데이터 지역 (레지던시)": [
+"Data region (residency)",
+"データ地域（レジデンシー）",
+"数据区域（驻留）",
+"Datenregion (Residency)"
+],
+"제한 없음": [
+"No restriction",
+"制限なし",
+"不限",
+"Keine Einschränkung"
+],
+"한국": [
+"Korea",
+"韓国",
+"韩国",
+"Korea"
+],
+"유럽": [
+"Europe",
+"ヨーロッパ",
+"欧洲",
+"Europa"
+],
+"미국": [
+"USA",
+"アメリカ",
+"美国",
+"USA"
+],
+"일본": [
+"Japan",
+"日本",
+"日本",
+"Japan"
+],
+"중국": [
+"China",
+"中国",
+"中国",
+"China"
+],
+"한 지역을 고르면 그 지역(과 글로벌) 업체로만 데이터를 보냅니다. 그 밖의 해외 업체는 건너뜁니다. 개인정보 차단 규칙은 이와 별개로 항상 적용됩니다.": [
+"Choosing a region sends data only to providers in that region (and global ones); other foreign providers are skipped. Personal-data blocking always applies independently.",
+"地域を選ぶと、その地域（とグローバル）のプロバイダーにのみデータを送ります。その他の海外プロバイダーはスキップします。個人情報ブロックの規則はこれとは別に常に適用されます。",
+"选择区域后，数据只发送给该区域（及全球）的服务商，其他海外服务商会被跳过。个人信息屏蔽规则始终独立生效。",
+"Bei Auswahl einer Region gehen Daten nur an Anbieter dieser Region (und globale); andere ausländische Anbieter werden übersprungen. Die Sperre für persönliche Daten gilt unabhängig davon immer."
+],
+"시간대 (예산 초기화 기준): UTC{0}": [
+"Time zone (budget reset basis): UTC{0}",
+"タイムゾーン（予算リセットの基準）: UTC{0}",
+"时区（预算重置基准）：UTC{0}",
+"Zeitzone (Basis für Budget-Reset): UTC{0}"
+],
+"하루·한 달 예산이 이 시간대의 자정에 초기화됩니다. 채팅에서 \"시간대 서울\" 또는 \"시간대 +9\"로 바꿀 수 있어요.": [
+"Daily and monthly budgets reset at midnight in this time zone. Change it in chat with \"시간대 서울\" or \"시간대 +9\".",
+"1日・1か月の予算はこのタイムゾーンの午前0時にリセットされます。チャットで「시간대 서울」または「시간대 +9」と言えば変更できます。",
+"每日和每月预算在该时区的午夜重置。可在聊天中用“시간대 서울”或“시간대 +9”更改。",
+"Tages- und Monatsbudgets werden um Mitternacht dieser Zeitzone zurückgesetzt. Im Chat mit „시간대 서울“ oder „시간대 +9“ änderbar."
+],
+"업데이트": [
+"Updates",
+"アップデート",
+"更新",
+"Updates"
+],
+"현재 버전 {0}": [
+"Current version {0}",
+"現在のバージョン {0}",
+"当前版本 {0}",
+"Aktuelle Version {0}"
+],
+" · 새 버전 {0}": [
+" · new version {0}",
+" · 新バージョン {0}",
+" · 新版本 {0}",
+" · neue Version {0}"
+],
+"업데이트 위치 (version.json)": [
+"Update location (version.json)",
+"更新の場所（version.json）",
+"更新位置（version.json）",
+"Update-Quelle (version.json)"
+],
+"새 버전 {0}이 있습니다": [
+"Version {0} is available",
+"新しいバージョン {0} があります",
+"有新版本 {0}",
+"Version {0} ist verfügbar"
+],
+"최신 버전입니다": [
+"You are up to date",
+"最新バージョンです",
+"已是最新版本",
+"Die App ist aktuell"
+],
+"프로젝트 실행: {0} · 앱 업데이트: {1}": [
+"Project runs: {0} · app updates: {1}",
+"プロジェクト実行: {0} · アプリ更新: {1}",
+"项目运行：{0} · 应用更新：{1}",
+"Projektausführung: {0} · App-Updates: {1}"
+],
+"자동 허용": [
+"allowed automatically",
+"自動許可",
+"自动允许",
+"automatisch erlaubt"
+],
+"매번 관리자 승인": [
+"admin approval each time",
+"毎回管理者の承認",
+"每次需管理员批准",
+"jedes Mal Freigabe durch den Administrator"
+],
+"관리자가 시작": [
+"started by the admin",
+"管理者が開始",
+"由管理员启动",
+"vom Administrator gestartet"
+],
+"관리 서버 주소 (예: https://xxxx.trycloudflare.com)": [
+"Admin server address (e.g. https://xxxx.trycloudflare.com)",
+"管理サーバーのアドレス（例: https://xxxx.trycloudflare.com）",
+"管理服务器地址（例如：https://xxxx.trycloudflare.com）",
+"Adresse des Verwaltungsservers (z. B. https://xxxx.trycloudflare.com)"
+],
+"비밀번호": [
+"Password",
+"パスワード",
+"密码",
+"Passwort"
+],
+"로그인 실패: {0}": [
+"Sign-in failed: {0}",
+"ログイン失敗: {0}",
+"登录失败：{0}",
+"Anmeldung fehlgeschlagen: {0}"
+],
+"관리 서버를 찾았습니다: {0}": [
+"Found the admin server: {0}",
+"管理サーバーが見つかりました: {0}",
+"已找到管理服务器：{0}",
+"Verwaltungsserver gefunden: {0}"
+],
+"찾지 못했습니다 (관리 프로그램이 켜져 있는지 확인)": [
+"Not found (check that the admin program is running)",
+"見つかりませんでした（管理プログラムが起動しているか確認）",
+"未找到（请确认管理程序已启动）",
+"Nicht gefunden (prüfen, ob das Verwaltungsprogramm läuft)"
+],
+"관리 서버 다시 찾기": [
+"Find the admin server again",
+"管理サーバーを再検索",
+"重新查找管理服务器",
+"Verwaltungsserver erneut suchen"
+],
+"로그아웃했습니다": [
+"Signed out",
+"ログアウトしました",
+"已退出登录",
+"Abgemeldet"
+],
+"IP가 바뀌어도 같은 와이파이 자동 탐색 → 최근 주소 → 공개 주소 순서로 관리 서버를 다시 찾습니다.": [
+"Even if the IP changes, the admin server is found again in this order: same Wi-Fi auto-discovery → last address → public address.",
+"IPが変わっても、同じWi-Fiの自動探索 → 最近のアドレス → 公開アドレスの順で管理サーバーを再検索します。",
+"即使 IP 变化，也会按 同一 Wi-Fi 自动搜索 → 最近地址 → 公开地址 的顺序重新找到管理服务器。",
+"Auch bei geänderter IP wird der Verwaltungsserver wiedergefunden: automatische Suche im selben WLAN → letzte Adresse → öffentliche Adresse."
+],
+"켜면 윈도우가 방화벽 허용을 한 번 물어봅니다 (개인 네트워크만 허용하세요)": [
+"When turned on, Windows asks once to allow it through the firewall (allow private networks only)",
+"オンにするとWindowsがファイアウォールの許可を一度尋ねます（プライベートネットワークのみ許可してください）",
+"开启后 Windows 会询问一次防火墙许可（请只允许专用网络）",
+"Beim Einschalten fragt Windows einmal nach der Firewall-Freigabe (nur private Netzwerke zulassen)"
+],
+"휴대폰 {0}": [
+"Phone {0}",
+"スマホ {0}",
+"手机 {0}",
+"Handy {0}"
+],
+"휴대폰 앱 → 설정 → 허브 연결에서 코드를 붙여넣거나 이 QR의 내용을 넣으세요.": [
+"In the phone app go to Settings → Hub connection and paste the code or enter the contents of this QR.",
+"スマホアプリ → 設定 → ハブ接続でコードを貼り付けるか、このQRの内容を入力してください。",
+"在手机应用 → 设置 → 连接主机 中粘贴配对码，或输入此二维码的内容。",
+"In der Handy-App unter Einstellungen → Hub-Verbindung den Code einfügen oder den Inhalt dieses QR-Codes eingeben."
+],
+"다른 프로그램에서 쓰기 (OpenAI·Anthropic 호환)": [
+"Use from other programs (OpenAI / Anthropic compatible)",
+"他のプログラムから使う（OpenAI・Anthropic互換）",
+"在其他程序中使用（兼容 OpenAI·Anthropic）",
+"In anderen Programmen nutzen (OpenAI-/Anthropic-kompatibel)"
+],
+"통합 키": [
+"Unified key",
+"統合キー",
+"统一密钥",
+"Gesamtschlüssel"
+],
+"MCP 주소": [
+"MCP address",
+"MCPアドレス",
+"MCP 地址",
+"MCP-Adresse"
+],
+"허브(PC)와 연결되지 않았습니다": [
+"Not connected to the hub (PC)",
+"ハブ（PC）に接続されていません",
+"尚未连接到主机（电脑）",
+"Nicht mit dem Hub (PC) verbunden"
+],
+"허브: {0}": [
+"Hub: {0}",
+"ハブ: {0}",
+"主机：{0}",
+"Hub: {0}"
+],
+"PC의 IP가 바뀌어도 같은 와이파이에서 자동으로 다시 찾습니다.": [
+"If the PC's IP changes, it is found again automatically on the same Wi-Fi.",
+"PCのIPが変わっても、同じWi-Fi内で自動的に再検索します。",
+"即使电脑 IP 变化，也会在同一 Wi-Fi 中自动重新找到。",
+"Ändert sich die IP des PCs, wird er im selben WLAN automatisch wiedergefunden."
 ]
 }
 JSON*/
@@ -887,4 +1349,81 @@ const Map<String, List<String>> kStrings = {
   '주소: {0}\n개인정보: {1}': ['Address: {0}\nPersonal data: {1}', 'アドレス: {0}\n個人情報: {1}', '地址：{0}\n个人信息：{1}', 'Adresse: {0}\nPersönliche Daten: {1}'],
   '관리자 허용': ['allowed by admin', '管理者が許可', '管理员已允许', 'vom Administrator erlaubt'],
   '보내지 않음 (자동 가림)': ['not sent (masked automatically)', '送信しない（自動でマスク）', '不发送（自动遮蔽）', 'werden nicht gesendet (automatisch maskiert)'],
+  '자동 전환': ['Automatic switching', '自動切替', '自动切换', 'Automatischer Wechsel'],
+  '전환 방식': ['Switching mode', '切替方式', '切换方式', 'Wechselmodus'],
+  '자동 (멈추면 알아서 넘김)': ['Auto (hands over when it stalls)', '自動（止まったら自動で引き継ぎ）', '自动（中断时自动交接）', 'Auto (übergibt bei Stillstand)'],
+  '수동 (고른 AI 우선)': ['Manual (chosen AI first)', '手動（選んだAIを優先）', '手动（优先所选 AI）', 'Manuell (gewählte KI zuerst)'],
+  '메인 채팅에서 쓸 AI': ['AI for the main chat', 'メインチャットで使うAI', '主聊天使用的 AI', 'KI für den Haupt-Chat'],
+  '자동 선택': ['Choose automatically', '自動選択', '自动选择', 'Automatisch wählen'],
+  '고른 AI가 멈추거나 토큰이 부족하면, 작업이 끊기지 않게 다음으로 잘하는 AI가 이어받습니다. 넘기는 순서는 키·모델 → 순서 탭에서 끌어 바꿉니다.': ['If the chosen AI stalls or runs low on tokens, the next best AI takes over so work never stops. Change the hand-over order by dragging in Keys & Models → Order.', '選んだAIが止まったりトークンが不足したりすると、作業が途切れないよう次に優れたAIが引き継ぎます。引き継ぎ順はキー・モデル → 順序タブでドラッグして変更します。', '所选 AI 中断或额度不足时，会由下一个最合适的 AI 接手，任务不会中断。交接顺序可在 密钥·模型 → 顺序 标签中拖动调整。', 'Wenn die gewählte KI stockt oder die Tokens knapp werden, übernimmt die nächstbeste KI, damit die Arbeit nicht abbricht. Die Reihenfolge lässt sich unter Schlüssel & Modelle → Reihenfolge per Ziehen ändern.'],
+  '{0}%에서 다음 AI로': ['next AI at {0}%', '{0}%で次のAIへ', '{0}% 时切换到下一个 AI', 'nächste KI bei {0} %'],
+  '막힌 업체 쉬는 시간': ['Rest time for a blocked provider', '制限されたプロバイダーの休止時間', '受限服务商的冷却时间', 'Pause für blockierte Anbieter'],
+  '{0}분': ['{0} min', '{0}分', '{0} 分钟', '{0} Min.'],
+  '한도가 풀리면 원래 우선 AI로 돌아가기': ['Return to the preferred AI when its limit resets', '制限が解除されたら元の優先AIに戻る', '限额恢复后回到原来的优先 AI', 'Zur bevorzugten KI zurückkehren, sobald das Limit zurückgesetzt ist'],
+  '업체 순서·모델·하루 토큰 예산은 키·모델 → 순서·모델 탭에서 바꿉니다.': ['Provider order, models and daily token budgets are changed in Keys & Models → Order & models.', 'プロバイダーの順序・モデル・1日のトークン予算は、キー・モデル → 順序・モデルタブで変更します。', '服务商顺序、模型和每日令牌预算在 密钥·模型 → 顺序·模型 标签中更改。', 'Anbieterreihenfolge, Modelle und Tagesbudgets werden unter Schlüssel & Modelle → Reihenfolge & Modelle geändert.'],
+  'AI 고급 (최신 기능)': ['Advanced AI (latest features)', 'AI詳細（最新機能）', 'AI 高级（最新功能）', 'KI erweitert (neueste Funktionen)'],
+  '추론(생각) 강도': ['Reasoning effort', '推論（思考）の強さ', '推理（思考）强度', 'Denkaufwand'],
+  '기본': ['Default', '標準', '默认', 'Standard'],
+  '낮음': ['Low', '低', '低', 'Niedrig'],
+  '보통': ['Medium', '中', '中', 'Mittel'],
+  '높음': ['High', '高', '高', 'Hoch'],
+  '최대': ['Max', '最大', '最高', 'Maximal'],
+  '높일수록 어려운 문제를 더 깊이 생각합니다(추론형 모델). Claude·ChatGPT에 자동 적용.': ['Higher settings think harder about difficult problems (reasoning models). Applied automatically to Claude and ChatGPT.', '高くするほど難しい問題を深く考えます（推論型モデル）。Claude・ChatGPTに自動適用。', '设得越高，对难题思考得越深入（推理型模型）。自动应用于 Claude 和 ChatGPT。', 'Je höher, desto gründlicher wird über schwierige Aufgaben nachgedacht (Reasoning-Modelle). Gilt automatisch für Claude und ChatGPT.'],
+  '구조화 출력 (JSON) 모드': ['Structured output (JSON) mode', '構造化出力（JSON）モード', '结构化输出（JSON）模式', 'Strukturierte Ausgabe (JSON)'],
+  '답을 항상 올바른 JSON으로 받습니다. 다른 프로그램과 연동할 때 편합니다.': ['Answers always come back as valid JSON. Handy when connecting other programs.', '回答を常に正しいJSONで受け取ります。他のプログラムと連携する時に便利です。', '回答始终为有效的 JSON，便于与其他程序对接。', 'Antworten kommen immer als gültiges JSON. Praktisch für die Anbindung anderer Programme.'],
+  '성능 (CPU·메모리)': ['Performance (CPU & memory)', 'パフォーマンス（CPU・メモリ）', '性能（CPU·内存）', 'Leistung (CPU & Speicher)'],
+  '{0}개': ['{0}', '{0}件', '{0} 个', '{0}'],
+  '코딩 AI를 낮은 우선순위로 실행해 PC가 느려지지 않게': ['Runs coding AIs at low priority so the PC stays responsive', 'コーディングAIを低優先度で実行し、PCが遅くならないようにします', '以低优先级运行编程 AI，避免电脑变慢', 'Führt Coding-KIs mit niedriger Priorität aus, damit der PC flüssig bleibt'],
+  '적용했습니다 (새로 시작하는 작업부터)': ['Applied (from the next job started)', '適用しました（新しく始める作業から）', '已应用（从新开始的任务起生效）', 'Übernommen (ab der nächsten gestarteten Aufgabe)'],
+  '지금 적용': ['Apply now', '今すぐ適用', '立即应用', 'Jetzt anwenden'],
+  '코딩 AI 프로세스에만 상한을 겁니다. 윈도우 보안·시스템 설정은 바꾸지 않습니다.': ['Limits apply only to coding AI processes. Windows security and system settings are not changed.', '上限はコーディングAIのプロセスにのみ適用します。Windowsのセキュリティ・システム設定は変更しません。', '上限仅作用于编程 AI 进程，不会更改 Windows 安全和系统设置。', 'Die Grenzen gelten nur für Coding-KI-Prozesse. Windows-Sicherheit und Systemeinstellungen bleiben unverändert.'],
+  '비정상 종료 시 자동 다시 시작': ['Restart automatically after a crash', '異常終了時に自動で再起動', '异常退出时自动重启', 'Nach einem Absturz automatisch neu starten'],
+  '시작할 때 자가 점검 (설정 복구·디스크·포트)': ['Self-check at startup (settings repair, disk, port)', '起動時にセルフチェック（設定の復旧・ディスク・ポート）', '启动时自检（设置修复·磁盘·端口）', 'Selbsttest beim Start (Einstellungen reparieren, Datenträger, Port)'],
+  '개인정보 차단': ['Block personal data', '個人情報をブロック', '屏蔽个人信息', 'Persönliche Daten blockieren'],
+  '켬: 로컬·관리자 승인 업체 외에는 전부 가립니다. 메이저3(Claude·ChatGPT·Gemini)로 원문을 보낼 때도 매번 동의를 받습니다.': ['On: everything is masked except for local AI and admin-approved providers. Sending originals to the big three (Claude, ChatGPT, Gemini) also asks for consent every time.', 'オン: ローカル・管理者承認のプロバイダー以外はすべてマスクします。主要3社（Claude・ChatGPT・Gemini）へ原文を送る時も毎回同意を求めます。', '开：除本地和管理员批准的服务商外全部遮蔽。向三大厂商（Claude·ChatGPT·Gemini）发送原文时也每次征求同意。', 'Ein: Außer bei lokaler KI und vom Administrator freigegebenen Anbietern wird alles maskiert. Auch beim Senden von Originalen an die großen drei (Claude, ChatGPT, Gemini) wird jedes Mal um Zustimmung gebeten.'],
+  '끔: 개인정보는 메이저3(Claude·ChatGPT·Gemini)로만 원문이 가고, 그 밖의 외부 업체에는 여전히 가립니다.': ['Off: personal data goes in original form only to the big three (Claude, ChatGPT, Gemini); it stays masked for all other external providers.', 'オフ: 個人情報の原文は主要3社（Claude・ChatGPT・Gemini）にのみ送られ、その他の外部プロバイダーには引き続きマスクします。', '关：个人信息原文只发送给三大厂商（Claude·ChatGPT·Gemini），对其他外部服务商仍然遮蔽。', 'Aus: Persönliche Daten gehen im Original nur an die großen drei (Claude, ChatGPT, Gemini); für alle anderen externen Anbieter bleiben sie maskiert.'],
+  '프로젝트 코드·개발 방식 보호': ['Protect project code and development methods', 'プロジェクトのコード・開発手法を保護', '保护项目代码和开发方式', 'Projektcode und Entwicklungsmethoden schützen'],
+  '켬: 코드가 들어있는 대화는 로컬 AI·관리자 승인 업체로만 가고, 외부 AI(메이저3 포함)로는 보내지 않습니다.': ['On: conversations containing code go only to local AI and admin-approved providers, never to external AIs (including the big three).', 'オン: コードを含む会話はローカルAI・管理者承認のプロバイダーにのみ送り、外部AI（主要3社を含む）には送りません。', '开：包含代码的对话只发送给本地 AI 和管理员批准的服务商，不会发送给外部 AI（包括三大厂商）。', 'Ein: Unterhaltungen mit Code gehen nur an lokale KI und vom Administrator freigegebene Anbieter, nie an externe KIs (auch nicht an die großen drei).'],
+  '끔: 코드도 다른 대화와 똑같이 처리됩니다.': ['Off: code is handled like any other conversation.', 'オフ: コードも他の会話と同じように扱います。', '关：代码与其他对话同样处理。', 'Aus: Code wird wie jede andere Unterhaltung behandelt.'],
+  '가리는 항목: 주민·외국인등록번호, 카드·계좌번호, 전화번호, 이메일, 여권번호, API 키, IP 주소.\n원문을 받을 수 있는 곳: 내 PC의 로컬 AI, Claude Code · Gemini CLI · Codex CLI, 관리 서버가 승인한 업체.\nAPI 업체 승인은 관리 서버에서 관리자가 합니다. 앱에서는 풀 수 없습니다.': ['Masked items: national/resident ID numbers, card and account numbers, phone numbers, email addresses, passport numbers, API keys, IP addresses.\nWho may receive originals: local AI on this PC, Claude Code · Gemini CLI · Codex CLI, and providers approved by the admin server.\nAPI providers are approved by the admin on the admin server. This cannot be unlocked in the app.', 'マスクする項目: 住民・外国人登録番号、カード・口座番号、電話番号、メール、パスポート番号、APIキー、IPアドレス。\n原文を受け取れる先: このPCのローカルAI、Claude Code · Gemini CLI · Codex CLI、管理サーバーが承認したプロバイダー。\nAPIプロバイダーの承認は管理サーバーで管理者が行います。アプリでは解除できません。', '遮蔽项目：身份证/外国人登记号、银行卡和账号、电话号码、电子邮箱、护照号、API 密钥、IP 地址。\n可以接收原文的对象：本机的本地 AI、Claude Code · Gemini CLI · Codex CLI，以及管理服务器批准的服务商。\nAPI 服务商由管理员在管理服务器上批准，无法在应用内解除。', 'Maskiert werden: Ausweis- und Registriernummern, Karten- und Kontonummern, Telefonnummern, E-Mail-Adressen, Passnummern, API-Schlüssel, IP-Adressen.\nOriginale dürfen erhalten: lokale KI auf diesem PC, Claude Code · Gemini CLI · Codex CLI sowie vom Verwaltungsserver freigegebene Anbieter.\nAPI-Anbieter gibt der Administrator auf dem Verwaltungsserver frei. In der App lässt sich das nicht aufheben.'],
+  '관리자가 허용한 API: {0}': ['APIs allowed by the admin: {0}', '管理者が許可したAPI: {0}', '管理员允许的 API：{0}', 'Vom Administrator erlaubte APIs: {0}'],
+  '없음': ['none', 'なし', '无', 'keine'],
+  '글로벌 · 해외': ['Global · international', 'グローバル · 海外', '全球 · 海外', 'Global · international'],
+  '데이터 지역 (레지던시)': ['Data region (residency)', 'データ地域（レジデンシー）', '数据区域（驻留）', 'Datenregion (Residency)'],
+  '제한 없음': ['No restriction', '制限なし', '不限', 'Keine Einschränkung'],
+  '한국': ['Korea', '韓国', '韩国', 'Korea'],
+  '유럽': ['Europe', 'ヨーロッパ', '欧洲', 'Europa'],
+  '미국': ['USA', 'アメリカ', '美国', 'USA'],
+  '일본': ['Japan', '日本', '日本', 'Japan'],
+  '중국': ['China', '中国', '中国', 'China'],
+  '한 지역을 고르면 그 지역(과 글로벌) 업체로만 데이터를 보냅니다. 그 밖의 해외 업체는 건너뜁니다. 개인정보 차단 규칙은 이와 별개로 항상 적용됩니다.': ['Choosing a region sends data only to providers in that region (and global ones); other foreign providers are skipped. Personal-data blocking always applies independently.', '地域を選ぶと、その地域（とグローバル）のプロバイダーにのみデータを送ります。その他の海外プロバイダーはスキップします。個人情報ブロックの規則はこれとは別に常に適用されます。', '选择区域后，数据只发送给该区域（及全球）的服务商，其他海外服务商会被跳过。个人信息屏蔽规则始终独立生效。', 'Bei Auswahl einer Region gehen Daten nur an Anbieter dieser Region (und globale); andere ausländische Anbieter werden übersprungen. Die Sperre für persönliche Daten gilt unabhängig davon immer.'],
+  '시간대 (예산 초기화 기준): UTC{0}': ['Time zone (budget reset basis): UTC{0}', 'タイムゾーン（予算リセットの基準）: UTC{0}', '时区（预算重置基准）：UTC{0}', 'Zeitzone (Basis für Budget-Reset): UTC{0}'],
+  '하루·한 달 예산이 이 시간대의 자정에 초기화됩니다. 채팅에서 "시간대 서울" 또는 "시간대 +9"로 바꿀 수 있어요.': ['Daily and monthly budgets reset at midnight in this time zone. Change it in chat with "시간대 서울" or "시간대 +9".', '1日・1か月の予算はこのタイムゾーンの午前0時にリセットされます。チャットで「시간대 서울」または「시간대 +9」と言えば変更できます。', '每日和每月预算在该时区的午夜重置。可在聊天中用“시간대 서울”或“시간대 +9”更改。', 'Tages- und Monatsbudgets werden um Mitternacht dieser Zeitzone zurückgesetzt. Im Chat mit „시간대 서울“ oder „시간대 +9“ änderbar.'],
+  '업데이트': ['Updates', 'アップデート', '更新', 'Updates'],
+  '현재 버전 {0}': ['Current version {0}', '現在のバージョン {0}', '当前版本 {0}', 'Aktuelle Version {0}'],
+  ' · 새 버전 {0}': [' · new version {0}', ' · 新バージョン {0}', ' · 新版本 {0}', ' · neue Version {0}'],
+  '업데이트 위치 (version.json)': ['Update location (version.json)', '更新の場所（version.json）', '更新位置（version.json）', 'Update-Quelle (version.json)'],
+  '새 버전 {0}이 있습니다': ['Version {0} is available', '新しいバージョン {0} があります', '有新版本 {0}', 'Version {0} ist verfügbar'],
+  '최신 버전입니다': ['You are up to date', '最新バージョンです', '已是最新版本', 'Die App ist aktuell'],
+  '프로젝트 실행: {0} · 앱 업데이트: {1}': ['Project runs: {0} · app updates: {1}', 'プロジェクト実行: {0} · アプリ更新: {1}', '项目运行：{0} · 应用更新：{1}', 'Projektausführung: {0} · App-Updates: {1}'],
+  '자동 허용': ['allowed automatically', '自動許可', '自动允许', 'automatisch erlaubt'],
+  '매번 관리자 승인': ['admin approval each time', '毎回管理者の承認', '每次需管理员批准', 'jedes Mal Freigabe durch den Administrator'],
+  '관리자가 시작': ['started by the admin', '管理者が開始', '由管理员启动', 'vom Administrator gestartet'],
+  '관리 서버 주소 (예: https://xxxx.trycloudflare.com)': ['Admin server address (e.g. https://xxxx.trycloudflare.com)', '管理サーバーのアドレス（例: https://xxxx.trycloudflare.com）', '管理服务器地址（例如：https://xxxx.trycloudflare.com）', 'Adresse des Verwaltungsservers (z. B. https://xxxx.trycloudflare.com)'],
+  '비밀번호': ['Password', 'パスワード', '密码', 'Passwort'],
+  '로그인 실패: {0}': ['Sign-in failed: {0}', 'ログイン失敗: {0}', '登录失败：{0}', 'Anmeldung fehlgeschlagen: {0}'],
+  '관리 서버를 찾았습니다: {0}': ['Found the admin server: {0}', '管理サーバーが見つかりました: {0}', '已找到管理服务器：{0}', 'Verwaltungsserver gefunden: {0}'],
+  '찾지 못했습니다 (관리 프로그램이 켜져 있는지 확인)': ['Not found (check that the admin program is running)', '見つかりませんでした（管理プログラムが起動しているか確認）', '未找到（请确认管理程序已启动）', 'Nicht gefunden (prüfen, ob das Verwaltungsprogramm läuft)'],
+  '관리 서버 다시 찾기': ['Find the admin server again', '管理サーバーを再検索', '重新查找管理服务器', 'Verwaltungsserver erneut suchen'],
+  '로그아웃했습니다': ['Signed out', 'ログアウトしました', '已退出登录', 'Abgemeldet'],
+  'IP가 바뀌어도 같은 와이파이 자동 탐색 → 최근 주소 → 공개 주소 순서로 관리 서버를 다시 찾습니다.': ['Even if the IP changes, the admin server is found again in this order: same Wi-Fi auto-discovery → last address → public address.', 'IPが変わっても、同じWi-Fiの自動探索 → 最近のアドレス → 公開アドレスの順で管理サーバーを再検索します。', '即使 IP 变化，也会按 同一 Wi-Fi 自动搜索 → 最近地址 → 公开地址 的顺序重新找到管理服务器。', 'Auch bei geänderter IP wird der Verwaltungsserver wiedergefunden: automatische Suche im selben WLAN → letzte Adresse → öffentliche Adresse.'],
+  '켜면 윈도우가 방화벽 허용을 한 번 물어봅니다 (개인 네트워크만 허용하세요)': ['When turned on, Windows asks once to allow it through the firewall (allow private networks only)', 'オンにするとWindowsがファイアウォールの許可を一度尋ねます（プライベートネットワークのみ許可してください）', '开启后 Windows 会询问一次防火墙许可（请只允许专用网络）', 'Beim Einschalten fragt Windows einmal nach der Firewall-Freigabe (nur private Netzwerke zulassen)'],
+  '휴대폰 {0}': ['Phone {0}', 'スマホ {0}', '手机 {0}', 'Handy {0}'],
+  '휴대폰 앱 → 설정 → 허브 연결에서 코드를 붙여넣거나 이 QR의 내용을 넣으세요.': ['In the phone app go to Settings → Hub connection and paste the code or enter the contents of this QR.', 'スマホアプリ → 設定 → ハブ接続でコードを貼り付けるか、このQRの内容を入力してください。', '在手机应用 → 设置 → 连接主机 中粘贴配对码，或输入此二维码的内容。', 'In der Handy-App unter Einstellungen → Hub-Verbindung den Code einfügen oder den Inhalt dieses QR-Codes eingeben.'],
+  '다른 프로그램에서 쓰기 (OpenAI·Anthropic 호환)': ['Use from other programs (OpenAI / Anthropic compatible)', '他のプログラムから使う（OpenAI・Anthropic互換）', '在其他程序中使用（兼容 OpenAI·Anthropic）', 'In anderen Programmen nutzen (OpenAI-/Anthropic-kompatibel)'],
+  '통합 키': ['Unified key', '統合キー', '统一密钥', 'Gesamtschlüssel'],
+  'MCP 주소': ['MCP address', 'MCPアドレス', 'MCP 地址', 'MCP-Adresse'],
+  '허브(PC)와 연결되지 않았습니다': ['Not connected to the hub (PC)', 'ハブ（PC）に接続されていません', '尚未连接到主机（电脑）', 'Nicht mit dem Hub (PC) verbunden'],
+  '허브: {0}': ['Hub: {0}', 'ハブ: {0}', '主机：{0}', 'Hub: {0}'],
+  'PC의 IP가 바뀌어도 같은 와이파이에서 자동으로 다시 찾습니다.': ['If the PC\'s IP changes, it is found again automatically on the same Wi-Fi.', 'PCのIPが変わっても、同じWi-Fi内で自動的に再検索します。', '即使电脑 IP 变化，也会在同一 Wi-Fi 中自动重新找到。', 'Ändert sich die IP des PCs, wird er im selben WLAN automatisch wiedergefunden.'],
 };

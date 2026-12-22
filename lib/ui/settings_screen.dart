@@ -99,10 +99,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             }),
         ]),
       ]),
-      section('자동 전환', Icons.swap_horiz, [
-        Align(alignment: Alignment.centerLeft, child: Text('전환 방식', style: th.textTheme.labelLarge)),
+      section(T.s('자동 전환'), Icons.swap_horiz, [
+        Align(alignment: Alignment.centerLeft, child: Text(T.s('전환 방식'), style: th.textTheme.labelLarge)),
         Wrap(spacing: 8, children: [
-          for (final e in const {'auto': '자동 (멈추면 알아서 넘김)', 'manual': '수동 (고른 AI 우선)'}.entries)
+          for (final e in {'auto': T.s('자동 (멈추면 알아서 넘김)'), 'manual': T.s('수동 (고른 AI 우선)')}.entries)
             ChoiceChip(
               label: Text(e.value),
               selected: st.switchMode == e.key,
@@ -114,10 +114,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
         ]),
         const SizedBox(height: 8),
-        Align(alignment: Alignment.centerLeft, child: Text('메인 채팅에서 쓸 AI', style: th.textTheme.labelLarge)),
+        Align(alignment: Alignment.centerLeft, child: Text(T.s('메인 채팅에서 쓸 AI'), style: th.textTheme.labelLarge)),
         Wrap(spacing: 8, children: [
           ChoiceChip(
-            label: const Text('자동 선택'),
+            label: Text(T.s('자동 선택')),
             selected: st.selectedProvider.isEmpty,
             onSelected: (_) {
               st.selectedProvider = '';
@@ -136,27 +136,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
         ]),
         const SizedBox(height: 4),
-        const Text('고른 AI가 멈추거나 토큰이 부족하면, 작업이 끊기지 않게 다음으로 잘하는 AI가 이어받습니다. 넘기는 순서는 키·모델 → 순서 탭에서 끌어 바꿉니다.',
-            style: TextStyle(fontSize: 12)),
+        Text(T.s('고른 AI가 멈추거나 토큰이 부족하면, 작업이 끊기지 않게 다음으로 잘하는 AI가 이어받습니다. 넘기는 순서는 키·모델 → 순서 탭에서 끌어 바꿉니다.'),
+            style: const TextStyle(fontSize: 12)),
         const Divider(height: 20),
-        slider(T.of('switchAt'), st.switchAtPercent.toDouble(), 50, 99, 49, (v) => '${v.round()}%에서 다음 AI로', (v) => st.switchAtPercent = v.round()),
-        slider('막힌 업체 쉬는 시간', st.cooldownSec.toDouble(), 30, 3600, 119, (v) => '${(v / 60).toStringAsFixed(1)}분', (v) => st.cooldownSec = v.round()),
+        slider(T.of('switchAt'), st.switchAtPercent.toDouble(), 50, 99, 49, (v) => T.s('{0}%에서 다음 AI로', [v.round()]), (v) => st.switchAtPercent = v.round()),
+        slider(T.s('막힌 업체 쉬는 시간'), st.cooldownSec.toDouble(), 30, 3600, 119, (v) => T.s('{0}분', [(v / 60).toStringAsFixed(1)]), (v) => st.cooldownSec = v.round()),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('한도가 풀리면 원래 우선 AI로 돌아가기'),
+          title: Text(T.s('한도가 풀리면 원래 우선 AI로 돌아가기')),
           value: st.returnToPreferred,
           onChanged: (v) {
             st.returnToPreferred = v;
             save();
           },
         ),
-        const Text('업체 순서·모델·하루 토큰 예산은 키·모델 → 순서·모델 탭에서 바꿉니다.'),
+        Text(T.s('업체 순서·모델·하루 토큰 예산은 키·모델 → 순서·모델 탭에서 바꿉니다.')),
       ]),
-      section('AI 고급 (최신 기능)', Icons.auto_awesome, [
-        Text('추론(생각) 강도', style: th.textTheme.labelLarge),
+      section(T.s('AI 고급 (최신 기능)'), Icons.auto_awesome, [
+        Text(T.s('추론(생각) 강도'), style: th.textTheme.labelLarge),
         const SizedBox(height: 6),
         Wrap(spacing: 8, children: [
-          for (final e in const {'off': '기본', 'low': '낮음', 'medium': '보통', 'high': '높음', 'max': '최대'}.entries)
+          for (final e in {'off': T.s('기본'), 'low': T.s('낮음'), 'medium': T.s('보통'), 'high': T.s('높음'), 'max': T.s('최대')}.entries)
             ChoiceChip(
               label: Text(e.value),
               selected: st.thinkingEffort == e.key,
@@ -166,14 +166,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
             ),
         ]),
-        const Padding(
-          padding: EdgeInsets.only(top: 4, bottom: 8),
-          child: Text('높일수록 어려운 문제를 더 깊이 생각합니다(추론형 모델). Claude·ChatGPT에 자동 적용.'),
+        Padding(
+          padding: const EdgeInsets.only(top: 4, bottom: 8),
+          child: Text(T.s('높일수록 어려운 문제를 더 깊이 생각합니다(추론형 모델). Claude·ChatGPT에 자동 적용.')),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('구조화 출력 (JSON) 모드'),
-          subtitle: const Text('답을 항상 올바른 JSON으로 받습니다. 다른 프로그램과 연동할 때 편합니다.'),
+          title: Text(T.s('구조화 출력 (JSON) 모드')),
+          subtitle: Text(T.s('답을 항상 올바른 JSON으로 받습니다. 다른 프로그램과 연동할 때 편합니다.')),
           value: st.jsonMode,
           onChanged: (v) {
             st.jsonMode = v;
@@ -182,14 +182,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       ]),
       if (app.isHub)
-        section('성능 (CPU·메모리)', Icons.speed, [
+        section(T.s('성능 (CPU·메모리)'), Icons.speed, [
           slider(T.of('cpuLimit'), st.cpuLimitPercent.toDouble(), 0, 100, 20, (v) => v == 0 ? T.of('off') : '${v.round()}%', (v) => st.cpuLimitPercent = v.round()),
           slider(T.of('memLimit'), st.memLimitGb.toDouble(), 0, 32, 32, (v) => v == 0 ? T.of('off') : '${v.round()}GB', (v) => st.memLimitGb = v.round()),
-          slider(T.of('maxJobs'), st.maxConcurrentJobs.toDouble(), 1, 8, 7, (v) => '${v.round()}개', (v) => st.maxConcurrentJobs = v.round()),
+          slider(T.of('maxJobs'), st.maxConcurrentJobs.toDouble(), 1, 8, 7, (v) => T.s('{0}개', [v.round()]), (v) => st.maxConcurrentJobs = v.round()),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(T.of('efficiency')),
-            subtitle: const Text('코딩 AI를 낮은 우선순위로 실행해 PC가 느려지지 않게'),
+            subtitle: Text(T.s('코딩 AI를 낮은 우선순위로 실행해 PC가 느려지지 않게')),
             value: st.efficiencyMode,
             onChanged: (v) {
               st.efficiencyMode = v;
@@ -199,17 +199,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
           FilledButton.tonal(
             onPressed: () {
               JobLimits.instance.configure(cpuPercent: st.cpuLimitPercent, memGb: st.memLimitGb);
-              _toast('적용했습니다 (새로 시작하는 작업부터)');
+              _toast(T.s('적용했습니다 (새로 시작하는 작업부터)'));
             },
-            child: const Text('지금 적용'),
+            child: Text(T.s('지금 적용')),
           ),
           const SizedBox(height: 6),
-          Text('코딩 AI 프로세스에만 상한을 겁니다. 윈도우 보안·시스템 설정은 바꾸지 않습니다.', style: th.textTheme.bodySmall),
+          Text(T.s('코딩 AI 프로세스에만 상한을 겁니다. 윈도우 보안·시스템 설정은 바꾸지 않습니다.'), style: th.textTheme.bodySmall),
         ]),
       section(T.of('stability'), Icons.health_and_safety_outlined, [
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('비정상 종료 시 자동 다시 시작'),
+          title: Text(T.s('비정상 종료 시 자동 다시 시작')),
           value: st.autoRestart,
           onChanged: (v) {
             st.autoRestart = v;
@@ -218,7 +218,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('시작할 때 자가 점검 (설정 복구·디스크·포트)'),
+          title: Text(T.s('시작할 때 자가 점검 (설정 복구·디스크·포트)')),
           value: st.selfCheck,
           onChanged: (v) {
             st.selfCheck = v;
@@ -231,10 +231,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       section(T.of('privacy'), Icons.shield_outlined, [
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('개인정보 차단'),
+          title: Text(T.s('개인정보 차단')),
           subtitle: Text(st.blockPii
-              ? '켬: 로컬·관리자 승인 업체 외에는 전부 가립니다. 메이저3(Claude·ChatGPT·Gemini)로 원문을 보낼 때도 매번 동의를 받습니다.'
-              : '끔: 개인정보는 메이저3(Claude·ChatGPT·Gemini)로만 원문이 가고, 그 밖의 외부 업체에는 여전히 가립니다.'),
+              ? T.s('켬: 로컬·관리자 승인 업체 외에는 전부 가립니다. 메이저3(Claude·ChatGPT·Gemini)로 원문을 보낼 때도 매번 동의를 받습니다.')
+              : T.s('끔: 개인정보는 메이저3(Claude·ChatGPT·Gemini)로만 원문이 가고, 그 밖의 외부 업체에는 여전히 가립니다.')),
           value: st.blockPii,
           onChanged: (v) {
             st.blockPii = v;
@@ -243,10 +243,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('프로젝트 코드·개발 방식 보호'),
+          title: Text(T.s('프로젝트 코드·개발 방식 보호')),
           subtitle: Text(st.protectProjectCode
-              ? '켬: 코드가 들어있는 대화는 로컬 AI·관리자 승인 업체로만 가고, 외부 AI(메이저3 포함)로는 보내지 않습니다.'
-              : '끔: 코드도 다른 대화와 똑같이 처리됩니다.'),
+              ? T.s('켬: 코드가 들어있는 대화는 로컬 AI·관리자 승인 업체로만 가고, 외부 AI(메이저3 포함)로는 보내지 않습니다.')
+              : T.s('끔: 코드도 다른 대화와 똑같이 처리됩니다.')),
           value: st.protectProjectCode,
           onChanged: (v) {
             st.protectProjectCode = v;
@@ -256,17 +256,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
         const Divider(),
         Text(T.of('piiBlocked')),
         const SizedBox(height: 6),
-        const Text('가리는 항목: 주민·외국인등록번호, 카드·계좌번호, 전화번호, 이메일, 여권번호, API 키, IP 주소.\n'
-            '원문을 받을 수 있는 곳: 내 PC의 로컬 AI, Claude Code · Gemini CLI · Codex CLI, 관리 서버가 승인한 업체.\n'
-            'API 업체 승인은 관리 서버에서 관리자가 합니다. 앱에서는 풀 수 없습니다.'),
+        Text(T.s('가리는 항목: 주민·외국인등록번호, 카드·계좌번호, 전화번호, 이메일, 여권번호, API 키, IP 주소.\n원문을 받을 수 있는 곳: 내 PC의 로컬 AI, Claude Code · Gemini CLI · Codex CLI, 관리 서버가 승인한 업체.\nAPI 업체 승인은 관리 서버에서 관리자가 합니다. 앱에서는 풀 수 없습니다.')),
         const SizedBox(height: 6),
-        Text('관리자가 허용한 API: ${st.piiAllowed.isEmpty ? '없음' : st.piiAllowed.join(', ')}', style: th.textTheme.labelLarge),
+        Text(T.s('관리자가 허용한 API: {0}', [st.piiAllowed.isEmpty ? T.s('없음') : st.piiAllowed.join(', ')]), style: th.textTheme.labelLarge),
       ]),
-      section('글로벌 · 해외', Icons.public, [
-        Text('데이터 지역 (레지던시)', style: th.textTheme.labelLarge),
+      section(T.s('글로벌 · 해외'), Icons.public, [
+        Text(T.s('데이터 지역 (레지던시)'), style: th.textTheme.labelLarge),
         const SizedBox(height: 6),
         Wrap(spacing: 8, children: [
-          for (final e in const {'any': '제한 없음', 'kr': '한국', 'eu': '유럽', 'us': '미국', 'jp': '일본', 'cn': '중국'}.entries)
+          for (final e in {'any': T.s('제한 없음'), 'kr': T.s('한국'), 'eu': T.s('유럽'), 'us': T.s('미국'), 'jp': T.s('일본'), 'cn': T.s('중국')}.entries)
             ChoiceChip(
               label: Text(e.value),
               selected: st.dataRegion == e.key,
@@ -276,24 +274,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
             ),
         ]),
-        const Padding(
-          padding: EdgeInsets.only(top: 4, bottom: 8),
-          child: Text('한 지역을 고르면 그 지역(과 글로벌) 업체로만 데이터를 보냅니다. 그 밖의 해외 업체는 건너뜁니다. '
-              '개인정보 차단 규칙은 이와 별개로 항상 적용됩니다.'),
+        Padding(
+          padding: const EdgeInsets.only(top: 4, bottom: 8),
+          child: Text(T.s('한 지역을 고르면 그 지역(과 글로벌) 업체로만 데이터를 보냅니다. 그 밖의 해외 업체는 건너뜁니다. 개인정보 차단 규칙은 이와 별개로 항상 적용됩니다.')),
         ),
-        Text('시간대 (예산 초기화 기준): UTC${st.tzOffsetMinutes >= 0 ? '+' : '-'}'
+        Text(T.s('시간대 (예산 초기화 기준): UTC{0}', ['${st.tzOffsetMinutes >= 0 ? '+' : '-'}'
             '${(st.tzOffsetMinutes.abs() ~/ 60).toString().padLeft(2, '0')}:'
-            '${(st.tzOffsetMinutes.abs() % 60).toString().padLeft(2, '0')}', style: th.textTheme.labelLarge),
-        const Text('하루·한 달 예산이 이 시간대의 자정에 초기화됩니다. 채팅에서 "시간대 서울" 또는 "시간대 +9"로 바꿀 수 있어요.'),
+            '${(st.tzOffsetMinutes.abs() % 60).toString().padLeft(2, '0')}']), style: th.textTheme.labelLarge),
+        Text(T.s('하루·한 달 예산이 이 시간대의 자정에 초기화됩니다. 채팅에서 "시간대 서울" 또는 "시간대 +9"로 바꿀 수 있어요.')),
       ]),
       section(T.of('adminServer'), Icons.admin_panel_settings_outlined, [_AdminLogin(app)]),
       section(T.of('hub'), Icons.devices_other, [_HubPairing(app)]),
-      section('업데이트', Icons.system_update_alt, [
-        Text('현재 버전 $appVersion${app.updates.available ? ' · 새 버전 ${app.updates.latestVersion}' : ''}'),
+      section(T.s('업데이트'), Icons.system_update_alt, [
+        Text(T.s('현재 버전 {0}', [appVersion]) + (app.updates.available ? T.s(' · 새 버전 {0}', [app.updates.latestVersion]) : '')),
         if (app.isHub)
           TextFormField(
             initialValue: st.updateSource,
-            decoration: const InputDecoration(labelText: '업데이트 위치 (version.json)', isDense: true),
+            decoration: InputDecoration(labelText: T.s('업데이트 위치 (version.json)'), isDense: true),
             onChanged: (v) => st.updateSource = v,
             onFieldSubmitted: (_) => save(),
           ),
@@ -302,7 +299,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           onPressed: () async {
             final ok = await app.updates.check();
             app.refresh();
-            _toast(ok ? '새 버전 ${app.updates.latestVersion}이 있습니다' : '최신 버전입니다');
+            _toast(ok ? T.s('새 버전 {0}이 있습니다', [app.updates.latestVersion]) : T.s('최신 버전입니다'));
           },
           child: Text(T.of('checkUpdate')),
         ),
@@ -333,15 +330,15 @@ class _AdminLoginState extends State<_AdminLogin> {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(a.policy.status, style: th.textTheme.labelLarge),
       if (a.policy.connected)
-        Text('프로젝트 실행: ${a.policy.canRunProjects ? '자동 허용' : '매번 관리자 승인'} · 앱 업데이트: ${a.policy.autoAppUpdate ? '자동' : '관리자가 시작'}',
+        Text(T.s('프로젝트 실행: {0} · 앱 업데이트: {1}', [a.policy.canRunProjects ? T.s('자동 허용') : T.s('매번 관리자 승인'), a.policy.autoAppUpdate ? T.s('자동') : T.s('관리자가 시작')]),
             style: th.textTheme.bodySmall),
       const SizedBox(height: 8),
-      TextField(controller: url, decoration: const InputDecoration(labelText: '관리 서버 주소 (예: https://xxxx.trycloudflare.com)', isDense: true)),
+      TextField(controller: url, decoration: InputDecoration(labelText: T.s('관리 서버 주소 (예: https://xxxx.trycloudflare.com)'), isDense: true)),
       const SizedBox(height: 6),
       Row(children: [
         Expanded(child: TextField(controller: acc, decoration: InputDecoration(labelText: T.of('account'), isDense: true))),
         const SizedBox(width: 6),
-        Expanded(child: TextField(controller: pw, obscureText: true, decoration: const InputDecoration(labelText: '비밀번호', isDense: true))),
+        Expanded(child: TextField(controller: pw, obscureText: true, decoration: InputDecoration(labelText: T.s('비밀번호'), isDense: true))),
       ]),
       const SizedBox(height: 8),
       Wrap(spacing: 8, children: [
@@ -352,7 +349,7 @@ class _AdminLoginState extends State<_AdminLogin> {
               pw.clear();
               a.heartbeat?.beat();
             } catch (e) {
-              msg = '로그인 실패: $e';
+              msg = T.s('로그인 실패: {0}', [e]);
             }
             setState(() {});
             a.refresh();
@@ -362,11 +359,11 @@ class _AdminLoginState extends State<_AdminLogin> {
         OutlinedButton(
           onPressed: () async {
             final ok = await a.policy.rediscover();
-            msg = ok ? '관리 서버를 찾았습니다: ${a.settings.adminUrl}' : '찾지 못했습니다 (관리 프로그램이 켜져 있는지 확인)';
+            msg = ok ? T.s('관리 서버를 찾았습니다: {0}', [a.settings.adminUrl]) : T.s('찾지 못했습니다 (관리 프로그램이 켜져 있는지 확인)');
             url.text = a.settings.adminUrl;
             setState(() {});
           },
-          child: const Text('관리 서버 다시 찾기'),
+          child: Text(T.s('관리 서버 다시 찾기')),
         ),
         TextButton(
           onPressed: () async {
@@ -376,14 +373,14 @@ class _AdminLoginState extends State<_AdminLogin> {
             await a.settings.save();
             a.policy.perms = {};
             a.policy.status = '관리 서버 미연결';
-            setState(() => msg = '로그아웃했습니다');
+            setState(() => msg = T.s('로그아웃했습니다'));
           },
           child: Text(T.of('logout')),
         ),
       ]),
       if (msg.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(msg)),
       const SizedBox(height: 6),
-      Text('IP가 바뀌어도 같은 와이파이 자동 탐색 → 최근 주소 → 공개 주소 순서로 관리 서버를 다시 찾습니다.', style: th.textTheme.bodySmall),
+      Text(T.s('IP가 바뀌어도 같은 와이파이 자동 탐색 → 최근 주소 → 공개 주소 순서로 관리 서버를 다시 찾습니다.'), style: th.textTheme.bodySmall),
     ]);
   }
 }
@@ -422,7 +419,7 @@ class _HubPairingState extends State<_HubPairing> {
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           title: Text(T.of('lan')),
-          subtitle: const Text('켜면 윈도우가 방화벽 허용을 한 번 물어봅니다 (개인 네트워크만 허용하세요)'),
+          subtitle: Text(T.s('켜면 윈도우가 방화벽 허용을 한 번 물어봅니다 (개인 네트워크만 허용하세요)')),
           value: a.settings.allowLan,
           onChanged: (v) async {
             a.settings.allowLan = v;
@@ -432,19 +429,19 @@ class _HubPairingState extends State<_HubPairing> {
           },
         ),
         if (a.settings.allowLan) ...[
-          copyRow('휴대폰 ${T.of('pairCode')}', a.pairCode),
+          copyRow(T.s('휴대폰 {0}', [T.of('pairCode')]), a.pairCode),
           Center(child: Container(color: Colors.white, padding: const EdgeInsets.all(8), child: QrImageView(data: a.pairCode, size: 180))),
-          const Text('휴대폰 앱 → 설정 → 허브 연결에서 코드를 붙여넣거나 이 QR의 내용을 넣으세요.', textAlign: TextAlign.center),
+          Text(T.s('휴대폰 앱 → 설정 → 허브 연결에서 코드를 붙여넣거나 이 QR의 내용을 넣으세요.'), textAlign: TextAlign.center),
         ],
         const Divider(),
-        Text('다른 프로그램에서 쓰기 (OpenAI·Anthropic 호환)', style: th.textTheme.labelLarge),
+        Text(T.s('다른 프로그램에서 쓰기 (OpenAI·Anthropic 호환)'), style: th.textTheme.labelLarge),
         copyRow('Base URL', base),
-        copyRow('통합 키', a.unifiedKey),
-        copyRow('MCP 주소', 'http://127.0.0.1:${a.gateway?.port ?? 31415}/mcp'),
+        copyRow(T.s('통합 키'), a.unifiedKey),
+        copyRow(T.s('MCP 주소'), 'http://127.0.0.1:${a.gateway?.port ?? 31415}/mcp'),
       ]);
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(a.settings.hubUrl.isEmpty ? '허브(PC)와 연결되지 않았습니다' : '허브: ${a.settings.hubUrl}'),
+      Text(a.settings.hubUrl.isEmpty ? T.s('허브(PC)와 연결되지 않았습니다') : T.s('허브: {0}', [a.settings.hubUrl])),
       const SizedBox(height: 6),
       TextField(controller: code, decoration: InputDecoration(labelText: 'PC의 ${T.of('pairCode')} 붙여넣기', isDense: true)),
       const SizedBox(height: 6),
@@ -453,10 +450,10 @@ class _HubPairingState extends State<_HubPairing> {
           msg = await a.pairWithHub(code.text);
           setState(() {});
         },
-        child: const Text('연결'),
+        child: Text(T.s('연결')),
       ),
       if (msg.isNotEmpty) Text(msg),
-      Text('PC의 IP가 바뀌어도 같은 와이파이에서 자동으로 다시 찾습니다.', style: th.textTheme.bodySmall),
+      Text(T.s('PC의 IP가 바뀌어도 같은 와이파이에서 자동으로 다시 찾습니다.'), style: th.textTheme.bodySmall),
     ]);
   }
 }
