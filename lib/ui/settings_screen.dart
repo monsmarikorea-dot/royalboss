@@ -4,6 +4,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../app/app_state.dart';
 import '../core/errors.dart';
+import '../hub/gateway.dart';
 import '../core/i18n.dart';
 import '../core/themes.dart';
 import '../core/updates.dart';
@@ -378,7 +379,7 @@ class _HubPairingState extends State<_HubPairing> {
     final a = widget.app;
     final th = Theme.of(context);
     if (a.isHub) {
-      final base = 'http://127.0.0.1:${a.gateway?.port ?? 31415}/v1';
+      final base = 'http://127.0.0.1:${a.gateway?.port ?? Gateway.defaultPort}/v1';
       Widget copyRow(String label, String v) => ListTile(
             contentPadding: EdgeInsets.zero,
             dense: true,
@@ -408,7 +409,7 @@ class _HubPairingState extends State<_HubPairing> {
         Text(T.s('다른 프로그램에서 쓰기 (OpenAI·Anthropic 호환)'), style: th.textTheme.labelLarge),
         copyRow('Base URL', base),
         copyRow(T.s('통합 키'), a.unifiedKey),
-        copyRow(T.s('MCP 주소'), 'http://127.0.0.1:${a.gateway?.port ?? 31415}/mcp'),
+        copyRow(T.s('MCP 주소'), 'http://127.0.0.1:${a.gateway?.port ?? Gateway.defaultPort}/mcp'),
       ]);
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

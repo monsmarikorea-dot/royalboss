@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -14,6 +15,7 @@ import 'package:royalboss/core/models.dart';
 import 'package:royalboss/core/router.dart';
 import 'package:royalboss/core/settings.dart';
 import 'package:royalboss/hub/cli.dart';
+import 'package:royalboss/hub/gateway.dart';
 import 'package:royalboss/ui/shell.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -591,6 +593,73 @@ void main() {
       expect(st.models, ['qwen3:4b', 'llama3']);
       final off = FreeHub(s, client: MockClient((req) async => throw Exception('refused')));
       expect((await off.probeOllama()).state, FreeState.off);
+    });
+
+    test('자기 자신(ROYALBOSS 허브)을 FreeLLMapi로 착각하지 않는다', () async {
+      final s = await freshSettings();
+      final asked = <int>[];
+      // 31500 = 내 허브(포트로 거름), 31415 = 예전 버전 ROYALBOSS(응답 문구로 거름), 3001 = 표식 헤더가 있는 다른 ROYALBOSS
+      final hub = FreeHub(s, selfPort: () => 31500, client: MockClient((req) async {
+        asked.add(req.url.port);
+        if (req.url.port == 31415) return http.Response.bytes(utf8.encode('{"error":{"message":"ROYALBOSS 통합 키가 필요합니다"}}'), 401);
+        return http.Response('{"data":[]}', 200, headers: {'x-royalboss': 'hub'});
+      }));
+      s.freeLlmApiUrl = 'http://127.0.0.1:31500';
+      expect((await hub.probeFreeLlmApi()).state, FreeState.off);
+      expect(asked, isNot(contains(31500)), reason: '내 허브 포트에는 묻지도 않는다');
+    });
+
+    test('FreeLLMapi가 포트를 옮겨 떠도(31415가 잡혀 있을 때) 그 앱 설정 파일의 포트로 찾아간다', () async {
+      final dir = Directory.systemTemp.createTempSync('rb_fl');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      expect(FreeHub.readDesktopPort(dir.path), isNull, reason: '파일 없음');
+      File('${dir.path}/config.json').writeAsStringSync('{"theme":"dark","port":40123}');
+      expect(FreeHub.readDesktopPort(dir.path), 40123);
+      File('${dir.path}/config.json').writeAsStringSync('깨진 파일');
+      expect(FreeHub.readDesktopPort(dir.path), isNull);
+      expect(FreeHub.desktopDataDirs({'APPDATA': r'C:\Users\me\AppData\Roaming'}).first, contains('FreeLLMAPI'));
+
+      final s = await freshSettings();
+      await KeyStore.put('freellmapi', 'freellmapi-realkey123');
+      final hub = FreeHub(s, client: MockClient((req) async {
+        if (req.url.port != 40123) throw Exception('refused');
+        return http.Response('{"data":[{"id":"auto"}]}', 200);
+      }))
+        ..desktopPorts = () => [40123];
+      final st = await hub.probeFreeLlmApi();
+      expect(st.ok, true);
+      expect(s.freeLlmApiUrl, 'http://127.0.0.1:40123');
+    });
+
+    test('허브 기본 포트는 FreeLLMapi 데스크톱 포트 범위와 겹치지 않는다', () {
+      expect(FreeHub.freeLlmApiPorts, isNot(contains(Gateway.defaultPort)));
+    });
+
+    test('허브 포트가 다른 프로그램에 잡혀 있으면 다음 포트로 옮겨 열고, 응답에 ROYALBOSS 표식을 단다', () async {
+      HttpOverrides.global = null;
+      HttpServer? squatter;
+      try {
+        squatter = await HttpServer.bind(InternetAddress.loopbackIPv4, Gateway.defaultPort);
+        squatter.listen((r) => r.response
+          ..statusCode = 404
+          ..close());
+      } catch (_) {
+        // 다른 테스트가 이미 그 포트를 쓰고 있어도 "잡혀 있는" 상황은 같다.
+      }
+      final a = await fresh();
+      await a.startGateway();
+      addTearDown(() async {
+        await a.gateway?.stop();
+        await squatter?.close(force: true);
+      });
+      expect(a.gateway!.running, true, reason: '포트가 잡혀 있어도 허브는 떠야 한다(휴대폰 연결 유지)');
+      expect(a.gateway!.port, isNot(Gateway.defaultPort));
+      final r = await http.get(Uri.parse('http://127.0.0.1:${a.gateway!.port}/v1/models'));
+      expect(r.statusCode, 401);
+      expect(r.headers[Gateway.marker], 'hub');
+      // 실제 허브를 상대로: 내 허브는 FreeLLMapi가 아니다.
+      a.settings.freeLlmApiUrl = 'http://127.0.0.1:${a.gateway!.port}';
+      expect((await a.freeHub.probeFreeLlmApi()).state, FreeState.off);
     });
 
     test('통합 키 모양(freellmapi-…)을 알아본다', () {

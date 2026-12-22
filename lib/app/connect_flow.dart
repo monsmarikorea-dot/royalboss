@@ -13,7 +13,7 @@ import 'app_state.dart';
 enum FlowState { waiting, running, done, action, failed, skipped }
 
 class ConnectStep {
-  ConnectStep(this.id, this.title, {this.manual = false, this.detail = '', this.links = const [], this.wantsInput = false});
+  ConnectStep(this.id, this.title, {this.manual = false, this.detail = '', this.links = const [], this.wantsInput = false, this.fallback = const []});
   final String id;
   final String title;
 
@@ -23,6 +23,9 @@ class ConnectStep {
 
   /// 안내 단계에서 보여줄 바로가기 (버튼 이름, 주소 또는 'login').
   final List<(String, String)> links;
+
+  /// 자동 설치가 실패했을 때만 보여 주는 직접 설치 바로가기 (버튼 이름, 주소).
+  final List<(String, String)> fallback;
 
   /// 사용자가 값을 붙여넣어야 하는 단계인가(통합 키).
   final bool wantsInput;
@@ -132,12 +135,15 @@ class ConnectFlow extends ChangeNotifier {
   int get doneCount => steps.where((s) => s.state == FlowState.done || s.state == FlowState.skipped).length;
 
   List<ConnectStep> _freeLlmApiSteps() => [
-        ConnectStep('f.install', T.s('FreeLLMapi 설치')),
+        ConnectStep('f.install', T.s('FreeLLMapi 설치'), fallback: [
+          (T.s('Microsoft Store에서 받기'), 'https://apps.microsoft.com/detail/${FreeHub.storeId}'),
+          (T.s('설치 파일 받기'), 'https://github.com/tashfeenahmed/freellmapi/releases/latest'),
+        ]),
         ConnectStep('f.launch', T.s('FreeLLMapi 실행')),
         ConnectStep('f.key', T.s('통합 키 붙여넣기'),
             manual: true,
             wantsInput: true,
-            detail: T.s('작업 표시줄 오른쪽 아래의 FreeLLMapi 아이콘을 누르면 작은 창이 뜹니다. 거기 있는 통합 키(freellmapi-로 시작)를 복사해 아래 칸에 붙여넣고 확인을 누르세요.'),
+            detail: T.s('작업 표시줄 오른쪽 아래의 FreeLLMapi 아이콘을 누르면 작은 창이 뜹니다. 거기서 Copy Key를 누르면 여기서 자동으로 알아채고 다음으로 넘어갑니다. 넘어가지 않으면 아래 칸에 붙여넣고 확인을 누르세요.'),
             links: [(T.s('FreeLLMapi 창 열기'), 'dashboard')]),
         ConnectStep('f.providers', T.s('무료 업체 키 넣기 (선택)'),
             manual: true,
@@ -147,7 +153,7 @@ class ConnectFlow extends ChangeNotifier {
       ];
 
   List<ConnectStep> _ollamaSteps() => [
-        ConnectStep('o.install', T.s('Ollama 설치')),
+        ConnectStep('o.install', T.s('Ollama 설치'), fallback: [(T.s('{0} 내려받기', ['Ollama']), 'https://ollama.com/download')]),
         ConnectStep('o.launch', T.s('Ollama 실행')),
         ConnectStep('o.model', T.s('기본 모델 받기')),
         ConnectStep('o.verify', T.s('연결 확인')),
@@ -157,7 +163,7 @@ class ConnectFlow extends ChangeNotifier {
     if (AiFrame.majors.contains(target)) {
       final name = AiFrame.names[target]!;
       return [
-        ConnectStep('m.node', T.s('Node.js 준비')),
+        ConnectStep('m.node', T.s('Node.js 준비'), fallback: [(T.s('{0} 내려받기', ['Node.js']), 'https://nodejs.org/')]),
         ConnectStep('m.cli', T.s('{0} 설치', [name])),
         ConnectStep('m.login', T.s('계정 로그인'),
             manual: true,

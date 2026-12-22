@@ -79,9 +79,9 @@ void main() {
       expect(u, 'http://127.0.0.1:31600');
     });
 
-    test('관리 서버(31600)와 허브 게이트웨이(31415) 기본 포트가 달라 같은 PC 충돌 없음', () {
+    test('관리 서버(31600)와 허브 게이트웨이(31500) 기본 포트가 달라 같은 PC 충돌 없음', () {
       expect(Discovery.loopbackCandidates().first, contains(':31600'));
-      expect(Discovery.loopbackCandidates().first, isNot(contains(':31415')));
+      expect(Discovery.loopbackCandidates().first, isNot(contains(':31500')));
     });
   });
 

@@ -21,7 +21,12 @@ class Gateway {
   final String Function() unifiedKey;
   final Future<Map<String, dynamic>?> Function()? updateInfo;
   HttpServer? _server;
-  int port = 31415;
+  /// 기본 포트. 31415~31420은 FreeLLMAPI 데스크톱 앱이 쓰는 범위라 비워 둔다(같은 PC에서 함께 돌아야 한다).
+  static const defaultPort = 31500;
+
+  /// 이 응답이 ROYALBOSS 허브의 것임을 알리는 표식(FreeLLMapi를 찾을 때 자기 자신을 걸러낸다).
+  static const marker = 'x-royalboss';
+  int port = defaultPort;
   final Map<String, List<JobEvent>> jobs = {};
   Future<void> Function(Project, String, void Function(JobEvent))? runProject;
   /// 휴대폰에서 보낸 채팅 명령("클로드 연동해줘" 등)을 허브에서 실행하고 안내문을 돌려준다.
@@ -30,7 +35,7 @@ class Gateway {
   String serverId = '';
   DiscoveryResponder? _responder;
 
-  Future<void> start({required bool lan, int port = 31415, String serverId = ''}) async {
+  Future<void> start({required bool lan, int port = defaultPort, String serverId = ''}) async {
     await stop();
     this.port = port;
     this.serverId = serverId;
@@ -52,6 +57,7 @@ class Gateway {
 
   Future<void> _handle(HttpRequest req) async {
     final res = req.response;
+    res.headers.set(marker, 'hub');
     res.headers.set('access-control-allow-origin', '*');
     res.headers.set('access-control-allow-headers', 'authorization, content-type, x-api-key, anthropic-version');
     if (req.method == 'OPTIONS') {

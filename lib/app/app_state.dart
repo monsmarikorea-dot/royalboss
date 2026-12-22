@@ -138,7 +138,7 @@ class AppState extends ChangeNotifier {
 
   // ───── AI 프레임 (상단 프레임 바) ─────
   AiFrame get frame => router.frame;
-  late final FreeHub freeHub = FreeHub(settings);
+  late final FreeHub freeHub = FreeHub(settings, selfPort: () => gateway?.running == true ? gateway!.port : null);
   /// 지금 연결(설치·실행) 중인 프레임 항목 id — 화면에서 진행 표시.
   String? frameBusy;
 
@@ -389,10 +389,36 @@ class AppState extends ChangeNotifier {
       gateway = Gateway(router, cli, () => projects, () => unifiedKey, updateInfo: updates.infoForHub)
         ..runProject = ((p, prompt, sink) => runProject(p, prompt, sink: sink))
         ..runCommand = commands.handleCollect;
-      await gateway!.start(lan: settings.allowLan, serverId: id);
+      // 기본 포트가 다른 프로그램에 잡혀 있으면 다음 포트로 옮겨 연다(휴대폰은 같은 망 탐색으로 새 포트를 찾는다).
+      // 단, 그 포트의 주인이 이미 실행 중인 이 ROYALBOSS면 중복 실행이므로 열지 않는다.
+      Object? last;
+      StackTrace? lastSt;
+      for (var port = Gateway.defaultPort; port < Gateway.defaultPort + 10; port++) {
+        try {
+          await gateway!.start(lan: settings.allowLan, port: port, serverId: id);
+          last = null;
+          break;
+        } catch (e, st) {
+          last = e;
+          lastSt = st;
+          if (await _sameHubAt(port, id)) break;
+        }
+      }
+      if (last != null) ErrorLog.add(T.s('게이트웨이 시작 실패: {0}', [last]), lastSt);
     } catch (e, st) {
-      // 포트 사용 중 = 이미 실행 중인 ROYALBOSS (중복 실행 방지)
       ErrorLog.add(T.s('게이트웨이 시작 실패: {0}', [e]), st);
+    }
+  }
+
+  /// 그 포트에서 듣고 있는 것이 같은 허브 id의 ROYALBOSS인가(= 이미 실행 중).
+  Future<bool> _sameHubAt(int port, String id) async {
+    try {
+      final r = await http.get(Uri.parse('http://127.0.0.1:$port/hello')).timeout(const Duration(seconds: 2));
+      if (r.statusCode != 200) return false;
+      final j = jsonDecode(r.body);
+      return j is Map && j['service'] == 'hub' && j['serverId'] == id;
+    } catch (_) {
+      return false;
     }
   }
 
@@ -420,7 +446,7 @@ class AppState extends ChangeNotifier {
   /// 휴대폰 ↔ 허브 연결 코드: "허브주소|통합키|허브ID"
   String get pairCode {
     final ip = _lanIp ?? '127.0.0.1';
-    return 'http://$ip:${gateway?.port ?? 31415}|$unifiedKey|${settings.getString('hubId') ?? ''}';
+    return 'http://$ip:${gateway?.port ?? Gateway.defaultPort}|$unifiedKey|${settings.getString('hubId') ?? ''}';
   }
 
   String? _lanIp;
@@ -543,7 +569,7 @@ class AppState extends ChangeNotifier {
 
   /// 코딩 도구가 ROYALBOSS를 쓰도록 설정하는 방법 (FreeLLMAPI의 setup 명령 대응).
   String get setupGuide {
-    final base = 'http://127.0.0.1:${gateway?.port ?? 31415}';
+    final base = 'http://127.0.0.1:${gateway?.port ?? Gateway.defaultPort}';
     return 'ROYALBOSS 로컬 API 연결 방법\n'
         '· OpenAI 호환 도구 (Cursor, Continue, Aider, Open WebUI 등): Base URL $base/v1 · API 키 = 통합 키\n'
         '· Codex CLI: 환경 변수 OPENAI_BASE_URL=$base/v1, OPENAI_API_KEY=통합 키\n'

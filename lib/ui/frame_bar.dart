@@ -18,6 +18,9 @@ class FrameBar extends StatelessWidget {
   final bool compact;
   final VoidCallback? onUpdate;
 
+  static const bandDeep = Color(0xFF14296B);
+  static const bandBright = Color(0xFF2A5BD7);
+
   static const _icons = {
     'claude': Icons.auto_awesome,
     'gemini': Icons.diamond_outlined,
@@ -30,15 +33,15 @@ class FrameBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final fs = app.settings.fontScale;
     final frame = app.frame;
-    final on = cs.onPrimary;
+    // 띠 색은 테마와 상관없이 로열 블루로 고정한다(참고 화면의 파란 띠). 20가지 테마 어디서나 글자가 또렷하다.
+    const on = Colors.white;
 
     Widget chip(String id, {required bool selected, required bool enabled, required VoidCallback onTap}) {
       final connected = app.frameConnected(id);
       final busy = app.frameBusy == id;
-      final fg = selected ? cs.primary : on.withValues(alpha: enabled ? 0.92 : 0.45);
+      final fg = selected ? bandDeep : on.withValues(alpha: enabled ? 0.92 : 0.45);
       return Padding(
         padding: const EdgeInsets.only(right: 6),
         child: Material(
@@ -73,7 +76,7 @@ class FrameBar extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(4, 6, 9, 6),
                     child: FadeTransition(
                       opacity: Tween(begin: 0.25, end: 1.0).animate(blink),
-                      child: Icon(Icons.add_link, size: 16, color: selected ? cs.error : const Color(0xFFFFD166)),
+                      child: Icon(Icons.add_link, size: 16, color: selected ? const Color(0xFFE5484D) : const Color(0xFFFFD166)),
                     ),
                   ),
                 ),
@@ -128,7 +131,7 @@ class FrameBar extends StatelessWidget {
     );
 
     final brand = Row(mainAxisSize: MainAxisSize.min, children: [
-      const RoyalLogo(key: Key('royalLogo')),
+      const RoyalLogo(key: Key('royalLogo'), color: Colors.white),
       const SizedBox(width: 8),
       // 아주 작게: 버전 번호 + (새 버전이 있으면) 업데이트 아이콘
       Text('v$appVersion', key: const Key('frame.version'), style: TextStyle(color: on.withValues(alpha: 0.75), fontSize: 9.5 * fs, fontWeight: FontWeight.w600)),
@@ -166,7 +169,7 @@ class FrameBar extends StatelessWidget {
     ]);
 
     final band = BoxDecoration(
-      gradient: LinearGradient(colors: [cs.primary, Color.lerp(cs.primary, cs.tertiary, 0.45)!]),
+      color: bandBright,
       boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 1))],
     );
 
@@ -181,7 +184,7 @@ class FrameBar extends StatelessWidget {
               ? Padding(
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                    Row(children: [brand, const SizedBox(width: 4), Expanded(child: current), flags]),
+                    Row(children: [brand, const SizedBox(width: 4), Expanded(child: Align(alignment: Alignment.centerRight, child: current)), flags]),
                     const SizedBox(height: 8),
                     // PC·태블릿은 좁아지면 다음 줄로 넘겨 선택지가 가려지지 않게, 휴대폰은 옆으로 밀어서 본다.
                     compact

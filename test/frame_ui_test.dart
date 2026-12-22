@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:royalboss/app/app_state.dart';
@@ -57,6 +58,28 @@ class WizardOps implements ConnectOps {
   Future<String> pullDefaultModel() async => '';
   @override
   Future<void> finish() async => calls.add('finish');
+}
+
+/// FreeLLMapi가 이미 떠 있고 통합 키만 없는 상태.
+class KeyOps extends WizardOps {
+  String? saved;
+  @override
+  Future<FreeStatus> probe(String which) async =>
+      FreeStatus(saved == null ? FreeState.needsKey : FreeState.connected, models: saved == null ? const [] : const ['auto', 'b']);
+  @override
+  Future<String?> saveFreeKey(String key) async {
+    saved = key.trim();
+    return null;
+  }
+}
+
+/// 자동 설치가 안 되는 PC(winget 없음 등).
+class FailOps extends WizardOps {
+  bool up = false;
+  @override
+  Future<FreeStatus> probe(String which) async => FreeStatus(up ? FreeState.connected : FreeState.off, models: up ? const ['qwen3:4b'] : const []);
+  @override
+  Future<String?> install(String which) async => 'winget을 찾을 수 없습니다';
 }
 
 void main() {
@@ -209,6 +232,52 @@ void main() {
     expect(find.text('5/5'), findsOneWidget);
     expect(find.text(T.s('닫기')), findsOneWidget);
     expect(ops.calls.last, 'finish');
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('연결 마법사: FreeLLMapi 창에서 Copy Key만 누르면 붙여넣기 없이 넘어간다', (t) async {
+    final ops = KeyOps();
+    var clip = '아무 글자';
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.getData') return {'text': clip};
+      return null;
+    });
+    addTearDown(() => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    final flow = ConnectFlow('freellmapi', ops);
+    await t.pumpWidget(MaterialApp(home: Scaffold(body: ConnectWizard(flow))));
+    await tick(t);
+    expect(flow.current?.id, 'f.key');
+    expect(find.byKey(const Key('wizard.input')), findsOneWidget);
+
+    await t.pump(const Duration(seconds: 2));
+    expect(flow.current?.id, 'f.key', reason: '키가 아닌 글자는 무시');
+
+    clip = ' freellmapi-copied12345 ';
+    await t.pump(const Duration(seconds: 2));
+    await tick(t);
+    expect(ops.saved, 'freellmapi-copied12345');
+    expect(flow.current?.id, isNot('f.key'));
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('연결 마법사: 자동 설치가 안 될 때만 직접 설치 안내와 바로가기가 나오고, 다시 시도로 이어진다', (t) async {
+    final ops = FailOps();
+    final flow = ConnectFlow('ollama', ops);
+    await t.pumpWidget(MaterialApp(home: Scaffold(body: ConnectWizard(flow))));
+    await tick(t);
+    expect(flow.failed, true);
+    expect(find.text(T.s('{0} 내려받기', ['Ollama'])), findsOneWidget);
+    expect(find.textContaining(T.s('자동 설치가 되지 않았습니다. 아래에서 직접 설치한 뒤 다시 시도를 누르면 이어서 진행합니다.')), findsOneWidget);
+    await t.tap(find.text(T.s('{0} 내려받기', ['Ollama'])));
+    await tick(t);
+    expect(ops.calls.last, 'url:https://ollama.com/download');
+
+    // 사용자가 직접 설치해 Ollama가 떴다 → 다시 시도 → 나머지는 자동.
+    ops.up = true;
+    await t.tap(find.byKey(const Key('wizard.retry')));
+    await tick(t);
+    expect(flow.done, true);
+    expect(find.text(T.s('{0} 내려받기', ['Ollama'])), findsNothing, reason: '성공하면 직접 설치 안내는 사라진다');
     expect(t.takeException(), isNull);
   });
 

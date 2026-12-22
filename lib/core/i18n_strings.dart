@@ -5275,6 +5275,42 @@
 "管理サーバーOllama",
 "管理服务器 Ollama",
 "Admin-Server-Ollama"
+],
+"이 프레임에 연결된 AI가 없습니다. 상단에서 반짝이는 연결 아이콘을 누르세요.": [
+"No AI is connected in this frame. Press the blinking connect icon at the top.",
+"このフレームに接続済みのAIがありません。上部の点滅する接続アイコンを押してください。",
+"此框架下没有已连接的 AI。请点击顶部闪烁的连接图标。",
+"In diesem Frame ist keine KI verbunden. Oben auf das blinkende Verbinden-Symbol drücken."
+],
+"작업 표시줄 오른쪽 아래의 FreeLLMapi 아이콘을 누르면 작은 창이 뜹니다. 거기서 Copy Key를 누르면 여기서 자동으로 알아채고 다음으로 넘어갑니다. 넘어가지 않으면 아래 칸에 붙여넣고 확인을 누르세요.": [
+"Click the FreeLLMapi icon at the bottom right of the taskbar and a small window opens. Press Copy Key there and this wizard notices it and moves on automatically. If it does not, paste the key in the box below and press Confirm.",
+"タスクバー右下のFreeLLMapiアイコンを押すと小さな画面が開きます。そこでCopy Keyを押すと、こちらで自動的に検知して次へ進みます。進まない場合は下の欄に貼り付けて確認を押してください。",
+"点击任务栏右下角的 FreeLLMapi 图标会弹出一个小窗口。在那里点击 Copy Key，这里会自动识别并进入下一步。若没有前进，请粘贴到下方输入框并点击确认。",
+"Unten rechts in der Taskleiste auf das FreeLLMapi-Symbol klicken, dann öffnet sich ein kleines Fenster. Dort „Copy Key“ drücken – der Assistent erkennt das automatisch und geht weiter. Falls nicht, den Schlüssel unten einfügen und bestätigen."
+],
+"Microsoft Store에서 받기": [
+"Get it from Microsoft Store",
+"Microsoft Storeで入手",
+"从 Microsoft Store 获取",
+"Aus dem Microsoft Store laden"
+],
+"설치 파일 받기": [
+"Download the installer",
+"インストーラーをダウンロード",
+"下载安装程序",
+"Installationsdatei laden"
+],
+"{0} 내려받기": [
+"Download {0}",
+"{0}をダウンロード",
+"下载 {0}",
+"{0} herunterladen"
+],
+"자동 설치가 되지 않았습니다. 아래에서 직접 설치한 뒤 다시 시도를 누르면 이어서 진행합니다.": [
+"Automatic installation did not work. Install it yourself from below, then press Try again to continue from here.",
+"自動インストールができませんでした。下からご自身でインストールした後、「再試行」を押すと続きから進みます。",
+"自动安装未成功。请从下方自行安装，然后点击“重试”继续。",
+"Die automatische Installation hat nicht geklappt. Unten selbst installieren und dann „Erneut versuchen“ drücken, um fortzufahren."
 ]
 }
 JSON*/
@@ -6158,4 +6194,10 @@ const Map<String, List<String>> kStrings = {
   '작업 멈춤': ['Stalled task', '作業の停止', '任务停滞', 'Aufgabe hängt'],
   '잘못된 동작': ['Wrong behavior', '誤動作', '行为异常', 'Fehlverhalten'],
   '관리자 서버 Ollama': ['Admin server Ollama', '管理サーバーOllama', '管理服务器 Ollama', 'Admin-Server-Ollama'],
+  '이 프레임에 연결된 AI가 없습니다. 상단에서 반짝이는 연결 아이콘을 누르세요.': ['No AI is connected in this frame. Press the blinking connect icon at the top.', 'このフレームに接続済みのAIがありません。上部の点滅する接続アイコンを押してください。', '此框架下没有已连接的 AI。请点击顶部闪烁的连接图标。', 'In diesem Frame ist keine KI verbunden. Oben auf das blinkende Verbinden-Symbol drücken.'],
+  '작업 표시줄 오른쪽 아래의 FreeLLMapi 아이콘을 누르면 작은 창이 뜹니다. 거기서 Copy Key를 누르면 여기서 자동으로 알아채고 다음으로 넘어갑니다. 넘어가지 않으면 아래 칸에 붙여넣고 확인을 누르세요.': ['Click the FreeLLMapi icon at the bottom right of the taskbar and a small window opens. Press Copy Key there and this wizard notices it and moves on automatically. If it does not, paste the key in the box below and press Confirm.', 'タスクバー右下のFreeLLMapiアイコンを押すと小さな画面が開きます。そこでCopy Keyを押すと、こちらで自動的に検知して次へ進みます。進まない場合は下の欄に貼り付けて確認を押してください。', '点击任务栏右下角的 FreeLLMapi 图标会弹出一个小窗口。在那里点击 Copy Key，这里会自动识别并进入下一步。若没有前进，请粘贴到下方输入框并点击确认。', 'Unten rechts in der Taskleiste auf das FreeLLMapi-Symbol klicken, dann öffnet sich ein kleines Fenster. Dort „Copy Key“ drücken – der Assistent erkennt das automatisch und geht weiter. Falls nicht, den Schlüssel unten einfügen und bestätigen.'],
+  'Microsoft Store에서 받기': ['Get it from Microsoft Store', 'Microsoft Storeで入手', '从 Microsoft Store 获取', 'Aus dem Microsoft Store laden'],
+  '설치 파일 받기': ['Download the installer', 'インストーラーをダウンロード', '下载安装程序', 'Installationsdatei laden'],
+  '{0} 내려받기': ['Download {0}', '{0}をダウンロード', '下载 {0}', '{0} herunterladen'],
+  '자동 설치가 되지 않았습니다. 아래에서 직접 설치한 뒤 다시 시도를 누르면 이어서 진행합니다.': ['Automatic installation did not work. Install it yourself from below, then press Try again to continue from here.', '自動インストールができませんでした。下からご自身でインストールした後、「再試行」を押すと続きから進みます。', '自动安装未成功。请从下方自行安装，然后点击“重试”继续。', 'Die automatische Installation hat nicht geklappt. Unten selbst installieren und dann „Erneut versuchen“ drücken, um fortzufahren.'],
 };

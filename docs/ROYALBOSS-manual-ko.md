@@ -126,7 +126,7 @@ PC의 IP가 바뀌어도 휴대폰이 같은 와이파이에서 자동으로 다
 
 ## 10. 다른 프로그램에서 쓰기 (로컬 API)
 
-- Base URL: `http://127.0.0.1:31415/v1` · API 키: 설정 → 허브 연결의 **통합 키**
+- Base URL: `http://127.0.0.1:31500/v1` · API 키: 설정 → 허브 연결의 **통합 키** (설정 화면에 실제 주소가 표시됩니다. 31415~31420은 FreeLLMapi가 쓰도록 비워 둡니다. v1.3.5까지는 31415였습니다.)
 - 지원: `/v1/chat/completions`(스트리밍·도구 호출), `/v1/completions`, `/v1/responses`, `/v1/messages`(Anthropic), `/v1/models`, `/v1/embeddings`, `/v1/images/generations`, `/v1/audio/speech`, `/v1/usage`, `/mcp`
 - 응답 헤더 `X-Routed-Via`로 실제 답한 업체/모델 확인. 쓸 수 있는 AI가 없으면 503과 이유를 돌려줍니다.
 

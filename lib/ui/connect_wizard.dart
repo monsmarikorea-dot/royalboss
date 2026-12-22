@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/app_state.dart';
@@ -34,11 +37,30 @@ class _ConnectWizardState extends State<ConnectWizard> {
   final input = TextEditingController();
   ConnectFlow get flow => widget.flow;
 
+  Timer? _clip;
+  String _lastClip = '';
+  static final _freeKey = RegExp(r'^freellmapi-[A-Za-z0-9_\-]{8,}$');
+
   @override
   void initState() {
     super.initState();
     flow.addListener(_changed);
     flow.run(); // 누르는 즉시 자동 단계부터 시작
+    // 통합 키 단계: FreeLLMapi 창에서 Copy Key만 누르면 클립보드에서 알아채 붙여넣기 없이 넘어간다.
+    _clip = Timer.periodic(const Duration(seconds: 1), (_) => _watchClipboard());
+  }
+
+  Future<void> _watchClipboard() async {
+    final cur = flow.current;
+    if (cur == null || cur.id != 'f.key' || cur.state != FlowState.action) return;
+    try {
+      final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text?.trim() ?? '';
+      if (text == _lastClip || !_freeKey.hasMatch(text)) return;
+      _lastClip = text; // 같은 값으로 되풀이하지 않는다(틀린 키였을 때)
+      flow.userDone(text);
+    } catch (_) {
+      // 클립보드를 못 읽는 환경이면 직접 붙여넣으면 된다.
+    }
   }
 
   void _changed() {
@@ -47,6 +69,7 @@ class _ConnectWizardState extends State<ConnectWizard> {
 
   @override
   void dispose() {
+    _clip?.cancel();
     flow.removeListener(_changed);
     input.dispose();
     super.dispose();
@@ -129,6 +152,16 @@ class _ConnectWizardState extends State<ConnectWizard> {
                             child: Text(s.id == 'm.login' ? T.s('로그인 완료') : (s.wantsInput ? T.s('확인') : T.s('다음'))),
                           ),
                         ),
+                      ],
+                      if (s.state == FlowState.failed && s.fallback.isNotEmpty) ...[
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(T.s('자동 설치가 되지 않았습니다. 아래에서 직접 설치한 뒤 다시 시도를 누르면 이어서 진행합니다.'), style: th.textTheme.bodySmall),
+                        ),
+                        Wrap(spacing: 8, children: [
+                          for (final l in s.fallback)
+                            TextButton.icon(icon: const Icon(Icons.download, size: 16), label: Text(l.$1), onPressed: () => flow.open(l.$2)),
+                        ]),
                       ],
                       if (s.state == FlowState.failed)
                         Align(

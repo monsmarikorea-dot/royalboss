@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app/app_state.dart';
 import '../core/errors.dart';
 import '../core/i18n.dart';
+import '../core/models.dart';
 
 /// 지금 어떤 AI를 쓰는지, 얼마나 남았는지, 다음에 어디로 넘어가는지 한 줄로.
 class StatusBar extends StatelessWidget {
@@ -68,6 +69,8 @@ class StatusPanel extends StatelessWidget {
     Widget h(String s) => Padding(padding: const EdgeInsets.fromLTRB(0, 16, 0, 6), child: Text(s, style: th.textTheme.labelLarge));
     return ListView(padding: const EdgeInsets.all(16), children: [
       h(T.s('전환 순서')),
+      if (order.isEmpty && app.frame.active)
+        Text(T.s('이 프레임에 연결된 AI가 없습니다. 상단에서 반짝이는 연결 아이콘을 누르세요.'), style: th.textTheme.bodySmall),
       for (final p in order)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 3),
@@ -80,7 +83,7 @@ class StatusPanel extends StatelessWidget {
               app.router.skipReason(p) ??
                   (app.router.remainingTokensToday(p) != null
                       ? T.s('남은 {0} tok', [app.router.remainingTokensToday(p)])
-                      : (p.needsKey ? '${app.router.usageOf(p.id).tokensToday} tok' : T.s('무료'))),
+                      : (p.kind == ApiKind.cli ? T.s('구독') : (p.needsKey ? '${app.router.usageOf(p.id).tokensToday} tok' : T.s('무료')))),
               style: th.textTheme.bodySmall,
             ),
           ]),
