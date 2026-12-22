@@ -10,8 +10,12 @@ import 'settings.dart';
 import 'trust.dart';
 import 'i18n.dart';
 
-const appVersion = '1.3.2'; // pubspec.yaml의 version과 반드시 같아야 한다(test/version_test.dart가 강제)
-const appBuild = 15;
+const appVersion = '1.3.3'; // pubspec.yaml의 version과 반드시 같아야 한다(test/version_test.dart가 강제)
+const appBuild = 16;
+
+/// 이 실행파일이 관리자(서버)툴 빌드인지. admin_main.dart 의 main()이 true로 세운다.
+/// 업데이트 설치 시 어느 아티팩트(클라이언트용 windows / 서버용 admin)를 받을지 가른다.
+bool appIsAdmin = false;
 
 /// 앱 업데이트.
 /// 실행할 때 version.json을 확인 → 새 버전이면 업데이트 버튼 + 깜빡이는 알림 + 알림 아이콘.
@@ -20,7 +24,9 @@ const appBuild = 15;
 /// version.json 예:
 /// {"version":"1.0.1","build":2,"notes":"…",
 ///  "windows":{"file":"ROYALBOSS-windows.zip","sha256":"…"},
+///  "admin":{"file":"ROYALBOSS-Admin-windows.zip","sha256":"…"},
 ///  "android":{"file":"ROYALBOSS.apk","sha256":"…"}}
+/// (admin 항목은 서버/관리자툴 빌드의 자동 패치용. 없으면 서버도 windows 로 폴백.)
 class Updates {
   Updates(this.settings, this.policy);
   final Settings settings;
@@ -76,11 +82,21 @@ class Updates {
     if (latest == null) return null;
     final dir = File(settings.updateSource).parent.path;
     final out = Map<String, dynamic>.from(latest!);
-    for (final k in ['windows', 'android']) {
+    for (final k in ['windows', 'admin', 'android']) {
       final m = (out[k] as Map?)?.cast<String, dynamic>();
       if (m != null && m['file'] != null) out[k] = {...m, 'path': '$dir${Platform.pathSeparator}${m['file']}'};
     }
     return out;
+  }
+
+  /// 이 빌드가 받을 PC용 아티팩트를 고른다.
+  /// 관리자(서버)툴 빌드(appIsAdmin)는 admin 항목을, 클라이언트는 windows 항목을.
+  /// admin 항목이 없으면(구 매니페스트) windows 로 폴백해 기존 동작을 유지한다.
+  Map<String, dynamic>? artifactFor(Map<String, dynamic>? info) {
+    if (info == null) return null;
+    final key = appIsAdmin ? 'admin' : 'windows';
+    final m = (info[key] as Map?) ?? (info['windows'] as Map?);
+    return m?.cast<String, dynamic>();
   }
 
   /// 업데이트 버튼을 눌렀을 때. 관리자 승인 → 내려받기·검증 → 설치.
@@ -116,7 +132,7 @@ class Updates {
       return T.s('APK를 내려받습니다. 설치 화면에서 "설치"를 눌러 주세요');
     }
     final info = await infoForHub();
-    final w = (info?['windows'] as Map?)?.cast<String, dynamic>();
+    final w = artifactFor(info);
     final path = w?['path'] as String?;
     if (path == null || !File(path).existsSync()) return T.s('업데이트 파일이 없습니다: {0}', [path]);
     onStatus?.call(T.s('파일 확인 중 (SHA-256)…'));
