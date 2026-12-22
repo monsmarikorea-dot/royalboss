@@ -5341,6 +5341,12 @@
 "{0} は現在APIキーで接続します。「キー・モデル」でQwenのキーを入れてからもう一度押してください。（ローカルAIモデルは今後追加予定）",
 "{0} 目前通过 API 密钥连接。请在“密钥·模型”中填入 Qwen 密钥后再点一次。（本地 AI 模型将在以后添加）",
 "{0} wird derzeit per API-Schlüssel verbunden. Bitte unter „Schlüssel & Modelle“ einen Qwen-Schlüssel eintragen und erneut drücken. (Lokale KI-Modelle folgen später)"
+],
+"새 버전으로 바꾸는 중…": [
+"Switching to the new version…",
+"新しいバージョンに切り替え中…",
+"正在切换到新版本…",
+"Wechsel zur neuen Version…"
 ]
 }
 JSON*/
@@ -6235,4 +6241,5 @@ const Map<String, List<String>> kStrings = {
   'Free AI 프레임: FreeLLMapi로 일합니다. FreeLLMapi를 끄고 Free API를 켜면 직접 넣은 무료 키로 일합니다.': ['Free AI frame: works through FreeLLMapi. If you turn FreeLLMapi off and Free API on, it works with the free keys you entered yourself.', 'Free AIフレーム: FreeLLMapiで動きます。FreeLLMapiをオフにしてFree APIをオンにすると、自分で入れた無料キーで動きます。', 'Free AI 框架：通过 FreeLLMapi 工作。关闭 FreeLLMapi 并开启 Free API 后，将使用你自己填入的免费密钥工作。', 'Free-AI-Frame: arbeitet über FreeLLMapi. Wird FreeLLMapi aus- und Free API eingeschaltet, arbeitet es mit den selbst eingetragenen kostenlosen Schlüsseln.'],
   '로컬 AI 모델 연결은 추후 추가될 예정입니다. 지금은 상단에서 Free AI(FreeLLMapi)를 골라 쓰면 됩니다.': ['Connecting local AI models will be added later. For now, choose Free AI (FreeLLMapi) in the top bar.', 'ローカルAIモデルの接続は今後追加予定です。今は上部でFree AI（FreeLLMapi）を選んでお使いください。', '本地 AI 模型连接将在以后添加。现在请在顶部选择 Free AI（FreeLLMapi）使用。', 'Die Anbindung lokaler KI-Modelle wird später hinzugefügt. Bitte vorerst oben Free AI (FreeLLMapi) wählen.'],
   '{0}은 지금 API 키로 연결합니다. 키·모델에서 Qwen 키를 넣은 뒤 다시 눌러 주세요. (로컬 AI 모델은 추후 추가 예정)': ['{0} currently connects with an API key. Enter a Qwen key under Keys & Models, then press again. (Local AI models will be added later)', '{0} は現在APIキーで接続します。「キー・モデル」でQwenのキーを入れてからもう一度押してください。（ローカルAIモデルは今後追加予定）', '{0} 目前通过 API 密钥连接。请在“密钥·模型”中填入 Qwen 密钥后再点一次。（本地 AI 模型将在以后添加）', '{0} wird derzeit per API-Schlüssel verbunden. Bitte unter „Schlüssel & Modelle“ einen Qwen-Schlüssel eintragen und erneut drücken. (Lokale KI-Modelle folgen später)'],
+  '새 버전으로 바꾸는 중…': ['Switching to the new version…', '新しいバージョンに切り替え中…', '正在切换到新版本…', 'Wechsel zur neuen Version…'],
 };

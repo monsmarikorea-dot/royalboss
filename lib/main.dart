@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:ui';
 
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
@@ -9,6 +10,7 @@ import 'app/app_state.dart';
 import 'core/errors.dart';
 import 'core/i18n.dart';
 import 'core/themes.dart';
+import 'core/updates.dart';
 import 'ui/shell.dart';
 
 /// 개인정보 전송 동의 다이얼로그를 띄우기 위한 전역 내비게이터 키.
@@ -18,6 +20,7 @@ final rbNavKey = GlobalKey<NavigatorState>();
 Future<void> main() async {
   runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
+    if (!Platform.isAndroid) Updates.cleanupOld(); // 지난 업데이트가 비켜 둔 옛 파일 정리
     // 앱 오류 방지: 어떤 오류도 앱을 끄지 않고 기록만 한다
     FlutterError.onError = (d) {
       ErrorLog.add(d.exception, d.stack);

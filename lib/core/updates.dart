@@ -10,8 +10,8 @@ import 'settings.dart';
 import 'trust.dart';
 import 'i18n.dart';
 
-const appVersion = '1.4.0'; // pubspec.yaml의 version과 반드시 같아야 한다(test/version_test.dart가 강제)
-const appBuild = 19;
+const appVersion = '1.4.1'; // pubspec.yaml의 version과 반드시 같아야 한다(test/version_test.dart가 강제)
+const appBuild = 20;
 
 /// 이 실행파일이 관리자(서버)툴 빌드인지. admin_main.dart 의 main()이 true로 세운다.
 /// 업데이트 설치 시 어느 아티팩트(클라이언트용 windows / 서버용 admin)를 받을지 가른다.
@@ -99,6 +99,81 @@ class Updates {
     return m?.cast<String, dynamic>();
   }
 
+  static const oldSuffix = '.rbold';
+
+  /// 압축 풀기(기본): 윈도우에 들어 있는 tar(서명된 시스템 프로그램)로 zip을 푼다. 스크립트를 쓰지 않는다.
+  static Future<bool> _untar(String zip, String dest) async {
+    try {
+      final r = await Process.run('tar', ['-xf', zip, '-C', dest]);
+      return r.exitCode == 0;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// 스크립트 없이 제자리 교체. 실행 중인 파일은 지울 수는 없어도 이름은 바꿀 수 있으므로
+  /// 옛 파일을 `*.rbold`로 비켜 두고 새 파일을 그 자리에 놓는다. 하나라도 실패하면 전부 되돌린다.
+  /// 성공하면 null, 실패하면 까닭(되돌린 뒤)을 돌려준다.
+  static Future<String?> swapInPlace(String appDir, String zipPath,
+      {Future<bool> Function(String zip, String dest)? extract, String? exeName}) async {
+    final sep = Platform.pathSeparator;
+    final stage = Directory('$appDir$sep.rbnew');
+    final moved = <(String target, bool hadOld)>[];
+    try {
+      if (stage.existsSync()) stage.deleteSync(recursive: true);
+      stage.createSync(recursive: true);
+      if (!await (extract ?? _untar)(zipPath, stage.path)) throw const FileSystemException('extract failed');
+      final files = stage.listSync(recursive: true).whereType<File>().toList();
+      final exe = exeName ?? Platform.resolvedExecutable.split(sep).last;
+      if (files.isEmpty || !files.any((f) => f.path == '${stage.path}$sep$exe')) {
+        throw const FileSystemException('package has no app executable');
+      }
+      for (final f in files) {
+        final rel = f.path.substring(stage.path.length + 1);
+        final target = File('$appDir$sep$rel');
+        final had = target.existsSync();
+        if (had) {
+          final old = File('${target.path}$oldSuffix');
+          if (old.existsSync()) old.deleteSync();
+          target.renameSync(old.path);
+        } else {
+          target.parent.createSync(recursive: true);
+        }
+        moved.add((target.path, had));
+        f.renameSync(target.path);
+      }
+      stage.deleteSync(recursive: true);
+      return null;
+    } catch (e) {
+      // 되돌리기: 새로 놓은 파일을 치우고 비켜 둔 옛 파일을 제자리로.
+      for (final (target, had) in moved.reversed) {
+        try {
+          final t = File(target);
+          if (t.existsSync()) t.deleteSync();
+          if (had) File('$target$oldSuffix').renameSync(target);
+        } catch (_) {}
+      }
+      try {
+        if (stage.existsSync()) stage.deleteSync(recursive: true);
+      } catch (_) {}
+      return '$e';
+    }
+  }
+
+  /// 지난 업데이트가 비켜 둔 옛 파일(`*.rbold`)을 치운다. 앱을 켤 때 한 번 부른다.
+  static void cleanupOld([String? appDir]) {
+    try {
+      final dir = Directory(appDir ?? File(Platform.resolvedExecutable).parent.path);
+      for (final f in dir.listSync(recursive: true).whereType<File>()) {
+        if (f.path.endsWith(oldSuffix)) {
+          try {
+            f.deleteSync();
+          } catch (_) {}
+        }
+      }
+    } catch (_) {}
+  }
+
   /// 업데이트 버튼을 눌렀을 때. 관리자 승인 → 내려받기·검증 → 설치.
   Future<String> start({void Function(String)? onStatus}) async {
     void say(String s) {
@@ -143,6 +218,14 @@ class Updates {
     // 사용자 폴더 안에서만 교체 (관리자 권한·레지스트리 사용 안 함)
     final appDir = File(Platform.resolvedExecutable).parent.path;
     final exe = Platform.resolvedExecutable;
+    // 1순위: 스크립트 없이 앱이 직접 교체한다. 윈도우 보안(스마트 앱 컨트롤 등)은 서명 없는 스크립트를 막기 때문.
+    onStatus?.call(T.s('새 버전으로 바꾸는 중…'));
+    final swapError = await swapInPlace(appDir, path);
+    if (swapError == null) {
+      await Process.start(exe, [], mode: ProcessStartMode.detached);
+      exit(0);
+    }
+    // 2순위(예전 방식): 직접 교체가 안 되는 PC에서만 스크립트로 교체한다.
     final script = File('${Directory.systemTemp.path}\\royalboss_update.ps1');
     await script.writeAsString('''
 \$ErrorActionPreference = "Stop"

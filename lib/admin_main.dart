@@ -24,13 +24,14 @@ import 'core/router.dart';
 import 'core/settings.dart';
 import 'core/themes.dart';
 import 'core/totp.dart';
-import 'core/updates.dart' show appIsAdmin;
+import 'core/updates.dart' show appIsAdmin, Updates;
 
 /// ROYALBOSS Admin: 계정·권한·승인·원격 제어·새 업체 승인 + AI 비서.
 /// 빌드: flutter build windows -t lib/admin_main.dart
 Future<void> main() async {
   runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
+    Updates.cleanupOld(); // 지난 업데이트가 비켜 둔 옛 파일 정리
     appIsAdmin = true; // 이 빌드는 서버/관리자툴 → 업데이트 시 admin 아티팩트를 받는다.
     FlutterError.onError = (d) => ErrorLog.add(d.exception, d.stack);
     PlatformDispatcher.instance.onError = (e, st) {
