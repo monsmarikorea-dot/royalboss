@@ -25,6 +25,10 @@ class Discovery {
 
   static String sign(String key, String msg) => Hmac(sha256, utf8.encode(key)).convert(utf8.encode(msg)).toString();
 
+  /// 같은 PC에 설치된 관리 서버를 찾는 루프백 기본 후보(기본 포트 31600).
+  static List<String> loopbackCandidates({int adminPort = 31600}) =>
+      ['http://127.0.0.1:$adminPort'];
+
   /// [url]의 서버가 진짜인지 확인한다. 맞으면 서버 ID를 돌려준다.
   ///
   /// [rootPub]가 있으면(핀닝된 루트 공개키) HMAC 확인에 더해 **관리자 인증서 검증 +
@@ -138,6 +142,14 @@ class Discovery {
       final ok = await tryUrl(u);
       if (ok != null) return ok;
     }
+    // 같은 PC 공존: 서버와 클라이언트가 한 PC에 있으면 UDP 방송이 서로 경합할 수 있으므로
+    // 루프백 기본 주소(관리 서버 31600)를 먼저 시도해 안정적으로 로컬 서버를 찾는다.
+    if (service == 'admin') {
+      for (final u in loopbackCandidates()) {
+        final ok = await tryUrl(u);
+        if (ok != null) return ok;
+      }
+    }
     for (final u in await lanSearch(service: service, serverId: serverId)) {
       final ok = await tryUrl(u);
       if (ok != null) return ok;
@@ -247,7 +259,9 @@ class DiscoveryResponder {
 
   Future<void> start() async {
     try {
-      _s = await RawDatagramSocket.bind(InternetAddress.anyIPv4, Discovery.udpPort, reuseAddress: true);
+      // reusePort: 같은 PC에서 서버·클라이언트(admin·hub) 두 응답자가 공존해도 바인드 경합을 줄인다.
+      _s = await RawDatagramSocket.bind(InternetAddress.anyIPv4, Discovery.udpPort,
+          reuseAddress: true, reusePort: true);
       _s!.listen((e) {
         if (e != RawSocketEvent.read) return;
         final d = _s!.receive();

@@ -77,6 +77,7 @@ class GroupAuth {
     settings.googleEmail = '${j['email'] ?? google.email}';
     settings.groupNameWanted = groupName.trim();
     settings.memberStatus = '${j['status'] ?? 'pending'}';
+    settings.groupId = '${j['groupId'] ?? settings.groupId}';
     settings.groupGateEnabled = true;
     await settings.save();
     return settings.memberStatus;
@@ -99,6 +100,7 @@ class GroupAuth {
     final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map;
     settings.googleEmail = '${j['email'] ?? settings.googleEmail}';
     settings.memberStatus = '${j['status'] ?? settings.memberStatus}';
+    if ('${j['groupId'] ?? ''}'.isNotEmpty) settings.groupId = '${j['groupId']}';
     await settings.save();
     return settings.memberStatus;
   }

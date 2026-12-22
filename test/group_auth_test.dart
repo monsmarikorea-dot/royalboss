@@ -63,6 +63,15 @@ void main() {
       expect(a.lockReason, isEmpty);
     });
 
+    test('허용되면 groupId를 저장한다(IP/PC 변경 재접속·업데이트 타깃)', () async {
+      final s = await freshSettings();
+      final client = MockClient((req) async => http.Response(
+          jsonEncode({'email': 'u@x.com', 'status': 'allowed', 'groupId': 'grp777'}), 200));
+      final a = GroupAuth(s, client: client, google: FakeGoogle.make('t', 'u@x.com'));
+      await a.signInAndEnroll('A');
+      expect(s.groupId, 'grp777');
+    });
+
     test('차단 상태면 잠금 + 차단 사유', () async {
       final s = await freshSettings();
       final client = MockClient((req) async =>

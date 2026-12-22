@@ -32,6 +32,7 @@ void main() {
         known: const ['http://x:1', 'http://x:1'],
         key: 'k',
         serverId: 's',
+        service: 'hub', // 루프백 시드(admin 전용)와 무관하게 순수 중복제거만 확인
         prober: (_) async {
           calls++;
           return null;
@@ -62,6 +63,25 @@ void main() {
 
     test('확인된 서버가 없으면 null', () {
       expect(Discovery.pickBest([ServerHealth('http://x', ok: false)]), isNull);
+    });
+  });
+
+  group('같은 PC 공존 + 그룹 자동 재접속', () {
+    test('루프백 후보로 같은 PC의 관리 서버(31600)를 찾는다', () async {
+      final u = await Discovery.find(
+        current: '',
+        known: const [], // 알려진 주소 없이도 루프백으로 로컬 서버 발견
+        key: 'k',
+        serverId: 's',
+        service: 'admin',
+        prober: (url) async => url == 'http://127.0.0.1:31600' ? url : null,
+      );
+      expect(u, 'http://127.0.0.1:31600');
+    });
+
+    test('관리 서버(31600)와 허브 게이트웨이(31415) 기본 포트가 달라 같은 PC 충돌 없음', () {
+      expect(Discovery.loopbackCandidates().first, contains(':31600'));
+      expect(Discovery.loopbackCandidates().first, isNot(contains(':31415')));
     });
   });
 

@@ -99,6 +99,7 @@ class Settings extends ChangeNotifier {
   String googleEmail = ''; // 로그인한 구글 계정(신원)
   String groupNameWanted = ''; // 이용 신청한 그룹 이름
   String memberStatus = ''; // ''|none|pending|allowed|blocked (서버가 알려줌)
+  String groupId = ''; // 허용된 그룹 ID — IP/PC 변경에도 이 그룹 서버로 자동 재접속·업데이트 타깃
   bool groupGateEnabled = false; // 이 서버가 그룹 인증을 요구하는가(연결 시 서버가 알려줌)
 
   // 업데이트
@@ -150,7 +151,7 @@ class Settings extends ChangeNotifier {
         'adminKnownUrls': adminKnownUrls, 'adminRendezvous': adminRendezvous, 'hubServerId': hubServerId,
         'adminRootKey': adminRootKey, 'adminRevoked': adminRevoked,
         'googleEmail': googleEmail, 'groupNameWanted': groupNameWanted,
-        'memberStatus': memberStatus, 'groupGateEnabled': groupGateEnabled,
+        'memberStatus': memberStatus, 'groupGateEnabled': groupGateEnabled, 'groupId': groupId,
         'updateSource': updateSource,
         'autoRestart': autoRestart, 'selfCheck': selfCheck, 'piiAllowed': piiAllowed,
         'localAiOnAndroid': localAiOnAndroid, 'thinkingEffort': thinkingEffort, 'jsonMode': jsonMode,
@@ -213,6 +214,7 @@ class Settings extends ChangeNotifier {
     groupNameWanted = j['groupNameWanted'] as String? ?? groupNameWanted;
     memberStatus = j['memberStatus'] as String? ?? memberStatus;
     groupGateEnabled = j['groupGateEnabled'] as bool? ?? groupGateEnabled;
+    groupId = j['groupId'] as String? ?? groupId;
     adminRevoked = (j['adminRevoked'] as List?)?.cast<String>() ?? adminRevoked;
     updateSource = j['updateSource'] as String? ?? updateSource;
     autoRestart = j['autoRestart'] as bool? ?? autoRestart;
