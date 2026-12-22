@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:royalboss/hub/cli.dart';
 
@@ -33,5 +35,33 @@ void main() {
     expect(CliManager.subscriptionEnv({'ANTHROPIC_BASE_URL': 'https://proxy.example.com', 'ANTHROPIC_AUTH_TOKEN': 'k'}), isNull);
     expect(CliManager.subscriptionEnv({'ANTHROPIC_BASE_URL': 'not a url'}), isNull);
     expect(CliManager.subscriptionEnv({'ANTHROPIC_BASE_URL': ''}), isNull);
+  });
+
+  group('사용자 설정 파일(~/.claude/settings.json)이 무료 서버로 돌려놓은 경우', () {
+    late Directory home;
+    void write(String json) => (File('${home.path}/.claude/settings.json')..parent.createSync(recursive: true)).writeAsStringSync(json);
+    setUp(() => home = Directory.systemTemp.createTempSync('rb_home'));
+    tearDown(() => home.deleteSync(recursive: true));
+
+    test('이 PC 주소면 그 설정 파일을 읽지 않는 옵션을 붙인다', () {
+      write('{"env":{"ANTHROPIC_BASE_URL":"http://127.0.0.1:31415","ANTHROPIC_AUTH_TOKEN":"k","ANTHROPIC_MODEL":"auto"}}');
+      expect(CliManager.userSettingsRedirectLocal(home.path), true);
+      expect(CliManager.subscriptionFlags(home.path), ['--setting-sources', 'project,local']);
+    });
+
+    test('설정이 없거나, env가 없거나, 바깥 주소거나, 파일이 깨졌으면 아무것도 붙이지 않는다', () {
+      expect(CliManager.subscriptionFlags(home.path), isEmpty, reason: '파일 없음');
+      for (final j in ['{}', '{"env":{}}', '{"env":{"ANTHROPIC_BASE_URL":"https://proxy.example.com"}}', '{"env":"x"}', 'not json', '[]']) {
+        write(j);
+        expect(CliManager.subscriptionFlags(home.path), isEmpty, reason: j);
+      }
+    });
+
+    test('사용자 설정 파일은 읽기만 하고 고치지 않는다', () {
+      const j = '{"env":{"ANTHROPIC_BASE_URL":"http://localhost:3001"},"permissions":{"allow":["Bash"]}}';
+      write(j);
+      CliManager.subscriptionFlags(home.path);
+      expect(File('${home.path}/.claude/settings.json').readAsStringSync(), j);
+    });
   });
 }

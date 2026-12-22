@@ -218,7 +218,8 @@ class CliManager {
     switch (cli) {
       case 'claude':
         return ['claude', '-p', prompt, '--output-format', 'stream-json', '--verbose', '--permission-mode', permission,
-          if (s != null) ...['--resume', s]];
+          if (s != null) ...['--resume', s],
+          if ((entry ?? cli) == 'claude') ...subscriptionFlags()];
       case 'gemini':
         return ['gemini', '-p', prompt, '-o', 'stream-json', '--approval-mode', permission == 'acceptEdits' ? 'auto_edit' : 'default',
           if (s != null) ...['--resume', 'latest']];
@@ -318,6 +319,31 @@ class CliManager {
   /// 구독(메이저) Claude로 돌릴 때 쓸 환경. PC 환경변수가 Claude Code를 이 PC 안의 다른 서버(FreeLLMapi 등)로
   /// 돌려놓았으면 그 변수들을 뺀 환경을 돌려준다(그대로 두면 "Claude Code" 프레임이 실제로는 무료 AI로 돈다).
   /// 손댈 것이 없으면 null. 바깥 주소(회사 프록시 등)로 돌려놓은 것은 사용자의 뜻으로 보고 건드리지 않는다.
+  static bool _loopbackUrl(Object? url) {
+    final host = Uri.tryParse('${url ?? ''}'.trim())?.host ?? '';
+    return host == 'localhost' || host == '::1' || host.startsWith('127.');
+  }
+
+  /// Claude Code의 사용자 설정(~/.claude/settings.json)의 env가 Claude Code를 이 PC 안의 서버로 돌려놓았는가.
+  /// (실제 윈도우 검증에서 확인: 환경변수가 아니라 이 파일에 적혀 있으면 변수를 빼도 다시 적용된다.)
+  static bool userSettingsRedirectLocal([String? home]) {
+    try {
+      final h = home ?? Platform.environment['USERPROFILE'] ?? Platform.environment['HOME'] ?? '';
+      if (h.isEmpty) return false;
+      final f = File('$h${Platform.pathSeparator}.claude${Platform.pathSeparator}settings.json');
+      if (!f.existsSync()) return false;
+      final env = (jsonDecode(f.readAsStringSync()) as Map)['env'];
+      return env is Map && _loopbackUrl(env['ANTHROPIC_BASE_URL']);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// 구독(메이저) Claude로 돌릴 때 덧붙일 옵션: 사용자 설정이 무료 서버로 돌려놓았으면 그 설정 파일을 읽지 않게 한다.
+  /// 사용자의 설정 파일은 고치지 않는다. 로그인 정보는 설정 파일과 따로 보관되므로 그대로 쓰인다.
+  static List<String> subscriptionFlags([String? home]) =>
+      userSettingsRedirectLocal(home) ? const ['--setting-sources', 'project,local'] : const [];
+
   static Map<String, String>? subscriptionEnv([Map<String, String>? environment]) {
     final env = environment ?? Platform.environment;
     String? baseKey;
@@ -325,8 +351,7 @@ class CliManager {
       if (k.toUpperCase() == 'ANTHROPIC_BASE_URL') baseKey = k;
     }
     if (baseKey == null) return null;
-    final host = Uri.tryParse(env[baseKey]!.trim())?.host ?? '';
-    if (!(host == 'localhost' || host == '::1' || host.startsWith('127.'))) return null;
+    if (!_loopbackUrl(env[baseKey])) return null;
     const drop = {
       'ANTHROPIC_BASE_URL', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_MODEL', 'ANTHROPIC_SMALL_FAST_MODEL',
       'ANTHROPIC_DEFAULT_HAIKU_MODEL', 'ANTHROPIC_DEFAULT_SONNET_MODEL', 'ANTHROPIC_DEFAULT_OPUS_MODEL', 'CLAUDE_CODE_AUTO_MODE_SERVER',
@@ -339,7 +364,7 @@ class CliManager {
 
   Future<String> ask(String cliId, String prompt, {Duration timeout = const Duration(minutes: 3)}) async {
     final args = switch (cliId) {
-      'claude' => ['claude', '-p', '--output-format', 'text'],
+      'claude' => ['claude', '-p', '--output-format', 'text', ...subscriptionFlags()],
       'gemini' => ['gemini'],
       'codex' => ['codex', 'exec', '--skip-git-repo-check', '-'],
       _ => throw StateError('unknown cli $cliId'),
