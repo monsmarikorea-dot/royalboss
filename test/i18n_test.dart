@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:royalboss/core/catalog.dart';
 import 'package:royalboss/core/i18n_strings.dart';
 import 'package:royalboss/core/i18n.dart';
 
@@ -36,6 +37,17 @@ void main() {
     }
     expect(missing, isEmpty, reason: '번역표(lib/core/i18n_strings.dart)에 없는 문구');
     expect(count, greaterThan(50));
+  });
+
+  test('기본 업체 이름·설명에 한국어가 있으면 전부 번역표에 있다', () {
+    final all = [...Catalog.premium(), ...Catalog.keyless(), ...Catalog.keyedNoCard(), ...Catalog.mediaProviders()];
+    final hangul = RegExp('[가-힣]');
+    final missing = <String>{
+      for (final p in all)
+        for (final t in [p.rawName, p.note])
+          if (hangul.hasMatch(t) && kStrings[t] == null) t,
+    };
+    expect(missing, isEmpty);
   });
 
   test('T.s: 언어별 문구 + 자리 채우기, 번역 없으면 한국어 원문', () {

@@ -372,7 +372,7 @@ class _AdminLoginState extends State<_AdminLogin> {
               ..piiAllowed = [];
             await a.settings.save();
             a.policy.perms = {};
-            a.policy.status = '관리 서버 미연결';
+            a.policy.status = T.s('관리 서버 미연결');
             setState(() => msg = T.s('로그아웃했습니다'));
           },
           child: Text(T.of('logout')),

@@ -31,6 +31,7 @@ import '../hub/cli.dart';
 import '../hub/gateway.dart';
 import '../hub/limits.dart';
 import 'commands.dart';
+import '../core/i18n.dart';
 
 /// 앱 전체 상태. 화면은 이것만 보고 그린다.
 class AppState extends ChangeNotifier {
@@ -858,7 +859,7 @@ class UpdateSearch extends ChangeNotifier {
     startedAt = DateTime.now();
     endsAt = startedAt!.add(budget);
     found.clear();
-    status = '더 나은 무료 업체·조건을 찾는 중… (최대 ${budget.inMinutes}분)';
+    status = T.s('더 나은 무료 업체·조건을 찾는 중… (최대 {0}분)', [budget.inMinutes]);
     notifyListeners();
     try {
       final before = app.catalog.providers.map((p) => p.id).toSet();
@@ -871,9 +872,9 @@ class UpdateSearch extends ChangeNotifier {
         await app.settings.setString('catalog.newIds', ni.join('\n'));
         await app.catalog.addProviders(fresh); // 바로 설치(연결)
         found.addAll(fresh);
-        status = '새 업체 ${fresh.length}곳을 찾아 설치했습니다: ${fresh.map((p) => p.name).join(', ')}';
+        status = T.s('새 업체 {0}곳을 찾아 설치했습니다: {1}', [fresh.length, fresh.map((p) => p.name).join(', ')]);
       } else {
-        status = '지금은 더 나은 새 업체가 없었습니다. 목록은 최신 상태예요.';
+        status = T.s('지금은 더 나은 새 업체가 없었습니다. 목록은 최신 상태예요.');
       }
     } catch (e) {
       status = '검색 중 문제가 있었습니다: ${ErrorLog.redact('$e')}';
@@ -888,7 +889,7 @@ class UpdateSearch extends ChangeNotifier {
     if (!running) return;
     running = false;
     endsAt = DateTime.now();
-    status = '검색을 취소했습니다.';
+    status = T.s('검색을 취소했습니다.');
     notifyListeners();
   }
 

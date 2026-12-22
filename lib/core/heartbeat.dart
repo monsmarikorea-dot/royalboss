@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'catalog.dart';
 import 'policy.dart';
 import 'settings.dart';
+import 'i18n.dart';
 
 /// 관리 서버와 60~90초마다 주고받는다.
 /// - 기기 상태 보고, 원격 명령 받기/실행/결과 보고
@@ -56,7 +57,7 @@ class Heartbeat {
       });
       _fails = 0;
       if (r.statusCode == 401) {
-        policy.status = '관리 서버 인증 실패 (다시 로그인 필요)';
+        policy.status = T.s('관리 서버 인증 실패 (다시 로그인 필요)');
         settings.piiAllowed = [];
         return;
       }
@@ -101,7 +102,7 @@ class Heartbeat {
         _fails = 0;
         await beat();
       } else {
-        policy.status = '관리 서버에 연결할 수 없음 (자동으로 계속 찾는 중)';
+        policy.status = T.s('관리 서버에 연결할 수 없음 (자동으로 계속 찾는 중)');
       }
     }
   }

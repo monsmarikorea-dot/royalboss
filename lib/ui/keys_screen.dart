@@ -556,7 +556,7 @@ class _ProviderTileState extends State<_ProviderTile> {
           ]),
           subtitle: Row(children: [
             if (hu.healthy != null) Padding(padding: const EdgeInsets.only(right: 6), child: Icon(Icons.circle, size: 8, color: hu.healthy! ? const Color(0xFF3DDC84) : Colors.redAccent)),
-            Expanded(child: Text([tier, if (p.note.isNotEmpty) p.note, if (why != null && has) why, if (health != null) health].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis)),
+            Expanded(child: Text([tier, if (p.note.isNotEmpty) T.s(p.note), if (why != null && has) why, if (health != null) health].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis)),
           ]),
           trailing: Switch(
             value: widget.app.settings.isEnabled(p.id),

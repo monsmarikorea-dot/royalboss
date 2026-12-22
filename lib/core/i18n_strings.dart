@@ -1219,6 +1219,222 @@
 "PCのIPが変わっても、同じWi-Fi内で自動的に再検索します。",
 "即使电脑 IP 变化，也会在同一 Wi-Fi 中自动重新找到。",
 "Ändert sich die IP des PCs, wird er im selben WLAN automatisch wiedergefunden."
+],
+"단색": [
+"Solid",
+"単色",
+"纯色",
+"Einfarbig"
+],
+"은은한 격자": [
+"Subtle grid",
+"淡いグリッド",
+"淡网格",
+"Dezentes Raster"
+],
+"점 무늬": [
+"Dots",
+"ドット",
+"圆点",
+"Punkte"
+],
+"가장자리 강조": [
+"Edge glow",
+"縁を強調",
+"边缘强调",
+"Randbetonung"
+],
+"관리 서버 미연결": [
+"Admin server not connected",
+"管理サーバー未接続",
+"未连接管理服务器",
+"Verwaltungsserver nicht verbunden"
+],
+"관리 서버 다시 찾는 중…": [
+"Looking for the admin server again…",
+"管理サーバーを再検索中…",
+"正在重新查找管理服务器…",
+"Verwaltungsserver wird erneut gesucht…"
+],
+"{0} 계정 연결됨": [
+"Account {0} connected",
+"{0} アカウント接続済み",
+"账号 {0} 已连接",
+"Konto {0} verbunden"
+],
+"관리 서버 인증 실패": [
+"Admin server sign-in failed",
+"管理サーバーの認証に失敗",
+"管理服务器认证失败",
+"Anmeldung am Verwaltungsserver fehlgeschlagen"
+],
+"관리 서버에 연결할 수 없음": [
+"Cannot reach the admin server",
+"管理サーバーに接続できません",
+"无法连接管理服务器",
+"Verwaltungsserver nicht erreichbar"
+],
+"관리 서버 인증 실패 (다시 로그인 필요)": [
+"Admin server sign-in failed (please sign in again)",
+"管理サーバーの認証に失敗（再ログインが必要）",
+"管理服务器认证失败（需要重新登录）",
+"Anmeldung am Verwaltungsserver fehlgeschlagen (bitte erneut anmelden)"
+],
+"관리 서버에 연결할 수 없음 (자동으로 계속 찾는 중)": [
+"Cannot reach the admin server (still searching automatically)",
+"管理サーバーに接続できません（自動で検索を継続中）",
+"无法连接管理服务器（正在自动继续查找）",
+"Verwaltungsserver nicht erreichbar (automatische Suche läuft weiter)"
+],
+"더 나은 무료 업체·조건을 찾는 중… (최대 {0}분)": [
+"Looking for better free providers and terms… (up to {0} min)",
+"より良い無料プロバイダー・条件を検索中…（最大{0}分）",
+"正在查找更好的免费服务商和条件…（最多 {0} 分钟）",
+"Suche nach besseren kostenlosen Anbietern und Konditionen… (bis zu {0} Min.)"
+],
+"새 업체 {0}곳을 찾아 설치했습니다: {1}": [
+"Found and installed {0} new provider(s): {1}",
+"新しいプロバイダー {0}件を見つけて導入しました: {1}",
+"已找到并安装 {0} 个新服务商：{1}",
+"{0} neue Anbieter gefunden und eingerichtet: {1}"
+],
+"지금은 더 나은 새 업체가 없었습니다. 목록은 최신 상태예요.": [
+"No better new providers right now. The list is up to date.",
+"今はより良い新しいプロバイダーはありませんでした。一覧は最新です。",
+"目前没有更好的新服务商。列表已是最新。",
+"Derzeit keine besseren neuen Anbieter. Die Liste ist aktuell."
+],
+"검색을 취소했습니다.": [
+"Search cancelled.",
+"検索をキャンセルしました。",
+"已取消搜索。",
+"Suche abgebrochen."
+],
+"Pollinations 이미지": [
+"Pollinations Images",
+"Pollinations 画像",
+"Pollinations 图像",
+"Pollinations Bilder"
+],
+"AI Horde 이미지": [
+"AI Horde Images",
+"AI Horde 画像",
+"AI Horde 图像",
+"AI Horde Bilder"
+],
+"HuggingFace 이미지(FLUX·SD)": [
+"HuggingFace Images (FLUX·SD)",
+"HuggingFace 画像（FLUX·SD）",
+"HuggingFace 图像（FLUX·SD）",
+"HuggingFace Bilder (FLUX·SD)"
+],
+"HuggingFace 작곡·음악(MusicGen)": [
+"HuggingFace Music (MusicGen)",
+"HuggingFace 作曲・音楽（MusicGen）",
+"HuggingFace 作曲·音乐（MusicGen）",
+"HuggingFace Musik (MusicGen)"
+],
+"HuggingFace 동영상(SVD)": [
+"HuggingFace Video (SVD)",
+"HuggingFace 動画（SVD）",
+"HuggingFace 视频（SVD）",
+"HuggingFace Video (SVD)"
+],
+"HuggingFace 3D 모델링(TripoSR)": [
+"HuggingFace 3D modeling (TripoSR)",
+"HuggingFace 3Dモデリング（TripoSR）",
+"HuggingFace 3D 建模（TripoSR）",
+"HuggingFace 3D-Modellierung (TripoSR)"
+],
+"HuggingFace 애니메이션(AnimateDiff)": [
+"HuggingFace Animation (AnimateDiff)",
+"HuggingFace アニメーション（AnimateDiff）",
+"HuggingFace 动画（AnimateDiff）",
+"HuggingFace Animation (AnimateDiff)"
+],
+"무료 토큰(카드 불요)": [
+"Free token (no card needed)",
+"無料トークン（カード不要）",
+"免费令牌（无需银行卡）",
+"Kostenloses Token (keine Karte nötig)"
+],
+"가입만, 카드 불요": [
+"Sign-up only, no card needed",
+"登録のみ、カード不要",
+"只需注册，无需银行卡",
+"Nur Registrierung, keine Karte nötig"
+],
+"키 없이 바로 이미지 생성": [
+"Generates images right away without a key",
+"キーなしですぐに画像生成",
+"无需密钥即可生成图像",
+"Erzeugt sofort Bilder, ohne Schlüssel"
+],
+"초고속 추론, 카드 불요": [
+"Ultra-fast inference, no card needed",
+"超高速推論、カード不要",
+"超高速推理，无需银行卡",
+"Sehr schnelle Inferenz, keine Karte nötig"
+],
+"정책이 자주 바뀜": [
+"Terms change often",
+"ポリシーが頻繁に変わります",
+"政策经常变动",
+"Bedingungen ändern sich häufig"
+],
+"전화 인증, 카드 불요": [
+"Phone verification, no card needed",
+"電話認証、カード不要",
+"电话验证，无需银行卡",
+"Telefonverifizierung, keine Karte nötig"
+],
+"자원봉사 서버, 느릴 수 있음": [
+"Volunteer servers, may be slow",
+"ボランティアサーバー、遅い場合があります",
+"志愿者服务器，可能较慢",
+"Freiwilligen-Server, kann langsam sein"
+],
+"익명 공용 키, 자원봉사 서버(느릴 수 있음)": [
+"Anonymous shared key, volunteer servers (may be slow)",
+"匿名の共用キー、ボランティアサーバー（遅い場合があります）",
+"匿名公用密钥，志愿者服务器（可能较慢）",
+"Anonymer Gemeinschaftsschlüssel, Freiwilligen-Server (kann langsam sein)"
+],
+"여러 백엔드 라우팅, 카드 불요": [
+"Routes across several backends, no card needed",
+"複数バックエンドへルーティング、カード不要",
+"多后端路由，无需银行卡",
+"Routing über mehrere Backends, keine Karte nötig"
+],
+"사용자 추가": [
+"Added by user",
+"ユーザーが追加",
+"用户添加",
+"Vom Benutzer hinzugefügt"
+],
+"무료 가입, 카드 불요": [
+"Free sign-up, no card needed",
+"無料登録、カード不要",
+"免费注册，无需银行卡",
+"Kostenlose Registrierung, keine Karte nötig"
+],
+"모델마다 IP당 분당 2회": [
+"2 requests per minute per IP for each model",
+"モデルごとにIPあたり毎分2回",
+"每个模型每个 IP 每分钟 2 次",
+"Pro Modell 2 Anfragen pro Minute je IP"
+],
+"IP당 시간당 200회, :free 모델": [
+"200 requests per hour per IP, :free models",
+"IPあたり毎時200回、:free モデル",
+"每个 IP 每小时 200 次，:free 模型",
+"200 Anfragen pro Stunde je IP, :free-Modelle"
+],
+"GitHub 계정 토큰, 카드 불요": [
+"GitHub account token, no card needed",
+"GitHubアカウントのトークン、カード不要",
+"GitHub 账号令牌，无需银行卡",
+"GitHub-Konto-Token, keine Karte nötig"
 ]
 }
 JSON*/
@@ -1426,4 +1642,40 @@ const Map<String, List<String>> kStrings = {
   '허브(PC)와 연결되지 않았습니다': ['Not connected to the hub (PC)', 'ハブ（PC）に接続されていません', '尚未连接到主机（电脑）', 'Nicht mit dem Hub (PC) verbunden'],
   '허브: {0}': ['Hub: {0}', 'ハブ: {0}', '主机：{0}', 'Hub: {0}'],
   'PC의 IP가 바뀌어도 같은 와이파이에서 자동으로 다시 찾습니다.': ['If the PC\'s IP changes, it is found again automatically on the same Wi-Fi.', 'PCのIPが変わっても、同じWi-Fi内で自動的に再検索します。', '即使电脑 IP 变化，也会在同一 Wi-Fi 中自动重新找到。', 'Ändert sich die IP des PCs, wird er im selben WLAN automatisch wiedergefunden.'],
+  '단색': ['Solid', '単色', '纯色', 'Einfarbig'],
+  '은은한 격자': ['Subtle grid', '淡いグリッド', '淡网格', 'Dezentes Raster'],
+  '점 무늬': ['Dots', 'ドット', '圆点', 'Punkte'],
+  '가장자리 강조': ['Edge glow', '縁を強調', '边缘强调', 'Randbetonung'],
+  '관리 서버 미연결': ['Admin server not connected', '管理サーバー未接続', '未连接管理服务器', 'Verwaltungsserver nicht verbunden'],
+  '관리 서버 다시 찾는 중…': ['Looking for the admin server again…', '管理サーバーを再検索中…', '正在重新查找管理服务器…', 'Verwaltungsserver wird erneut gesucht…'],
+  '{0} 계정 연결됨': ['Account {0} connected', '{0} アカウント接続済み', '账号 {0} 已连接', 'Konto {0} verbunden'],
+  '관리 서버 인증 실패': ['Admin server sign-in failed', '管理サーバーの認証に失敗', '管理服务器认证失败', 'Anmeldung am Verwaltungsserver fehlgeschlagen'],
+  '관리 서버에 연결할 수 없음': ['Cannot reach the admin server', '管理サーバーに接続できません', '无法连接管理服务器', 'Verwaltungsserver nicht erreichbar'],
+  '관리 서버 인증 실패 (다시 로그인 필요)': ['Admin server sign-in failed (please sign in again)', '管理サーバーの認証に失敗（再ログインが必要）', '管理服务器认证失败（需要重新登录）', 'Anmeldung am Verwaltungsserver fehlgeschlagen (bitte erneut anmelden)'],
+  '관리 서버에 연결할 수 없음 (자동으로 계속 찾는 중)': ['Cannot reach the admin server (still searching automatically)', '管理サーバーに接続できません（自動で検索を継続中）', '无法连接管理服务器（正在自动继续查找）', 'Verwaltungsserver nicht erreichbar (automatische Suche läuft weiter)'],
+  '더 나은 무료 업체·조건을 찾는 중… (최대 {0}분)': ['Looking for better free providers and terms… (up to {0} min)', 'より良い無料プロバイダー・条件を検索中…（最大{0}分）', '正在查找更好的免费服务商和条件…（最多 {0} 分钟）', 'Suche nach besseren kostenlosen Anbietern und Konditionen… (bis zu {0} Min.)'],
+  '새 업체 {0}곳을 찾아 설치했습니다: {1}': ['Found and installed {0} new provider(s): {1}', '新しいプロバイダー {0}件を見つけて導入しました: {1}', '已找到并安装 {0} 个新服务商：{1}', '{0} neue Anbieter gefunden und eingerichtet: {1}'],
+  '지금은 더 나은 새 업체가 없었습니다. 목록은 최신 상태예요.': ['No better new providers right now. The list is up to date.', '今はより良い新しいプロバイダーはありませんでした。一覧は最新です。', '目前没有更好的新服务商。列表已是最新。', 'Derzeit keine besseren neuen Anbieter. Die Liste ist aktuell.'],
+  '검색을 취소했습니다.': ['Search cancelled.', '検索をキャンセルしました。', '已取消搜索。', 'Suche abgebrochen.'],
+  'Pollinations 이미지': ['Pollinations Images', 'Pollinations 画像', 'Pollinations 图像', 'Pollinations Bilder'],
+  'AI Horde 이미지': ['AI Horde Images', 'AI Horde 画像', 'AI Horde 图像', 'AI Horde Bilder'],
+  'HuggingFace 이미지(FLUX·SD)': ['HuggingFace Images (FLUX·SD)', 'HuggingFace 画像（FLUX·SD）', 'HuggingFace 图像（FLUX·SD）', 'HuggingFace Bilder (FLUX·SD)'],
+  'HuggingFace 작곡·음악(MusicGen)': ['HuggingFace Music (MusicGen)', 'HuggingFace 作曲・音楽（MusicGen）', 'HuggingFace 作曲·音乐（MusicGen）', 'HuggingFace Musik (MusicGen)'],
+  'HuggingFace 동영상(SVD)': ['HuggingFace Video (SVD)', 'HuggingFace 動画（SVD）', 'HuggingFace 视频（SVD）', 'HuggingFace Video (SVD)'],
+  'HuggingFace 3D 모델링(TripoSR)': ['HuggingFace 3D modeling (TripoSR)', 'HuggingFace 3Dモデリング（TripoSR）', 'HuggingFace 3D 建模（TripoSR）', 'HuggingFace 3D-Modellierung (TripoSR)'],
+  'HuggingFace 애니메이션(AnimateDiff)': ['HuggingFace Animation (AnimateDiff)', 'HuggingFace アニメーション（AnimateDiff）', 'HuggingFace 动画（AnimateDiff）', 'HuggingFace Animation (AnimateDiff)'],
+  '무료 토큰(카드 불요)': ['Free token (no card needed)', '無料トークン（カード不要）', '免费令牌（无需银行卡）', 'Kostenloses Token (keine Karte nötig)'],
+  '가입만, 카드 불요': ['Sign-up only, no card needed', '登録のみ、カード不要', '只需注册，无需银行卡', 'Nur Registrierung, keine Karte nötig'],
+  '키 없이 바로 이미지 생성': ['Generates images right away without a key', 'キーなしですぐに画像生成', '无需密钥即可生成图像', 'Erzeugt sofort Bilder, ohne Schlüssel'],
+  '초고속 추론, 카드 불요': ['Ultra-fast inference, no card needed', '超高速推論、カード不要', '超高速推理，无需银行卡', 'Sehr schnelle Inferenz, keine Karte nötig'],
+  '정책이 자주 바뀜': ['Terms change often', 'ポリシーが頻繁に変わります', '政策经常变动', 'Bedingungen ändern sich häufig'],
+  '전화 인증, 카드 불요': ['Phone verification, no card needed', '電話認証、カード不要', '电话验证，无需银行卡', 'Telefonverifizierung, keine Karte nötig'],
+  '자원봉사 서버, 느릴 수 있음': ['Volunteer servers, may be slow', 'ボランティアサーバー、遅い場合があります', '志愿者服务器，可能较慢', 'Freiwilligen-Server, kann langsam sein'],
+  '익명 공용 키, 자원봉사 서버(느릴 수 있음)': ['Anonymous shared key, volunteer servers (may be slow)', '匿名の共用キー、ボランティアサーバー（遅い場合があります）', '匿名公用密钥，志愿者服务器（可能较慢）', 'Anonymer Gemeinschaftsschlüssel, Freiwilligen-Server (kann langsam sein)'],
+  '여러 백엔드 라우팅, 카드 불요': ['Routes across several backends, no card needed', '複数バックエンドへルーティング、カード不要', '多后端路由，无需银行卡', 'Routing über mehrere Backends, keine Karte nötig'],
+  '사용자 추가': ['Added by user', 'ユーザーが追加', '用户添加', 'Vom Benutzer hinzugefügt'],
+  '무료 가입, 카드 불요': ['Free sign-up, no card needed', '無料登録、カード不要', '免费注册，无需银行卡', 'Kostenlose Registrierung, keine Karte nötig'],
+  '모델마다 IP당 분당 2회': ['2 requests per minute per IP for each model', 'モデルごとにIPあたり毎分2回', '每个模型每个 IP 每分钟 2 次', 'Pro Modell 2 Anfragen pro Minute je IP'],
+  'IP당 시간당 200회, :free 모델': ['200 requests per hour per IP, :free models', 'IPあたり毎時200回、:free モデル', '每个 IP 每小时 200 次，:free 模型', '200 Anfragen pro Stunde je IP, :free-Modelle'],
+  'GitHub 계정 토큰, 카드 불요': ['GitHub account token, no card needed', 'GitHubアカウントのトークン、カード不要', 'GitHub 账号令牌，无需银行卡', 'GitHub-Konto-Token, keine Karte nötig'],
 };

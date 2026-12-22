@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'i18n.dart';
 
 /// 기본 테마 20종 (다크 10 + 라이트 10).
 /// 고급스러운 방향: 순검정 대신 따뜻한 near-black, 포인트 색은 하나만 절제해서 쓴다
@@ -175,4 +176,4 @@ ThemeData buildTheme(int index, double fontScale) {
 }
 
 /// 배경 종류: 0 단색, 1 은은한 격자, 2 그레인 점, 3 가장자리 강조
-const backgroundNames = ['단색', '은은한 격자', '점 무늬', '가장자리 강조'];
+List<String> get backgroundNames => [T.s('단색'), T.s('은은한 격자'), T.s('점 무늬'), T.s('가장자리 강조')];

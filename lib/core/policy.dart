@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 import 'discovery.dart';
 import 'settings.dart';
+import 'i18n.dart';
 
 /// 관리 서버에 로그인한 계정의 권한. 서버가 허락하지 않으면 잠긴 상태로 둔다.
 class Policy {
@@ -12,7 +13,10 @@ class Policy {
   final Settings settings;
   Map<String, dynamic> perms = {};
   String name = '';
-  String status = '관리 서버 미연결';
+  // 처음 문구는 읽는 순간의 언어로 보여 준다(언어 설정을 읽기 전에 굳지 않게).
+  String? _status;
+  String get status => _status ?? T.s('관리 서버 미연결');
+  set status(String v) => _status = v;
 
   bool get connected => settings.adminUrl.isNotEmpty && settings.accountToken.isNotEmpty;
   // 관리 서버가 계정을 통제할 때만 승인을 요구한다. 서버 미연결(단독 사용)이면 자유롭게 실행.
@@ -65,7 +69,7 @@ class Policy {
   /// IP가 바뀌어 연결이 끊기면 관리 서버를 다시 찾는다. 찾으면 true.
   Future<bool> rediscover() async {
     if (settings.adminServerId.isEmpty) return false;
-    status = '관리 서버 다시 찾는 중…';
+    status = T.s('관리 서버 다시 찾는 중…');
     final u = await Discovery.find(
         current: settings.adminUrl, known: settings.adminKnownUrls, key: settings.adminKey,
         serverId: settings.adminServerId, rendezvousUrl: settings.adminRendezvous,
@@ -81,7 +85,7 @@ class Policy {
     perms = (j['perms'] as Map).cast<String, dynamic>();
     name = '${j['name']}';
     settings.piiAllowed = (perms['piiProviders'] as List? ?? []).cast<String>();
-    status = '$name 계정 연결됨';
+    status = T.s('{0} 계정 연결됨', [name]);
   }
 
   /// 서버의 최신 권한을 받아온다. 연결이 안 되면 개인정보 허용은 모두 잠근다.
@@ -105,11 +109,11 @@ class Policy {
         await settings.save();
       } else {
         settings.piiAllowed = [];
-        status = '관리 서버 인증 실패';
+        status = T.s('관리 서버 인증 실패');
       }
     } catch (_) {
       settings.piiAllowed = [];
-      status = '관리 서버에 연결할 수 없음';
+      status = T.s('관리 서버에 연결할 수 없음');
     }
   }
 

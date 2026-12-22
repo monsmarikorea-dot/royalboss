@@ -1,3 +1,5 @@
+import 'i18n.dart';
+
 /// 공통 데이터 모델.
 enum ApiKind { openai, anthropic }
 
@@ -6,7 +8,7 @@ enum Tier { premium, keyed, keyless }
 class Provider {
   Provider({
     required this.id,
-    required this.name,
+    required String name,
     required this.baseUrl,
     this.keyUrl = '',
     this.kind = ApiKind.openai,
@@ -18,10 +20,14 @@ class Provider {
     this.region = '',
     this.signup = 'none',
     this.modality = 'text',
-  }) : models = models ?? <String>[];
+  })  : rawName = name,
+        models = models ?? <String>[];
 
   final String id;
-  final String name;
+
+  /// 저장·식별용 원래 이름. 화면에는 [name](현재 언어로 옮긴 이름)을 쓴다.
+  final String rawName;
+  String get name => T.s(rawName);
   String baseUrl;
   String keyUrl;
   final ApiKind kind;
@@ -56,7 +62,7 @@ class Provider {
 
   Map<String, dynamic> toJson() => {
         'id': id,
-        'name': name,
+        'name': rawName,
         'baseUrl': baseUrl,
         'keyUrl': keyUrl,
         'kind': kind.name,
