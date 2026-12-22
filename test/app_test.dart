@@ -298,7 +298,7 @@ void main() {
           expect(t.takeException(), isNull, reason: '$name/$label');
         }
         if (size.width < 600) expect(find.byType(NavigationBar), findsOneWidget);
-        if (size.width >= 600) expect(find.byType(NavigationRail), findsOneWidget);
+        if (size.width >= 600) expect(find.byKey(const Key('royalSidebar')), findsOneWidget);
       });
     }
 

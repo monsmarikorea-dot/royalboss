@@ -72,6 +72,92 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
 
   Widget _badge(Widget icon, int n) => n == 0 ? icon : Badge(label: Text('$n'), child: icon);
 
+  /// 참고 이미지 구조의 좌측 사이드바(PC·태블릿): 상단 아이콘줄 → 새 세션 → 만들기(하위) →
+  /// 고정됨(프로젝트) → 폴더·최근 → 하단 고정(화면 바로가기). 프로젝트·세션을 그대로 노출한다.
+  Widget _sidebar() {
+    final cs = Theme.of(context).colorScheme;
+    final fs = app.settings.fontScale;
+    Widget sectionLabel(String s) => Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+          child: Text(s,
+              style: TextStyle(fontSize: 11 * fs, color: cs.onSurfaceVariant, fontWeight: FontWeight.w600, letterSpacing: 0.4)),
+        );
+    Widget navTile(IconData ic, String label, int toTab, {int badge = 0, VoidCallback? onTap, Widget? trailing}) => ListTile(
+          dense: true,
+          selected: toTab >= 0 && tab == toTab,
+          leading: _badge(Icon(ic, size: 20), badge),
+          title: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5 * fs)),
+          trailing: trailing,
+          onTap: onTap ?? () => setState(() => tab = toTab),
+        );
+    final projects = app.projects;
+    final d = dests;
+    return SizedBox(
+      key: const Key('royalSidebar'),
+      width: 248,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+          child: Row(children: [
+            const IconButton(icon: Icon(Icons.menu, size: 20), onPressed: null),
+            const Spacer(),
+            IconButton(
+              icon: const Icon(Icons.add_comment_outlined, size: 20),
+              onPressed: () => setState(() {
+                app.clearChat();
+                tab = 0;
+              }),
+            ),
+          ]),
+        ),
+        navTile(Icons.add_comment_outlined, T.s('새 세션'), 0, onTap: () => setState(() {
+              app.clearChat();
+              tab = 0;
+            })),
+        Theme(
+          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            dense: true,
+            leading: const Icon(Icons.add, size: 20),
+            title: Text(T.s('만들기'), style: TextStyle(fontSize: 13.5 * fs)),
+            childrenPadding: const EdgeInsets.only(left: 12),
+            children: [
+              navTile(Icons.folder_open_outlined, T.s('프로젝트 연결'), 1),
+              navTile(Icons.smart_toy_outlined, T.s('AI 연동'), 2),
+            ],
+          ),
+        ),
+        Expanded(
+          child: ListView(padding: EdgeInsets.zero, children: [
+            sectionLabel(T.s('고정됨')),
+            if (projects.isEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+                child: Text(T.s('고정된 프로젝트가 없습니다'), style: TextStyle(fontSize: 12 * fs, color: cs.onSurfaceVariant)),
+              )
+            else
+              for (final p in projects)
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.rocket_launch_outlined, size: 20),
+                  title: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5 * fs)),
+                  trailing: Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(color: p.order.isNotEmpty ? cs.primary : cs.outlineVariant, shape: BoxShape.circle),
+                  ),
+                  onTap: () => setState(() => tab = 1),
+                ),
+            sectionLabel(T.s('폴더')),
+            navTile(Icons.history, T.s('최근 항목'), 1),
+          ]),
+        ),
+        const Divider(height: 1),
+        for (var i = 0; i < d.length; i++) navTile(d[i].$1, d[i].$2, i, badge: d[i].$3),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
@@ -164,13 +250,6 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
       );
     }
 
-    final rail = NavigationRail(
-      selectedIndex: tab,
-      labelType: NavigationRailLabelType.all,
-      onDestinationSelected: (i) => setState(() => tab = i),
-      destinations: [for (final d in dests) NavigationRailDestination(icon: _badge(Icon(d.$1), d.$3), label: Text(d.$2))],
-    );
-
     Widget content;
     if (mode == NavMode.foldable) {
       // 펼친 폴더블: 힌지 왼쪽 = 화면, 오른쪽 = 상태 패널
@@ -191,7 +270,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
     }
     return Scaffold(
       appBar: appBar,
-      body: Row(children: [rail, const VerticalDivider(width: 1), Expanded(child: content)]),
+      body: Row(children: [_sidebar(), const VerticalDivider(width: 1), Expanded(child: content)]),
     );
   }
 

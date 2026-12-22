@@ -4391,6 +4391,14 @@
 }
 JSON*/
 const Map<String, List<String>> kStrings = {
+  '새 세션': ['New session', '新しいセッション', '新会话', 'Neue Sitzung'],
+  '만들기': ['Create', '作成', '新建', 'Erstellen'],
+  '고정됨': ['Pinned', '固定済み', '已固定', 'Angeheftet'],
+  '폴더': ['Folders', 'フォルダ', '文件夹', 'Ordner'],
+  '최근 항목': ['Recent', '最近の項目', '最近', 'Zuletzt'],
+  '프로젝트 연결': ['Connect project', 'プロジェクト連携', '连接项目', 'Projekt verbinden'],
+  'AI 연동': ['Connect AI', 'AI連携', '连接 AI', 'KI verbinden'],
+  '고정된 프로젝트가 없습니다': ['No pinned projects yet', '固定したプロジェクトがありません', '暂无固定项目', 'Noch keine angehefteten Projekte'],
   '자동': ['Auto', '自動', '自动', 'Auto'],
   '수동': ['Manual', '手動', '手动', 'Manuell'],
   '메인 채팅 AI: {0} · 전환 {1} (설정에서 변경)': ['Main chat AI: {0} · switching {1} (change in Settings)', 'メインチャットAI: {0} · 切替 {1}（設定で変更）', '主聊天 AI：{0} · 切换 {1}（在设置中更改）', 'Haupt-Chat-KI: {0} · Wechsel {1} (in den Einstellungen ändern)'],
