@@ -73,6 +73,20 @@ void main() {
     expect(find.text('영업팀'), findsOneWidget, reason: '입력칸은 비워지고 목록에만 남는다');
   });
 
+  // 클라우드 빌드에서 저장이 늦게 끝나 닫힌 화면에 알림을 띄우다 오류가 난 일이 있었다.
+  testWidgets('저장이 끝나기 전에 화면을 닫아도 오류가 나지 않는다', (t) async {
+    await show(t);
+    await t.enterText(find.widgetWithText(TextField, '새 그룹 이름'), '늦은저장');
+    await t.runAsync(() async {
+      await t.tap(find.text('그룹 만들기'));
+      await t.pumpWidget(const SizedBox()); // 저장 중에 화면을 닫는다
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await t.pump();
+    expect(s.groups.values.any((g) => (g as Map)['name'] == '늦은저장'), isTrue, reason: '저장 자체는 끝난다');
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('신청 계정이 IP·위치와 함께 보이고, 스위치로 허용/끄기', (t) async {
     await t.runAsync(() async {
       await s.createGroup('영업팀');

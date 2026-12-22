@@ -304,7 +304,10 @@ class _KeysScreenState extends State<KeysScreen> {
     _toast(T.s('.env 형식으로 클립보드에 복사했습니다'));
   }
 
-  void _toast(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+  void _toast(String m) {
+    if (!mounted) return; // 닫힌 화면에는 알림을 띄우지 않는다
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+  }
 
   Widget _order() {
     final c = app.router.candidates();

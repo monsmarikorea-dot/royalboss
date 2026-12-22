@@ -279,7 +279,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     ]);
   }
 
-  void _toast(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+  void _toast(String m) {
+    if (!mounted) return; // 닫힌 화면에는 알림을 띄우지 않는다
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+  }
 }
 
 class _AdminLogin extends StatefulWidget {

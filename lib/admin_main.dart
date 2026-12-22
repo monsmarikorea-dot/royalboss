@@ -555,7 +555,10 @@ class _AdminHomeState extends State<AdminHome> {
           Text('${'${a['at']}'.substring(0, 19).replaceAll('T', ' ')} · ${a['who']} · ${a['what']}', style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5)),
       ]);
 
-  void _toast(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+  void _toast(String m) {
+    if (!mounted) return; // 닫힌 화면에는 알림을 띄우지 않는다
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+  }
 
   Future<bool> _confirm(String q) async =>
       await showDialog<bool>(

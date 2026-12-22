@@ -16,7 +16,11 @@ class _GroupsPageState extends State<GroupsPage> {
   AdminServer get s => widget.server;
   final gname = TextEditingController();
 
-  void _toast(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+  // 저장이 끝나기 전에 화면을 닫았으면 알림을 띄우지 않는다(닫힌 화면을 건드리면 오류).
+  void _toast(String m) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+  }
 
   Future<String?> _askText(String title, String initial) {
     final t = TextEditingController(text: initial);
