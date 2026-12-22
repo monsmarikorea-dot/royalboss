@@ -373,7 +373,7 @@ class Commands {
 
   /// 문장에서 업체를 찾아 등장 순서대로 id를 돌려준다(한글 별칭 포함).
   static const _providerAlias = {
-    'claude': ['클로드', '클라우드'],
+    'claude': ['클로드', '클라우드', '클로우드', '크로드'],
     'chatgpt': ['챗지피티', '챗gpt', '지피티'],
     'gemini': ['제미니', '제미나이'],
     'grok-xai': ['그록'],

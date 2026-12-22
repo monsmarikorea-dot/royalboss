@@ -15,7 +15,7 @@ class CliTool {
 }
 
 const cliTools = <CliTool>[
-  CliTool('claude', 'Claude Code', 'claude', '@anthropic-ai/claude-code', [], ['claude', '클로드', 'claude code', '클로드코드', '클로드 코드']),
+  CliTool('claude', 'Claude Code', 'claude', '@anthropic-ai/claude-code', [], ['claude', '클로드', '클로우드', '클라우드', '크로드', '클롣', 'claude code', '클로드코드', '클로드 코드']),
   CliTool('gemini', 'Gemini CLI', 'gemini', '@google/gemini-cli', [], ['gemini', '제미나이', '제미니', 'gemini cli']),
   CliTool('codex', 'Codex CLI', 'codex', '@openai/codex', ['login'], ['codex', '코덱스', 'chatgpt', '챗gpt', '쳇gpt', 'gpt', 'openai']),
 ];
