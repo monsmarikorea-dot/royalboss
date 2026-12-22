@@ -95,6 +95,12 @@ class Settings extends ChangeNotifier {
   String adminRootKey = ''; // 핀닝된 루트 공개키 (base64url). 비면 아직 신뢰 기준점 없음.
   List<String> adminRevoked = []; // 폐기된 관리자 PC(adminId) 목록
 
+  // 그룹 가입(구글 로그인). 허브/서버가 그룹을 운영하면 '허용'되기 전엔 채팅 잠금.
+  String googleEmail = ''; // 로그인한 구글 계정(신원)
+  String groupNameWanted = ''; // 이용 신청한 그룹 이름
+  String memberStatus = ''; // ''|none|pending|allowed|blocked (서버가 알려줌)
+  bool groupGateEnabled = false; // 이 서버가 그룹 인증을 요구하는가(연결 시 서버가 알려줌)
+
   // 업데이트
   String updateSource = r'D:\TEMP\APP\version.json';
 
@@ -143,6 +149,8 @@ class Settings extends ChangeNotifier {
         'accountToken': accountToken, 'adminServerId': adminServerId, 'adminKey': adminKey,
         'adminKnownUrls': adminKnownUrls, 'adminRendezvous': adminRendezvous, 'hubServerId': hubServerId,
         'adminRootKey': adminRootKey, 'adminRevoked': adminRevoked,
+        'googleEmail': googleEmail, 'groupNameWanted': groupNameWanted,
+        'memberStatus': memberStatus, 'groupGateEnabled': groupGateEnabled,
         'updateSource': updateSource,
         'autoRestart': autoRestart, 'selfCheck': selfCheck, 'piiAllowed': piiAllowed,
         'localAiOnAndroid': localAiOnAndroid, 'thinkingEffort': thinkingEffort, 'jsonMode': jsonMode,
@@ -201,6 +209,10 @@ class Settings extends ChangeNotifier {
     adminRendezvous = j['adminRendezvous'] as String? ?? adminRendezvous;
     hubServerId = j['hubServerId'] as String? ?? hubServerId;
     adminRootKey = j['adminRootKey'] as String? ?? adminRootKey;
+    googleEmail = j['googleEmail'] as String? ?? googleEmail;
+    groupNameWanted = j['groupNameWanted'] as String? ?? groupNameWanted;
+    memberStatus = j['memberStatus'] as String? ?? memberStatus;
+    groupGateEnabled = j['groupGateEnabled'] as bool? ?? groupGateEnabled;
     adminRevoked = (j['adminRevoked'] as List?)?.cast<String>() ?? adminRevoked;
     updateSource = j['updateSource'] as String? ?? updateSource;
     autoRestart = j['autoRestart'] as bool? ?? autoRestart;

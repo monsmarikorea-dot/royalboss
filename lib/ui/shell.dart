@@ -7,6 +7,7 @@ import '../core/i18n.dart';
 import 'background.dart';
 import 'chat_screen.dart';
 import 'feedback_screen.dart';
+import 'group_gate.dart';
 import 'keys_screen.dart';
 import 'projects_screen.dart';
 import 'settings_screen.dart';
@@ -57,13 +58,17 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
         (Icons.tune, T.of('settings'), 0),
       ];
 
-  Widget page() => switch (tab) {
-        0 => ChatScreen(app),
-        1 => ProjectsScreen(app),
-        2 => KeysScreen(app),
-        3 => FeedbackScreen(app),
-        _ => SettingsScreen(app),
-      };
+  Widget page() {
+    // 그룹 게이트: 허용되기 전엔 프로젝트 채팅·프로젝트 화면을 잠근다(설정/키 화면은 열어 둠).
+    if (!app.chatUnlocked && (tab == 0 || tab == 1)) return GroupGate(app);
+    return switch (tab) {
+      0 => ChatScreen(app),
+      1 => ProjectsScreen(app),
+      2 => KeysScreen(app),
+      3 => FeedbackScreen(app),
+      _ => SettingsScreen(app),
+    };
+  }
 
   Widget _badge(Widget icon, int n) => n == 0 ? icon : Badge(label: Text('$n'), child: icon);
 
