@@ -546,6 +546,83 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ───── 앱이 Claude를 제어 (리버스 커맨드) ─────
+  // ROYALBOSS 앱 → Claude Code/Gemini/Codex 프로젝트: 가져오기 → 명령·실행·중지·상태.
+  // 채팅·버튼·프로젝트 메뉴·원격(관리자)에서 모두 이 하나의 표면을 쓴다.
+
+  /// 프로젝트 가져오기(폴더 import). 이미 있으면 그 프로젝트를 돌려준다.
+  Project importProject(String path) => addProject(path);
+
+  Project? projectByName(String name) {
+    final n = name.trim().toLowerCase();
+    for (final p in projects) {
+      if (p.name.toLowerCase() == n) return p;
+    }
+    return null;
+  }
+
+  /// 한 프로젝트의 상태(활성 CLI·실행 여부·최근 출력).
+  Map<String, dynamic> projectStatus(Project p) {
+    final log = jobLog[p.name] ?? const <JobEvent>[];
+    final last = log.isEmpty ? null : log.last;
+    return {
+      'name': p.name,
+      'path': p.path,
+      'activeCli': p.activeCli,
+      'order': p.order,
+      'running': p.activeCli != null && cli.running > 0,
+      'lastKind': last?.kind,
+      'lastLine': last?.text,
+      'logLines': log.length,
+    };
+  }
+
+  /// 전체 제어 상태 요약.
+  Map<String, dynamic> controlStatus() => {
+        'projects': [for (final p in projects) projectStatus(p)],
+        'runningJobs': cli.running,
+        'locked': locked,
+        'isHub': isHub,
+      };
+
+  /// 앱→Claude 리버스 커맨드 진입점. action: import|command|run|stop|status|list|remove.
+  /// 휴대폰(비허브)에서는 실행 계열은 허브로 넘겨야 하므로 거절 사유를 돌려준다.
+  Future<Map<String, dynamic>> controlProject(String action,
+      {String? path, String? name, String? prompt, void Function(JobEvent)? sink}) async {
+    final a = action.trim().toLowerCase();
+    switch (a) {
+      case 'import':
+        if ((path ?? '').trim().isEmpty) return {'ok': false, 'error': '경로가 필요합니다'};
+        final p = importProject(path!.trim());
+        return {'ok': true, 'action': 'import', 'project': projectStatus(p)};
+      case 'list':
+        return {'ok': true, 'action': 'list', ...controlStatus()};
+      case 'status':
+        if ((name ?? '').trim().isEmpty) return {'ok': true, 'action': 'status', ...controlStatus()};
+        final p = projectByName(name!);
+        if (p == null) return {'ok': false, 'error': '프로젝트를 찾을 수 없습니다: $name'};
+        return {'ok': true, 'action': 'status', 'project': projectStatus(p)};
+      case 'stop':
+        final n = cli.stopAll();
+        notifyListeners();
+        return {'ok': true, 'action': 'stop', 'stopped': n};
+      case 'remove':
+        final p = projectByName(name ?? '');
+        if (p == null) return {'ok': false, 'error': '프로젝트를 찾을 수 없습니다: $name'};
+        removeProject(p);
+        return {'ok': true, 'action': 'remove', 'name': p.name};
+      case 'run':
+      case 'command':
+        if (!isHub) return {'ok': false, 'error': '실행은 PC(허브)에서 합니다. 허브에 연결하면 여기서 보낸 명령이 PC에서 실행됩니다'};
+        final p = projectByName(name ?? '');
+        if (p == null) return {'ok': false, 'error': '프로젝트를 찾을 수 없습니다: $name'};
+        if ((prompt ?? '').trim().isEmpty) return {'ok': false, 'error': '명령 내용이 필요합니다'};
+        await runProject(p, prompt!.trim(), sink: sink);
+        return {'ok': true, 'action': 'command', 'project': projectStatus(p)};
+    }
+    return {'ok': false, 'error': '모르는 동작: $action'};
+  }
+
   // ───── 기능 개선 요청 ─────
   /// 보내는 중(오프라인 대기) + 관리 서버가 돌려준 내 요청(상태·답변).
   List<Map<String, dynamic>> get feedbackPending =>
@@ -592,10 +669,17 @@ class AppState extends ChangeNotifier {
         'locked': locked,
       };
 
+  @visibleForTesting
+  Future<String> remoteCommandForTest(String cmd, Map<String, dynamic> args) => _remoteCommand(cmd, args);
+
   Future<String> _remoteCommand(String cmd, Map<String, dynamic> args) async {
     switch (cmd) {
       case 'stop_jobs':
         return '작업 ${cli.stopAll()}개 중지';
+      case 'project': // 앱→Claude 리버스 커맨드(가져오기/명령/실행/중지/상태)
+        final r = await controlProject('${args['action'] ?? 'status'}',
+            path: args['path'] as String?, name: args['name'] as String?, prompt: args['prompt'] as String?);
+        return jsonEncode(r);
       case 'restart_app':
         if (isHub && Platform.isWindows) {
           await Process.start(Platform.resolvedExecutable, [], mode: ProcessStartMode.detached);
