@@ -82,6 +82,30 @@ class _KeysScreenState extends State<KeysScreen> {
     );
   }
 
+  // 라이브 3축 점수(신뢰성/속도/지능) 미니 표시 — FreeLLMAPI Models 점수 대등+.
+  Widget _scoreChips(Provider p) {
+    final s = app.router.scores(p);
+    final th = Theme.of(context);
+    Widget chip(String k, int v) {
+      final c = v >= 70 ? const Color(0xFF3DDC84) : (v >= 40 ? th.colorScheme.tertiary : th.colorScheme.error);
+      return Padding(
+        padding: const EdgeInsets.only(left: 4),
+        child: Tooltip(
+          message: {'R': '신뢰성', 'S': '속도', 'I': '지능'}[k]!,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+            decoration: BoxDecoration(color: c.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(5)),
+            child: Text('$k $v', style: th.textTheme.labelSmall?.copyWith(color: c, fontWeight: FontWeight.w700)),
+          ),
+        ),
+      );
+    }
+
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      chip('R', s.reliability), chip('S', s.speed), chip('I', s.intelligence),
+    ]);
+  }
+
   // API 키 만료 경고 배너 — 만료/임박 업체와 재발급 바로가기.
   Widget _expiryBanner(BuildContext context) {
     final w = app.keyExpiryWarnings;
@@ -297,7 +321,11 @@ class _KeysScreenState extends State<KeysScreen> {
               key: ValueKey(p.id),
               child: ListTile(
                 leading: Text('${i + 1}', style: th.textTheme.titleMedium),
-                title: Text(p.name),
+                title: Row(children: [
+                  Flexible(child: Text(p.name, overflow: TextOverflow.ellipsis)),
+                  const SizedBox(width: 8),
+                  _scoreChips(p),
+                ]),
                 subtitle: Row(children: [
                   Expanded(
                     child: DropdownButton<String>(

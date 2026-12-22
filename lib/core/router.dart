@@ -137,6 +137,27 @@ class LlmRouter {
     return s < 0 ? 0 : s;
   }
 
+  /// 모델/업체 라이브 3축 점수 (0~100): 신뢰성·속도·지능.
+  /// FreeLLMAPI의 Reliability/Speed/Intelligence 라이브 점수와 동등 + 실트래픽 기반.
+  ///  - reliability: reliabilityScore(성공률−감점) ×100
+  ///  - speed: p50 지연을 0~100으로(≤300ms=100, ≥8000ms=0, 기록 없으면 품질 기반 추정)
+  ///  - intelligence: provider.quality(0~100)
+  ({int reliability, int speed, int intelligence}) scores(Provider p) {
+    final rel = (reliabilityScore(p.id) * 100).round().clamp(0, 100);
+    final (p50, _) = percentiles(p.id);
+    final int speed;
+    if (p50 <= 0) {
+      speed = (p.quality * 0.8).round().clamp(0, 100); // 기록 없으면 보수적 추정
+    } else if (p50 <= 300) {
+      speed = 100;
+    } else if (p50 >= 8000) {
+      speed = 0;
+    } else {
+      speed = (100 - (p50 - 300) * 100 / (8000 - 300)).round().clamp(0, 100);
+    }
+    return (reliability: rel, speed: speed, intelligence: p.quality.clamp(0, 100));
+  }
+
   /// 작업 종류에 따른 전략. FreeLLMAPI 강제 규칙: settings.forceFreeFor 에 든 종류
   /// (백업·테스트·리서치·회의·리뷰/톡 답변·뮤직 등)는 요청이 뭐든 **무조건 무료 티어**로 돈다.
   /// 그 밖(메인 대화·핵심 코딩)은 [fallback] 전략 그대로.
