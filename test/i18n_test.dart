@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:royalboss/admin/admin_server.dart';
 import 'package:royalboss/core/catalog.dart';
 import 'package:royalboss/core/i18n_strings.dart';
 import 'package:royalboss/core/i18n.dart';
@@ -48,6 +49,10 @@ void main() {
           if (hangul.hasMatch(t) && kStrings[t] == null) t,
     };
     expect(missing, isEmpty);
+  });
+
+  test('관리자 원격 명령 이름이 전부 번역표에 있다', () {
+    expect(AdminServer.commandNames.values.where((n) => kStrings[n] == null), isEmpty);
   });
 
   test('T.s: 언어별 문구 + 자리 채우기, 번역 없으면 한국어 원문', () {

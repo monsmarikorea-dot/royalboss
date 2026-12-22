@@ -2077,6 +2077,912 @@
 "保存しました。接続されると自動で送信します",
 "已保存。连接后会自动发送",
 "Gespeichert. Wird automatisch gesendet, sobald eine Verbindung besteht"
+],
+"점검 오류: {0}": [
+"Check error: {0}",
+"点検エラー: {0}",
+"检查出错：{0}",
+"Prüffehler: {0}"
+],
+"CPU 균형: {0}({1}%) 우선순위 잠시 낮춤": [
+"CPU balance: lowered priority of {0} ({1}%) for a while",
+"CPUバランス: {0}（{1}%）の優先度を一時的に下げました",
+"CPU 平衡：暂时降低 {0}（{1}%）的优先级",
+"CPU-Ausgleich: Priorität von {0} ({1} %) vorübergehend gesenkt"
+],
+"CPU가 진정되어": [
+"CPU calmed down, so ",
+"CPUが落ち着いたため、",
+"CPU 已恢复平稳，",
+"CPU hat sich beruhigt: "
+],
+"{0}낮췄던 프로그램 {1}개 원래대로": [
+"{0}restored {1} lowered program(s)",
+"{0}下げていたプログラム {1}件を元に戻しました",
+"{0}已恢复 {1} 个被降低优先级的程序",
+"{0}{1} gesenkte(s) Programm(e) zurückgesetzt"
+],
+"윈도우에서만 지원합니다": [
+"Supported on Windows only",
+"Windowsでのみ対応しています",
+"仅支持 Windows",
+"Nur unter Windows verfügbar"
+],
+"{0}메모리 정리: 프로그램 {1} · 약 {2}GB 확보 (사용률 {3}%)": [
+"{0}memory cleanup: {1} programs · about {2} GB freed (usage {3}%)",
+"{0}メモリ整理: プログラム {1} · 約{2}GB確保（使用率 {3}%）",
+"{0}内存清理：程序 {1} 个 · 释放约 {2}GB（使用率 {3}%）",
+"{0}Speicherbereinigung: {1} Programme · ca. {2} GB frei (Auslastung {3} %)"
+],
+"확인": [
+"OK",
+"OK",
+"确定",
+"OK"
+],
+"구글 로그인 설정": [
+"Google sign-in settings",
+"Googleログイン設定",
+"Google 登录设置",
+"Google-Anmeldung einrichten"
+],
+"클라이언트 ID": [
+"Client ID",
+"クライアントID",
+"客户端 ID",
+"Client-ID"
+],
+"클라이언트 보안 비밀": [
+"Client secret",
+"クライアントシークレット",
+"客户端密钥",
+"Client-Secret"
+],
+"비워 두면 기존 값을 유지합니다": [
+"Leave empty to keep the current value",
+"空欄のままなら現在の値を維持します",
+"留空则保留现有值",
+"Leer lassen, um den bisherigen Wert zu behalten"
+],
+"저장했습니다": [
+"Saved",
+"保存しました",
+"已保存",
+"Gespeichert"
+],
+"외부": [
+"external",
+"外部",
+"外部",
+"extern"
+],
+"구글 로그인 없이 운영 중": [
+"Running without Google sign-in",
+"Googleログインなしで運用中",
+"未启用 Google 登录",
+"Betrieb ohne Google-Anmeldung"
+],
+"클라이언트 ID: {0}": [
+"Client ID: {0}",
+"クライアントID: {0}",
+"客户端 ID：{0}",
+"Client-ID: {0}"
+],
+"지금은 클라이언트가 그룹 이름만으로 신청합니다. 신청자를 구글이 확인해 주지 않으므로 기기 이름과 IP를 보고 허용하세요. 구글 로그인은 나중에 여기서 켤 수 있습니다.": [
+"Clients currently apply with the group name only. Google does not verify the applicant, so check the device name and IP before allowing. Google sign-in can be turned on here later.",
+"現在、クライアントはグループ名だけで申請します。申請者をGoogleが確認しないため、デバイス名とIPを見て許可してください。Googleログインは後からここでオンにできます。",
+"目前客户端仅凭群组名称申请。申请人未经 Google 验证，请查看设备名称和 IP 后再允许。之后可在此开启 Google 登录。",
+"Clients bewerben sich derzeit nur mit dem Gruppennamen. Google prüft die Person nicht – bitte Gerätename und IP ansehen, bevor Sie freigeben. Die Google-Anmeldung lässt sich später hier einschalten."
+],
+"설정": [
+"Set up",
+"設定",
+"设置",
+"Einrichten"
+],
+"Qwen 새 버전 알림": [
+"Qwen new-version notice",
+"Qwen 新バージョン通知",
+"Qwen 新版本通知",
+"Hinweis auf neue Qwen-Version"
+],
+"알릴 새 모델 태그가 없습니다. 태그를 넣으면 클라이언트에 \"새 버전\" 알림이 뜹니다(받을지는 각자 선택).": [
+"No new model tag to announce. Enter a tag and clients see a \"new version\" notice (each decides whether to update).",
+"通知する新しいモデルタグがありません。タグを入力するとクライアントに「新バージョン」通知が表示されます（更新するかは各自が選択）。",
+"没有要通知的新模型标签。填入标签后，客户端会显示“新版本”通知（是否更新由各自决定）。",
+"Kein neues Modell-Tag zum Ankündigen. Nach Eingabe eines Tags sehen Clients den Hinweis „Neue Version“ (jeder entscheidet selbst)."
+],
+"알리는 태그: {0}": [
+"Announced tag: {0}",
+"通知中のタグ: {0}",
+"通知的标签：{0}",
+"Angekündigtes Tag: {0}"
+],
+"Qwen 최신 모델 태그 (예: qwen3)": [
+"Latest Qwen model tag (e.g. qwen3)",
+"Qwen 最新モデルのタグ（例: qwen3）",
+"Qwen 最新模型标签（例如：qwen3）",
+"Neuestes Qwen-Modell-Tag (z. B. qwen3)"
+],
+"태그 입력": [
+"Enter tag",
+"タグを入力",
+"输入标签",
+"Tag eingeben"
+],
+"그룹 ({0})": [
+"Groups ({0})",
+"グループ（{0}）",
+"群组（{0}）",
+"Gruppen ({0})"
+],
+"새 그룹 이름": [
+"New group name",
+"新しいグループ名",
+"新群组名称",
+"Neuer Gruppenname"
+],
+"그룹을 만들었습니다": [
+"Group created",
+"グループを作成しました",
+"已创建群组",
+"Gruppe erstellt"
+],
+"그룹 만들기": [
+"Create group",
+"グループを作成",
+"创建群组",
+"Gruppe erstellen"
+],
+"허용 {0}명": [
+"{0} allowed",
+"許可 {0}人",
+"已允许 {0} 人",
+"{0} freigegeben"
+],
+" · 대기 {0}명": [
+" · {0} waiting",
+" · 待機 {0}人",
+" · 等待 {0} 人",
+" · {0} wartend"
+],
+"업데이트 시작": [
+"Start update",
+"更新開始",
+"开始更新",
+"Update starten"
+],
+"\"{0}\" 그룹의 클라이언트에 업데이트를 배포할까요?": [
+"Roll the update out to the clients in group \"{0}\"?",
+"「{0}」グループのクライアントに更新を配布しますか？",
+"要向“{0}”群组的客户端推送更新吗？",
+"Update an die Clients der Gruppe „{0}“ verteilen?"
+],
+"\"{0}\" 그룹 업데이트를 시작했습니다": [
+"Update started for group \"{0}\"",
+"「{0}」グループの更新を開始しました",
+"已开始“{0}”群组的更新",
+"Update für Gruppe „{0}“ gestartet"
+],
+"그룹 삭제": [
+"Delete group",
+"グループを削除",
+"删除群组",
+"Gruppe löschen"
+],
+"\"{0}\" 그룹을 삭제할까요? 소속 계정은 대기 상태로 돌아갑니다.": [
+"Delete group \"{0}\"? Its accounts go back to waiting.",
+"「{0}」グループを削除しますか？所属アカウントは待機状態に戻ります。",
+"要删除“{0}”群组吗？其成员账号将回到等待状态。",
+"Gruppe „{0}“ löschen? Ihre Konten gehen zurück in den Wartestatus."
+],
+"삭제했습니다": [
+"Deleted",
+"削除しました",
+"已删除",
+"Gelöscht"
+],
+"신청 계정 ({0})": [
+"Applicants ({0})",
+"申請アカウント（{0}）",
+"申请账号（{0}）",
+"Anträge ({0})"
+],
+"아직 이용 신청한 계정이 없습니다.": [
+"No accounts have applied yet.",
+"利用申請したアカウントはまだありません。",
+"还没有账号申请使用。",
+"Bisher hat sich kein Konto beworben."
+],
+"허용": [
+"Allowed",
+"許可",
+"已允许",
+"Freigegeben"
+],
+"차단": [
+"Blocked",
+"ブロック",
+"已屏蔽",
+"Gesperrt"
+],
+"대기": [
+"Waiting",
+"待機",
+"等待",
+"Wartend"
+],
+"그룹: {0}{1} · IP {2} · 위치 {3}": [
+"Group: {0}{1} · IP {2} · location {3}",
+"グループ: {0}{1} · IP {2} · 場所 {3}",
+"群组：{0}{1} · IP {2} · 位置 {3}",
+"Gruppe: {0}{1} · IP {2} · Standort {3}"
+],
+"허용 켜기/끄기": [
+"Allow on/off",
+"許可のオン/オフ",
+"允许 开/关",
+"Freigabe ein/aus"
+],
+"허용을 껐습니다": [
+"Access turned off",
+"許可をオフにしました",
+"已关闭允许",
+"Freigabe ausgeschaltet"
+],
+"계정 차단": [
+"Block account",
+"アカウントをブロック",
+"屏蔽账号",
+"Konto sperren"
+],
+"차단했습니다": [
+"Blocked",
+"ブロックしました",
+"已屏蔽",
+"Gesperrt"
+],
+"계정 삭제": [
+"Delete account",
+"アカウントを削除",
+"删除账号",
+"Konto löschen"
+],
+"{0} 계정을 목록에서 삭제할까요?": [
+"Remove account {0} from the list?",
+"{0} アカウントを一覧から削除しますか？",
+"要从列表中删除账号 {0} 吗？",
+"Konto {0} aus der Liste entfernen?"
+],
+"ROYALBOSS Admin 처음 설정": [
+"ROYALBOSS Admin first-time setup",
+"ROYALBOSS Admin 初期設定",
+"ROYALBOSS Admin 初始设置",
+"ROYALBOSS Admin – Ersteinrichtung"
+],
+"관리자 비밀번호 (12자 이상)": [
+"Admin password (12+ characters)",
+"管理者パスワード（12文字以上）",
+"管理员密码（至少 12 位）",
+"Administrator-Passwort (mind. 12 Zeichen)"
+],
+"비밀번호 확인": [
+"Confirm password",
+"パスワードの確認",
+"确认密码",
+"Passwort bestätigen"
+],
+"12자 이상으로 정해 주세요": [
+"Use at least 12 characters",
+"12文字以上にしてください",
+"请设置至少 12 位",
+"Bitte mindestens 12 Zeichen verwenden"
+],
+"두 비밀번호가 다릅니다": [
+"The two passwords do not match",
+"2つのパスワードが一致しません",
+"两次输入的密码不一致",
+"Die beiden Passwörter stimmen nicht überein"
+],
+"다음": [
+"Next",
+"次へ",
+"下一步",
+"Weiter"
+],
+"휴대폰 인증 앱(Google Authenticator 등)으로 아래 QR을 찍고, 나온 6자리를 넣으세요.": [
+"Scan the QR below with an authenticator app on your phone (Google Authenticator etc.) and enter the 6 digits shown.",
+"スマホの認証アプリ（Google Authenticator など）で下のQRを読み取り、表示された6桁を入力してください。",
+"用手机验证器应用（Google Authenticator 等）扫描下方二维码，并输入显示的 6 位数字。",
+"Scannen Sie den QR-Code mit einer Authenticator-App (z. B. Google Authenticator) und geben Sie die 6 Ziffern ein."
+],
+"직접 입력용 키: {0}": [
+"Key for manual entry: {0}",
+"手入力用キー: {0}",
+"手动输入用密钥：{0}",
+"Schlüssel zur manuellen Eingabe: {0}"
+],
+"6자리 코드": [
+"6-digit code",
+"6桁コード",
+"6 位验证码",
+"6-stelliger Code"
+],
+"코드가 맞지 않습니다. 휴대폰 시간이 자동인지 확인하세요": [
+"The code is wrong. Check that the phone's time is set automatically",
+"コードが一致しません。スマホの時刻が自動設定か確認してください",
+"验证码不正确。请确认手机时间为自动设置",
+"Der Code stimmt nicht. Prüfen Sie, ob die Handy-Uhrzeit automatisch eingestellt ist"
+],
+"완료": [
+"Done",
+"完了",
+"完成",
+"Fertig"
+],
+"ROYALBOSS 앱": [
+"ROYALBOSS app",
+"ROYALBOSS アプリ",
+"ROYALBOSS 应用",
+"ROYALBOSS-App"
+],
+"대시보드": [
+"Dashboard",
+"ダッシュボード",
+"仪表盘",
+"Übersicht"
+],
+"개선 요청": [
+"Requests",
+"改善リクエスト",
+"改进建议",
+"Wünsche"
+],
+"시스템": [
+"System",
+"システム",
+"系统",
+"System"
+],
+"그룹": [
+"Groups",
+"グループ",
+"群组",
+"Gruppen"
+],
+"계정": [
+"Accounts",
+"アカウント",
+"账号",
+"Konten"
+],
+"AI 비서": [
+"AI assistant",
+"AIアシスタント",
+"AI 助手",
+"KI-Assistent"
+],
+"접속": [
+"Access",
+"接続",
+"接入",
+"Zugang"
+],
+"로그": [
+"Logs",
+"ログ",
+"日志",
+"Protokoll"
+],
+"기능 개선 요청 ({0})": [
+"Feature requests ({0})",
+"機能改善リクエスト（{0}）",
+"功能改进建议（{0}）",
+"Verbesserungswünsche ({0})"
+],
+"아직 요청이 없습니다": [
+"No requests yet",
+"リクエストはまだありません",
+"还没有建议",
+"Noch keine Wünsche"
+],
+"답변 (요청한 사람 앱에 보입니다)": [
+"Reply (shown in the requester's app)",
+"回答（依頼者のアプリに表示されます）",
+"回复（会显示在提出者的应用中）",
+"Antwort (wird in der App der anfragenden Person angezeigt)"
+],
+"답변": [
+"Reply",
+"回答",
+"回复",
+"Antworten"
+],
+"시스템 안정화는 윈도우에서 동작합니다": [
+"System stabilization works on Windows",
+"システム安定化はWindowsで動作します",
+"系统稳定功能在 Windows 上运行",
+"Die Systemstabilisierung funktioniert unter Windows"
+],
+"낮춘 프로그램 {0}개": [
+"{0} program(s) lowered",
+"下げたプログラム {0}件",
+"已降低 {0} 个程序",
+"{0} Programm(e) gesenkt"
+],
+"메모리": [
+"Memory",
+"メモリ",
+"内存",
+"Speicher"
+],
+"지금 메모리 정리": [
+"Clean memory now",
+"今すぐメモリ整理",
+"立即清理内存",
+"Speicher jetzt bereinigen"
+],
+"낮춘 우선순위 모두 되돌리기": [
+"Restore all lowered priorities",
+"下げた優先度をすべて元に戻す",
+"恢复所有被降低的优先级",
+"Alle gesenkten Prioritäten zurücksetzen"
+],
+"자동 안정화": [
+"Automatic stabilization",
+"自動安定化",
+"自动稳定",
+"Automatische Stabilisierung"
+],
+"CPU 균형 (ProBalance 방식)": [
+"CPU balance (ProBalance style)",
+"CPUバランス（ProBalance方式）",
+"CPU 平衡（ProBalance 方式）",
+"CPU-Ausgleich (ProBalance-Prinzip)"
+],
+"CPU가 30초 이상 높으면, 보고 있지 않은 프로그램 중 많이 쓰는 것의 우선순위를 잠시 낮추고 진정되면 되돌립니다": [
+"When CPU stays high for 30+ seconds, the heaviest background programs get a lower priority for a while and are restored once it calms down",
+"CPUが30秒以上高い場合、見ていないプログラムのうち負荷の高いものの優先度を一時的に下げ、落ち着いたら元に戻します",
+"CPU 持续偏高超过 30 秒时，会暂时降低后台高占用程序的优先级，平稳后恢复",
+"Bleibt die CPU länger als 30 Sekunden hoch, wird die Priorität der stärksten Hintergrundprogramme vorübergehend gesenkt und danach wiederhergestellt"
+],
+"메모리 자동 정리": [
+"Automatic memory cleanup",
+"メモリ自動整理",
+"自动清理内存",
+"Automatische Speicherbereinigung"
+],
+"사용률이 기준을 넘으면 작업 집합을 비웁니다 (최소 {0}분 간격)": [
+"Empties working sets when usage exceeds the threshold (at least {0} min apart)",
+"使用率が基準を超えるとワーキングセットを解放します（最短{0}分間隔）",
+"使用率超过阈值时清空工作集（至少间隔 {0} 分钟）",
+"Leert Arbeitssätze, wenn die Auslastung die Schwelle überschreitet (mind. {0} Min. Abstand)"
+],
+"CPU 높음 기준": [
+"CPU high threshold",
+"CPU高負荷の基準",
+"CPU 偏高阈值",
+"CPU-Schwelle (hoch)"
+],
+"프로그램 CPU 기준": [
+"Per-program CPU threshold",
+"プログラムCPUの基準",
+"单个程序 CPU 阈值",
+"CPU-Schwelle je Programm"
+],
+"메모리 정리 기준": [
+"Memory cleanup threshold",
+"メモリ整理の基準",
+"内存清理阈值",
+"Schwelle für Speicherbereinigung"
+],
+"건드리지 않을 프로그램 (쉼표로, 예: obs64, game)": [
+"Programs to leave alone (comma-separated, e.g. obs64, game)",
+"触れないプログラム（カンマ区切り、例: obs64, game）",
+"不处理的程序（逗号分隔，例如：obs64, game）",
+"Auszunehmende Programme (kommagetrennt, z. B. obs64, game)"
+],
+"윈도우 보호 프로그램(Defender 등)·시스템 프로그램·다른 사용자 프로그램은 건드리지 않습니다. 관리자 권한·레지스트리·서비스 변경 없음, 프로그램 강제 종료 없음.": [
+"Windows protection (Defender etc.), system programs and other users' programs are never touched. No admin rights, registry or service changes, and no programs are force-closed.",
+"Windowsの保護プログラム（Defender など）・システムプログラム・他のユーザーのプログラムには触れません。管理者権限・レジストリ・サービスの変更なし、プログラムの強制終了なし。",
+"不会触碰 Windows 防护程序（Defender 等）、系统程序和其他用户的程序。不使用管理员权限，不修改注册表和服务，不强制结束程序。",
+"Windows-Schutzprogramme (Defender usw.), Systemprogramme und Programme anderer Benutzer bleiben unberührt. Keine Adminrechte, keine Registry- oder Dienständerungen, kein erzwungenes Beenden."
+],
+"많이 쓰는 프로그램": [
+"Heaviest programs",
+"負荷の高いプログラム",
+"高占用程序",
+"Programme mit hoher Last"
+],
+"안정화 기록": [
+"Stabilization log",
+"安定化の記録",
+"稳定记录",
+"Stabilisierungsprotokoll"
+],
+"승인 대기 ({0})": [
+"Awaiting approval ({0})",
+"承認待ち（{0}）",
+"待批准（{0}）",
+"Wartet auf Freigabe ({0})"
+],
+"대기 중인 요청이 없습니다": [
+"No pending requests",
+"待機中のリクエストはありません",
+"没有待处理的请求",
+"Keine offenen Anfragen"
+],
+"승인": [
+"Approve",
+"承認",
+"批准",
+"Freigeben"
+],
+"거절": [
+"Decline",
+"拒否",
+"拒绝",
+"Ablehnen"
+],
+"새 API 업체 (정기 리서치 · 승인해야 앱에 알림)": [
+"New API providers (regular research · apps are notified only after approval)",
+"新しいAPIプロバイダー（定期リサーチ · 承認するとアプリに通知）",
+"新的 API 服务商（定期调研 · 批准后才通知应用）",
+"Neue API-Anbieter (regelmäßige Recherche · Apps werden erst nach Freigabe benachrichtigt)"
+],
+"마지막 리서치: {0}": [
+"Last research: {0}",
+"最後のリサーチ: {0}",
+"上次调研：{0}",
+"Letzte Recherche: {0}"
+],
+"새 업체 {0}곳": [
+"{0} new provider(s)",
+"新しいプロバイダー {0}件",
+"{0} 个新服务商",
+"{0} neue Anbieter"
+],
+"지금 리서치": [
+"Research now",
+"今すぐリサーチ",
+"立即调研",
+"Jetzt recherchieren"
+],
+"{0}\n키 발급: {1}": [
+"{0}\nKey page: {1}",
+"{0}\nキー発行: {1}",
+"{0}\n密钥申请：{1}",
+"{0}\nSchlüsselseite: {1}"
+],
+"기기 ({0})": [
+"Devices ({0})",
+"デバイス（{0}）",
+"设备（{0}）",
+"Geräte ({0})"
+],
+"오프라인": [
+"Offline",
+"オフライン",
+"离线",
+"Offline"
+],
+"지금 AI: {0} · 작업 {1}개 · IP {2}": [
+"Current AI: {0} · {1} job(s) · IP {2}",
+"現在のAI: {0} · 作業 {1}件 · IP {2}",
+"当前 AI：{0} · 任务 {1} 个 · IP {2}",
+"Aktuelle KI: {0} · {1} Aufgabe(n) · IP {2}"
+],
+"보냈습니다 (최대 90초 안에 실행)": [
+"Sent (runs within 90 seconds at most)",
+"送信しました（最大90秒以内に実行）",
+"已发送（最多 90 秒内执行）",
+"Gesendet (Ausführung innerhalb von höchstens 90 Sekunden)"
+],
+"보낼 알림": [
+"Notification to send",
+"送信する通知",
+"要发送的通知",
+"Zu sendender Hinweis"
+],
+"알림 보내기": [
+"Send notification",
+"通知を送信",
+"发送通知",
+"Hinweis senden"
+],
+"새 계정 이름": [
+"New account name",
+"新しいアカウント名",
+"新账号名称",
+"Neuer Kontoname"
+],
+"만들었습니다": [
+"Created",
+"作成しました",
+"已创建",
+"Erstellt"
+],
+"계정 만들기": [
+"Create account",
+"アカウントを作成",
+"创建账号",
+"Konto erstellen"
+],
+"정지": [
+"Suspend",
+"停止",
+"停用",
+"Sperren"
+],
+"{0} 계정을 삭제할까요?": [
+"Delete account {0}?",
+"{0} アカウントを削除しますか？",
+"要删除账号 {0} 吗？",
+"Konto {0} löschen?"
+],
+"프로젝트 실행 자동 허용 (끄면 매번 승인)": [
+"Allow project runs automatically (off = approval each time)",
+"プロジェクト実行を自動許可（オフなら毎回承認）",
+"自动允许项目运行（关闭则每次需批准）",
+"Projektausführung automatisch erlauben (aus = jedes Mal Freigabe)"
+],
+"앱 업데이트 자동 (끄면 관리자가 \"업데이트 시작\")": [
+"Automatic app updates (off = the admin presses \"Start update\")",
+"アプリ更新を自動（オフなら管理者が「更新開始」）",
+"应用自动更新（关闭则由管理员点击“开始更新”）",
+"Automatische App-Updates (aus = Administrator drückt „Update starten“)"
+],
+"개인정보 허용 API: {0}": [
+"APIs allowed personal data: {0}",
+"個人情報を許可したAPI: {0}",
+"允许个人信息的 API：{0}",
+"APIs mit erlaubten persönlichen Daten: {0}"
+],
+"업체 허용": [
+"Allow provider",
+"プロバイダーを許可",
+"允许服务商",
+"Anbieter erlauben"
+],
+"개인정보를 허용할 업체 id (예: claude, chatgpt, groq)": [
+"Provider id to allow personal data for (e.g. claude, chatgpt, groq)",
+"個人情報を許可するプロバイダーID（例: claude, chatgpt, groq）",
+"允许个人信息的服务商 id（例如：claude, chatgpt, groq）",
+"Anbieter-ID, für die persönliche Daten erlaubt werden (z. B. claude, chatgpt, groq)"
+],
+"터널: {0}": [
+"Tunnel: {0}",
+"トンネル: {0}",
+"隧道：{0}",
+"Tunnel: {0}"
+],
+"어디서든 접속 (공개 주소)": [
+"Access from anywhere (public address)",
+"どこからでも接続（公開アドレス）",
+"随处访问（公开地址）",
+"Zugriff von überall (öffentliche Adresse)"
+],
+"이 PC에서": [
+"From this PC",
+"このPCから",
+"在本机",
+"Von diesem PC"
+],
+"앱은 IP가 바뀌어도 ① 같은 와이파이 자동 탐색 ② 최근 주소 ③ 아래 랑데부 위치 순서로 이 관리 서버를 다시 찾습니다. 가짜 서버는 서버 ID·서명으로 걸러냅니다.": [
+"Even if the IP changes, apps find this admin server again via ① same Wi-Fi auto-discovery ② the last address ③ the rendezvous location below. Fake servers are filtered out by server ID and signature.",
+"IPが変わっても、アプリは ① 同じWi-Fiの自動探索 ② 最近のアドレス ③ 下のランデブー場所 の順でこの管理サーバーを再検索します。偽サーバーはサーバーID・署名で除外します。",
+"即使 IP 变化，应用也会按 ① 同一 Wi-Fi 自动搜索 ② 最近地址 ③ 下方的会合位置 的顺序重新找到本管理服务器。伪造服务器会通过服务器 ID 和签名被过滤。",
+"Auch bei geänderter IP finden Apps diesen Verwaltungsserver wieder: ① automatische Suche im selben WLAN ② letzte Adresse ③ Rendezvous-Ort unten. Gefälschte Server werden über Server-ID und Signatur aussortiert."
+],
+"고정 주소 (선택 · Cloudflare 이름 있는 터널)": [
+"Fixed address (optional · Cloudflare named tunnel)",
+"固定アドレス（任意 · Cloudflare 名前付きトンネル）",
+"固定地址（可选 · Cloudflare 命名隧道）",
+"Feste Adresse (optional · benannter Cloudflare-Tunnel)"
+],
+"터널 토큰": [
+"Tunnel token",
+"トンネルトークン",
+"隧道令牌",
+"Tunnel-Token"
+],
+"고정 주소 (예: https://admin.mydomain.com)": [
+"Fixed address (e.g. https://admin.mydomain.com)",
+"固定アドレス（例: https://admin.mydomain.com）",
+"固定地址（例如：https://admin.mydomain.com）",
+"Feste Adresse (z. B. https://admin.mydomain.com)"
+],
+"저장 후 터널 다시 시작": [
+"Save and restart the tunnel",
+"保存してトンネルを再起動",
+"保存并重启隧道",
+"Speichern und Tunnel neu starten"
+],
+"랑데부 위치 (선택 · 빠른 터널 주소가 바뀔 때 앱에 알려줌)": [
+"Rendezvous location (optional · tells apps when the quick tunnel address changes)",
+"ランデブー場所（任意 · クイックトンネルのアドレスが変わった時にアプリへ通知）",
+"会合位置（可选 · 快速隧道地址变化时通知应用）",
+"Rendezvous-Ort (optional · teilt Apps mit, wenn sich die Schnelltunnel-Adresse ändert)"
+],
+"Gist 수정 토큰 (gist 권한만)": [
+"Gist edit token (gist scope only)",
+"Gist 編集トークン（gist 権限のみ）",
+"Gist 编辑令牌（仅 gist 权限）",
+"Gist-Bearbeitungstoken (nur gist-Berechtigung)"
+],
+"앱이 읽을 주소 (Gist raw URL)": [
+"Address the apps read (Gist raw URL)",
+"アプリが読むアドレス（Gist raw URL）",
+"应用读取的地址（Gist raw URL）",
+"Adresse, die Apps lesen (Gist-Raw-URL)"
+],
+"AI에 연결하지 못했습니다: {0}": [
+"Could not reach the AI: {0}",
+"AIに接続できませんでした: {0}",
+"无法连接到 AI：{0}",
+"KI nicht erreichbar: {0}"
+],
+"예) 계정 만들어 홍길동 비밀번호 …, 승인 대기 보여줘": [
+"e.g. 계정 만들어 홍길동 비밀번호 … (create account), 승인 대기 보여줘 (show pending approvals)",
+"例）계정 만들어 홍길동 비밀번호 …（アカウント作成）、승인 대기 보여줘（承認待ちを表示）",
+"例如：계정 만들어 홍길동 비밀번호 …（创建账号）、승인 대기 보여줘（显示待批准）",
+"z. B. 계정 만들어 홍길동 비밀번호 … (Konto erstellen), 승인 대기 보여줘 (offene Freigaben zeigen)"
+],
+"{0}메모리 정리: 프로그램 {1}개 · 약 {2}GB 확보 (사용률 {3}%)": [
+"{0}memory cleanup: {1} programs · about {2} GB freed (usage {3}%)",
+"{0}メモリ整理: プログラム {1}件 · 約{2}GB確保（使用率 {3}%）",
+"{0}内存清理：程序 {1} 个 · 释放约 {2}GB（使用率 {3}%）",
+"{0}Speicherbereinigung: {1} Programme · ca. {2} GB frei (Auslastung {3} %)"
+],
+"자동 ": [
+"Automatic ",
+"自動",
+"自动",
+"Automatische "
+],
+" · 업데이트 배포 중": [
+" · update rolling out",
+" · 更新を配布中",
+" · 正在推送更新",
+" · Update wird verteilt"
+],
+" (없는 그룹)": [
+" (group does not exist)",
+"（存在しないグループ）",
+"（群组不存在）",
+" (Gruppe existiert nicht)"
+],
+"실행 중 작업 모두 중지": [
+"Stop all running jobs",
+"実行中の作業をすべて停止",
+"停止所有运行中的任务",
+"Alle laufenden Aufgaben stoppen"
+],
+"앱 다시 시작": [
+"Restart app",
+"アプリを再起動",
+"重启应用",
+"App neu starten"
+],
+"앱 잠금": [
+"Lock app",
+"アプリをロック",
+"锁定应用",
+"App sperren"
+],
+"잠금 해제": [
+"Unlock",
+"ロック解除",
+"解锁",
+"Entsperren"
+],
+"권한 즉시 동기화": [
+"Sync permissions now",
+"権限を今すぐ同期",
+"立即同步权限",
+"Berechtigungen jetzt synchronisieren"
+],
+"설정 원격 적용": [
+"Apply settings remotely",
+"設定をリモート適用",
+"远程应用设置",
+"Einstellungen aus der Ferne anwenden"
+],
+"{0} 명령을 보낼까요?": [
+"Send the command \"{0}\"?",
+"「{0}」コマンドを送信しますか？",
+"要发送“{0}”指令吗？",
+"Befehl „{0}“ senden?"
+],
+"개인정보 허용": [
+"Allow personal data",
+"個人情報の許可",
+"允许个人信息",
+"Persönliche Daten erlauben"
+],
+"프로젝트 실행": [
+"Project run",
+"プロジェクト実行",
+"项目运行",
+"Projektausführung"
+],
+"앱 업데이트": [
+"App update",
+"アプリ更新",
+"应用更新",
+"App-Update"
+],
+"아직 없음": [
+"none yet",
+"まだありません",
+"暂无",
+"noch keine"
+],
+"온라인": [
+"Online",
+"オンライン",
+"在线",
+"Online"
+],
+"다시 켜기": [
+"Re-enable",
+"再開",
+"重新启用",
+"Wieder aktivieren"
+],
+"없음 (Claude Code·Gemini CLI·Codex CLI만)": [
+"none (only Claude Code, Gemini CLI, Codex CLI)",
+"なし（Claude Code・Gemini CLI・Codex CLI のみ）",
+"无（仅 Claude Code·Gemini CLI·Codex CLI）",
+"keine (nur Claude Code, Gemini CLI, Codex CLI)"
+],
+"내부망": [
+"local network",
+"内部ネットワーク",
+"内网",
+"lokales Netz"
+],
+"구글 로그인 사용 중": [
+"Google sign-in is on",
+"Googleログイン使用中",
+"已启用 Google 登录",
+"Google-Anmeldung aktiv"
+],
+"변경": [
+"Change",
+"変更",
+"更改",
+"Ändern"
+],
+"차단 중에는 허용할 수 없습니다": [
+"Cannot allow while blocked",
+"ブロック中は許可できません",
+"屏蔽期间无法允许",
+"Während der Sperre keine Freigabe möglich"
+],
+"신청한 그룹이 없습니다": [
+"The requested group does not exist",
+"申請したグループが存在しません",
+"申请的群组不存在",
+"Die beantragte Gruppe existiert nicht"
+],
+"허용했습니다": [
+"Allowed",
+"許可しました",
+"已允许",
+"Freigegeben"
+],
+"차단 해제": [
+"Unblock",
+"ブロック解除",
+"解除屏蔽",
+"Entsperren"
+],
+"차단을 풀었습니다": [
+"Unblocked",
+"ブロックを解除しました",
+"已解除屏蔽",
+"Entsperrt"
 ]
 }
 JSON*/
@@ -2427,4 +3333,155 @@ const Map<String, List<String>> kStrings = {
   '저장했습니다. 관리 서버에 연결되면 자동으로 보냅니다': ['Saved. It is sent automatically once the admin server is connected', '保存しました。管理サーバーに接続されると自動で送信します', '已保存。连接到管理服务器后会自动发送', 'Gespeichert. Wird automatisch gesendet, sobald der Verwaltungsserver verbunden ist'],
   '관리자에게 보냈습니다': ['Sent to the admin', '管理者に送信しました', '已发送给管理员', 'An den Administrator gesendet'],
   '저장했습니다. 연결되면 자동으로 보냅니다': ['Saved. It is sent automatically once connected', '保存しました。接続されると自動で送信します', '已保存。连接后会自动发送', 'Gespeichert. Wird automatisch gesendet, sobald eine Verbindung besteht'],
+  '점검 오류: {0}': ['Check error: {0}', '点検エラー: {0}', '检查出错：{0}', 'Prüffehler: {0}'],
+  'CPU 균형: {0}({1}%) 우선순위 잠시 낮춤': ['CPU balance: lowered priority of {0} ({1}%) for a while', 'CPUバランス: {0}（{1}%）の優先度を一時的に下げました', 'CPU 平衡：暂时降低 {0}（{1}%）的优先级', 'CPU-Ausgleich: Priorität von {0} ({1} %) vorübergehend gesenkt'],
+  'CPU가 진정되어': ['CPU calmed down, so ', 'CPUが落ち着いたため、', 'CPU 已恢复平稳，', 'CPU hat sich beruhigt: '],
+  '{0}낮췄던 프로그램 {1}개 원래대로': ['{0}restored {1} lowered program(s)', '{0}下げていたプログラム {1}件を元に戻しました', '{0}已恢复 {1} 个被降低优先级的程序', '{0}{1} gesenkte(s) Programm(e) zurückgesetzt'],
+  '윈도우에서만 지원합니다': ['Supported on Windows only', 'Windowsでのみ対応しています', '仅支持 Windows', 'Nur unter Windows verfügbar'],
+  '{0}메모리 정리: 프로그램 {1} · 약 {2}GB 확보 (사용률 {3}%)': ['{0}memory cleanup: {1} programs · about {2} GB freed (usage {3}%)', '{0}メモリ整理: プログラム {1} · 約{2}GB確保（使用率 {3}%）', '{0}内存清理：程序 {1} 个 · 释放约 {2}GB（使用率 {3}%）', '{0}Speicherbereinigung: {1} Programme · ca. {2} GB frei (Auslastung {3} %)'],
+  '확인': ['OK', 'OK', '确定', 'OK'],
+  '구글 로그인 설정': ['Google sign-in settings', 'Googleログイン設定', 'Google 登录设置', 'Google-Anmeldung einrichten'],
+  '클라이언트 ID': ['Client ID', 'クライアントID', '客户端 ID', 'Client-ID'],
+  '클라이언트 보안 비밀': ['Client secret', 'クライアントシークレット', '客户端密钥', 'Client-Secret'],
+  '비워 두면 기존 값을 유지합니다': ['Leave empty to keep the current value', '空欄のままなら現在の値を維持します', '留空则保留现有值', 'Leer lassen, um den bisherigen Wert zu behalten'],
+  '저장했습니다': ['Saved', '保存しました', '已保存', 'Gespeichert'],
+  '외부': ['external', '外部', '外部', 'extern'],
+  '구글 로그인 없이 운영 중': ['Running without Google sign-in', 'Googleログインなしで運用中', '未启用 Google 登录', 'Betrieb ohne Google-Anmeldung'],
+  '클라이언트 ID: {0}': ['Client ID: {0}', 'クライアントID: {0}', '客户端 ID：{0}', 'Client-ID: {0}'],
+  '지금은 클라이언트가 그룹 이름만으로 신청합니다. 신청자를 구글이 확인해 주지 않으므로 기기 이름과 IP를 보고 허용하세요. 구글 로그인은 나중에 여기서 켤 수 있습니다.': ['Clients currently apply with the group name only. Google does not verify the applicant, so check the device name and IP before allowing. Google sign-in can be turned on here later.', '現在、クライアントはグループ名だけで申請します。申請者をGoogleが確認しないため、デバイス名とIPを見て許可してください。Googleログインは後からここでオンにできます。', '目前客户端仅凭群组名称申请。申请人未经 Google 验证，请查看设备名称和 IP 后再允许。之后可在此开启 Google 登录。', 'Clients bewerben sich derzeit nur mit dem Gruppennamen. Google prüft die Person nicht – bitte Gerätename und IP ansehen, bevor Sie freigeben. Die Google-Anmeldung lässt sich später hier einschalten.'],
+  '설정': ['Set up', '設定', '设置', 'Einrichten'],
+  'Qwen 새 버전 알림': ['Qwen new-version notice', 'Qwen 新バージョン通知', 'Qwen 新版本通知', 'Hinweis auf neue Qwen-Version'],
+  '알릴 새 모델 태그가 없습니다. 태그를 넣으면 클라이언트에 "새 버전" 알림이 뜹니다(받을지는 각자 선택).': ['No new model tag to announce. Enter a tag and clients see a "new version" notice (each decides whether to update).', '通知する新しいモデルタグがありません。タグを入力するとクライアントに「新バージョン」通知が表示されます（更新するかは各自が選択）。', '没有要通知的新模型标签。填入标签后，客户端会显示“新版本”通知（是否更新由各自决定）。', 'Kein neues Modell-Tag zum Ankündigen. Nach Eingabe eines Tags sehen Clients den Hinweis „Neue Version“ (jeder entscheidet selbst).'],
+  '알리는 태그: {0}': ['Announced tag: {0}', '通知中のタグ: {0}', '通知的标签：{0}', 'Angekündigtes Tag: {0}'],
+  'Qwen 최신 모델 태그 (예: qwen3)': ['Latest Qwen model tag (e.g. qwen3)', 'Qwen 最新モデルのタグ（例: qwen3）', 'Qwen 最新模型标签（例如：qwen3）', 'Neuestes Qwen-Modell-Tag (z. B. qwen3)'],
+  '태그 입력': ['Enter tag', 'タグを入力', '输入标签', 'Tag eingeben'],
+  '그룹 ({0})': ['Groups ({0})', 'グループ（{0}）', '群组（{0}）', 'Gruppen ({0})'],
+  '새 그룹 이름': ['New group name', '新しいグループ名', '新群组名称', 'Neuer Gruppenname'],
+  '그룹을 만들었습니다': ['Group created', 'グループを作成しました', '已创建群组', 'Gruppe erstellt'],
+  '그룹 만들기': ['Create group', 'グループを作成', '创建群组', 'Gruppe erstellen'],
+  '허용 {0}명': ['{0} allowed', '許可 {0}人', '已允许 {0} 人', '{0} freigegeben'],
+  ' · 대기 {0}명': [' · {0} waiting', ' · 待機 {0}人', ' · 等待 {0} 人', ' · {0} wartend'],
+  '업데이트 시작': ['Start update', '更新開始', '开始更新', 'Update starten'],
+  '"{0}" 그룹의 클라이언트에 업데이트를 배포할까요?': ['Roll the update out to the clients in group "{0}"?', '「{0}」グループのクライアントに更新を配布しますか？', '要向“{0}”群组的客户端推送更新吗？', 'Update an die Clients der Gruppe „{0}“ verteilen?'],
+  '"{0}" 그룹 업데이트를 시작했습니다': ['Update started for group "{0}"', '「{0}」グループの更新を開始しました', '已开始“{0}”群组的更新', 'Update für Gruppe „{0}“ gestartet'],
+  '그룹 삭제': ['Delete group', 'グループを削除', '删除群组', 'Gruppe löschen'],
+  '"{0}" 그룹을 삭제할까요? 소속 계정은 대기 상태로 돌아갑니다.': ['Delete group "{0}"? Its accounts go back to waiting.', '「{0}」グループを削除しますか？所属アカウントは待機状態に戻ります。', '要删除“{0}”群组吗？其成员账号将回到等待状态。', 'Gruppe „{0}“ löschen? Ihre Konten gehen zurück in den Wartestatus.'],
+  '삭제했습니다': ['Deleted', '削除しました', '已删除', 'Gelöscht'],
+  '신청 계정 ({0})': ['Applicants ({0})', '申請アカウント（{0}）', '申请账号（{0}）', 'Anträge ({0})'],
+  '아직 이용 신청한 계정이 없습니다.': ['No accounts have applied yet.', '利用申請したアカウントはまだありません。', '还没有账号申请使用。', 'Bisher hat sich kein Konto beworben.'],
+  '허용': ['Allowed', '許可', '已允许', 'Freigegeben'],
+  '차단': ['Blocked', 'ブロック', '已屏蔽', 'Gesperrt'],
+  '대기': ['Waiting', '待機', '等待', 'Wartend'],
+  '그룹: {0}{1} · IP {2} · 위치 {3}': ['Group: {0}{1} · IP {2} · location {3}', 'グループ: {0}{1} · IP {2} · 場所 {3}', '群组：{0}{1} · IP {2} · 位置 {3}', 'Gruppe: {0}{1} · IP {2} · Standort {3}'],
+  '허용 켜기/끄기': ['Allow on/off', '許可のオン/オフ', '允许 开/关', 'Freigabe ein/aus'],
+  '허용을 껐습니다': ['Access turned off', '許可をオフにしました', '已关闭允许', 'Freigabe ausgeschaltet'],
+  '계정 차단': ['Block account', 'アカウントをブロック', '屏蔽账号', 'Konto sperren'],
+  '차단했습니다': ['Blocked', 'ブロックしました', '已屏蔽', 'Gesperrt'],
+  '계정 삭제': ['Delete account', 'アカウントを削除', '删除账号', 'Konto löschen'],
+  '{0} 계정을 목록에서 삭제할까요?': ['Remove account {0} from the list?', '{0} アカウントを一覧から削除しますか？', '要从列表中删除账号 {0} 吗？', 'Konto {0} aus der Liste entfernen?'],
+  'ROYALBOSS Admin 처음 설정': ['ROYALBOSS Admin first-time setup', 'ROYALBOSS Admin 初期設定', 'ROYALBOSS Admin 初始设置', 'ROYALBOSS Admin – Ersteinrichtung'],
+  '관리자 비밀번호 (12자 이상)': ['Admin password (12+ characters)', '管理者パスワード（12文字以上）', '管理员密码（至少 12 位）', 'Administrator-Passwort (mind. 12 Zeichen)'],
+  '비밀번호 확인': ['Confirm password', 'パスワードの確認', '确认密码', 'Passwort bestätigen'],
+  '12자 이상으로 정해 주세요': ['Use at least 12 characters', '12文字以上にしてください', '请设置至少 12 位', 'Bitte mindestens 12 Zeichen verwenden'],
+  '두 비밀번호가 다릅니다': ['The two passwords do not match', '2つのパスワードが一致しません', '两次输入的密码不一致', 'Die beiden Passwörter stimmen nicht überein'],
+  '다음': ['Next', '次へ', '下一步', 'Weiter'],
+  '휴대폰 인증 앱(Google Authenticator 등)으로 아래 QR을 찍고, 나온 6자리를 넣으세요.': ['Scan the QR below with an authenticator app on your phone (Google Authenticator etc.) and enter the 6 digits shown.', 'スマホの認証アプリ（Google Authenticator など）で下のQRを読み取り、表示された6桁を入力してください。', '用手机验证器应用（Google Authenticator 等）扫描下方二维码，并输入显示的 6 位数字。', 'Scannen Sie den QR-Code mit einer Authenticator-App (z. B. Google Authenticator) und geben Sie die 6 Ziffern ein.'],
+  '직접 입력용 키: {0}': ['Key for manual entry: {0}', '手入力用キー: {0}', '手动输入用密钥：{0}', 'Schlüssel zur manuellen Eingabe: {0}'],
+  '6자리 코드': ['6-digit code', '6桁コード', '6 位验证码', '6-stelliger Code'],
+  '코드가 맞지 않습니다. 휴대폰 시간이 자동인지 확인하세요': ['The code is wrong. Check that the phone\'s time is set automatically', 'コードが一致しません。スマホの時刻が自動設定か確認してください', '验证码不正确。请确认手机时间为自动设置', 'Der Code stimmt nicht. Prüfen Sie, ob die Handy-Uhrzeit automatisch eingestellt ist'],
+  '완료': ['Done', '完了', '完成', 'Fertig'],
+  'ROYALBOSS 앱': ['ROYALBOSS app', 'ROYALBOSS アプリ', 'ROYALBOSS 应用', 'ROYALBOSS-App'],
+  '대시보드': ['Dashboard', 'ダッシュボード', '仪表盘', 'Übersicht'],
+  '개선 요청': ['Requests', '改善リクエスト', '改进建议', 'Wünsche'],
+  '시스템': ['System', 'システム', '系统', 'System'],
+  '그룹': ['Groups', 'グループ', '群组', 'Gruppen'],
+  '계정': ['Accounts', 'アカウント', '账号', 'Konten'],
+  'AI 비서': ['AI assistant', 'AIアシスタント', 'AI 助手', 'KI-Assistent'],
+  '접속': ['Access', '接続', '接入', 'Zugang'],
+  '로그': ['Logs', 'ログ', '日志', 'Protokoll'],
+  '기능 개선 요청 ({0})': ['Feature requests ({0})', '機能改善リクエスト（{0}）', '功能改进建议（{0}）', 'Verbesserungswünsche ({0})'],
+  '아직 요청이 없습니다': ['No requests yet', 'リクエストはまだありません', '还没有建议', 'Noch keine Wünsche'],
+  '답변 (요청한 사람 앱에 보입니다)': ['Reply (shown in the requester\'s app)', '回答（依頼者のアプリに表示されます）', '回复（会显示在提出者的应用中）', 'Antwort (wird in der App der anfragenden Person angezeigt)'],
+  '답변': ['Reply', '回答', '回复', 'Antworten'],
+  '시스템 안정화는 윈도우에서 동작합니다': ['System stabilization works on Windows', 'システム安定化はWindowsで動作します', '系统稳定功能在 Windows 上运行', 'Die Systemstabilisierung funktioniert unter Windows'],
+  '낮춘 프로그램 {0}개': ['{0} program(s) lowered', '下げたプログラム {0}件', '已降低 {0} 个程序', '{0} Programm(e) gesenkt'],
+  '메모리': ['Memory', 'メモリ', '内存', 'Speicher'],
+  '지금 메모리 정리': ['Clean memory now', '今すぐメモリ整理', '立即清理内存', 'Speicher jetzt bereinigen'],
+  '낮춘 우선순위 모두 되돌리기': ['Restore all lowered priorities', '下げた優先度をすべて元に戻す', '恢复所有被降低的优先级', 'Alle gesenkten Prioritäten zurücksetzen'],
+  '자동 안정화': ['Automatic stabilization', '自動安定化', '自动稳定', 'Automatische Stabilisierung'],
+  'CPU 균형 (ProBalance 방식)': ['CPU balance (ProBalance style)', 'CPUバランス（ProBalance方式）', 'CPU 平衡（ProBalance 方式）', 'CPU-Ausgleich (ProBalance-Prinzip)'],
+  'CPU가 30초 이상 높으면, 보고 있지 않은 프로그램 중 많이 쓰는 것의 우선순위를 잠시 낮추고 진정되면 되돌립니다': ['When CPU stays high for 30+ seconds, the heaviest background programs get a lower priority for a while and are restored once it calms down', 'CPUが30秒以上高い場合、見ていないプログラムのうち負荷の高いものの優先度を一時的に下げ、落ち着いたら元に戻します', 'CPU 持续偏高超过 30 秒时，会暂时降低后台高占用程序的优先级，平稳后恢复', 'Bleibt die CPU länger als 30 Sekunden hoch, wird die Priorität der stärksten Hintergrundprogramme vorübergehend gesenkt und danach wiederhergestellt'],
+  '메모리 자동 정리': ['Automatic memory cleanup', 'メモリ自動整理', '自动清理内存', 'Automatische Speicherbereinigung'],
+  '사용률이 기준을 넘으면 작업 집합을 비웁니다 (최소 {0}분 간격)': ['Empties working sets when usage exceeds the threshold (at least {0} min apart)', '使用率が基準を超えるとワーキングセットを解放します（最短{0}分間隔）', '使用率超过阈值时清空工作集（至少间隔 {0} 分钟）', 'Leert Arbeitssätze, wenn die Auslastung die Schwelle überschreitet (mind. {0} Min. Abstand)'],
+  'CPU 높음 기준': ['CPU high threshold', 'CPU高負荷の基準', 'CPU 偏高阈值', 'CPU-Schwelle (hoch)'],
+  '프로그램 CPU 기준': ['Per-program CPU threshold', 'プログラムCPUの基準', '单个程序 CPU 阈值', 'CPU-Schwelle je Programm'],
+  '메모리 정리 기준': ['Memory cleanup threshold', 'メモリ整理の基準', '内存清理阈值', 'Schwelle für Speicherbereinigung'],
+  '건드리지 않을 프로그램 (쉼표로, 예: obs64, game)': ['Programs to leave alone (comma-separated, e.g. obs64, game)', '触れないプログラム（カンマ区切り、例: obs64, game）', '不处理的程序（逗号分隔，例如：obs64, game）', 'Auszunehmende Programme (kommagetrennt, z. B. obs64, game)'],
+  '윈도우 보호 프로그램(Defender 등)·시스템 프로그램·다른 사용자 프로그램은 건드리지 않습니다. 관리자 권한·레지스트리·서비스 변경 없음, 프로그램 강제 종료 없음.': ['Windows protection (Defender etc.), system programs and other users\' programs are never touched. No admin rights, registry or service changes, and no programs are force-closed.', 'Windowsの保護プログラム（Defender など）・システムプログラム・他のユーザーのプログラムには触れません。管理者権限・レジストリ・サービスの変更なし、プログラムの強制終了なし。', '不会触碰 Windows 防护程序（Defender 等）、系统程序和其他用户的程序。不使用管理员权限，不修改注册表和服务，不强制结束程序。', 'Windows-Schutzprogramme (Defender usw.), Systemprogramme und Programme anderer Benutzer bleiben unberührt. Keine Adminrechte, keine Registry- oder Dienständerungen, kein erzwungenes Beenden.'],
+  '많이 쓰는 프로그램': ['Heaviest programs', '負荷の高いプログラム', '高占用程序', 'Programme mit hoher Last'],
+  '안정화 기록': ['Stabilization log', '安定化の記録', '稳定记录', 'Stabilisierungsprotokoll'],
+  '승인 대기 ({0})': ['Awaiting approval ({0})', '承認待ち（{0}）', '待批准（{0}）', 'Wartet auf Freigabe ({0})'],
+  '대기 중인 요청이 없습니다': ['No pending requests', '待機中のリクエストはありません', '没有待处理的请求', 'Keine offenen Anfragen'],
+  '승인': ['Approve', '承認', '批准', 'Freigeben'],
+  '거절': ['Decline', '拒否', '拒绝', 'Ablehnen'],
+  '새 API 업체 (정기 리서치 · 승인해야 앱에 알림)': ['New API providers (regular research · apps are notified only after approval)', '新しいAPIプロバイダー（定期リサーチ · 承認するとアプリに通知）', '新的 API 服务商（定期调研 · 批准后才通知应用）', 'Neue API-Anbieter (regelmäßige Recherche · Apps werden erst nach Freigabe benachrichtigt)'],
+  '마지막 리서치: {0}': ['Last research: {0}', '最後のリサーチ: {0}', '上次调研：{0}', 'Letzte Recherche: {0}'],
+  '새 업체 {0}곳': ['{0} new provider(s)', '新しいプロバイダー {0}件', '{0} 个新服务商', '{0} neue Anbieter'],
+  '지금 리서치': ['Research now', '今すぐリサーチ', '立即调研', 'Jetzt recherchieren'],
+  '{0}\n키 발급: {1}': ['{0}\nKey page: {1}', '{0}\nキー発行: {1}', '{0}\n密钥申请：{1}', '{0}\nSchlüsselseite: {1}'],
+  '기기 ({0})': ['Devices ({0})', 'デバイス（{0}）', '设备（{0}）', 'Geräte ({0})'],
+  '오프라인': ['Offline', 'オフライン', '离线', 'Offline'],
+  '지금 AI: {0} · 작업 {1}개 · IP {2}': ['Current AI: {0} · {1} job(s) · IP {2}', '現在のAI: {0} · 作業 {1}件 · IP {2}', '当前 AI：{0} · 任务 {1} 个 · IP {2}', 'Aktuelle KI: {0} · {1} Aufgabe(n) · IP {2}'],
+  '보냈습니다 (최대 90초 안에 실행)': ['Sent (runs within 90 seconds at most)', '送信しました（最大90秒以内に実行）', '已发送（最多 90 秒内执行）', 'Gesendet (Ausführung innerhalb von höchstens 90 Sekunden)'],
+  '보낼 알림': ['Notification to send', '送信する通知', '要发送的通知', 'Zu sendender Hinweis'],
+  '알림 보내기': ['Send notification', '通知を送信', '发送通知', 'Hinweis senden'],
+  '새 계정 이름': ['New account name', '新しいアカウント名', '新账号名称', 'Neuer Kontoname'],
+  '만들었습니다': ['Created', '作成しました', '已创建', 'Erstellt'],
+  '계정 만들기': ['Create account', 'アカウントを作成', '创建账号', 'Konto erstellen'],
+  '정지': ['Suspend', '停止', '停用', 'Sperren'],
+  '{0} 계정을 삭제할까요?': ['Delete account {0}?', '{0} アカウントを削除しますか？', '要删除账号 {0} 吗？', 'Konto {0} löschen?'],
+  '프로젝트 실행 자동 허용 (끄면 매번 승인)': ['Allow project runs automatically (off = approval each time)', 'プロジェクト実行を自動許可（オフなら毎回承認）', '自动允许项目运行（关闭则每次需批准）', 'Projektausführung automatisch erlauben (aus = jedes Mal Freigabe)'],
+  '앱 업데이트 자동 (끄면 관리자가 "업데이트 시작")': ['Automatic app updates (off = the admin presses "Start update")', 'アプリ更新を自動（オフなら管理者が「更新開始」）', '应用自动更新（关闭则由管理员点击“开始更新”）', 'Automatische App-Updates (aus = Administrator drückt „Update starten“)'],
+  '개인정보 허용 API: {0}': ['APIs allowed personal data: {0}', '個人情報を許可したAPI: {0}', '允许个人信息的 API：{0}', 'APIs mit erlaubten persönlichen Daten: {0}'],
+  '업체 허용': ['Allow provider', 'プロバイダーを許可', '允许服务商', 'Anbieter erlauben'],
+  '개인정보를 허용할 업체 id (예: claude, chatgpt, groq)': ['Provider id to allow personal data for (e.g. claude, chatgpt, groq)', '個人情報を許可するプロバイダーID（例: claude, chatgpt, groq）', '允许个人信息的服务商 id（例如：claude, chatgpt, groq）', 'Anbieter-ID, für die persönliche Daten erlaubt werden (z. B. claude, chatgpt, groq)'],
+  '터널: {0}': ['Tunnel: {0}', 'トンネル: {0}', '隧道：{0}', 'Tunnel: {0}'],
+  '어디서든 접속 (공개 주소)': ['Access from anywhere (public address)', 'どこからでも接続（公開アドレス）', '随处访问（公开地址）', 'Zugriff von überall (öffentliche Adresse)'],
+  '이 PC에서': ['From this PC', 'このPCから', '在本机', 'Von diesem PC'],
+  '앱은 IP가 바뀌어도 ① 같은 와이파이 자동 탐색 ② 최근 주소 ③ 아래 랑데부 위치 순서로 이 관리 서버를 다시 찾습니다. 가짜 서버는 서버 ID·서명으로 걸러냅니다.': ['Even if the IP changes, apps find this admin server again via ① same Wi-Fi auto-discovery ② the last address ③ the rendezvous location below. Fake servers are filtered out by server ID and signature.', 'IPが変わっても、アプリは ① 同じWi-Fiの自動探索 ② 最近のアドレス ③ 下のランデブー場所 の順でこの管理サーバーを再検索します。偽サーバーはサーバーID・署名で除外します。', '即使 IP 变化，应用也会按 ① 同一 Wi-Fi 自动搜索 ② 最近地址 ③ 下方的会合位置 的顺序重新找到本管理服务器。伪造服务器会通过服务器 ID 和签名被过滤。', 'Auch bei geänderter IP finden Apps diesen Verwaltungsserver wieder: ① automatische Suche im selben WLAN ② letzte Adresse ③ Rendezvous-Ort unten. Gefälschte Server werden über Server-ID und Signatur aussortiert.'],
+  '고정 주소 (선택 · Cloudflare 이름 있는 터널)': ['Fixed address (optional · Cloudflare named tunnel)', '固定アドレス（任意 · Cloudflare 名前付きトンネル）', '固定地址（可选 · Cloudflare 命名隧道）', 'Feste Adresse (optional · benannter Cloudflare-Tunnel)'],
+  '터널 토큰': ['Tunnel token', 'トンネルトークン', '隧道令牌', 'Tunnel-Token'],
+  '고정 주소 (예: https://admin.mydomain.com)': ['Fixed address (e.g. https://admin.mydomain.com)', '固定アドレス（例: https://admin.mydomain.com）', '固定地址（例如：https://admin.mydomain.com）', 'Feste Adresse (z. B. https://admin.mydomain.com)'],
+  '저장 후 터널 다시 시작': ['Save and restart the tunnel', '保存してトンネルを再起動', '保存并重启隧道', 'Speichern und Tunnel neu starten'],
+  '랑데부 위치 (선택 · 빠른 터널 주소가 바뀔 때 앱에 알려줌)': ['Rendezvous location (optional · tells apps when the quick tunnel address changes)', 'ランデブー場所（任意 · クイックトンネルのアドレスが変わった時にアプリへ通知）', '会合位置（可选 · 快速隧道地址变化时通知应用）', 'Rendezvous-Ort (optional · teilt Apps mit, wenn sich die Schnelltunnel-Adresse ändert)'],
+  'Gist 수정 토큰 (gist 권한만)': ['Gist edit token (gist scope only)', 'Gist 編集トークン（gist 権限のみ）', 'Gist 编辑令牌（仅 gist 权限）', 'Gist-Bearbeitungstoken (nur gist-Berechtigung)'],
+  '앱이 읽을 주소 (Gist raw URL)': ['Address the apps read (Gist raw URL)', 'アプリが読むアドレス（Gist raw URL）', '应用读取的地址（Gist raw URL）', 'Adresse, die Apps lesen (Gist-Raw-URL)'],
+  'AI에 연결하지 못했습니다: {0}': ['Could not reach the AI: {0}', 'AIに接続できませんでした: {0}', '无法连接到 AI：{0}', 'KI nicht erreichbar: {0}'],
+  '예) 계정 만들어 홍길동 비밀번호 …, 승인 대기 보여줘': ['e.g. 계정 만들어 홍길동 비밀번호 … (create account), 승인 대기 보여줘 (show pending approvals)', '例）계정 만들어 홍길동 비밀번호 …（アカウント作成）、승인 대기 보여줘（承認待ちを表示）', '例如：계정 만들어 홍길동 비밀번호 …（创建账号）、승인 대기 보여줘（显示待批准）', 'z. B. 계정 만들어 홍길동 비밀번호 … (Konto erstellen), 승인 대기 보여줘 (offene Freigaben zeigen)'],
+  '{0}메모리 정리: 프로그램 {1}개 · 약 {2}GB 확보 (사용률 {3}%)': ['{0}memory cleanup: {1} programs · about {2} GB freed (usage {3}%)', '{0}メモリ整理: プログラム {1}件 · 約{2}GB確保（使用率 {3}%）', '{0}内存清理：程序 {1} 个 · 释放约 {2}GB（使用率 {3}%）', '{0}Speicherbereinigung: {1} Programme · ca. {2} GB frei (Auslastung {3} %)'],
+  '자동 ': ['Automatic ', '自動', '自动', 'Automatische '],
+  ' · 업데이트 배포 중': [' · update rolling out', ' · 更新を配布中', ' · 正在推送更新', ' · Update wird verteilt'],
+  ' (없는 그룹)': [' (group does not exist)', '（存在しないグループ）', '（群组不存在）', ' (Gruppe existiert nicht)'],
+  '실행 중 작업 모두 중지': ['Stop all running jobs', '実行中の作業をすべて停止', '停止所有运行中的任务', 'Alle laufenden Aufgaben stoppen'],
+  '앱 다시 시작': ['Restart app', 'アプリを再起動', '重启应用', 'App neu starten'],
+  '앱 잠금': ['Lock app', 'アプリをロック', '锁定应用', 'App sperren'],
+  '잠금 해제': ['Unlock', 'ロック解除', '解锁', 'Entsperren'],
+  '권한 즉시 동기화': ['Sync permissions now', '権限を今すぐ同期', '立即同步权限', 'Berechtigungen jetzt synchronisieren'],
+  '설정 원격 적용': ['Apply settings remotely', '設定をリモート適用', '远程应用设置', 'Einstellungen aus der Ferne anwenden'],
+  '{0} 명령을 보낼까요?': ['Send the command "{0}"?', '「{0}」コマンドを送信しますか？', '要发送“{0}”指令吗？', 'Befehl „{0}“ senden?'],
+  '개인정보 허용': ['Allow personal data', '個人情報の許可', '允许个人信息', 'Persönliche Daten erlauben'],
+  '프로젝트 실행': ['Project run', 'プロジェクト実行', '项目运行', 'Projektausführung'],
+  '앱 업데이트': ['App update', 'アプリ更新', '应用更新', 'App-Update'],
+  '아직 없음': ['none yet', 'まだありません', '暂无', 'noch keine'],
+  '온라인': ['Online', 'オンライン', '在线', 'Online'],
+  '다시 켜기': ['Re-enable', '再開', '重新启用', 'Wieder aktivieren'],
+  '없음 (Claude Code·Gemini CLI·Codex CLI만)': ['none (only Claude Code, Gemini CLI, Codex CLI)', 'なし（Claude Code・Gemini CLI・Codex CLI のみ）', '无（仅 Claude Code·Gemini CLI·Codex CLI）', 'keine (nur Claude Code, Gemini CLI, Codex CLI)'],
+  '내부망': ['local network', '内部ネットワーク', '内网', 'lokales Netz'],
+  '구글 로그인 사용 중': ['Google sign-in is on', 'Googleログイン使用中', '已启用 Google 登录', 'Google-Anmeldung aktiv'],
+  '변경': ['Change', '変更', '更改', 'Ändern'],
+  '차단 중에는 허용할 수 없습니다': ['Cannot allow while blocked', 'ブロック中は許可できません', '屏蔽期间无法允许', 'Während der Sperre keine Freigabe möglich'],
+  '신청한 그룹이 없습니다': ['The requested group does not exist', '申請したグループが存在しません', '申请的群组不存在', 'Die beantragte Gruppe existiert nicht'],
+  '허용했습니다': ['Allowed', '許可しました', '已允许', 'Freigegeben'],
+  '차단 해제': ['Unblock', 'ブロック解除', '解除屏蔽', 'Entsperren'],
+  '차단을 풀었습니다': ['Unblocked', 'ブロックを解除しました', '已解除屏蔽', 'Entsperrt'],
 };

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:royalboss/admin/admin_server.dart';
 import 'package:royalboss/admin/groups_page.dart';
+import 'package:royalboss/core/i18n.dart';
 
 /// 관리자 툴 '그룹' 화면을 실제로 그려서 눌러 본다(버튼 → 서버 상태 변화).
 void main() {
@@ -43,6 +44,26 @@ void main() {
     expect(s.googleClientId, 'abc.apps.googleusercontent.com');
     expect(find.text('구글 로그인 사용 중'), findsOneWidget);
   });
+
+  for (final (lang, create, noGoogle) in [('en', 'Create group', 'Running without Google sign-in'), ('ja', 'グループを作成', 'Googleログインなしで運用中'), ('zh', '创建群组', '未启用 Google 登录'), ('de', 'Gruppe erstellen', 'Betrieb ohne Google-Anmeldung')]) {
+    testWidgets('$lang: 그룹 화면이 그 언어로 나오고 그룹 만들기·허용이 그대로 동작', (t) async {
+      T.lang = lang;
+      addTearDown(() => T.lang = 'ko');
+      await t.runAsync(() async {
+        await s.createGroup('Sales');
+        await s.enroll('kim@gmail.com', 'Sales', device: 'PC-1', ip: '192.168.0.7');
+      });
+      await show(t);
+      expect(find.text(noGoogle), findsOneWidget);
+      expect(find.text(create), findsOneWidget);
+      final hangul = RegExp('[가-힣]');
+      final left = t.widgetList<Text>(find.byType(Text)).map((w) => w.data ?? '').where(hangul.hasMatch).toList();
+      expect(left, isEmpty, reason: '$lang 화면에 한국어가 남음');
+      await act(t, find.byType(Switch));
+      expect(s.memberByEmail('kim@gmail.com')?['status'], 'allowed');
+      expect(t.takeException(), isNull);
+    });
+  }
 
   testWidgets('그룹 만들기 → 목록에 표시', (t) async {
     await show(t);

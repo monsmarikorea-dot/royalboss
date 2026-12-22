@@ -4,6 +4,7 @@ import 'dart:ffi';
 import 'dart:io';
 
 import 'package:ffi/ffi.dart';
+import '../core/i18n.dart';
 
 /// 관리자 PC 시스템 안정화 (참고: Process Lasso ProBalance, Sysinternals RAMMap "Empty Working Sets", Mem Reduct).
 ///
@@ -80,7 +81,7 @@ class SystemCare {
         _say(r);
       }
     } catch (e) {
-      _say('점검 오류: $e');
+      _say(T.s('점검 오류: {0}', [e]));
     }
   }
 
@@ -95,10 +96,10 @@ class SystemCare {
     for (final p in d.lower) {
       if (_setPriority(p.pid, _belowNormal)) {
         lowered[p.pid] = p.name;
-        _say('CPU 균형: ${p.name}(${p.cpu.round()}%) 우선순위 잠시 낮춤');
+        _say(T.s('CPU 균형: {0}({1}%) 우선순위 잠시 낮춤', [p.name, p.cpu.round()]));
       }
     }
-    if (d.restore) restoreAll(reason: 'CPU가 진정되어');
+    if (d.restore) restoreAll(reason: T.s('CPU가 진정되어'));
   }
 
   void restoreAll({String reason = ''}) {
@@ -106,14 +107,14 @@ class SystemCare {
     for (final e in lowered.entries.toList()) {
       _setPriority(e.key, _normal);
     }
-    _say('${reason.isEmpty ? '' : '$reason '}낮췄던 프로그램 ${lowered.length}개 원래대로');
+    _say(T.s('{0}낮췄던 프로그램 {1}개 원래대로', [reason.isEmpty ? '' : '$reason ', lowered.length]));
     lowered.clear();
   }
 
   // ───── 메모리 정리 ─────
   /// 내 프로그램들의 작업 집합을 비운다. 돌려주는 값: 결과 안내.
   String cleanMemory({bool auto = false}) {
-    if (!supported) return '윈도우에서만 지원합니다';
+    if (!supported) return T.s('윈도우에서만 지원합니다');
     final before = freeGb;
     var n = 0;
     for (final p in top.isEmpty ? <ProcInfo>[] : top) {
@@ -125,7 +126,7 @@ class SystemCare {
     lastClean = DateTime.now();
     _readMemory();
     final gain = (freeGb - before).clamp(0, 1e9);
-    return '${auto ? '자동 ' : ''}메모리 정리: 프로그램 $n개 · 약 ${gain.toStringAsFixed(2)}GB 확보 (사용률 ${mem.round()}%)';
+    return T.s('{0}메모리 정리: 프로그램 {1}개 · 약 {2}GB 확보 (사용률 {3}%)', [auto ? T.s('자동 ') : '', n, gain.toStringAsFixed(2), mem.round()]);
   }
 
   // ───── 윈도우 API (FFI) ─────
