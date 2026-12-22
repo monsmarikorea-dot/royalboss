@@ -47,6 +47,8 @@ class AdminServer {
     db.putIfAbsent('serverKey', () => randomToken(32));
     db.putIfAbsent('publicUrl', () => '');
     db.putIfAbsent('rendezvous', () => <String, dynamic>{'gistId': '', 'token': '', 'readUrl': ''});
+    db.putIfAbsent('groups', () => <String, dynamic>{});
+    db.putIfAbsent('members', () => <dynamic>[]);
     await _ensureIdentity();
   }
 
@@ -468,6 +470,142 @@ class AdminServer {
   List<Map> get pending => requests.cast<Map>().where((r) => r['status'] == 'pending').toList();
 
   // ───── HTTP ─────
+  // ───── 그룹 + 멤버(구글 계정) 가입/허용 ─────
+  // 가입 흐름: 클라이언트가 구글 로그인 → 그룹 이름 입력 + 이용 신청 → 멤버가 'pending'으로 뜸
+  // → 관리자가 그 구글 계정을 '허용'해야 이용 가능(채팅 오픈). 허용 취소·차단·삭제 가능.
+  // 차단(blocked)은 허용보다 우선(어느 그룹에도 못 붙음).
+  Map<String, dynamic> get groups => (db['groups'] as Map).cast<String, dynamic>();
+  List<dynamic> get members => db['members'] as List;
+
+  /// 구글 idToken → 이메일 검증기(주입형). 기본은 Google tokeninfo. 테스트는 가짜 주입.
+  Future<String?> Function(String idToken)? googleVerify;
+
+  Future<String?> verifyGoogle(String idToken) async {
+    if (googleVerify != null) return googleVerify!(idToken);
+    try {
+      final r = await HttpClient()
+          .getUrl(Uri.parse('https://oauth2.googleapis.com/tokeninfo?id_token=$idToken'))
+          .then((q) => q.close())
+          .timeout(const Duration(seconds: 6));
+      if (r.statusCode != 200) return null;
+      final j = jsonDecode(await utf8.decodeStream(r)) as Map;
+      final email = '${j['email'] ?? ''}'.toLowerCase();
+      return (j['email_verified'] == true || j['email_verified'] == 'true') && email.isNotEmpty ? email : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<Map<String, dynamic>> createGroup(String name, {String by = 'admin'}) async {
+    final n = name.trim();
+    if (n.isEmpty) throw '그룹 이름을 입력하세요';
+    final id = randomToken(8);
+    groups[id] = {'id': id, 'name': n, 'created': DateTime.now().toIso8601String()};
+    _log(by, '그룹 생성: $n');
+    await _save();
+    return groups[id] as Map<String, dynamic>;
+  }
+
+  Future<void> deleteGroup(String id, {String by = 'admin'}) async {
+    if (groups.remove(id) != null) {
+      // 이 그룹 소속 멤버는 미지정으로 되돌림(대기)
+      for (final m in members.cast<Map>()) {
+        if (m['groupId'] == id) {
+          m['groupId'] = '';
+          m['status'] = 'pending';
+        }
+      }
+      _log(by, '그룹 삭제: $id');
+      await _save();
+    }
+  }
+
+  String? _groupIdByName(String name) {
+    for (final g in groups.values.cast<Map>()) {
+      if ('${g['name']}'.toLowerCase() == name.trim().toLowerCase()) return '${g['id']}';
+    }
+    return null;
+  }
+
+  Map<String, dynamic>? memberByEmail(String email) {
+    final e = email.toLowerCase();
+    for (final m in members.cast<Map>()) {
+      if ('${m['email']}'.toLowerCase() == e) return m.cast<String, dynamic>();
+    }
+    return null;
+  }
+
+  String memberStatus(String email) => memberByEmail(email)?['status'] as String? ?? 'none';
+  bool isMemberAllowed(String email) {
+    final m = memberByEmail(email);
+    return m != null && m['status'] == 'allowed';
+  }
+
+  /// 클라이언트 자가 가입(이용 신청). 차단된 계정은 거부. 이미 허용이면 유지.
+  Future<Map<String, dynamic>> enroll(String email, String groupName,
+      {String device = '', String ip = '', String location = ''}) async {
+    final e = email.toLowerCase().trim();
+    if (e.isEmpty) throw '로그인이 필요합니다';
+    var m = memberByEmail(e);
+    if (m != null && m['status'] == 'blocked') {
+      // 차단은 가입으로 풀 수 없다.
+      m['lastSeen'] = DateTime.now().toIso8601String();
+      if (ip.isNotEmpty) m['ip'] = ip;
+      await _save();
+      return m;
+    }
+    if (m == null) {
+      m = {
+        'email': e,
+        'groupName': groupName.trim(),
+        'groupId': _groupIdByName(groupName) ?? '',
+        'device': device,
+        'ip': ip,
+        'location': location,
+        'status': 'pending',
+        'created': DateTime.now().toIso8601String(),
+        'lastSeen': DateTime.now().toIso8601String(),
+      };
+      members.add(m);
+      _log(e, '그룹 가입 신청: ${groupName.trim()} ($ip)');
+    } else {
+      m['groupName'] = groupName.trim().isEmpty ? m['groupName'] : groupName.trim();
+      m['groupId'] = _groupIdByName('${m['groupName']}') ?? (m['groupId'] ?? '');
+      if (device.isNotEmpty) m['device'] = device;
+      if (ip.isNotEmpty) m['ip'] = ip;
+      if (location.isNotEmpty) m['location'] = location;
+      m['lastSeen'] = DateTime.now().toIso8601String();
+      // 허용 상태는 그대로 유지, 그 외는 pending.
+      if (m['status'] != 'allowed') m['status'] = 'pending';
+    }
+    await _save();
+    return m.cast<String, dynamic>();
+  }
+
+  Future<void> setMemberAllowed(String email, bool allow, {String by = 'admin'}) async {
+    final m = memberByEmail(email);
+    if (m == null) return;
+    if (m['status'] == 'blocked') return; // 차단은 토글로 못 품(먼저 차단 해제 필요)
+    m['groupId'] = _groupIdByName('${m['groupName']}') ?? (m['groupId'] ?? '');
+    m['status'] = allow ? 'allowed' : 'pending';
+    _log(by, '${allow ? '허용' : '허용취소'}: $email');
+    await _save();
+  }
+
+  Future<void> blockAccount(String email, bool block, {String by = 'admin'}) async {
+    final m = memberByEmail(email);
+    if (m == null) return;
+    m['status'] = block ? 'blocked' : 'pending';
+    _log(by, '${block ? '계정 차단' : '차단 해제'}: $email');
+    await _save();
+  }
+
+  Future<void> deleteMember(String email, {String by = 'admin'}) async {
+    members.removeWhere((m) => '${(m as Map)['email']}'.toLowerCase() == email.toLowerCase());
+    _log(by, '계정 삭제: $email');
+    await _save();
+  }
+
   Future<void> start({int port = 31600}) async {
     this.port = port;
     _server = await HttpServer.bind(InternetAddress.anyIPv4, port);
@@ -546,6 +684,23 @@ class AdminServer {
         return _json(res, 200, {'token': a['token'], 'perms': a['perms'], 'name': a['name'],
           'serverId': serverId, 'serverKey': serverKey, 'rootKey': rootPub,
           'publicUrl': db['publicUrl'], 'rendezvous': (db['rendezvous'] as Map)['readUrl']});
+      }
+      // 그룹 가입(구글 로그인 후 이용 신청) — 토큰 이전 단계. idToken으로 구글 이메일 검증.
+      if (path == '/api/enroll' && req.method == 'POST') {
+        final email = await verifyGoogle('${body['idToken'] ?? ''}');
+        if (email == null) return _json(res, 401, {'error': '구글 로그인 확인에 실패했습니다'});
+        final m = await enroll(email, '${body['groupName'] ?? ''}',
+            device: '${body['device'] ?? ''}', ip: ip, location: '${body['location'] ?? ''}');
+        return _json(res, 200, {'email': email, 'status': m['status'], 'groupId': m['groupId'],
+          'allowed': m['status'] == 'allowed'});
+      }
+      if (path == '/api/member_status' && req.method == 'POST') {
+        final email = await verifyGoogle('${body['idToken'] ?? ''}');
+        if (email == null) return _json(res, 401, {'error': '구글 로그인 확인에 실패했습니다'});
+        final m = memberByEmail(email);
+        return _json(res, 200, {'email': email, 'status': m?['status'] ?? 'none',
+          'allowed': m?['status'] == 'allowed', 'groupId': m?['groupId'] ?? '',
+          'groupName': m?['groupName'] ?? ''});
       }
       if (path.startsWith('/api/')) {
         final a = _accountByToken(auth);
@@ -637,6 +792,8 @@ class AdminServer {
               'providerNews': providerNews.take(50).toList(), 'scoutAt': db['scoutAt'], 'publicUrl': db['publicUrl'],
               'updatePolicy': updatePolicy,
               'schedules': schedules.take(100).toList(),
+              'groups': groups.values.toList(),
+              'members': members.take(500).toList(), // 가입 계정: email·groupName·ip·location·status
               'identity': {
                 'adminId': serverId,
                 'rootPub': rootPub,
@@ -690,6 +847,20 @@ class AdminServer {
           case ('POST', 'update_policy'):
             await setUpdatePolicy(body.cast<String, dynamic>());
             return _json(res, 200, {'updatePolicy': updatePolicy});
+          case ('POST', 'group'): // 그룹 생성
+            return _json(res, 200, await createGroup('${body['name']}'));
+          case ('POST', 'group_delete'):
+            await deleteGroup('${body['id']}');
+            return _json(res, 200, {'ok': true});
+          case ('POST', 'member_allow'): // 허용/허용취소 토글
+            await setMemberAllowed('${body['email']}', body['allow'] == true);
+            return _json(res, 200, {'ok': true});
+          case ('POST', 'member_block'): // 계정 차단/해제
+            await blockAccount('${body['email']}', body['block'] != false);
+            return _json(res, 200, {'ok': true});
+          case ('POST', 'member_delete'): // 계정 삭제
+            await deleteMember('${body['email']}');
+            return _json(res, 200, {'ok': true});
         }
         return _json(res, 404, {'error': '없는 주소'});
       }

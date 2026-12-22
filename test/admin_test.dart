@@ -208,6 +208,80 @@ void main() {
     final tpayload = utf8.encode(canonicalJson(tampered));
     expect(await AdminTrust.verifySignedByTrustedAdmin(tpayload, '${signed['sig']}', cert, s.rootPub), isFalse);
   });
+  group('그룹 + 구글 로그인 가입/허용 게이트', () {
+    // 테스트는 실제 구글 호출 대신 idToken=email 로 검증(주입).
+    setUp(() => s.googleVerify = (t) async => t.contains('@') ? t.toLowerCase() : null);
+
+    test('가입 흐름: 신청→pending, 관리자 허용→allowed, 채팅 게이트 열림', () async {
+      await s.createGroup('A팀');
+      final r = await post('/api/enroll', {'idToken': 'user@gmail.com', 'groupName': 'A팀', 'device': 'pc1'});
+      expect(r.statusCode, 200);
+      expect(j(r)['status'], 'pending');
+      expect(j(r)['allowed'], isFalse);
+      // 관리자가 허용하기 전에는 미허용
+      expect(s.isMemberAllowed('user@gmail.com'), isFalse);
+      await s.setMemberAllowed('user@gmail.com', true);
+      expect(s.isMemberAllowed('user@gmail.com'), isTrue);
+      final st = await post('/api/member_status', {'idToken': 'USER@gmail.com'});
+      expect(j(st)['allowed'], isTrue, reason: '이메일 대소문자 무시');
+      expect(j(st)['groupId'], isNotEmpty, reason: '허용 시 그룹에 묶임');
+    });
+
+    test('허용 취소하면 다시 막힘', () async {
+      await s.enroll('u@x.com', 'A');
+      await s.setMemberAllowed('u@x.com', true);
+      await s.setMemberAllowed('u@x.com', false);
+      expect(s.isMemberAllowed('u@x.com'), isFalse);
+      expect(s.memberStatus('u@x.com'), 'pending');
+    });
+
+    test('차단은 허용보다 우선 — 차단되면 가입/허용으로 못 뚫음', () async {
+      await s.enroll('bad@x.com', 'A');
+      await s.setMemberAllowed('bad@x.com', true);
+      await s.blockAccount('bad@x.com', true);
+      expect(s.memberStatus('bad@x.com'), 'blocked');
+      // 다시 가입 신청해도 차단 유지
+      final r = await post('/api/enroll', {'idToken': 'bad@x.com', 'groupName': 'A'});
+      expect(j(r)['status'], 'blocked');
+      // 허용 토글도 차단 중엔 무효
+      await s.setMemberAllowed('bad@x.com', true);
+      expect(s.isMemberAllowed('bad@x.com'), isFalse);
+    });
+
+    test('계정 삭제하면 목록에서 사라짐', () async {
+      await s.enroll('del@x.com', 'A');
+      expect(s.memberByEmail('del@x.com'), isNotNull);
+      await s.deleteMember('del@x.com');
+      expect(s.memberByEmail('del@x.com'), isNull);
+      expect(s.memberStatus('del@x.com'), 'none');
+    });
+
+    test('구글 검증 실패하면 가입 거부(401)', () async {
+      final r = await post('/api/enroll', {'idToken': 'not-a-token', 'groupName': 'A'});
+      expect(r.statusCode, 401);
+    });
+
+    test('그룹 삭제하면 소속 멤버는 대기로 되돌아감', () async {
+      final g = await s.createGroup('팀Z');
+      await s.enroll('z@x.com', '팀Z');
+      await s.setMemberAllowed('z@x.com', true);
+      expect(s.isMemberAllowed('z@x.com'), isTrue);
+      await s.deleteGroup('${g['id']}');
+      expect(s.memberStatus('z@x.com'), 'pending');
+    });
+
+    test('관리자 state에 groups·members(ip 포함)가 노출된다', () async {
+      final secret = await s.setupAdmin('pw1234');
+      final login = await post('/admin/api/login', {'password': 'pw1234', 'code': Totp.code(secret)});
+      final tok = j(login)['token'] as String;
+      await s.createGroup('A');
+      await post('/api/enroll', {'idToken': 'm@x.com', 'groupName': 'A', 'device': 'pc'});
+      final st = await get('/admin/api/state', token: tok);
+      final state = j(st);
+      expect((state['groups'] as List).length, 1);
+      expect((state['members'] as List).any((m) => (m as Map)['email'] == 'm@x.com' && m['ip'] != null), isTrue);
+    });
+  });
 }
 
 String accountsAuth(AdminServer s, String id) => '${(s.accounts[id] as Map)['authMethod']}';
