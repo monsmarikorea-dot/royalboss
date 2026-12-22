@@ -29,7 +29,7 @@ class StatusBar extends StatelessWidget {
         if (app.keyExpiryBadge > 0) ...[
           const SizedBox(width: 8),
           Tooltip(
-            message: 'API 키 만료 경고 ${app.keyExpiryBadge}건 — 키 화면에서 재발급',
+            message: T.s('API 키 만료 경고 {0}건 — 키 화면에서 재발급', [app.keyExpiryBadge]),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.vpn_key_off, size: 14, color: th.colorScheme.error),
               const SizedBox(width: 2),
@@ -44,13 +44,14 @@ class StatusBar extends StatelessWidget {
   }
 }
 
-String _modalityLabel(String m) => const {
-      'text': '대화·코드',
-      'image': '이미지',
-      'music': '작곡·음악',
-      'video': '동영상',
-      '3d': '3D 모델링',
-      'animation': '애니메이션',
+String _modalityLabel(String m) =>
+    {
+      'text': T.s('대화·코드'),
+      'image': T.s('이미지'),
+      'music': T.s('작곡·음악'),
+      'video': T.s('동영상'),
+      '3d': T.s('3D 모델링'),
+      'animation': T.s('애니메이션'),
     }[m] ??
     m;
 
@@ -66,7 +67,7 @@ class StatusPanel extends StatelessWidget {
     final cu = app.isHub ? app.cli.claudeUsedPercent() : null;
     Widget h(String s) => Padding(padding: const EdgeInsets.fromLTRB(0, 16, 0, 6), child: Text(s, style: th.textTheme.labelLarge));
     return ListView(padding: const EdgeInsets.all(16), children: [
-      h('전환 순서'),
+      h(T.s('전환 순서')),
       for (final p in order)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 3),
@@ -78,13 +79,13 @@ class StatusPanel extends StatelessWidget {
             Text(
               app.router.skipReason(p) ??
                   (app.router.remainingTokensToday(p) != null
-                      ? '남은 ${app.router.remainingTokensToday(p)} tok'
-                      : (p.needsKey ? '${app.router.usageOf(p.id).tokensToday} tok' : '무료')),
+                      ? T.s('남은 {0} tok', [app.router.remainingTokensToday(p)])
+                      : (p.needsKey ? '${app.router.usageOf(p.id).tokensToday} tok' : T.s('무료'))),
               style: th.textTheme.bodySmall,
             ),
           ]),
         ),
-      h('종목별 여력 (같은 종목이 여러 개여야 안 멈춰요)'),
+      h(T.s('종목별 여력 (같은 종목이 여러 개여야 안 멈춰요)')),
       for (final m in app.router.modalitySummary())
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 3),
@@ -93,16 +94,16 @@ class StatusPanel extends StatelessWidget {
                 color: (m['usable'] as int) >= 2 ? const Color(0xFF3DDC84) : Colors.orangeAccent),
             const SizedBox(width: 8),
             Expanded(child: Text(_modalityLabel('${m['modality']}'), overflow: TextOverflow.ellipsis)),
-            Text('${m['usable']}/${m['total']} 사용가능', style: th.textTheme.bodySmall),
+            Text(T.s('{0}/{1} 사용가능', [m['usable'], m['total']]), style: th.textTheme.bodySmall),
           ]),
         ),
       if (cu != null) ...[
-        h('Claude Code 사용량 (5시간·7일 중 큰 값)'),
+        h(T.s('Claude Code 사용량 (5시간·7일 중 큰 값)')),
         LinearProgressIndicator(value: cu / 100, minHeight: 6, borderRadius: BorderRadius.circular(3)),
-        Text('${cu.round()}% · ${app.settings.switchAtPercent}%에서 다른 AI로 인계', style: th.textTheme.bodySmall),
+        Text(T.s('{0}% · {1}%에서 다른 AI로 인계', [cu.round(), app.settings.switchAtPercent]), style: th.textTheme.bodySmall),
       ],
-      h('작업'),
-      Text('실행 중 ${app.cli.running}개 · 프로젝트 ${app.projects.length}개'),
+      h(T.s('작업')),
+      Text(T.s('실행 중 {0}개 · 프로젝트 {1}개', [app.cli.running, app.projects.length])),
       h(T.of('adminServer')),
       Text(app.policy.status),
       if (ErrorLog.recent.isNotEmpty) ...[

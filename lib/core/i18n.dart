@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'i18n_strings.dart';
+
 /// 간단한 다국어 사전. 모든 언어가 같은 키를 다 갖춰야 한다(test/i18n_test.dart가 강제).
 class T {
   static const supported = <Locale>[Locale('ko'), Locale('en'), Locale('ja'), Locale('zh'), Locale('de')];
@@ -8,6 +10,17 @@ class T {
 
   /// 고른 언어 → (한국어가 아니면) 영어 → 한국어 순으로 찾는다.
   static String of(String key) => _d[lang]?[key] ?? (lang == 'ko' ? null : _d['en']![key]) ?? _d['ko']![key] ?? key;
+
+  /// 화면 문구용: 한국어 원문을 그대로 키로 쓴다. `{0}`, `{1}` 자리에 [args]를 넣는다.
+  /// 번역표(kStrings)에 없으면 한국어 원문을 보여 준다.
+  static String s(String ko, [List<Object?> args = const []]) {
+    const idx = {'en': 0, 'ja': 1, 'zh': 2, 'de': 3};
+    var t = lang == 'ko' ? ko : (kStrings[ko]?[idx[lang] ?? 0] ?? ko);
+    for (var i = 0; i < args.length; i++) {
+      t = t.replaceAll('{$i}', '${args[i]}');
+    }
+    return t;
+  }
 
   /// 테스트용: 언어별 사전 키 목록.
   static Set<String> keysOf(String l) => _d[l]!.keys.toSet();

@@ -97,12 +97,12 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
         Flexible(
           child: Builder(builder: (_) {
             final sel = app.settings.selectedProvider;
-            final name = sel.isEmpty ? '자동' : (app.catalog.byId(sel)?.name ?? sel);
-            final mode = app.settings.switchMode == 'manual' ? '수동' : '자동';
+            final name = sel.isEmpty ? T.s('자동') : (app.catalog.byId(sel)?.name ?? sel);
+            final mode = app.settings.switchMode == 'manual' ? T.s('수동') : T.s('자동');
             return Padding(
               padding: const EdgeInsets.only(left: 10),
               child: Tooltip(
-                message: '메인 채팅 AI: $name · 전환 $mode (설정에서 변경)',
+                message: T.s('메인 채팅 AI: {0} · 전환 {1} (설정에서 변경)', [name, mode]),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
@@ -132,9 +132,9 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
             ),
           ),
         if (app.locked)
-          const Padding(
-            padding: EdgeInsets.all(8),
-            child: Tooltip(message: '관리자가 잠금을 설정했습니다', child: Icon(Icons.lock, color: Colors.redAccent)),
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: Tooltip(message: T.s('관리자가 잠금을 설정했습니다'), child: const Icon(Icons.lock, color: Colors.redAccent)),
           ),
         const SizedBox(width: 8),
       ],
@@ -145,7 +145,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
               child: MaterialBanner(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 content: Text(app.notice!, maxLines: 2, overflow: TextOverflow.ellipsis),
-                actions: [TextButton(onPressed: () => setState(() => app.notice = null), child: const Text('닫기'))],
+                actions: [TextButton(onPressed: () => setState(() => app.notice = null), child: Text(T.s('닫기')))],
               ),
             ),
     );
@@ -200,10 +200,10 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
       context: context,
       builder: (c) => AlertDialog(
         title: Text('${T.of('updateAvailable')} (v${app.updates.latestVersion})'),
-        content: Text('${app.updates.latest?['notes'] ?? ''}\n\n관리자가 "업데이트 시작"을 승인하면 설치가 진행됩니다.'),
+        content: Text('${app.updates.latest?['notes'] ?? ''}\n\n${T.s('관리자가 "업데이트 시작"을 승인하면 설치가 진행됩니다.')}'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('나중에')),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('업데이트 요청')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(T.s('나중에'))),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(T.s('업데이트 요청'))),
         ],
       ),
     );

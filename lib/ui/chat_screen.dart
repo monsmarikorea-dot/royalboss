@@ -49,17 +49,17 @@ class _ChatScreenState extends State<ChatScreen> {
 
   /// 글·코드 파일을 첨부: 내용을 입력창 아래에 붙인다 (개인정보는 보낼 때 자동으로 가림).
   Future<void> _attach() async {
-    final f = await openFile(acceptedTypeGroups: const [
-      XTypeGroup(label: '글·코드', extensions: ['txt', 'md', 'csv', 'json', 'log', 'dart', 'py', 'js', 'ts', 'java', 'kt', 'cs', 'cpp', 'c', 'h', 'html', 'css', 'xml', 'yaml', 'yml', 'sql']),
+    final f = await openFile(acceptedTypeGroups: [
+      XTypeGroup(label: T.s('글·코드'), extensions: const ['txt', 'md', 'csv', 'json', 'log', 'dart', 'py', 'js', 'ts', 'java', 'kt', 'cs', 'cpp', 'c', 'h', 'html', 'css', 'xml', 'yaml', 'yml', 'sql']),
     ]);
     if (f == null) return;
     final bytes = await f.readAsBytes();
     if (bytes.length > 200 * 1024) {
-      app.say('파일이 너무 큽니다 (200KB까지). 필요한 부분만 붙여 주세요.');
+      app.say(T.s('파일이 너무 큽니다 (200KB까지). 필요한 부분만 붙여 주세요.'));
       return;
     }
     final text = String.fromCharCodes(bytes);
-    input.text = '${input.text}\n\n[첨부: ${f.name}]\n```\n${utf8Safe(bytes, text)}\n```';
+    input.text = '${input.text}\n\n[${T.s('첨부')}: ${f.name}]\n```\n${utf8Safe(bytes, text)}\n```';
   }
 
   String utf8Safe(List<int> b, String fallback) {
@@ -79,7 +79,7 @@ class _ChatScreenState extends State<ChatScreen> {
     }
     speechReady = speechReady || await speech.initialize(onError: (_) => setState(() => listening = false));
     if (!speechReady) {
-      app.say('이 기기에서 음성 인식을 쓸 수 없습니다 (마이크 권한 또는 음성 인식 기능 확인).');
+      app.say(T.s('이 기기에서 음성 인식을 쓸 수 없습니다 (마이크 권한 또는 음성 인식 기능 확인).'));
       return;
     }
     const loc = {'ko': 'ko_KR', 'en': 'en_US', 'ja': 'ja_JP', 'zh': 'zh_CN'};
@@ -101,13 +101,13 @@ class _ChatScreenState extends State<ChatScreen> {
     final th = Theme.of(context);
     final strategy = app.settings.getString('chatStrategy') ?? 'auto';
     final strategies = <String, String>{
-      'auto': '자동 · 최고 품질',
-      'auto:fast': '자동 · 빠른 것',
-      'auto:free': '자동 · 무료만',
-      'auto:smart': '자동 · 품질만 보고',
-      'auto:reliable': '자동 · 가장 안정적인',
-      for (final n in app.settings.profiles.keys) 'auto:$n': '내 순서 · $n',
-      'fusion': '여러 AI 합치기',
+      'auto': T.s('자동 · 최고 품질'),
+      'auto:fast': T.s('자동 · 빠른 것'),
+      'auto:free': T.s('자동 · 무료만'),
+      'auto:smart': T.s('자동 · 품질만 보고'),
+      'auto:reliable': T.s('자동 · 가장 안정적인'),
+      for (final n in app.settings.profiles.keys) 'auto:$n': T.s('내 순서 · {0}', [n]),
+      'fusion': T.s('여러 AI 합치기'),
       for (final p in app.router.candidates()) 'auto:${p.id}': p.name,
     };
     return Column(children: [
@@ -124,8 +124,8 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
             ),
           ),
-          IconButton(tooltip: '도움말', icon: const Icon(Icons.help_outline), onPressed: () => app.send('도움말')),
-          IconButton(tooltip: '대화 지우기', icon: const Icon(Icons.delete_sweep_outlined), onPressed: app.clearChat),
+          IconButton(tooltip: T.s('도움말'), icon: const Icon(Icons.help_outline), onPressed: () => app.send('도움말')),
+          IconButton(tooltip: T.s('대화 지우기'), icon: const Icon(Icons.delete_sweep_outlined), onPressed: app.clearChat),
         ]),
       ),
       Expanded(
@@ -133,7 +133,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ? Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
-                  child: Text('무엇이든 말하세요.\n예) 클로드 연동해줘 · 프로젝트 연결해줘 · @프로젝트 할 일',
+                  child: Text(T.s('무엇이든 말하세요.\n예) 클로드 연동해줘 · 프로젝트 연결해줘 · @프로젝트 할 일'),
                       textAlign: TextAlign.center, style: th.textTheme.bodyLarge?.copyWith(color: th.hintColor)),
                 ),
               )
@@ -161,9 +161,9 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
           ),
           const SizedBox(width: 6),
-          IconButton(tooltip: '파일 첨부 (글·코드·문서)', icon: const Icon(Icons.attach_file), onPressed: _attach),
+          IconButton(tooltip: T.s('파일 첨부 (글·코드·문서)'), icon: const Icon(Icons.attach_file), onPressed: _attach),
           IconButton.filledTonal(
-            tooltip: '음성 명령',
+            tooltip: T.s('음성 명령'),
             icon: Icon(listening ? Icons.mic : Icons.mic_none, color: listening ? Colors.redAccent : null),
             onPressed: _voice,
           ),
@@ -206,7 +206,7 @@ class _Bubble extends StatelessWidget {
                   IconButton(
                     visualDensity: VisualDensity.compact,
                     iconSize: 14,
-                    tooltip: '복사',
+                    tooltip: T.s('복사'),
                     icon: const Icon(Icons.copy),
                     onPressed: () => Clipboard.setData(ClipboardData(text: m.content)),
                   ),

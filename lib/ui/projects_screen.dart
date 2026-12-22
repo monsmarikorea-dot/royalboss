@@ -32,30 +32,30 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           padding: const EdgeInsets.all(24),
           child: Text(
             app.remoteMode
-                ? 'PC 허브에 연결되어 있습니다.\n채팅에서 "@프로젝트이름 할 일" 또는 "프로젝트 연결해줘"라고 말하면 PC에서 실행됩니다.'
-                : '프로젝트는 PC(허브)에서 실행됩니다.\n설정 → 허브 연결에서 PC의 연결 코드를 넣으면 여기서 말로 부릴 수 있습니다.',
+                ? T.s('PC 허브에 연결되어 있습니다.\n채팅에서 "@프로젝트이름 할 일" 또는 "프로젝트 연결해줘"라고 말하면 PC에서 실행됩니다.')
+                : T.s('프로젝트는 PC(허브)에서 실행됩니다.\n설정 → 허브 연결에서 PC의 연결 코드를 넣으면 여기서 말로 부릴 수 있습니다.'),
             textAlign: TextAlign.center,
           ),
         ),
       );
     }
     return ListView(padding: const EdgeInsets.all(16), children: [
-      Text('코딩 AI 연동', style: th.textTheme.titleSmall),
+      Text(T.s('코딩 AI 연동'), style: th.textTheme.titleSmall),
       const SizedBox(height: 8),
       Wrap(spacing: 8, runSpacing: 8, children: [
         for (final t in cliTools)
           (app.cli.installed[t.id] ?? false)
               ? Chip(avatar: const Icon(Icons.check, size: 16, color: Color(0xFF3DDC84)), label: Text(t.name))
-              : ActionChip(avatar: const Icon(Icons.add_link, size: 16), label: Text('${t.name} 연동'), onPressed: () => app.send('${t.aliases.first} 연동해줘')),
+              : ActionChip(avatar: const Icon(Icons.add_link, size: 16), label: Text(T.s('{0} 연동', [t.name])), onPressed: () => app.send('${t.aliases.first} 연동해줘')),
       ]),
       const SizedBox(height: 20),
       Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 4, children: [
         Text('${T.of('projects')} (${app.projects.length})', style: th.textTheme.titleSmall),
-        TextButton.icon(icon: const Icon(Icons.search), label: const Text('자동으로 찾기'), onPressed: () => app.send('프로젝트 연결해줘')),
+        TextButton.icon(icon: const Icon(Icons.search), label: Text(T.s('자동으로 찾기')), onPressed: () => app.send('프로젝트 연결해줘')),
         TextButton.icon(icon: const Icon(Icons.create_new_folder_outlined), label: Text(T.of('addProject')), onPressed: _addByPath),
       ]),
       if (app.projects.isEmpty)
-        Padding(padding: const EdgeInsets.all(16), child: Text('아직 연결된 프로젝트가 없습니다. "자동으로 찾기"를 누르세요.', style: TextStyle(color: th.hintColor))),
+        Padding(padding: const EdgeInsets.all(16), child: Text(T.s('아직 연결된 프로젝트가 없습니다. "자동으로 찾기"를 누르세요.'), style: TextStyle(color: th.hintColor))),
       for (final p in app.projects) _project(p, th),
     ]);
   }
@@ -77,7 +77,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('AI 순서 (토큰이 떨어지면 다음으로 인계) · 끌어서 바꾸기', style: th.textTheme.labelMedium),
+              Text(T.s('AI 순서 (토큰이 떨어지면 다음으로 인계) · 끌어서 바꾸기'), style: th.textTheme.labelMedium),
               SizedBox(
                 height: 44,
                 child: ReorderableListView(
@@ -96,12 +96,12 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
               ),
               const SizedBox(height: 8),
               Row(children: [
-                Expanded(child: TextField(controller: prompt, decoration: const InputDecoration(hintText: '이 프로젝트에 시킬 일', isDense: true), onSubmitted: (_) => _run(p))),
+                Expanded(child: TextField(controller: prompt, decoration: InputDecoration(hintText: T.s('이 프로젝트에 시킬 일'), isDense: true), onSubmitted: (_) => _run(p))),
                 const SizedBox(width: 8),
                 FilledButton(onPressed: () => _run(p), child: Text(T.of('run'))),
                 const SizedBox(width: 4),
-                IconButton(tooltip: '멈추기', icon: const Icon(Icons.stop_circle_outlined), onPressed: () => app.cli.stopAll()),
-                IconButton(tooltip: '연결 해제', icon: const Icon(Icons.link_off), onPressed: () => app.removeProject(p)),
+                IconButton(tooltip: T.s('멈추기'), icon: const Icon(Icons.stop_circle_outlined), onPressed: () => app.cli.stopAll()),
+                IconButton(tooltip: T.s('연결 해제'), icon: const Icon(Icons.link_off), onPressed: () => app.removeProject(p)),
               ]),
               if (log.isNotEmpty)
                 Container(
@@ -139,8 +139,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         title: Text(T.of('addProject')),
         content: TextField(controller: c, autofocus: true, decoration: const InputDecoration(hintText: r'D:\PROJECT\이름')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(d), child: const Text('취소')),
-          FilledButton(onPressed: () => Navigator.pop(d, c.text), child: const Text('연결')),
+          TextButton(onPressed: () => Navigator.pop(d), child: Text(T.s('취소'))),
+          FilledButton(onPressed: () => Navigator.pop(d, c.text), child: Text(T.s('연결'))),
         ],
       ),
     );
