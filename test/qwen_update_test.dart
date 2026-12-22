@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/net.dart';
 import 'package:royalboss/admin/admin_server.dart';
 import 'package:royalboss/app/app_state.dart';
 import 'package:royalboss/core/qwen.dart';
@@ -10,7 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// 누를 때만 새 모델을 받아 바꾼다. 안 누르거나 받기에 실패하면 기존 버전 그대로.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(() => HttpOverrides.global = null);
+  setUpAll(() => HttpOverrides.global = LoopbackOnly());
 
   late Directory tmp;
   late AdminServer s;

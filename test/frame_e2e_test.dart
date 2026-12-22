@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/net.dart';
 import 'package:http/http.dart' as http;
 import 'package:royalboss/admin/admin_server.dart';
 import 'package:royalboss/app/app_state.dart';
@@ -13,7 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///  (2) 휴대폰과 PC(허브)가 프레임을 주고받는 길을 끝까지 확인한다.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(() => HttpOverrides.global = null);
+  setUpAll(() => HttpOverrides.global = LoopbackOnly());
 
   late Directory tmp;
   late AdminServer s;

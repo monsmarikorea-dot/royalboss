@@ -1,5 +1,7 @@
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/net.dart';
 import 'package:royalboss/app/app_state.dart';
 import 'package:royalboss/core/themes.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,7 +17,7 @@ String lastSay(AppState a) => a.chat.lastWhere((m) => m.role == 'assistant').con
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(() => HttpOverrides.global = null);
+  setUpAll(() => HttpOverrides.global = LoopbackOnly());
 
   group('경계값 (boundary)', () {
     test('테마 1·20은 되고 0·21은 거부', () async {

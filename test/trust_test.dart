@@ -2,13 +2,15 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/net.dart';
 import 'package:royalboss/admin/admin_server.dart';
 import 'package:royalboss/core/discovery.dart';
 import 'package:royalboss/core/trust.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(() => HttpOverrides.global = null);
+  setUpAll(() => HttpOverrides.global = LoopbackOnly());
 
   group('canonicalJson', () {
     test('키 순서가 달라도 같은 문자열', () {

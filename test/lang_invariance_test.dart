@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/net.dart';
 import 'package:http/http.dart' as http;
 import 'package:royalboss/admin/admin_ai.dart';
 import 'package:royalboss/admin/admin_server.dart';
@@ -15,7 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// (문구는 번역되지만 동작이 문구에 기대면 안 된다.)
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(() => HttpOverrides.global = null);
+  setUpAll(() => HttpOverrides.global = LoopbackOnly());
   tearDown(() => T.lang = 'ko');
 
   final hangul = RegExp('[가-힣]');

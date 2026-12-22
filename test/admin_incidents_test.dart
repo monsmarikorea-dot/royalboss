@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/net.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:royalboss/admin/admin_server.dart';
@@ -12,7 +14,7 @@ import 'package:royalboss/core/totp.dart';
 /// 관리자 쪽: 클라이언트 문제 수집 → 패치 대기열 → 패치 후 자동 판정(재발 없음/재발).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(() => HttpOverrides.global = null);
+  setUpAll(() => HttpOverrides.global = LoopbackOnly());
 
   late Directory tmp;
   late AdminServer s;

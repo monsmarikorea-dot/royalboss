@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/net.dart';
 import 'package:royalboss/admin/admin_server.dart';
 import 'package:royalboss/app/app_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,7 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// 다음 확인 때 스스로 설치를 시작한다(실제 서버 + 실제 앱 상태, 설치기만 대역).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(() => HttpOverrides.global = null);
+  setUpAll(() => HttpOverrides.global = LoopbackOnly());
 
   late Directory tmp;
   late AdminServer s;

@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/net.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:royalboss/app/app_state.dart';
 import 'package:royalboss/core/i18n.dart';
@@ -11,7 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// 글자가 넘치거나(overflow) 그리다 오류가 나지 않는지, 한국어가 남아 있지 않은지 본다.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(() => HttpOverrides.global = null);
+  setUpAll(() => HttpOverrides.global = LoopbackOnly());
 
   final hangul = RegExp('[가-힣]');
   // 일부러 한국어로 두는 것: 채팅에 그대로 치는 명령 예시, 언어 이름.

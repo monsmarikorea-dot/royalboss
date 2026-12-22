@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/net.dart';
 import 'package:http/http.dart' as http;
 import 'package:royalboss/admin/admin_server.dart';
 import 'package:royalboss/core/totp.dart';
@@ -11,7 +13,7 @@ import 'package:royalboss/core/totp.dart';
 /// 모든 경로는 연결 오류(5xx·끊김·예외) 없이 "처리된 응답"으로 끝나야 한다.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(() => HttpOverrides.global = null);
+  setUpAll(() => HttpOverrides.global = LoopbackOnly());
 
   late Directory tmp;
   late AdminServer s;

@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/net.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:royalboss/app/app_state.dart';
 import 'package:royalboss/core/i18n.dart';
@@ -15,7 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 // (상단 새 세션 / 만들기 하위메뉴 라우팅 / 고정됨 프로젝트 목록 / 폴더 / 하단 5대상)
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(() => HttpOverrides.global = null);
+  setUpAll(() => HttpOverrides.global = LoopbackOnly());
 
   const pc = Size(1280, 800);
 

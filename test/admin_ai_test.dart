@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/net.dart';
 import 'package:royalboss/admin/admin_ai.dart';
 import 'package:royalboss/admin/admin_server.dart';
 import 'package:royalboss/core/catalog.dart';
@@ -11,7 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// 관리자 AI 채팅의 '말로 일정 잡기' (로컬 명령 경로만 — 외부 AI 호출 안 함).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(() => HttpOverrides.global = null);
+  setUpAll(() => HttpOverrides.global = LoopbackOnly());
 
   late Directory tmp;
   late AdminServer s;

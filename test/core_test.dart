@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/net.dart';
 import 'package:royalboss/core/i18n.dart';
 import 'package:royalboss/admin/system_care.dart';
 import 'package:royalboss/core/catalog.dart';
@@ -64,7 +66,7 @@ Future<(Settings, Catalog, LlmRouter, FakeProvider, FakeProvider)> setup() async
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(() => HttpOverrides.global = null); // flutter_test가 막는 실제 로컬 HTTP 허용
+  setUpAll(() => HttpOverrides.global = LoopbackOnly()); // flutter_test가 막는 실제 로컬 HTTP 허용
 
   group('개인정보 차단', () {
     test('주민번호·카드·전화·이메일·키·계좌를 가린다', () {

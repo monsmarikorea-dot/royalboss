@@ -3,6 +3,8 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/net.dart';
 import 'package:http/http.dart' as http;
 import 'package:royalboss/admin/admin_server.dart';
 
@@ -13,7 +15,7 @@ import 'package:royalboss/admin/admin_server.dart';
 /// 마지막에 서버 상태가 일관돼야 한다.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(() => HttpOverrides.global = null);
+  setUpAll(() => HttpOverrides.global = LoopbackOnly());
 
   late Directory tmp;
   late AdminServer s;

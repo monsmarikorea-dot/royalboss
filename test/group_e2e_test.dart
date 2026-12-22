@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/net.dart';
 import 'package:http/http.dart' as http;
 import 'package:royalboss/admin/admin_server.dart';
 import 'package:royalboss/core/group_auth.dart';
@@ -29,7 +31,7 @@ class FakeGoogle implements GoogleSignInProvider {
 /// 그룹 이름으로 서버 찾기 → 신청 → 관리자 허용 → 토큰으로 접속 → 취소/차단/삭제 즉시 반영.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(() => HttpOverrides.global = null);
+  setUpAll(() => HttpOverrides.global = LoopbackOnly());
 
   late Directory tmp;
   late AdminServer s;

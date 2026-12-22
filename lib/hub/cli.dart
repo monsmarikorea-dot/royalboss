@@ -267,8 +267,10 @@ class CliManager {
         p.activeCli = cli;
         yield JobEvent(T.s('{0} 실행', ['${cliTools.firstWhere((t) => t.id == cli).name}${entry.contains('@') ? ' · Free AI' : ''}']), kind: 'info');
         final args = _args(cli, p, instruction, permission, entry: entry);
+        // 구독 Claude 항목은 PC 환경이 무료 서버로 돌려놓았더라도 진짜 Claude로 돌린다('claude@free'는 일부러 무료로).
+        final clean = entry == 'claude' ? subscriptionEnv() : null;
         final proc = await Process.start(args.first, args.sublist(1),
-            workingDirectory: p.path, runInShell: Platform.isWindows, environment: env[entry]);
+            workingDirectory: p.path, runInShell: Platform.isWindows, environment: env[entry] ?? clean, includeParentEnvironment: env[entry] != null || clean == null);
         JobLimits.instance.attach(proc.pid);
         _procs.add(proc);
         var hitLimit = false;
@@ -313,6 +315,28 @@ class CliManager {
 
   /// 대화 한 번: CLI를 비대화(print) 모드로 불러 답만 받는다. 프로젝트 폴더가 아닌 빈 작업 폴더에서
   /// 돌리므로 파일을 건드리지 않는다. 프롬프트는 표준입력으로 넘긴다(길이·따옴표 문제 없음).
+  /// 구독(메이저) Claude로 돌릴 때 쓸 환경. PC 환경변수가 Claude Code를 이 PC 안의 다른 서버(FreeLLMapi 등)로
+  /// 돌려놓았으면 그 변수들을 뺀 환경을 돌려준다(그대로 두면 "Claude Code" 프레임이 실제로는 무료 AI로 돈다).
+  /// 손댈 것이 없으면 null. 바깥 주소(회사 프록시 등)로 돌려놓은 것은 사용자의 뜻으로 보고 건드리지 않는다.
+  static Map<String, String>? subscriptionEnv([Map<String, String>? environment]) {
+    final env = environment ?? Platform.environment;
+    String? baseKey;
+    for (final k in env.keys) {
+      if (k.toUpperCase() == 'ANTHROPIC_BASE_URL') baseKey = k;
+    }
+    if (baseKey == null) return null;
+    final host = Uri.tryParse(env[baseKey]!.trim())?.host ?? '';
+    if (!(host == 'localhost' || host == '::1' || host.startsWith('127.'))) return null;
+    const drop = {
+      'ANTHROPIC_BASE_URL', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_MODEL', 'ANTHROPIC_SMALL_FAST_MODEL',
+      'ANTHROPIC_DEFAULT_HAIKU_MODEL', 'ANTHROPIC_DEFAULT_SONNET_MODEL', 'ANTHROPIC_DEFAULT_OPUS_MODEL', 'CLAUDE_CODE_AUTO_MODE_SERVER',
+    };
+    return {
+      for (final e in env.entries)
+        if (!drop.contains(e.key.toUpperCase())) e.key: e.value
+    };
+  }
+
   Future<String> ask(String cliId, String prompt, {Duration timeout = const Duration(minutes: 3)}) async {
     final args = switch (cliId) {
       'claude' => ['claude', '-p', '--output-format', 'text'],
@@ -322,7 +346,9 @@ class CliManager {
     };
     final dir = Directory('${Directory.systemTemp.path}${Platform.pathSeparator}royalboss_chat');
     await dir.create(recursive: true);
-    final proc = await Process.start(args.first, args.sublist(1), workingDirectory: dir.path, runInShell: Platform.isWindows);
+    final clean = cliId == 'claude' ? subscriptionEnv() : null;
+    final proc = await Process.start(args.first, args.sublist(1),
+        workingDirectory: dir.path, runInShell: Platform.isWindows, environment: clean, includeParentEnvironment: clean == null);
     _procs.add(proc);
     try {
       proc.stdin.add(utf8.encode(prompt));

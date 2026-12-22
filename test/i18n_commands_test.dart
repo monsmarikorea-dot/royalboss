@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/net.dart';
 import 'package:royalboss/app/app_state.dart';
 import 'package:royalboss/core/i18n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,7 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// (명령 인식 자체는 한국어·일부 영어 키워드. 답변만 언어를 따른다.)
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(() => HttpOverrides.global = null);
+  setUpAll(() => HttpOverrides.global = LoopbackOnly());
   tearDown(() => T.lang = 'ko');
 
   const commands = ['상태', '도움말', '테마 3', '테마 99', '글자 크게', '멈춰', '자동 전환', '수동 전환', '개인정보 차단 켜', '코드 보호 꺼', '시간대 서울', '데이터 지역 한국', '데이터 지역 제한없음'];

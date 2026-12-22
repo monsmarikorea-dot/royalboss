@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/net.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:royalboss/app/app_state.dart';
@@ -618,7 +620,7 @@ void main() {
     });
 
     test('허브 포트가 다른 프로그램에 잡혀 있으면 다음 포트로 옮겨 열고, 응답에 ROYALBOSS 표식을 단다', () async {
-      HttpOverrides.global = null;
+      HttpOverrides.global = LoopbackOnly();
       HttpServer? squatter;
       try {
         squatter = await HttpServer.bind(InternetAddress.loopbackIPv4, Gateway.defaultPort);

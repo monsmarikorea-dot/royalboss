@@ -1,7 +1,7 @@
 # ROYALBOSS 개발 기능 요약 (빠르게 읽는 문서)
 
 > 사람과 AI가 함께 읽는 문서입니다. 새 작업을 시작하기 전에 이 파일만 읽으면 지금 무엇이 어떻게 만들어져 있는지 알 수 있게 썼습니다.
-> 기준 버전: **v1.4.1 (빌드 20)**, 2026-12-22. 요구 원문은 같은 폴더의 `ROUAL기본기능 설명.txt`.
+> 기준 버전: **v1.4.2 (빌드 21)**, 2026-12-22. 요구 원문은 같은 폴더의 `ROUAL기본기능 설명.txt`.
 > 사용 설명은 `ROYALBOSS-manual-ko.md`, FreeLLMAPI 대조는 `feature-parity-2026.md`.
 
 ## 1. 한 줄 정의
@@ -134,4 +134,11 @@ flutter build linux --release     # 컨테이너에서 화면 확인용
 - 스마트 앱 컨트롤(SAC)은 서명·평판만 본다. 서명 없이는 통과 못 한다 → 코드 서명 또는 Store 배포가 유일한 근본 해결(사용자 결정 대기).
 - 앱이 한 일: 업데이트를 PowerShell 스크립트 없이 제자리 교체(`Updates.swapInPlace`, 실패하면 전부 되돌리고 예전 스크립트 방식으로). 압축은 윈도우 기본 `tar`. 옛 파일 `*.rbold`는 다음 실행 때 `Updates.cleanupOld`가 치운다. 테스트 `test/update_swap_test.dart`.
 - 설치용 .bat·.ps1(`installer/`)은 SAC에서 실행 버튼 없이 막히므로 권하지 않는다. 압축 풀고 `royalboss.exe` 실행이 기본.
-- 실제 윈도우에서 미확인: 실행 중인 `icudtl.dat` 등 일부 파일의 이름 바꾸기가 되는지(안 되면 자동으로 예전 방식).
+- 실제 윈도우(미니PC, 26H2)에서 확인함(12/23): 실행 중에도 `royalboss.exe`·`flutter_windows.dll`·`data\app.so`·`data\icudtl.dat`·플러그인 dll 이름 바꾸기 성공, `C:\Windows\System32\tar.exe`로 zip 풀기 성공. 업데이트 전체 흐름(관리자 승인→교체→재실행)은 아직 실기기 미확인.
+
+## v1.4.2 (12/23) 검증에서 나온 것
+
+- **구독 Claude는 깨끗한 환경으로 실행**: PC 환경변수(`ANTHROPIC_BASE_URL`이 127.0.0.1/localhost)가 Claude Code를 FreeLLMapi로 돌려놓은 PC에서는 "Claude Code" 프레임이 실제로는 무료 AI로 돌았다. `CliManager.subscriptionEnv`가 그 변수들을 빼고 실행한다(`claude@free` 항목은 일부러 무료로). `~/.claude/settings.json` 안에 적어 둔 경우는 못 바꾼다(미확인).
+- **테스트는 바깥 인터넷을 쓰지 않는다**: `test/flutter_test_config.dart` + `test/support/net.dart`(LoopbackOnly). 클라우드 빌드에서만 테스트가 흔들리던 원인(실제 업체 응답이 섞임)을 없앰. 새 테스트에서 실제 서버가 필요하면 127.0.0.1에 띄운다.
+- 새 테스트: `connect_flow_fuzz_test.dart`(마법사 무작위 실패 400판), `cli_env_test.dart`, `net_guard_test.dart`.
+- 미니PC 실측: winget 1.30, node 26, claude·gemini 있음, codex 없음, FreeLLMAPI 스토어판 설치됨(AppID `TashAhmed.FreeLLMAPI_6nczed04ys4da!FreeLLMAPI`, 포트 31415, 설정 파일은 Packages\…\LocalCache\Roaming 아래 — 앱이 이미 그 경로를 찾는다). PowerShell은 FullLanguage, 스마트 앱 컨트롤은 평가 모드.

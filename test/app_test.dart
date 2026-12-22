@@ -4,6 +4,8 @@ import 'dart:math';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/net.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:royalboss/app/app_state.dart';
@@ -22,7 +24,7 @@ String lastSay(AppState a) => a.chat.lastWhere((m) => m.role == 'assistant').con
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(() => HttpOverrides.global = null);
+  setUpAll(() => HttpOverrides.global = LoopbackOnly());
 
   group('채팅 명령 (수작업 0)', () {
     test('도움말·테마·글자·언어를 말로 바꾼다', () async {

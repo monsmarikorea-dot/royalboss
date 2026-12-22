@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/net.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:royalboss/app/app_state.dart';
 import 'package:royalboss/app/connect_flow.dart';
@@ -82,7 +84,7 @@ class FailOps extends WizardOps {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(() => HttpOverrides.global = null);
+  setUpAll(() => HttpOverrides.global = LoopbackOnly());
 
   Future<AppState> pump(WidgetTester t, Size size, {String lang = 'ko'}) async {
     SharedPreferences.setMockInitialValues({});
