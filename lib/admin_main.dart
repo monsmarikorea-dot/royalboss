@@ -11,6 +11,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import 'admin/admin_ai.dart';
 import 'admin/admin_server.dart';
+import 'admin/groups_page.dart';
 import 'admin/system_care.dart';
 import 'admin/tunnel.dart';
 import 'app/app_state.dart';
@@ -196,13 +197,14 @@ class _AdminHomeState extends State<AdminHome> {
       (Icons.dashboard_outlined, '대시보드', pendingN),
       (Icons.lightbulb_outline, '개선 요청', s.newFeedback),
       (Icons.monitor_heart_outlined, '시스템', 0),
+      (Icons.groups_outlined, '그룹', s.members.cast<Map>().where((m) => m['status'] == 'pending').length),
       (Icons.people_outline, '계정', 0),
       (Icons.smart_toy_outlined, 'AI 비서', 0),
       (Icons.public, '접속', 0),
       (Icons.receipt_long_outlined, '로그', 0),
     ];
     // 맨 앞 탭 = 클라이언트 앱 전체(관리자는 클라 기능을 똑같이 쓰고, 같은 화면으로 업데이트 확인).
-    final pages = [Shell(c.app), _dashboard(), _feedback(), _system(), _accounts(), AdminChat(c), _access(), _log()];
+    final pages = [Shell(c.app), _dashboard(), _feedback(), _system(), GroupsPage(s), _accounts(), AdminChat(c), _access(), _log()];
     final wide = MediaQuery.of(context).size.width >= 600;
     Widget icon((IconData, String, int) d) => d.$3 == 0 ? Icon(d.$1) : Badge(label: Text('${d.$3}'), child: Icon(d.$1));
     return Scaffold(
@@ -231,7 +233,7 @@ class _AdminHomeState extends State<AdminHome> {
 
   void _go(int i) {
     setState(() => tab = i);
-    if (i == 1) s.markFeedbackSeen(); // 개선 요청 메뉴를 열면 알림 배지가 사라짐
+    if (i == 2) s.markFeedbackSeen(); // 개선 요청 메뉴를 열면 알림 배지가 사라짐
   }
 
   Widget _feedback() {
