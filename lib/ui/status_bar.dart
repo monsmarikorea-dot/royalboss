@@ -26,6 +26,17 @@ class StatusBar extends StatelessWidget {
           const SizedBox(width: 8),
           SizedBox(width: 60, child: LinearProgressIndicator(value: ratio, minHeight: 4, borderRadius: BorderRadius.circular(2))),
         ],
+        if (app.keyExpiryBadge > 0) ...[
+          const SizedBox(width: 8),
+          Tooltip(
+            message: 'API 키 만료 경고 ${app.keyExpiryBadge}건 — 키 화면에서 재발급',
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.vpn_key_off, size: 14, color: th.colorScheme.error),
+              const SizedBox(width: 2),
+              Text('${app.keyExpiryBadge}', style: th.textTheme.bodySmall?.copyWith(color: th.colorScheme.error, fontWeight: FontWeight.w700)),
+            ]),
+          ),
+        ],
         const Spacer(),
         Flexible(child: Text('${T.of('next')}: ${next?.name ?? '-'}', overflow: TextOverflow.ellipsis, style: th.textTheme.bodySmall)),
       ]),

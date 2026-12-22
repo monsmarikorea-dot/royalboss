@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/app_state.dart';
+import '../core/key_expiry.dart';
 import '../core/keys.dart';
 import '../core/models.dart';
 
@@ -64,6 +65,10 @@ class _KeysScreenState extends State<KeysScreen> {
           const Tab(text: '순서·모델'),
           const Tab(text: '분석'),
         ]),
+        AnimatedBuilder(
+          animation: app,
+          builder: (context, _) => _expiryBanner(context),
+        ),
         Expanded(
           child: TabBarView(children: [
             _list(app.catalog.providers.where((p) => !connected(p)).toList(), showNews: true),
@@ -73,6 +78,49 @@ class _KeysScreenState extends State<KeysScreen> {
             _analytics(),
           ]),
         ),
+      ]),
+    );
+  }
+
+  // API 키 만료 경고 배너 — 만료/임박 업체와 재발급 바로가기.
+  Widget _expiryBanner(BuildContext context) {
+    final w = app.keyExpiryWarnings;
+    if (w.isEmpty) return const SizedBox.shrink();
+    final th = Theme.of(context);
+    final hasExpired = w.any((e) => e.level == KeyExpiryLevel.expired);
+    final c = hasExpired ? th.colorScheme.error : th.colorScheme.tertiary;
+    final providerName = {for (final p in app.catalog.providers) p.id: p.name};
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: c.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: c.withValues(alpha: 0.4)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(hasExpired ? Icons.error_outline : Icons.schedule, size: 18, color: c),
+          const SizedBox(width: 6),
+          Text('API 키 만료 경고 (${w.length})', style: th.textTheme.labelLarge?.copyWith(color: c, fontWeight: FontWeight.w700)),
+        ]),
+        const SizedBox(height: 4),
+        ...w.take(5).map((s) {
+          final url = KeyExpiry.reissueUrl(s.providerId);
+          return Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Row(children: [
+              Expanded(child: Text('${providerName[s.providerId] ?? s.providerId} — ${s.message}',
+                  style: th.textTheme.bodySmall, overflow: TextOverflow.ellipsis)),
+              if (url.isNotEmpty)
+                TextButton(
+                  onPressed: () => app.openUrl(url),
+                  style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8), minimumSize: const Size(0, 28)),
+                  child: const Text('재발급'),
+                ),
+            ]),
+          );
+        }),
       ]),
     );
   }

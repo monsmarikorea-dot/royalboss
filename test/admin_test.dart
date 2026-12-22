@@ -281,6 +281,34 @@ void main() {
       expect((state['groups'] as List).length, 1);
       expect((state['members'] as List).any((m) => (m as Map)['email'] == 'm@x.com' && m['ip'] != null), isTrue);
     });
+
+    test('그룹 단위 업데이트 롤아웃: 해당 그룹만 updateReady', () async {
+      final a = await s.createGroup('A팀');
+      final b = await s.createGroup('B팀');
+      await post('/api/enroll', {'idToken': 'a@x.com', 'groupName': 'A팀', 'device': 'pa'});
+      await post('/api/enroll', {'idToken': 'b@x.com', 'groupName': 'B팀', 'device': 'pb'});
+      await s.setMemberAllowed('a@x.com', true);
+      await s.setMemberAllowed('b@x.com', true);
+      // A팀만 '업데이트 시작'
+      await s.startGroupUpdate('${a['id']}', minBuild: 5);
+      final sa = j(await post('/api/member_status', {'idToken': 'a@x.com', 'build': 10}));
+      final sb = j(await post('/api/member_status', {'idToken': 'b@x.com', 'build': 10}));
+      expect(sa['updateReady'], isTrue, reason: '대상 그룹은 적용 대상');
+      expect(sb['updateReady'], isFalse, reason: '다른 그룹은 제외');
+      expect(b['id'], isNotEmpty);
+      // 최소 빌드 미만이면 대상 그룹이라도 제외
+      final low = j(await post('/api/member_status', {'idToken': 'a@x.com', 'build': 1}));
+      expect(low['updateReady'], isFalse, reason: 'minBuild 미만');
+    });
+
+    test('groupId 비우면 전체 그룹 롤아웃', () async {
+      await s.createGroup('A팀');
+      await post('/api/enroll', {'idToken': 'a@x.com', 'groupName': 'A팀', 'device': 'pa'});
+      await s.setMemberAllowed('a@x.com', true);
+      await s.startGroupUpdate('', minBuild: 0);
+      final sa = j(await post('/api/member_status', {'idToken': 'a@x.com', 'build': 3}));
+      expect(sa['updateReady'], isTrue);
+    });
   });
 }
 

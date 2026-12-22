@@ -116,7 +116,7 @@ class AdminServer {
   ///  windowStartHour~windowEndHour: 허용 시간대(로컬 시, 자정 넘김 허용),
   ///  autoApply: 조건 충족 시 자동 적용, requireApproval: '업데이트 시작' 승인 필요.
   Map<String, dynamic> get updatePolicy => (db.putIfAbsent('updatePolicy', () => <String, dynamic>{
-        'enabled': false, 'target': 'both', 'minBuild': 0,
+        'enabled': false, 'target': 'both', 'minBuild': 0, 'groupId': '',
         'windowStartHour': 0, 'windowEndHour': 24, 'autoApply': false, 'requireApproval': true,
       }) as Map).cast<String, dynamic>();
 
@@ -126,6 +126,11 @@ class AdminServer {
       if (patch.containsKey(k)) p[k] = patch[k] == true;
     }
     if (const ['client', 'admin', 'both'].contains(patch['target'])) p['target'] = patch['target'];
+    // groupId: '' = 모든 그룹, 아니면 해당 그룹 클라이언트만 롤아웃 대상.
+    if (patch.containsKey('groupId')) {
+      final g = '${patch['groupId'] ?? ''}';
+      if (g.isEmpty || groups.containsKey(g)) p['groupId'] = g;
+    }
     if (patch['minBuild'] != null) p['minBuild'] = (patch['minBuild'] as num).toInt().clamp(0, 1 << 30);
     if (patch['windowStartHour'] != null) p['windowStartHour'] = (patch['windowStartHour'] as num).toInt().clamp(0, 24);
     if (patch['windowEndHour'] != null) p['windowEndHour'] = (patch['windowEndHour'] as num).toInt().clamp(0, 24);
@@ -134,14 +139,29 @@ class AdminServer {
     await _save();
   }
 
+  /// 관리자 '업데이트 시작': 지정 그룹(groupId '' = 전체)을 대상으로 자동 적용을 켠다.
+  /// 클라이언트는 member_status/상태 폴링으로 policyVersion 변경을 보고 자기 그룹이면 자동 적용.
+  Future<void> startGroupUpdate(String groupId, {int minBuild = 0, String target = 'client'}) async {
+    await setUpdatePolicy({
+      'enabled': true, 'autoApply': true, 'requireApproval': false,
+      'target': const ['client', 'admin', 'both'].contains(target) ? target : 'client',
+      'groupId': groupId, 'minBuild': minBuild,
+    }, by: 'admin:start_group_update');
+  }
+
   /// 대상(target)의 빌드(build)를 지금(now) 적용해도 되는지 + 승인 필요 여부 + 사유.
   /// 앱/관리자 클라이언트가 업데이트 적용 전에 이 판단을 따른다.
   ({bool allowed, bool needsApproval, String reason}) updateAllowed(
-      {required String target, required int build, DateTime? now, bool approved = false}) {
+      {required String target, required int build, DateTime? now, bool approved = false, String clientGroupId = ''}) {
     final p = updatePolicy;
     if (p['enabled'] != true) return (allowed: false, needsApproval: false, reason: '자동 업데이트 정책이 꺼져 있습니다(수동).');
     final t = '${p['target']}';
     if (t != 'both' && t != target) return (allowed: false, needsApproval: false, reason: '대상($target)이 정책 범위가 아님(정책=$t).');
+    // 그룹 단위 롤아웃: 정책에 groupId가 지정되면 그 그룹 소속 클라이언트만 적용.
+    final pg = '${p['groupId'] ?? ''}';
+    if (pg.isNotEmpty && pg != clientGroupId) {
+      return (allowed: false, needsApproval: false, reason: '이 업데이트는 그룹($pg) 전용입니다(내 그룹=${clientGroupId.isEmpty ? '없음' : clientGroupId}).');
+    }
     if (build < (p['minBuild'] as num).toInt()) return (allowed: false, needsApproval: false, reason: '최소 적용 빌드(${p['minBuild']}) 미만.');
     final h = (now ?? DateTime.now()).hour;
     final s = (p['windowStartHour'] as num).toInt(), e = (p['windowEndHour'] as num).toInt();
@@ -698,9 +718,15 @@ class AdminServer {
         final email = await verifyGoogle('${body['idToken'] ?? ''}');
         if (email == null) return _json(res, 401, {'error': '구글 로그인 확인에 실패했습니다'});
         final m = memberByEmail(email);
+        final myGroup = '${m?['groupId'] ?? ''}';
+        final build = (body['build'] as num?)?.toInt() ?? 0;
+        // 내 그룹 기준 업데이트 롤아웃 신호(그룹 단위 '업데이트 시작'이면 자기 그룹만 참).
+        final up = updateAllowed(target: 'client', build: build, approved: true, clientGroupId: myGroup);
         return _json(res, 200, {'email': email, 'status': m?['status'] ?? 'none',
-          'allowed': m?['status'] == 'allowed', 'groupId': m?['groupId'] ?? '',
-          'groupName': m?['groupName'] ?? ''});
+          'allowed': m?['status'] == 'allowed', 'groupId': myGroup,
+          'groupName': m?['groupName'] ?? '',
+          'policyVersion': db['policyVersion'], 'updatePolicy': updatePolicy,
+          'updateReady': up.allowed, 'updateReason': up.reason});
       }
       if (path.startsWith('/api/')) {
         final a = _accountByToken(auth);
@@ -846,6 +872,10 @@ class AdminServer {
             return _json(res, 200, {'message': await signVersionFile('${body['path']}')});
           case ('POST', 'update_policy'):
             await setUpdatePolicy(body.cast<String, dynamic>());
+            return _json(res, 200, {'updatePolicy': updatePolicy});
+          case ('POST', 'start_group_update'): // 그룹 단위 '업데이트 시작'
+            await startGroupUpdate('${body['groupId'] ?? ''}',
+                minBuild: (body['minBuild'] as num?)?.toInt() ?? 0, target: '${body['target'] ?? 'client'}');
             return _json(res, 200, {'updatePolicy': updatePolicy});
           case ('POST', 'group'): // 그룹 생성
             return _json(res, 200, await createGroup('${body['name']}'));

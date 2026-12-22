@@ -12,6 +12,7 @@ import '../core/feedback_guard.dart';
 import '../core/group_auth.dart';
 import '../core/guard.dart';
 import '../core/heartbeat.dart';
+import '../core/key_expiry.dart';
 import '../core/keys.dart';
 import '../core/links.dart';
 import '../core/media.dart';
@@ -51,6 +52,19 @@ class AppState extends ChangeNotifier {
   // 그룹 게이트: 허용 전이면 프로젝트 채팅을 잠근다(단독/게이트 없는 서버면 항상 열림).
   bool get chatUnlocked => groupAuth.chatUnlocked;
   String get chatLockReason => groupAuth.lockReason;
+
+  // API 키 만료 경고 — 키/상태 화면 배지 + 재발급 안내.
+  List<KeyExpiryStatus> get keyExpiryWarnings => KeyExpiry.warnings(settings.keyExpiry);
+  int get keyExpiryBadge => KeyExpiry.badgeCount(settings.keyExpiry);
+  Future<void> setKeyExpiry(String providerId, String? iso) async {
+    if (iso == null || iso.trim().isEmpty) {
+      settings.keyExpiry.remove(providerId);
+    } else {
+      settings.keyExpiry[providerId] = iso.trim();
+    }
+    await settings.save();
+    refresh();
+  }
   final CliManager cli = CliManager();
   Gateway? gateway;
   Heartbeat? heartbeat;
@@ -329,6 +343,12 @@ class AppState extends ChangeNotifier {
   /// 키 발급 링크: 누를 때만 확인, 깨졌으면 새 주소를 찾아 연다.
   Future<void> openKeyPage(Provider p) async {
     final url = await links.resolve(p);
+    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+  }
+
+  /// 임의 URL 열기(키 만료 재발급 바로가기 등).
+  Future<void> openUrl(String url) async {
+    if (url.isEmpty) return;
     await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
   }
 
