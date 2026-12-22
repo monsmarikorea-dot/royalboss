@@ -51,6 +51,7 @@ void main() {
       final prov = Qwen.providerFor(const QwenPlan(QwenMode.direct))!;
       expect(prov.id, 'qwen');
       expect(prov.needsKey, isTrue);
+      expect(prov.models, isNot(contains(Qwen.label)), reason: '표기용 이름을 모델 ID로 보내면 호출이 실패한다');
     });
 
     test('새 버전 알림: 태그가 다를 때만(옵트인)', () {

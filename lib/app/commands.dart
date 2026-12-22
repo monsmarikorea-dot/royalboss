@@ -161,6 +161,29 @@ class Commands {
       return true;
     }
 
+    // 4-9. API 키 만료일 등록/해제: "openai 키 만료일 2027-01-31" / "openai 키 만료일 삭제"
+    final exp = RegExp(r'^(\S+)\s*(?:api\s*)?키\s*만료일?\s*(\d{4}-\d{2}-\d{2}|삭제|해제|없음)', caseSensitive: false).firstMatch(t);
+    if (exp != null) {
+      final who = exp.group(1)!.toLowerCase();
+      Provider? prov;
+      for (final p in app.catalog.providers) {
+        if (p.id.toLowerCase() == who || p.name.toLowerCase() == who) prov = p;
+      }
+      if (prov == null) {
+        out('"$who" 업체를 찾지 못했습니다. 키 화면의 업체 이름으로 말해 주세요.');
+        return true;
+      }
+      final v = exp.group(2)!;
+      final clear = !RegExp(r'^\d').hasMatch(v);
+      if (!clear && DateTime.tryParse(v) == null) {
+        out('날짜를 읽지 못했습니다. 2027-01-31 형식으로 말해 주세요.');
+        return true;
+      }
+      await app.setKeyExpiry(prov.id, clear ? null : v);
+      out(clear ? '${prov.name} 키 만료일을 지웠습니다.' : '${prov.name} 키 만료일을 $v 로 등록했습니다. 7일 전부터 경고합니다.');
+      return true;
+    }
+
     // 5-0. "Qwen 최신버전" 자동 연동 (직접 API → 없으면 로컬 Ollama)
     if ((low.contains('qwen') || low.contains('큐원') || low.contains('쿠원') || low.contains('퀜')) &&
         (_connectWord.hasMatch(low) || low.contains('연동') || low.contains('ai') || low.contains('모델'))) {

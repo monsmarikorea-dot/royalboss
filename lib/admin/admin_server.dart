@@ -606,7 +606,10 @@ class AdminServer {
     final m = memberByEmail(email);
     if (m == null) return;
     if (m['status'] == 'blocked') return; // 차단은 토글로 못 품(먼저 차단 해제 필요)
-    m['groupId'] = _groupIdByName('${m['groupName']}') ?? (m['groupId'] ?? '');
+    final gid = _groupIdByName('${m['groupName']}') ?? '';
+    // 허용은 반드시 실제 그룹 소속으로만(그룹 없는 허용 금지).
+    if (allow && !groups.containsKey(gid)) throw '신청한 그룹(${m['groupName']})이 없습니다. 그룹을 먼저 만드세요';
+    m['groupId'] = gid;
     m['status'] = allow ? 'allowed' : 'pending';
     _log(by, '${allow ? '허용' : '허용취소'}: $email');
     await _save();
@@ -721,7 +724,8 @@ class AdminServer {
         final myGroup = '${m?['groupId'] ?? ''}';
         final build = (body['build'] as num?)?.toInt() ?? 0;
         // 내 그룹 기준 업데이트 롤아웃 신호(그룹 단위 '업데이트 시작'이면 자기 그룹만 참).
-        final up = updateAllowed(target: 'client', build: build, approved: true, clientGroupId: myGroup);
+        // 승인 필요 정책은 여기서 우회하지 않는다('업데이트 시작'이 requireApproval을 끈다).
+        final up = updateAllowed(target: 'client', build: build, clientGroupId: myGroup);
         return _json(res, 200, {'email': email, 'status': m?['status'] ?? 'none',
           'allowed': m?['status'] == 'allowed', 'groupId': myGroup,
           'groupName': m?['groupName'] ?? '',

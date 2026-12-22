@@ -91,7 +91,8 @@ class Qwen {
         return Provider(
           id: 'qwen', name: label,
           baseUrl: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1',
-          tier: Tier.keyed, note: '직접 API · 최신 버전', models: const [label], quality: 70,
+          // 모델 ID는 실제 호출용 별칭(항상 최신을 가리킴). 화면 표기는 name(label)만 쓴다.
+          tier: Tier.keyed, note: '직접 API · 최신 버전', models: const ['qwen-max-latest', 'qwen-plus-latest'], quality: 70,
         );
       case QwenMode.ollama:
         return Provider(

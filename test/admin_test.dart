@@ -228,6 +228,7 @@ void main() {
     });
 
     test('허용 취소하면 다시 막힘', () async {
+      await s.createGroup('A');
       await s.enroll('u@x.com', 'A');
       await s.setMemberAllowed('u@x.com', true);
       await s.setMemberAllowed('u@x.com', false);
@@ -236,6 +237,7 @@ void main() {
     });
 
     test('차단은 허용보다 우선 — 차단되면 가입/허용으로 못 뚫음', () async {
+      await s.createGroup('A');
       await s.enroll('bad@x.com', 'A');
       await s.setMemberAllowed('bad@x.com', true);
       await s.blockAccount('bad@x.com', true);
@@ -299,6 +301,23 @@ void main() {
       // 최소 빌드 미만이면 대상 그룹이라도 제외
       final low = j(await post('/api/member_status', {'idToken': 'a@x.com', 'build': 1}));
       expect(low['updateReady'], isFalse, reason: 'minBuild 미만');
+    });
+
+    test('없는 그룹을 신청한 계정은 허용할 수 없다(그룹 소속 필수)', () async {
+      final secret = await s.setupAdmin('pw1234');
+      final tok = j(await post('/admin/api/login', {'password': 'pw1234', 'code': Totp.code(secret)}))['token'] as String;
+      await post('/api/enroll', {'idToken': 'x@x.com', 'groupName': '없는팀', 'device': 'p'});
+      final r = await post('/admin/api/member_allow', {'email': 'x@x.com', 'allow': true}, token: tok);
+      expect(r.statusCode, inInclusiveRange(400, 499), reason: '서버 오류(5xx)가 아니라 처리된 거절');
+      expect(s.isMemberAllowed('x@x.com'), isFalse);
+    });
+
+    test('승인 필요 정책은 member_status로 우회되지 않는다', () async {
+      await s.createGroup('A팀');
+      await post('/api/enroll', {'idToken': 'a@x.com', 'groupName': 'A팀', 'device': 'pa'});
+      await s.setUpdatePolicy({'enabled': true, 'requireApproval': true, 'target': 'client'});
+      final st = j(await post('/api/member_status', {'idToken': 'a@x.com', 'build': 9}));
+      expect(st['updateReady'], isFalse);
     });
 
     test('groupId 비우면 전체 그룹 롤아웃', () async {
