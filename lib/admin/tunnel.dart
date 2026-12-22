@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import '../core/i18n.dart';
 
 /// 어디서든 관리 서버에 접속하게 하는 Cloudflare 무료 터널.
 ///  - 토큰이 없으면 "빠른 터널": 설정 없이 바로 https://xxxx.trycloudflare.com 주소가 생김 (재시작하면 주소 바뀜 → 랑데부로 알려줌)
@@ -13,7 +14,7 @@ class Tunnel {
   final void Function(String line)? onLog;
   Process? _p;
   String url = '';
-  String state = '꺼짐';
+  String state = T.s('꺼짐');
   bool _stop = false;
   int _backoff = 5;
 
@@ -33,7 +34,7 @@ class Tunnel {
   Future<String?> ensureInstalled() async {
     var exe = await _exe();
     if (exe != null || !Platform.isWindows) return exe;
-    state = 'cloudflared 설치 중…';
+    state = T.s('cloudflared 설치 중…');
     onLog?.call(state);
     await Process.run('winget', ['install', '-e', '--id', 'Cloudflare.cloudflared', '--silent', '--accept-source-agreements', '--accept-package-agreements']);
     exe = await _exe();
@@ -44,14 +45,14 @@ class Tunnel {
     _stop = false;
     final exe = await ensureInstalled();
     if (exe == null) {
-      state = 'cloudflared를 설치하지 못했습니다';
+      state = T.s('cloudflared를 설치하지 못했습니다');
       onLog?.call(state);
       return;
     }
     final args = token.isNotEmpty
         ? ['tunnel', '--no-autoupdate', 'run', '--token', token]
         : ['tunnel', '--no-autoupdate', '--url', 'http://localhost:$localPort'];
-    state = '연결 중…';
+    state = T.s('연결 중…');
     _p = await Process.start(exe, args);
     if (token.isNotEmpty && fixedUrl.isNotEmpty) {
       url = fixedUrl;
@@ -62,17 +63,17 @@ class Tunnel {
       final m = _quick.firstMatch(line);
       if (m != null && m.group(0) != url) {
         url = m.group(0)!;
-        state = '켜짐';
+        state = T.s('켜짐');
         _backoff = 5;
         onUrl(url);
       }
-      if (line.contains('Registered tunnel connection')) state = '켜짐';
+      if (line.contains('Registered tunnel connection')) state = T.s('켜짐');
     }
 
     _p!.stderr.transform(utf8.decoder).transform(const LineSplitter()).listen(read);
     _p!.stdout.transform(utf8.decoder).transform(const LineSplitter()).listen(read);
     unawaited(_p!.exitCode.then((code) {
-      state = '끊김 (코드 $code) · ${_backoff}초 뒤 다시 연결';
+      state = T.s('끊김 (코드 {0}) · {1}초 뒤 다시 연결', [code, _backoff]);
       onLog?.call(state);
       if (_stop) return;
       Timer(Duration(seconds: _backoff), () => start(token: token, fixedUrl: fixedUrl));
@@ -83,6 +84,6 @@ class Tunnel {
   void stop() {
     _stop = true;
     _p?.kill();
-    state = '꺼짐';
+    state = T.s('꺼짐');
   }
 }

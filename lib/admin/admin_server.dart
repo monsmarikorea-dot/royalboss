@@ -9,6 +9,7 @@ import '../core/discovery.dart';
 import '../core/totp.dart';
 import '../core/trust.dart';
 import 'web_console.dart';
+import '../core/i18n.dart';
 
 /// ROYALBOSS 원격 관리 서버.
 /// 계정을 만들고, 개인정보 허용·프로젝트 실행·앱 업데이트 같은 권한을 승인한다.
@@ -65,7 +66,7 @@ class AdminServer {
     }
     identity = await AdminIdentity.createRoot(serverId, 'ROYALBOSS Admin ($serverId)');
     db['identity'] = identity!.toJson();
-    _log('system', '관리자 신원(루트 CA) 생성: ${keyFingerprint(rootPub)}');
+    _log('system', T.s('관리자 신원(루트 CA) 생성: {0}', [keyFingerprint(rootPub)]));
     await _save();
   }
 
@@ -73,7 +74,7 @@ class AdminServer {
   Future<Map<String, dynamic>> issueCert(String adminId, String label, String pub,
       {List<String> caps = const ['update', 'command'], int days = 1825, String by = 'admin'}) async {
     final cert = await identity!.issue(adminId, label, pub, caps: caps, days: days);
-    _log(by, '관리자 PC 인증서 발급: $label ($adminId)');
+    _log(by, T.s('관리자 PC 인증서 발급: {0} ({1})', [label, adminId]));
     await _save();
     return cert.toJson();
   }
@@ -85,7 +86,7 @@ class AdminServer {
     identity!.revoked = set;
     db['identity'] = identity!.toJson();
     db['policyVersion'] = (db['policyVersion'] as int? ?? 1) + 1;
-    _log(by, '관리자 PC ${revoke ? '폐기' : '복구'}: $adminId');
+    _log(by, T.s('관리자 PC {0}: {1}', [revoke ? '폐기' : '복구', adminId]));
     await _save();
   }
 
@@ -105,9 +106,9 @@ class AdminServer {
     final m = (jsonDecode(await f.readAsString()) as Map).cast<String, dynamic>();
     final signed = await signManifest(m);
     await f.writeAsString(const JsonEncoder.withIndent(' ').convert(signed));
-    _log('admin', '업데이트 서명: $path (v${signed['version']})');
+    _log('admin', T.s('업데이트 서명: {0} (v{1})', [path, signed['version']]));
     await _save();
-    return '서명 완료: ${signed['version']} — 발급자 ${identity!.cert!.label}';
+    return T.s('서명 완료: {0} — 발급자 {1}', [signed['version'], identity!.cert!.label]);
   }
 
   // ───── 업데이트 거버넌스 (일정·조건) — 관리자 메뉴에서만 설정 ─────
@@ -135,7 +136,7 @@ class AdminServer {
     if (patch['windowStartHour'] != null) p['windowStartHour'] = (patch['windowStartHour'] as num).toInt().clamp(0, 24);
     if (patch['windowEndHour'] != null) p['windowEndHour'] = (patch['windowEndHour'] as num).toInt().clamp(0, 24);
     db['policyVersion'] = (db['policyVersion'] as int? ?? 1) + 1;
-    _log(by, '업데이트 정책 변경: ${jsonEncode(p)}');
+    _log(by, T.s('업데이트 정책 변경: {0}', [jsonEncode(p)]));
     await _save();
   }
 
@@ -154,21 +155,21 @@ class AdminServer {
   ({bool allowed, bool needsApproval, String reason}) updateAllowed(
       {required String target, required int build, DateTime? now, bool approved = false, String clientGroupId = ''}) {
     final p = updatePolicy;
-    if (p['enabled'] != true) return (allowed: false, needsApproval: false, reason: '자동 업데이트 정책이 꺼져 있습니다(수동).');
+    if (p['enabled'] != true) return (allowed: false, needsApproval: false, reason: T.s('자동 업데이트 정책이 꺼져 있습니다(수동).'));
     final t = '${p['target']}';
-    if (t != 'both' && t != target) return (allowed: false, needsApproval: false, reason: '대상($target)이 정책 범위가 아님(정책=$t).');
+    if (t != 'both' && t != target) return (allowed: false, needsApproval: false, reason: T.s('대상({0})이 정책 범위가 아님(정책={1}).', [target, t]));
     // 그룹 단위 롤아웃: 정책에 groupId가 지정되면 그 그룹 소속 클라이언트만 적용.
     final pg = '${p['groupId'] ?? ''}';
     if (pg.isNotEmpty && pg != clientGroupId) {
-      return (allowed: false, needsApproval: false, reason: '이 업데이트는 그룹($pg) 전용입니다(내 그룹=${clientGroupId.isEmpty ? '없음' : clientGroupId}).');
+      return (allowed: false, needsApproval: false, reason: T.s('이 업데이트는 그룹({0}) 전용입니다(내 그룹={1}).', [pg, clientGroupId.isEmpty ? '없음' : clientGroupId]));
     }
-    if (build < (p['minBuild'] as num).toInt()) return (allowed: false, needsApproval: false, reason: '최소 적용 빌드(${p['minBuild']}) 미만.');
+    if (build < (p['minBuild'] as num).toInt()) return (allowed: false, needsApproval: false, reason: T.s('최소 적용 빌드({0}) 미만.', [p['minBuild']]));
     final h = (now ?? DateTime.now()).hour;
     final s = (p['windowStartHour'] as num).toInt(), e = (p['windowEndHour'] as num).toInt();
     final inWindow = s <= e ? (h >= s && h < e) : (h >= s || h < e); // 자정 넘는 구간 허용
-    if (!inWindow) return (allowed: false, needsApproval: false, reason: '허용 시간대($s~$e시) 밖(현재 $h시).');
-    if (p['requireApproval'] == true && !approved) return (allowed: false, needsApproval: true, reason: "관리자 '업데이트 시작' 승인 필요.");
-    return (allowed: true, needsApproval: false, reason: p['autoApply'] == true ? '자동 적용 허용' : '적용 가능(수동 실행)');
+    if (!inWindow) return (allowed: false, needsApproval: false, reason: T.s('허용 시간대({0}~{1}시) 밖(현재 {2}시).', [s, e, h]));
+    if (p['requireApproval'] == true && !approved) return (allowed: false, needsApproval: true, reason: "관리자 T.s('업데이트 시작') 승인 필요.");
+    return (allowed: true, needsApproval: false, reason: p['autoApply'] == true ? T.s('자동 적용 허용') : T.s('적용 가능(수동 실행)'));
   }
 
   // ───── 스케줄(정기 작업) — 관리자 AI 채팅으로 말로 잡는다 ─────
@@ -184,7 +185,7 @@ class AdminServer {
     if (schedules.length > 200) schedules.removeLast();
     // 리서치/스카우팅 일정이면 실제 스카우트 주기도 맞춰 준다.
     if (kind == 'research' || kind == 'scout') startScout(every: Duration(minutes: s['everyMinutes'] as int));
-    _log(by, '일정 추가: $kind 매 ${s['everyMinutes']}분 ${note.isEmpty ? '' : '($note)'}');
+    _log(by, T.s('일정 추가: {0} 매 {1}분 {2}', [kind, s['everyMinutes'], note.isEmpty ? '' : '($note)']));
     await _save();
     return s.cast<String, dynamic>();
   }
@@ -204,7 +205,7 @@ class AdminServer {
     final before = schedules.length;
     schedules.removeWhere((s) => (s as Map)['id'] == id);
     if (schedules.length == before) return false;
-    _log(by, '일정 취소: $id');
+    _log(by, T.s('일정 취소: {0}', [id]));
     await _save();
     return true;
   }
@@ -240,7 +241,7 @@ class AdminServer {
       db['knownProviders'] = known.toList();
       db['scoutAt'] = DateTime.now().toIso8601String();
       if (providerNews.length > 200) providerNews.removeRange(200, providerNews.length);
-      if (added > 0) _log('system', '새 API 업체 $added곳 발견 (승인 대기)');
+      if (added > 0) _log('system', T.s('새 API 업체 {0}곳 발견 (승인 대기)', [added]));
       await _save();
       return added;
     } catch (_) {
@@ -261,7 +262,7 @@ class AdminServer {
     if (n.isEmpty) throw StateError('대기 중인 업체가 아닙니다: $id');
     n['status'] = approve ? 'approved' : 'denied';
     n['approvedAt'] = DateTime.now().toIso8601String();
-    _log(by, '새 업체 ${approve ? '승인' : '거절'}: ${n['name']}');
+    _log(by, T.s('새 업체 {0}: {1}', [approve ? '승인' : '거절', n['name']]));
     await _save();
   }
 
@@ -275,7 +276,7 @@ class AdminServer {
       'created': DateTime.now().toIso8601String(), 'reply': ''};
     feedback.insert(0, f);
     if (feedback.length > 1000) feedback.removeLast();
-    _log(account, '개선 요청 접수');
+    _log(account, T.s('개선 요청 접수'));
     await _save();
     return f;
   }
@@ -289,7 +290,7 @@ class AdminServer {
     }
     if (reply != null) f['reply'] = reply;
     f['updated'] = DateTime.now().toIso8601String();
-    _log(by, '개선 요청 ${feedbackStatus[f['status']]}');
+    _log(by, T.s('개선 요청 {0}', [T.s(feedbackStatus[f['status']] ?? '')]));
     await _save();
   }
 
@@ -316,7 +317,7 @@ class AdminServer {
     final rv = (db['rendezvous'] as Map).cast<String, dynamic>();
     final ok = await RendezvousPublisher.publishGist(
         gistId: '${rv['gistId']}', token: '${rv['token']}', url: url, serverId: serverId, key: serverKey);
-    _log('system', '공개 주소 변경: $url${ok ? ' (랑데부 갱신)' : ''}');
+    _log('system', T.s('공개 주소 변경: {0}{1}', [url, ok ? ' (랑데부 갱신)' : '']));
     await _save();
   }
 
@@ -342,7 +343,7 @@ class AdminServer {
       'created': DateTime.now().toIso8601String(), 'policyVersion': db['policyVersion']};
     commands.insert(0, c);
     if (commands.length > 1000) commands.removeLast();
-    _log(by, '원격 명령: ${commandNames[cmd]} → $device ${args.isEmpty ? '' : jsonEncode(args)}');
+    _log(by, T.s('원격 명령: {0} → {1} {2}', [T.s(commandNames[cmd] ?? cmd), device, args.isEmpty ? '' : jsonEncode(args)]));
     await _save();
     return c;
   }
@@ -373,7 +374,7 @@ class AdminServer {
       ..['salt'] = salt
       ..['hash'] = hashPassword(password, salt)
       ..['totp'] = secret;
-    _log('admin', '관리자 설정');
+    _log('admin', T.s('관리자 설정'));
     await _save();
     return secret;
   }
@@ -404,7 +405,7 @@ class AdminServer {
       'reauthDays': reauthDays < 0 ? 0 : reauthDays,
       'lastAuthAt': DateTime.now().toIso8601String(),
     };
-    _log(by, '계정 생성: $id (인증 $authMethod${reauthDays > 0 ? ', $reauthDays일마다 재인증' : ''})');
+    _log(by, T.s('계정 생성: {0} (인증 {1}{2})', [id, authMethod, reauthDays > 0 ? ', $reauthDays일마다 재인증' : '']));
     await _save();
     return accounts[id] as Map<String, dynamic>;
   }
@@ -417,7 +418,7 @@ class AdminServer {
     if (method == 'password_totp' && (a['totp'] == null || '${a['totp']}'.isEmpty)) a['totp'] = Totp.newSecret();
     if (reauthDays != null) a['reauthDays'] = reauthDays < 0 ? 0 : reauthDays;
     db['policyVersion'] = (db['policyVersion'] as int? ?? 1) + 1;
-    _log(by, '인증 방식 변경: $id → $method${reauthDays != null ? ', 재인증 ${a['reauthDays']}일' : ''}');
+    _log(by, T.s('인증 방식 변경: {0} → {1}{2}', [id, method, reauthDays != null ? ', 재인증 ${a['reauthDays']}일' : '']));
     await _save();
     return a.cast<String, dynamic>();
   }
@@ -433,7 +434,7 @@ class AdminServer {
 
   Future<void> deleteAccount(String id, {String by = 'admin'}) async {
     accounts.remove(id);
-    _log(by, '계정 삭제: $id');
+    _log(by, T.s('계정 삭제: {0}', [id]));
     await _save();
   }
 
@@ -442,7 +443,7 @@ class AdminServer {
     if (a == null) throw StateError('계정이 없습니다: $id');
     (a['perms'] as Map)[key] = value;
     db['policyVersion'] = (db['policyVersion'] as int? ?? 1) + 1;
-    _log(by, '권한 변경: $id.$key = $value');
+    _log(by, T.s('권한 변경: {0}.{1} = {2}', [id, key, value]));
     await _save();
   }
 
@@ -453,7 +454,7 @@ class AdminServer {
     allow ? (list.contains(provider) ? null : list.add(provider)) : list.remove(provider);
     (a['perms'] as Map)['piiProviders'] = list;
     db['policyVersion'] = (db['policyVersion'] as int? ?? 1) + 1;
-    _log(by, '개인정보 ${allow ? '허용' : '차단'}: $id → $provider');
+    _log(by, T.s('개인정보 {0}: {1} → {2}', [allow ? '허용' : '차단', id, provider]));
     await _save();
   }
 
@@ -475,7 +476,7 @@ class AdminServer {
       'status': 'pending', 'created': DateTime.now().toIso8601String(),
     };
     requests.insert(0, r);
-    _log(account, '승인 요청: $type $detail');
+    _log(account, T.s('승인 요청: {0} {1}', [type, detail]));
     await _save();
     return r;
   }
@@ -509,7 +510,7 @@ class AdminServer {
   Future<void> setGoogleOAuth(String clientId, String clientSecret, {String by = 'admin'}) async {
     db['googleClientId'] = clientId.trim();
     if (clientSecret.trim().isNotEmpty || clientId.trim().isEmpty) db['googleClientSecret'] = clientSecret.trim();
-    _log(by, '구글 로그인 설정 변경');
+    _log(by, T.s('구글 로그인 설정 변경'));
     await _save();
   }
 
@@ -518,7 +519,7 @@ class AdminServer {
   String get qwenLatestTag => '${db['qwenLatestTag'] ?? ''}';
   Future<void> setQwenLatestTag(String tag, {String by = 'admin'}) async {
     db['qwenLatestTag'] = tag.trim();
-    _log(by, 'Qwen 최신 태그: ${tag.trim()}');
+    _log(by, T.s('Qwen 최신 태그: {0}', [tag.trim()]));
     await _save();
   }
 
@@ -605,7 +606,7 @@ class AdminServer {
         'token': randomToken(), 'perms': defaultPerms(), 'created': DateTime.now().toIso8601String(),
         'authMethod': 'google', 'totp': null, 'reauthDays': 0, 'lastAuthAt': DateTime.now().toIso8601String(),
       };
-      _log(email, '구글 멤버 접속 계정 생성');
+      _log(email, T.s('구글 멤버 접속 계정 생성'));
       await _save();
     }
     final a = accounts[id] as Map;
@@ -629,7 +630,7 @@ class AdminServer {
     if (n.isEmpty) throw '그룹 이름을 입력하세요';
     final id = randomToken(8);
     groups[id] = {'id': id, 'name': n, 'created': DateTime.now().toIso8601String()};
-    _log(by, '그룹 생성: $n');
+    _log(by, T.s('그룹 생성: {0}', [n]));
     await _save();
     return groups[id] as Map<String, dynamic>;
   }
@@ -646,7 +647,7 @@ class AdminServer {
           }
         }
       }
-      _log(by, '그룹 삭제: $id');
+      _log(by, T.s('그룹 삭제: {0}', [id]));
       await _save();
     }
   }
@@ -708,7 +709,7 @@ class AdminServer {
         'lastSeen': DateTime.now().toIso8601String(),
       };
       members.add(m);
-      _log(e, '그룹 가입 신청: ${groupName.trim()} ($ip)');
+      _log(e, T.s('그룹 가입 신청: {0} ({1})', [groupName.trim(), ip]));
     } else {
       m['groupName'] = groupName.trim().isEmpty ? m['groupName'] : groupName.trim();
       m['groupId'] = _groupIdByName('${m['groupName']}') ?? (m['groupId'] ?? '');
@@ -750,7 +751,7 @@ class AdminServer {
   Future<void> deleteMember(String email, {String by = 'admin'}) async {
     members.removeWhere((m) => '${(m as Map)['email']}'.toLowerCase() == email.toLowerCase());
     _revokeMemberSession(email, remove: true);
-    _log(by, '계정 삭제: $email');
+    _log(by, T.s('계정 삭제: {0}', [email]));
     await _save();
   }
 
@@ -826,16 +827,16 @@ class AdminServer {
         final id = (body['account'] ?? '').toString().toLowerCase();
         final a = accounts[id] as Map?;
         if (a == null || hashPassword('${body['password']}', a['salt'] as String) != a['hash'] || (a['perms'] as Map)['disabled'] == true) {
-          return _json(res, 401, {'error': '계정 또는 비밀번호가 틀렸습니다'});
+          return _json(res, 401, {'error': T.s('계정 또는 비밀번호가 틀렸습니다')});
         }
         // 2단계 인증 계정은 코드까지 맞아야 한다.
         if (a['authMethod'] == 'password_totp') {
           final code = '${body['code'] ?? ''}';
-          if (code.isEmpty) return _json(res, 401, {'error': '2단계 코드가 필요합니다', 'needCode': true});
-          if (!Totp.verify('${a['totp']}', code)) return _json(res, 401, {'error': '2단계 코드가 틀렸습니다', 'needCode': true});
+          if (code.isEmpty) return _json(res, 401, {'error': T.s('2단계 코드가 필요합니다'), 'needCode': true});
+          if (!Totp.verify('${a['totp']}', code)) return _json(res, 401, {'error': T.s('2단계 코드가 틀렸습니다'), 'needCode': true});
         }
         a['lastAuthAt'] = DateTime.now().toIso8601String(); // 재인증 주기 기준 갱신
-        _log(id, '앱 로그인 ($ip)');
+        _log(id, T.s('앱 로그인 ({0})', [ip]));
         await _save();
         return _json(res, 200, {'token': a['token'], 'perms': a['perms'], 'name': a['name'],
           'serverId': serverId, 'serverKey': serverKey, 'rootKey': rootPub,
@@ -859,18 +860,18 @@ class AdminServer {
         var deviceId = '';
         if (googleRequired) {
           email = await verifyGoogle('${body['idToken'] ?? ''}');
-          if (email == null) return _json(res, 401, {'error': '구글 로그인 확인에 실패했습니다'});
+          if (email == null) return _json(res, 401, {'error': T.s('구글 로그인 확인에 실패했습니다')});
         } else {
           deviceId = '${body['deviceId'] ?? ''}'.trim();
           email = deviceMemberId(deviceId, '${body['device'] ?? ''}');
-          if (email == null) return _json(res, 400, {'error': '기기 정보가 없어 신청할 수 없습니다'});
+          if (email == null) return _json(res, 400, {'error': T.s('기기 정보가 없어 신청할 수 없습니다')});
           // 한 주소에서 대기 신청을 무한정 쌓지 못하게(새 기기 ID를 계속 만들어 목록을 채우는 것 방지).
           final known = memberByEmail(email) != null;
           if (!known && members.cast<Map>().where((m) => m['status'] == 'pending' && m['ip'] == ip).length >= 5) {
-            return _json(res, 429, {'error': '이 주소에서 대기 중인 신청이 너무 많습니다. 관리자가 처리한 뒤 다시 신청하세요'});
+            return _json(res, 429, {'error': T.s('이 주소에서 대기 중인 신청이 너무 많습니다. 관리자가 처리한 뒤 다시 신청하세요')});
           }
           if (_groupIdByName('${body['groupName'] ?? ''}') == null) {
-            return _json(res, 404, {'error': '그런 이름의 그룹이 없습니다'}); // 아무 이름으로 목록을 채우지 못하게
+            return _json(res, 404, {'error': T.s('그런 이름의 그룹이 없습니다')}); // 아무 이름으로 목록을 채우지 못하게
           }
         }
         final m = await enroll(email, '${body['groupName'] ?? ''}',
@@ -891,7 +892,7 @@ class AdminServer {
           email = '${m['email']}';
         } else {
           final e = await verifyGoogle('${body['idToken'] ?? ''}');
-          if (e == null) return _json(res, 401, {'error': '구글 로그인 확인에 실패했습니다'});
+          if (e == null) return _json(res, 401, {'error': T.s('구글 로그인 확인에 실패했습니다')});
           email = e;
           m = memberByEmail(email);
         }
@@ -909,7 +910,7 @@ class AdminServer {
       }
       if (path.startsWith('/api/')) {
         final a = _accountByToken(auth);
-        if (a == null) return _json(res, 401, {'error': '로그인이 필요합니다'});
+        if (a == null) return _json(res, 401, {'error': T.s('로그인이 필요합니다')});
         if (path == '/api/me') {
           return _json(res, 200, {'perms': a['perms'], 'name': a['name'], 'policyVersion': db['policyVersion'],
             'updatePolicy': updatePolicy, 'reauthDue': reauthDue(a),
@@ -945,7 +946,7 @@ class AdminServer {
         if (path == '/api/feedback') {
           if (req.method == 'POST') {
             final t = '${body['text'] ?? ''}'.trim();
-            if (t.isEmpty || t.length > 4000) return _json(res, 400, {'error': '내용을 1~4000자로 적어 주세요'});
+            if (t.isEmpty || t.length > 4000) return _json(res, 400, {'error': T.s('내용을 1~4000자로 적어 주세요')});
             return _json(res, 200, await addFeedback(a['id'] as String, '${body['device'] ?? ''}', t));
           }
           return _json(res, 200, {'items': feedback.cast<Map>().where((f) => f['account'] == a['id']).take(200).toList()});
@@ -957,30 +958,30 @@ class AdminServer {
         if (path.startsWith('/api/requests/')) {
           final id = path.split('/').last;
           final r = requests.cast<Map>().firstWhere((x) => x['id'] == id && x['account'] == a['id'], orElse: () => {});
-          return r.isEmpty ? _json(res, 404, {'error': '없음'}) : _json(res, 200, r);
+          return r.isEmpty ? _json(res, 404, {'error': T.s('없음')}) : _json(res, 200, r);
         }
-        return _json(res, 404, {'error': '없는 주소'});
+        return _json(res, 404, {'error': T.s('없는 주소')});
       }
 
       // 관리자 API
       if (path == '/admin/api/login' && req.method == 'POST') {
-        if ((_failures[ip] ?? 0) >= 5) return _json(res, 429, {'error': '잠시 후 다시 시도하세요'});
+        if ((_failures[ip] ?? 0) >= 5) return _json(res, 429, {'error': T.s('잠시 후 다시 시도하세요')});
         if (!checkAdmin('${body['password']}', '${body['code']}')) {
           _failures[ip] = (_failures[ip] ?? 0) + 1;
           Timer(const Duration(minutes: 10), () => _failures.remove(ip));
-          _log('?', '관리자 로그인 실패 ($ip)');
+          _log('?', T.s('관리자 로그인 실패 ({0})', [ip]));
           await _save();
-          return _json(res, 401, {'error': '비밀번호 또는 2단계 코드가 틀렸습니다'});
+          return _json(res, 401, {'error': T.s('비밀번호 또는 2단계 코드가 틀렸습니다')});
         }
         final t = randomToken();
         _adminSessions[t] = DateTime.now().add(const Duration(hours: 8));
-        _log('admin', '관리자 로그인 ($ip)');
+        _log('admin', T.s('관리자 로그인 ({0})', [ip]));
         await _save();
         return _json(res, 200, {'token': t});
       }
       if (path.startsWith('/admin/api/')) {
         final exp = auth == null ? null : _adminSessions[auth];
-        if (exp == null || DateTime.now().isAfter(exp)) return _json(res, 401, {'error': '관리자 로그인이 필요합니다'});
+        if (exp == null || DateTime.now().isAfter(exp)) return _json(res, 401, {'error': T.s('관리자 로그인이 필요합니다')});
         final seg = path.substring('/admin/api/'.length).split('/');
         switch ((req.method, seg.first)) {
           case ('POST', 'command'):
@@ -1033,7 +1034,7 @@ class AdminServer {
             return _json(res, 200, {'added': await scoutOnce()});
           case ('POST', 'rendezvous'):
             db['rendezvous'] = {'gistId': '${body['gistId'] ?? ''}', 'token': '${body['token'] ?? ''}', 'readUrl': '${body['readUrl'] ?? ''}'};
-            _log('admin', '랑데부 위치 설정');
+            _log('admin', T.s('랑데부 위치 설정'));
             await _save();
             return _json(res, 200, {'ok': true});
           case ('POST', 'delete'):
@@ -1071,9 +1072,9 @@ class AdminServer {
             await deleteMember('${body['email']}');
             return _json(res, 200, {'ok': true});
         }
-        return _json(res, 404, {'error': '없는 주소'});
+        return _json(res, 404, {'error': T.s('없는 주소')});
       }
-      return _json(res, 404, {'error': '없는 주소'});
+      return _json(res, 404, {'error': T.s('없는 주소')});
     } catch (e) {
       _json(res, 400, {'error': '$e'});
     } finally {

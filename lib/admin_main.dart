@@ -249,14 +249,14 @@ class _AdminHomeState extends State<AdminHome> {
               Row(children: [
                 if (f['status'] == 'new') const Padding(padding: EdgeInsets.only(right: 6), child: Badge(smallSize: 8)),
                 Expanded(child: Text('${f['account']} · ${f['device']} · ${'${f['created']}'.substring(0, 16).replaceAll('T', ' ')}', style: Theme.of(context).textTheme.bodySmall)),
-                Text(AdminServer.feedbackStatus['${f['status']}'] ?? ''),
+                Text(T.s(AdminServer.feedbackStatus['${f['status']}'] ?? '')),
               ]),
               const SizedBox(height: 4),
               SelectableText('${f['text']}'),
               if ('${f['reply']}'.isNotEmpty) Text(T.s('답변: {0}', [f['reply']]), style: Theme.of(context).textTheme.bodySmall),
               Wrap(spacing: 6, children: [
                 for (final e in AdminServer.feedbackStatus.entries.where((e) => e.key != 'new'))
-                  ChoiceChip(label: Text(e.value), selected: f['status'] == e.key, onSelected: (_) => s.setFeedback('${f['id']}', status: e.key)),
+                  ChoiceChip(label: Text(T.s(e.value)), selected: f['status'] == e.key, onSelected: (_) => s.setFeedback('${f['id']}', status: e.key)),
                 TextButton(
                   onPressed: () async {
                     final t = await _ask(T.s('답변 (요청한 사람 앱에 보입니다)'));

@@ -3607,6 +3607,564 @@
 "ローカル（オフライン）· 自動検出",
 "本地（离线）· 自动检测",
 "Lokal (offline) · automatisch erkannt"
+],
+"꺼짐": [
+"Off",
+"オフ",
+"已关闭",
+"Aus"
+],
+"cloudflared 설치 중…": [
+"Installing cloudflared…",
+"cloudflared をインストール中…",
+"正在安装 cloudflared…",
+"cloudflared wird installiert…"
+],
+"cloudflared를 설치하지 못했습니다": [
+"cloudflared could not be installed",
+"cloudflared をインストールできませんでした",
+"无法安装 cloudflared",
+"cloudflared konnte nicht installiert werden"
+],
+"연결 중…": [
+"Connecting…",
+"接続中…",
+"正在连接…",
+"Verbindung wird aufgebaut…"
+],
+"켜짐": [
+"On",
+"オン",
+"已开启",
+"Ein"
+],
+"끊김 (코드 {0}) · {1}초 뒤 다시 연결": [
+"Disconnected (code {0}) · reconnecting in {1} s",
+"切断（コード {0}）· {1}秒後に再接続",
+"已断开（代码 {0}）· {1} 秒后重连",
+"Getrennt (Code {0}) · neue Verbindung in {1} s"
+],
+"처리하지 못했습니다: {0}": [
+"Could not do that: {0}",
+"処理できませんでした: {0}",
+"未能处理：{0}",
+"Das hat nicht geklappt: {0}"
+],
+"예약된 정기 작업이 없습니다. 예) \"매일 새 업체 리서치해줘\"": [
+"No scheduled jobs. Example: \"매일 새 업체 리서치해줘\" (research new providers daily)",
+"予約された定期作業はありません。例）「매일 새 업체 리서치해줘」（毎日新しいプロバイダーをリサーチ）",
+"没有已安排的定期任务。例如：“매일 새 업체 리서치해줘”（每天调研新服务商）",
+"Keine geplanten Aufgaben. Beispiel: „매일 새 업체 리서치해줘“ (täglich neue Anbieter recherchieren)"
+],
+"{0}. {1} · 매 {2} {3}": [
+"{0}. {1} · every {2} {3}",
+"{0}. {1} · {2}ごと {3}",
+"{0}. {1} · 每 {2} {3}",
+"{0}. {1} · alle {2} {3}"
+],
+"{0}번 일정이 없습니다.": [
+"There is no schedule #{0}.",
+"{0}番の予定はありません。",
+"没有第 {0} 号日程。",
+"Es gibt keinen Plan Nr. {0}."
+],
+"{0}번 일정({1})을 취소했습니다.": [
+"Cancelled schedule #{0} ({1}).",
+"{0}番の予定（{1}）をキャンセルしました。",
+"已取消第 {0} 号日程（{1}）。",
+"Plan Nr. {0} ({1}) abgebrochen."
+],
+"정기 작업을 잡았습니다: {0} · 매 {1}. \"일정 보여줘\"로 확인, \"일정 1번 취소\"로 끌 수 있어요.": [
+"Scheduled: {0} · every {1}. Check with \"일정 보여줘\" and cancel with \"일정 1번 취소\".",
+"定期作業を設定しました: {0} · {1}ごと。「일정 보여줘」で確認、「일정 1번 취소」で解除できます。",
+"已安排定期任务：{0} · 每 {1}。可用“일정 보여줘”查看，用“일정 1번 취소”取消。",
+"Geplant: {0} · alle {1}. Mit „일정 보여줘“ prüfen, mit „일정 1번 취소“ abbrechen."
+],
+"얼마나 자주 할지 알려 주세요. 예) \"6시간마다\", \"매일\", \"30분마다\"": [
+"Say how often. Examples: \"6시간마다\" (every 6 hours), \"매일\" (daily), \"30분마다\" (every 30 minutes)",
+"頻度を教えてください。例）「6시간마다」（6時間ごと）、「매일」（毎日）、「30분마다」（30分ごと）",
+"请告诉我频率。例如：“6시간마다”（每 6 小时）、“매일”（每天）、“30분마다”（每 30 分钟）",
+"Bitte die Häufigkeit nennen. Beispiele: „6시간마다“ (alle 6 Stunden), „매일“ (täglich), „30분마다“ (alle 30 Minuten)"
+],
+"{0} 계정을 만들었습니다. 기본 권한: 개인정보 차단, 프로젝트 실행은 매번 승인, 앱 업데이트는 관리자 시작.": [
+"Account {0} created. Default permissions: personal data blocked, project runs need approval each time, app updates are started by the admin.",
+"{0} アカウントを作成しました。既定の権限: 個人情報はブロック、プロジェクト実行は毎回承認、アプリ更新は管理者が開始。",
+"已创建账号 {0}。默认权限：屏蔽个人信息，项目运行每次需批准，应用更新由管理员启动。",
+"Konto {0} erstellt. Standardrechte: persönliche Daten gesperrt, Projektausführung jeweils mit Freigabe, App-Updates startet der Administrator."
+],
+"승인 대기 중인 요청이 없습니다.": [
+"No requests are awaiting approval.",
+"承認待ちのリクエストはありません。",
+"没有待批准的请求。",
+"Keine Anfragen warten auf Freigabe."
+],
+"{0}번 요청이 없습니다.": [
+"There is no request #{0}.",
+"{0}番のリクエストはありません。",
+"没有第 {0} 号请求。",
+"Es gibt keine Anfrage Nr. {0}."
+],
+"{0}번 {1} 요청을 {2}했습니다.": [
+"Request #{0} ({1}): {2}.",
+"{0}番の {1} リクエストを{2}しました。",
+"第 {0} 号 {1} 请求已{2}。",
+"Anfrage Nr. {0} ({1}): {2}."
+],
+"{0}건을 모두 승인했습니다.": [
+"Approved all {0}.",
+"{0}件をすべて承認しました。",
+"已全部批准 {0} 项。",
+"Alle {0} freigegeben."
+],
+"새로 발견된 업체가 없습니다.": [
+"No new providers were found.",
+"新しく見つかったプロバイダーはありません。",
+"没有发现新的服务商。",
+"Keine neuen Anbieter gefunden."
+],
+"새 업체 {0}곳을 찾았습니다. \"새 업체 보여줘\"로 확인하고 승인하세요.": [
+"Found {0} new provider(s). Review them with \"새 업체 보여줘\" and approve.",
+"新しいプロバイダー {0}件を見つけました。「새 업체 보여줘」で確認して承認してください。",
+"找到 {0} 个新服务商。请用“새 업체 보여줘”查看并批准。",
+"{0} neue Anbieter gefunden. Mit „새 업체 보여줘“ ansehen und freigeben."
+],
+"{0}곳을 승인했습니다. 앱의 \"키 미등록\" 탭에 알림이 뜹니다.": [
+"Approved {0}. Apps show a notice on the \"No key\" tab.",
+"{0}件を承認しました。アプリの「キー未登録」タブに通知が表示されます。",
+"已批准 {0} 个。应用的“未登记密钥”标签会显示通知。",
+"{0} freigegeben. Apps zeigen einen Hinweis im Tab „Ohne Schlüssel“."
+],
+"승인을 기다리는 새 업체가 없습니다.": [
+"No new providers are awaiting approval.",
+"承認待ちの新しいプロバイダーはありません。",
+"没有等待批准的新服务商。",
+"Keine neuen Anbieter warten auf Freigabe."
+],
+"{0}을(를) {1}했습니다.": [
+"{0}: {1}.",
+"{0} を{1}しました。",
+"{0} 已{1}。",
+"{0}: {1}."
+],
+"연결된 기기가 없습니다.": [
+"No devices are connected.",
+"接続されたデバイスはありません。",
+"没有已连接的设备。",
+"Keine Geräte verbunden."
+],
+"· {0} ({1}) {2} v{3} · 마지막 {4} · 작업 {5}": [
+"· {0} ({1}) {2} v{3} · last seen {4} · jobs {5}",
+"· {0}（{1}）{2} v{3} · 最終 {4} · 作業 {5}",
+"· {0}（{1}）{2} v{3} · 最后 {4} · 任务 {5}",
+"· {0} ({1}) {2} v{3} · zuletzt {4} · Aufgaben {5}"
+],
+"{0}에 \"{1}\" 명령을 보냈습니다 (다음 연락 때 실행, 최대 90초).": [
+"Sent \"{1}\" to {0} (runs at its next check-in, within 90 seconds).",
+"{0} に「{1}」コマンドを送信しました（次の通信時に実行、最大90秒）。",
+"已向 {0} 发送“{1}”指令（下次联络时执行，最多 90 秒）。",
+"„{1}“ an {0} gesendet (Ausführung beim nächsten Kontakt, höchstens 90 Sekunden)."
+],
+"{0} 계정을 삭제했습니다.": [
+"Account {0} deleted.",
+"{0} アカウントを削除しました。",
+"已删除账号 {0}。",
+"Konto {0} gelöscht."
+],
+"어느 업체인지 알려 주세요. 예) {0} 개인정보 groq 허용": [
+"Say which provider. Example: {0} 개인정보 groq 허용",
+"どのプロバイダーか教えてください。例）{0} 개인정보 groq 허용",
+"请说明是哪个服务商。例如：{0} 개인정보 groq 허용",
+"Bitte den Anbieter nennen. Beispiel: {0} 개인정보 groq 허용"
+],
+"{0}: {1}에 개인정보 {2}.": [
+"{0}: personal data for {1} – {2}.",
+"{0}: {1} への個人情報を{2}。",
+"{0}：对 {1} 的个人信息 {2}。",
+"{0}: persönliche Daten für {1} – {2}."
+],
+"{0}: 프로젝트 실행 {1}.": [
+"{0}: project runs – {1}.",
+"{0}: プロジェクト実行 {1}。",
+"{0}：项目运行 {1}。",
+"{0}: Projektausführung – {1}."
+],
+"{0}: 앱 업데이트 {1}.": [
+"{0}: app updates – {1}.",
+"{0}: アプリ更新 {1}。",
+"{0}：应用更新 {1}。",
+"{0}: App-Updates – {1}."
+],
+"{0} 계정을 정지했습니다.": [
+"Account {0} suspended.",
+"{0} アカウントを停止しました。",
+"已停用账号 {0}。",
+"Konto {0} gesperrt."
+],
+"{0} 계정을 다시 켰습니다.": [
+"Account {0} re-enabled.",
+"{0} アカウントを再開しました。",
+"已重新启用账号 {0}。",
+"Konto {0} wieder aktiviert."
+],
+"개선 요청이 없습니다.": [
+"There are no requests.",
+"改善リクエストはありません。",
+"没有改进建议。",
+"Es gibt keine Wünsche."
+],
+"새 업체·기능 리서치": [
+"New provider & feature research",
+"新しいプロバイダー・機能のリサーチ",
+"新服务商与功能调研",
+"Recherche neuer Anbieter und Funktionen"
+],
+"업데이트 점검": [
+"Update check",
+"更新の点検",
+"更新检查",
+"Update-Prüfung"
+],
+"업체 스카우팅": [
+"Provider scouting",
+"プロバイダーのスカウト",
+"服务商搜寻",
+"Anbieter-Scouting"
+],
+"{0}일": [
+"{0} day(s)",
+"{0}日",
+"{0} 天",
+"{0} Tag(e)"
+],
+"{0}시간": [
+"{0} hour(s)",
+"{0}時間",
+"{0} 小时",
+"{0} Std."
+],
+"관리자 신원(루트 CA) 생성: {0}": [
+"Admin identity (root CA) created: {0}",
+"管理者ID（ルートCA）を生成: {0}",
+"已生成管理员身份（根 CA）：{0}",
+"Administrator-Identität (Root-CA) erstellt: {0}"
+],
+"관리자 PC 인증서 발급: {0} ({1})": [
+"Admin PC certificate issued: {0} ({1})",
+"管理者PCの証明書を発行: {0}（{1}）",
+"已签发管理员电脑证书：{0}（{1}）",
+"Zertifikat für Administrator-PC ausgestellt: {0} ({1})"
+],
+"관리자 PC {0}: {1}": [
+"Admin PC {0}: {1}",
+"管理者PC {0}: {1}",
+"管理员电脑 {0}：{1}",
+"Administrator-PC {0}: {1}"
+],
+"업데이트 서명: {0} (v{1})": [
+"Update signed: {0} (v{1})",
+"更新に署名: {0}（v{1}）",
+"更新签名：{0}（v{1}）",
+"Update signiert: {0} (v{1})"
+],
+"서명 완료: {0} — 발급자 {1}": [
+"Signed: {0} — issuer {1}",
+"署名完了: {0} — 発行者 {1}",
+"签名完成：{0} — 签发者 {1}",
+"Signiert: {0} – Aussteller {1}"
+],
+"업데이트 정책 변경: {0}": [
+"Update policy changed: {0}",
+"更新ポリシーを変更: {0}",
+"更新策略已更改：{0}",
+"Update-Richtlinie geändert: {0}"
+],
+"자동 업데이트 정책이 꺼져 있습니다(수동).": [
+"The automatic update policy is off (manual).",
+"自動更新ポリシーはオフです（手動）。",
+"自动更新策略已关闭（手动）。",
+"Die Richtlinie für automatische Updates ist aus (manuell)."
+],
+"대상({0})이 정책 범위가 아님(정책={1}).": [
+"Target ({0}) is outside the policy scope (policy={1}).",
+"対象（{0}）がポリシーの範囲外（ポリシー={1}）。",
+"目标（{0}）不在策略范围内（策略={1}）。",
+"Ziel ({0}) liegt außerhalb der Richtlinie (Richtlinie={1})."
+],
+"이 업데이트는 그룹({0}) 전용입니다(내 그룹={1}).": [
+"This update is for group ({0}) only (my group={1}).",
+"この更新はグループ（{0}）専用です（自分のグループ={1}）。",
+"此更新仅适用于群组（{0}）（我的群组={1}）。",
+"Dieses Update gilt nur für Gruppe ({0}) (meine Gruppe={1})."
+],
+"최소 적용 빌드({0}) 미만.": [
+"Below the minimum build ({0}).",
+"最小適用ビルド（{0}）未満。",
+"低于最低适用版本号（{0}）。",
+"Unter dem Mindest-Build ({0})."
+],
+"허용 시간대({0}~{1}시) 밖(현재 {2}시).": [
+"Outside the allowed hours ({0}–{1}h; now {2}h).",
+"許可時間帯（{0}〜{1}時）外（現在 {2}時）。",
+"不在允许时段（{0}~{1} 点）内（当前 {2} 点）。",
+"Außerhalb des erlaubten Zeitfensters ({0}–{1} Uhr; jetzt {2} Uhr)."
+],
+"자동 적용 허용": [
+"Automatic install allowed",
+"自動適用を許可",
+"允许自动应用",
+"Automatische Installation erlaubt"
+],
+"적용 가능(수동 실행)": [
+"Can be installed (manual run)",
+"適用可能（手動実行）",
+"可应用（手动执行）",
+"Installierbar (manueller Start)"
+],
+"일정 추가: {0} 매 {1}분 {2}": [
+"Schedule added: {0} every {1} min {2}",
+"予定を追加: {0} {1}分ごと {2}",
+"已添加日程：{0} 每 {1} 分钟 {2}",
+"Plan hinzugefügt: {0} alle {1} Min. {2}"
+],
+"일정 취소: {0}": [
+"Schedule cancelled: {0}",
+"予定をキャンセル: {0}",
+"已取消日程：{0}",
+"Plan abgebrochen: {0}"
+],
+"새 API 업체 {0}곳 발견 (승인 대기)": [
+"{0} new API provider(s) found (awaiting approval)",
+"新しいAPIプロバイダー {0}件を発見（承認待ち）",
+"发现 {0} 个新的 API 服务商（待批准）",
+"{0} neue API-Anbieter gefunden (warten auf Freigabe)"
+],
+"새 업체 {0}: {1}": [
+"New provider {0}: {1}",
+"新しいプロバイダー {0}: {1}",
+"新服务商 {0}：{1}",
+"Neuer Anbieter {0}: {1}"
+],
+"개선 요청 접수": [
+"Request received",
+"改善リクエストを受付",
+"已收到改进建议",
+"Wunsch eingegangen"
+],
+"개선 요청 {0}": [
+"Request {0}",
+"改善リクエスト {0}",
+"改进建议 {0}",
+"Wunsch {0}"
+],
+"공개 주소 변경: {0}{1}": [
+"Public address changed: {0}{1}",
+"公開アドレスを変更: {0}{1}",
+"公开地址已更改：{0}{1}",
+"Öffentliche Adresse geändert: {0}{1}"
+],
+"원격 명령: {0} → {1} {2}": [
+"Remote command: {0} → {1} {2}",
+"リモートコマンド: {0} → {1} {2}",
+"远程指令：{0} → {1} {2}",
+"Fernbefehl: {0} → {1} {2}"
+],
+"관리자 설정": [
+"Admin setup",
+"管理者設定",
+"管理员设置",
+"Administrator eingerichtet"
+],
+"계정 생성: {0} (인증 {1}{2})": [
+"Account created: {0} (auth {1}{2})",
+"アカウント作成: {0}（認証 {1}{2}）",
+"已创建账号：{0}（认证 {1}{2}）",
+"Konto erstellt: {0} (Anmeldung {1}{2})"
+],
+"인증 방식 변경: {0} → {1}{2}": [
+"Auth method changed: {0} → {1}{2}",
+"認証方式を変更: {0} → {1}{2}",
+"认证方式已更改：{0} → {1}{2}",
+"Anmeldeverfahren geändert: {0} → {1}{2}"
+],
+"계정 삭제: {0}": [
+"Account deleted: {0}",
+"アカウント削除: {0}",
+"已删除账号：{0}",
+"Konto gelöscht: {0}"
+],
+"권한 변경: {0}.{1} = {2}": [
+"Permission changed: {0}.{1} = {2}",
+"権限を変更: {0}.{1} = {2}",
+"权限已更改：{0}.{1} = {2}",
+"Berechtigung geändert: {0}.{1} = {2}"
+],
+"개인정보 {0}: {1} → {2}": [
+"Personal data {0}: {1} → {2}",
+"個人情報 {0}: {1} → {2}",
+"个人信息 {0}：{1} → {2}",
+"Persönliche Daten {0}: {1} → {2}"
+],
+"승인 요청: {0} {1}": [
+"Approval requested: {0} {1}",
+"承認リクエスト: {0} {1}",
+"批准请求：{0} {1}",
+"Freigabe angefragt: {0} {1}"
+],
+"구글 로그인 설정 변경": [
+"Google sign-in settings changed",
+"Googleログイン設定を変更",
+"Google 登录设置已更改",
+"Einstellungen der Google-Anmeldung geändert"
+],
+"Qwen 최신 태그: {0}": [
+"Latest Qwen tag: {0}",
+"Qwen 最新タグ: {0}",
+"Qwen 最新标签：{0}",
+"Neuestes Qwen-Tag: {0}"
+],
+"구글 멤버 접속 계정 생성": [
+"Access account created for Google member",
+"Googleメンバー用の接続アカウントを作成",
+"已为 Google 成员创建接入账号",
+"Zugangskonto für Google-Mitglied erstellt"
+],
+"그룹 생성: {0}": [
+"Group created: {0}",
+"グループ作成: {0}",
+"已创建群组：{0}",
+"Gruppe erstellt: {0}"
+],
+"그룹 삭제: {0}": [
+"Group deleted: {0}",
+"グループ削除: {0}",
+"已删除群组：{0}",
+"Gruppe gelöscht: {0}"
+],
+"그룹 가입 신청: {0} ({1})": [
+"Group application: {0} ({1})",
+"グループ参加申請: {0}（{1}）",
+"群组加入申请：{0}（{1}）",
+"Gruppenantrag: {0} ({1})"
+],
+"계정 또는 비밀번호가 틀렸습니다": [
+"Wrong account or password",
+"アカウントまたはパスワードが違います",
+"账号或密码错误",
+"Konto oder Passwort falsch"
+],
+"2단계 코드가 필요합니다": [
+"A two-step code is required",
+"2段階コードが必要です",
+"需要两步验证码",
+"Ein Zwei-Faktor-Code ist erforderlich"
+],
+"2단계 코드가 틀렸습니다": [
+"The two-step code is wrong",
+"2段階コードが違います",
+"两步验证码错误",
+"Der Zwei-Faktor-Code ist falsch"
+],
+"앱 로그인 ({0})": [
+"App sign-in ({0})",
+"アプリログイン（{0}）",
+"应用登录（{0}）",
+"App-Anmeldung ({0})"
+],
+"구글 로그인 확인에 실패했습니다": [
+"Google sign-in could not be verified",
+"Googleログインの確認に失敗しました",
+"Google 登录验证失败",
+"Die Google-Anmeldung konnte nicht bestätigt werden"
+],
+"기기 정보가 없어 신청할 수 없습니다": [
+"Cannot apply without device information",
+"デバイス情報がないため申請できません",
+"缺少设备信息，无法申请",
+"Ohne Geräteinformationen ist kein Antrag möglich"
+],
+"이 주소에서 대기 중인 신청이 너무 많습니다. 관리자가 처리한 뒤 다시 신청하세요": [
+"Too many applications are waiting from this address. Apply again after the admin has handled them",
+"このアドレスからの待機中の申請が多すぎます。管理者が処理した後に再度申請してください",
+"来自此地址的待处理申请过多。请在管理员处理后再申请",
+"Von dieser Adresse warten zu viele Anträge. Bitte erneut beantragen, nachdem der Administrator sie bearbeitet hat"
+],
+"그런 이름의 그룹이 없습니다": [
+"There is no group with that name",
+"その名前のグループはありません",
+"没有这个名称的群组",
+"Es gibt keine Gruppe mit diesem Namen"
+],
+"로그인이 필요합니다": [
+"Sign-in required",
+"ログインが必要です",
+"需要登录",
+"Anmeldung erforderlich"
+],
+"내용을 1~4000자로 적어 주세요": [
+"Write between 1 and 4000 characters",
+"内容を1〜4000文字で入力してください",
+"请填写 1~4000 个字符",
+"Bitte 1 bis 4000 Zeichen eingeben"
+],
+"없는 주소": [
+"Unknown address",
+"存在しないアドレス",
+"地址不存在",
+"Unbekannte Adresse"
+],
+"잠시 후 다시 시도하세요": [
+"Try again shortly",
+"しばらくしてからもう一度お試しください",
+"请稍后重试",
+"Bitte gleich noch einmal versuchen"
+],
+"관리자 로그인 실패 ({0})": [
+"Admin sign-in failed ({0})",
+"管理者ログイン失敗（{0}）",
+"管理员登录失败（{0}）",
+"Administrator-Anmeldung fehlgeschlagen ({0})"
+],
+"비밀번호 또는 2단계 코드가 틀렸습니다": [
+"Wrong password or two-step code",
+"パスワードまたは2段階コードが違います",
+"密码或两步验证码错误",
+"Passwort oder Zwei-Faktor-Code falsch"
+],
+"관리자 로그인 ({0})": [
+"Admin sign-in ({0})",
+"管理者ログイン（{0}）",
+"管理员登录（{0}）",
+"Administrator-Anmeldung ({0})"
+],
+"관리자 로그인이 필요합니다": [
+"Admin sign-in required",
+"管理者ログインが必要です",
+"需要管理员登录",
+"Administrator-Anmeldung erforderlich"
+],
+"랑데부 위치 설정": [
+"Rendezvous location set",
+"ランデブー場所を設定",
+"已设置会合位置",
+"Rendezvous-Ort festgelegt"
+],
+"새 요청": [
+"New",
+"新規",
+"新建议",
+"Neu"
+],
+"확인함": [
+"Seen",
+"確認済み",
+"已查看",
+"Gesehen"
+],
+"이렇게 말하면 됩니다.\n· 계정 만들어 홍길동 비밀번호 abcd1234\n· 홍길동 개인정보 groq 허용 / 차단\n· 홍길동 프로젝트 실행 자동 허용 / 매번 승인\n· 홍길동 업데이트 자동 / 관리자 시작 · 홍길동 정지 / 다시 켜기 · 홍길동 계정 삭제\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소\n· 기기 목록 · PC이름 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘": [
+"Say it like this (commands are recognized in Korean; NAME is an account name, the meaning is in brackets).\n· 계정 만들어 NAME 비밀번호 abcd1234 (create account)\n· NAME 개인정보 groq 허용 / 차단 (allow / block personal data for a provider)\n· NAME 프로젝트 실행 자동 허용 / 매번 승인 (project runs: automatic / approve each time)\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제 (updates auto / admin · suspend / re-enable · delete)\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인 (show pending · approve #1 · decline #2 · approve all)\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인 (research / show / approve new providers)\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소 (schedules)\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작 (devices: stop jobs / lock / unlock / start update / restart)\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘 (requests · address · logs)",
+"次のように言ってください（コマンドは韓国語で認識されます。NAME はアカウント名、かっこ内は意味）。\n· 계정 만들어 NAME 비밀번호 abcd1234（アカウント作成）\n· NAME 개인정보 groq 허용 / 차단（プロバイダーへの個人情報を許可 / ブロック）\n· NAME 프로젝트 실행 자동 허용 / 매번 승인（プロジェクト実行: 自動 / 毎回承認）\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제（更新 自動 / 管理者 · 停止 / 再開 · 削除）\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인（承認待ちを表示 · 1番を承認 · 2番を拒否 · すべて承認）\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인（新しいプロバイダーのリサーチ / 表示 / 承認）\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소（予定）\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작（デバイス: 作業停止 / ロック / 解除 / 更新開始 / 再起動）\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘（リクエスト · アドレス · ログ）",
+"请这样说（指令以韩语识别，NAME 为账号名，括号内为含义）。\n· 계정 만들어 NAME 비밀번호 abcd1234（创建账号）\n· NAME 개인정보 groq 허용 / 차단（允许 / 屏蔽对某服务商的个人信息）\n· NAME 프로젝트 실행 자동 허용 / 매번 승인（项目运行：自动 / 每次批准）\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제（更新 自动 / 管理员 · 停用 / 启用 · 删除）\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인（显示待批准 · 批准 1 号 · 拒绝 2 号 · 全部批准）\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인（调研 / 显示 / 批准新服务商）\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소（日程）\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작（设备：停止任务 / 锁定 / 解锁 / 开始更新 / 重启）\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘（建议 · 地址 · 日志）",
+"So geht es (Befehle werden auf Koreanisch erkannt; NAME ist ein Kontoname, die Bedeutung steht in Klammern).\n· 계정 만들어 NAME 비밀번호 abcd1234 (Konto erstellen)\n· NAME 개인정보 groq 허용 / 차단 (persönliche Daten für einen Anbieter erlauben / sperren)\n· NAME 프로젝트 실행 자동 허용 / 매번 승인 (Projektausführung: automatisch / jedes Mal freigeben)\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제 (Updates automatisch / Administrator · sperren / aktivieren · löschen)\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인 (offene Freigaben zeigen · Nr. 1 freigeben · Nr. 2 ablehnen · alle freigeben)\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인 (neue Anbieter recherchieren / zeigen / freigeben)\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소 (Zeitpläne)\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작 (Geräte: Aufgaben stoppen / sperren / entsperren / Update starten / neu starten)\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘 (Wünsche · Adresse · Protokoll)"
 ]
 }
 JSON*/
@@ -4212,4 +4770,97 @@ const Map<String, List<String>> kStrings = {
   '직접 API · 최신 버전': ['Direct API · latest version', '直接API · 最新バージョン', '直连 API · 最新版本', 'Direkte API · neueste Version'],
   '로컬(Ollama) · 최신 버전': ['Local (Ollama) · latest version', 'ローカル（Ollama）· 最新バージョン', '本地（Ollama）· 最新版本', 'Lokal (Ollama) · neueste Version'],
   '로컬(오프라인) · 자동 감지': ['Local (offline) · detected automatically', 'ローカル（オフライン）· 自動検出', '本地（离线）· 自动检测', 'Lokal (offline) · automatisch erkannt'],
+  '꺼짐': ['Off', 'オフ', '已关闭', 'Aus'],
+  'cloudflared 설치 중…': ['Installing cloudflared…', 'cloudflared をインストール中…', '正在安装 cloudflared…', 'cloudflared wird installiert…'],
+  'cloudflared를 설치하지 못했습니다': ['cloudflared could not be installed', 'cloudflared をインストールできませんでした', '无法安装 cloudflared', 'cloudflared konnte nicht installiert werden'],
+  '연결 중…': ['Connecting…', '接続中…', '正在连接…', 'Verbindung wird aufgebaut…'],
+  '켜짐': ['On', 'オン', '已开启', 'Ein'],
+  '끊김 (코드 {0}) · {1}초 뒤 다시 연결': ['Disconnected (code {0}) · reconnecting in {1} s', '切断（コード {0}）· {1}秒後に再接続', '已断开（代码 {0}）· {1} 秒后重连', 'Getrennt (Code {0}) · neue Verbindung in {1} s'],
+  '처리하지 못했습니다: {0}': ['Could not do that: {0}', '処理できませんでした: {0}', '未能处理：{0}', 'Das hat nicht geklappt: {0}'],
+  '예약된 정기 작업이 없습니다. 예) "매일 새 업체 리서치해줘"': ['No scheduled jobs. Example: "매일 새 업체 리서치해줘" (research new providers daily)', '予約された定期作業はありません。例）「매일 새 업체 리서치해줘」（毎日新しいプロバイダーをリサーチ）', '没有已安排的定期任务。例如：“매일 새 업체 리서치해줘”（每天调研新服务商）', 'Keine geplanten Aufgaben. Beispiel: „매일 새 업체 리서치해줘“ (täglich neue Anbieter recherchieren)'],
+  '{0}. {1} · 매 {2} {3}': ['{0}. {1} · every {2} {3}', '{0}. {1} · {2}ごと {3}', '{0}. {1} · 每 {2} {3}', '{0}. {1} · alle {2} {3}'],
+  '{0}번 일정이 없습니다.': ['There is no schedule #{0}.', '{0}番の予定はありません。', '没有第 {0} 号日程。', 'Es gibt keinen Plan Nr. {0}.'],
+  '{0}번 일정({1})을 취소했습니다.': ['Cancelled schedule #{0} ({1}).', '{0}番の予定（{1}）をキャンセルしました。', '已取消第 {0} 号日程（{1}）。', 'Plan Nr. {0} ({1}) abgebrochen.'],
+  '정기 작업을 잡았습니다: {0} · 매 {1}. "일정 보여줘"로 확인, "일정 1번 취소"로 끌 수 있어요.': ['Scheduled: {0} · every {1}. Check with "일정 보여줘" and cancel with "일정 1번 취소".', '定期作業を設定しました: {0} · {1}ごと。「일정 보여줘」で確認、「일정 1번 취소」で解除できます。', '已安排定期任务：{0} · 每 {1}。可用“일정 보여줘”查看，用“일정 1번 취소”取消。', 'Geplant: {0} · alle {1}. Mit „일정 보여줘“ prüfen, mit „일정 1번 취소“ abbrechen.'],
+  '얼마나 자주 할지 알려 주세요. 예) "6시간마다", "매일", "30분마다"': ['Say how often. Examples: "6시간마다" (every 6 hours), "매일" (daily), "30분마다" (every 30 minutes)', '頻度を教えてください。例）「6시간마다」（6時間ごと）、「매일」（毎日）、「30분마다」（30分ごと）', '请告诉我频率。例如：“6시간마다”（每 6 小时）、“매일”（每天）、“30분마다”（每 30 分钟）', 'Bitte die Häufigkeit nennen. Beispiele: „6시간마다“ (alle 6 Stunden), „매일“ (täglich), „30분마다“ (alle 30 Minuten)'],
+  '{0} 계정을 만들었습니다. 기본 권한: 개인정보 차단, 프로젝트 실행은 매번 승인, 앱 업데이트는 관리자 시작.': ['Account {0} created. Default permissions: personal data blocked, project runs need approval each time, app updates are started by the admin.', '{0} アカウントを作成しました。既定の権限: 個人情報はブロック、プロジェクト実行は毎回承認、アプリ更新は管理者が開始。', '已创建账号 {0}。默认权限：屏蔽个人信息，项目运行每次需批准，应用更新由管理员启动。', 'Konto {0} erstellt. Standardrechte: persönliche Daten gesperrt, Projektausführung jeweils mit Freigabe, App-Updates startet der Administrator.'],
+  '승인 대기 중인 요청이 없습니다.': ['No requests are awaiting approval.', '承認待ちのリクエストはありません。', '没有待批准的请求。', 'Keine Anfragen warten auf Freigabe.'],
+  '{0}번 요청이 없습니다.': ['There is no request #{0}.', '{0}番のリクエストはありません。', '没有第 {0} 号请求。', 'Es gibt keine Anfrage Nr. {0}.'],
+  '{0}번 {1} 요청을 {2}했습니다.': ['Request #{0} ({1}): {2}.', '{0}番の {1} リクエストを{2}しました。', '第 {0} 号 {1} 请求已{2}。', 'Anfrage Nr. {0} ({1}): {2}.'],
+  '{0}건을 모두 승인했습니다.': ['Approved all {0}.', '{0}件をすべて承認しました。', '已全部批准 {0} 项。', 'Alle {0} freigegeben.'],
+  '새로 발견된 업체가 없습니다.': ['No new providers were found.', '新しく見つかったプロバイダーはありません。', '没有发现新的服务商。', 'Keine neuen Anbieter gefunden.'],
+  '새 업체 {0}곳을 찾았습니다. "새 업체 보여줘"로 확인하고 승인하세요.': ['Found {0} new provider(s). Review them with "새 업체 보여줘" and approve.', '新しいプロバイダー {0}件を見つけました。「새 업체 보여줘」で確認して承認してください。', '找到 {0} 个新服务商。请用“새 업체 보여줘”查看并批准。', '{0} neue Anbieter gefunden. Mit „새 업체 보여줘“ ansehen und freigeben.'],
+  '{0}곳을 승인했습니다. 앱의 "키 미등록" 탭에 알림이 뜹니다.': ['Approved {0}. Apps show a notice on the "No key" tab.', '{0}件を承認しました。アプリの「キー未登録」タブに通知が表示されます。', '已批准 {0} 个。应用的“未登记密钥”标签会显示通知。', '{0} freigegeben. Apps zeigen einen Hinweis im Tab „Ohne Schlüssel“.'],
+  '승인을 기다리는 새 업체가 없습니다.': ['No new providers are awaiting approval.', '承認待ちの新しいプロバイダーはありません。', '没有等待批准的新服务商。', 'Keine neuen Anbieter warten auf Freigabe.'],
+  '{0}을(를) {1}했습니다.': ['{0}: {1}.', '{0} を{1}しました。', '{0} 已{1}。', '{0}: {1}.'],
+  '연결된 기기가 없습니다.': ['No devices are connected.', '接続されたデバイスはありません。', '没有已连接的设备。', 'Keine Geräte verbunden.'],
+  '· {0} ({1}) {2} v{3} · 마지막 {4} · 작업 {5}': ['· {0} ({1}) {2} v{3} · last seen {4} · jobs {5}', '· {0}（{1}）{2} v{3} · 最終 {4} · 作業 {5}', '· {0}（{1}）{2} v{3} · 最后 {4} · 任务 {5}', '· {0} ({1}) {2} v{3} · zuletzt {4} · Aufgaben {5}'],
+  '{0}에 "{1}" 명령을 보냈습니다 (다음 연락 때 실행, 최대 90초).': ['Sent "{1}" to {0} (runs at its next check-in, within 90 seconds).', '{0} に「{1}」コマンドを送信しました（次の通信時に実行、最大90秒）。', '已向 {0} 发送“{1}”指令（下次联络时执行，最多 90 秒）。', '„{1}“ an {0} gesendet (Ausführung beim nächsten Kontakt, höchstens 90 Sekunden).'],
+  '{0} 계정을 삭제했습니다.': ['Account {0} deleted.', '{0} アカウントを削除しました。', '已删除账号 {0}。', 'Konto {0} gelöscht.'],
+  '어느 업체인지 알려 주세요. 예) {0} 개인정보 groq 허용': ['Say which provider. Example: {0} 개인정보 groq 허용', 'どのプロバイダーか教えてください。例）{0} 개인정보 groq 허용', '请说明是哪个服务商。例如：{0} 개인정보 groq 허용', 'Bitte den Anbieter nennen. Beispiel: {0} 개인정보 groq 허용'],
+  '{0}: {1}에 개인정보 {2}.': ['{0}: personal data for {1} – {2}.', '{0}: {1} への個人情報を{2}。', '{0}：对 {1} 的个人信息 {2}。', '{0}: persönliche Daten für {1} – {2}.'],
+  '{0}: 프로젝트 실행 {1}.': ['{0}: project runs – {1}.', '{0}: プロジェクト実行 {1}。', '{0}：项目运行 {1}。', '{0}: Projektausführung – {1}.'],
+  '{0}: 앱 업데이트 {1}.': ['{0}: app updates – {1}.', '{0}: アプリ更新 {1}。', '{0}：应用更新 {1}。', '{0}: App-Updates – {1}.'],
+  '{0} 계정을 정지했습니다.': ['Account {0} suspended.', '{0} アカウントを停止しました。', '已停用账号 {0}。', 'Konto {0} gesperrt.'],
+  '{0} 계정을 다시 켰습니다.': ['Account {0} re-enabled.', '{0} アカウントを再開しました。', '已重新启用账号 {0}。', 'Konto {0} wieder aktiviert.'],
+  '개선 요청이 없습니다.': ['There are no requests.', '改善リクエストはありません。', '没有改进建议。', 'Es gibt keine Wünsche.'],
+  '새 업체·기능 리서치': ['New provider & feature research', '新しいプロバイダー・機能のリサーチ', '新服务商与功能调研', 'Recherche neuer Anbieter und Funktionen'],
+  '업데이트 점검': ['Update check', '更新の点検', '更新检查', 'Update-Prüfung'],
+  '업체 스카우팅': ['Provider scouting', 'プロバイダーのスカウト', '服务商搜寻', 'Anbieter-Scouting'],
+  '{0}일': ['{0} day(s)', '{0}日', '{0} 天', '{0} Tag(e)'],
+  '{0}시간': ['{0} hour(s)', '{0}時間', '{0} 小时', '{0} Std.'],
+  '관리자 신원(루트 CA) 생성: {0}': ['Admin identity (root CA) created: {0}', '管理者ID（ルートCA）を生成: {0}', '已生成管理员身份（根 CA）：{0}', 'Administrator-Identität (Root-CA) erstellt: {0}'],
+  '관리자 PC 인증서 발급: {0} ({1})': ['Admin PC certificate issued: {0} ({1})', '管理者PCの証明書を発行: {0}（{1}）', '已签发管理员电脑证书：{0}（{1}）', 'Zertifikat für Administrator-PC ausgestellt: {0} ({1})'],
+  '관리자 PC {0}: {1}': ['Admin PC {0}: {1}', '管理者PC {0}: {1}', '管理员电脑 {0}：{1}', 'Administrator-PC {0}: {1}'],
+  '업데이트 서명: {0} (v{1})': ['Update signed: {0} (v{1})', '更新に署名: {0}（v{1}）', '更新签名：{0}（v{1}）', 'Update signiert: {0} (v{1})'],
+  '서명 완료: {0} — 발급자 {1}': ['Signed: {0} — issuer {1}', '署名完了: {0} — 発行者 {1}', '签名完成：{0} — 签发者 {1}', 'Signiert: {0} – Aussteller {1}'],
+  '업데이트 정책 변경: {0}': ['Update policy changed: {0}', '更新ポリシーを変更: {0}', '更新策略已更改：{0}', 'Update-Richtlinie geändert: {0}'],
+  '자동 업데이트 정책이 꺼져 있습니다(수동).': ['The automatic update policy is off (manual).', '自動更新ポリシーはオフです（手動）。', '自动更新策略已关闭（手动）。', 'Die Richtlinie für automatische Updates ist aus (manuell).'],
+  '대상({0})이 정책 범위가 아님(정책={1}).': ['Target ({0}) is outside the policy scope (policy={1}).', '対象（{0}）がポリシーの範囲外（ポリシー={1}）。', '目标（{0}）不在策略范围内（策略={1}）。', 'Ziel ({0}) liegt außerhalb der Richtlinie (Richtlinie={1}).'],
+  '이 업데이트는 그룹({0}) 전용입니다(내 그룹={1}).': ['This update is for group ({0}) only (my group={1}).', 'この更新はグループ（{0}）専用です（自分のグループ={1}）。', '此更新仅适用于群组（{0}）（我的群组={1}）。', 'Dieses Update gilt nur für Gruppe ({0}) (meine Gruppe={1}).'],
+  '최소 적용 빌드({0}) 미만.': ['Below the minimum build ({0}).', '最小適用ビルド（{0}）未満。', '低于最低适用版本号（{0}）。', 'Unter dem Mindest-Build ({0}).'],
+  '허용 시간대({0}~{1}시) 밖(현재 {2}시).': ['Outside the allowed hours ({0}–{1}h; now {2}h).', '許可時間帯（{0}〜{1}時）外（現在 {2}時）。', '不在允许时段（{0}~{1} 点）内（当前 {2} 点）。', 'Außerhalb des erlaubten Zeitfensters ({0}–{1} Uhr; jetzt {2} Uhr).'],
+  '자동 적용 허용': ['Automatic install allowed', '自動適用を許可', '允许自动应用', 'Automatische Installation erlaubt'],
+  '적용 가능(수동 실행)': ['Can be installed (manual run)', '適用可能（手動実行）', '可应用（手动执行）', 'Installierbar (manueller Start)'],
+  '일정 추가: {0} 매 {1}분 {2}': ['Schedule added: {0} every {1} min {2}', '予定を追加: {0} {1}分ごと {2}', '已添加日程：{0} 每 {1} 分钟 {2}', 'Plan hinzugefügt: {0} alle {1} Min. {2}'],
+  '일정 취소: {0}': ['Schedule cancelled: {0}', '予定をキャンセル: {0}', '已取消日程：{0}', 'Plan abgebrochen: {0}'],
+  '새 API 업체 {0}곳 발견 (승인 대기)': ['{0} new API provider(s) found (awaiting approval)', '新しいAPIプロバイダー {0}件を発見（承認待ち）', '发现 {0} 个新的 API 服务商（待批准）', '{0} neue API-Anbieter gefunden (warten auf Freigabe)'],
+  '새 업체 {0}: {1}': ['New provider {0}: {1}', '新しいプロバイダー {0}: {1}', '新服务商 {0}：{1}', 'Neuer Anbieter {0}: {1}'],
+  '개선 요청 접수': ['Request received', '改善リクエストを受付', '已收到改进建议', 'Wunsch eingegangen'],
+  '개선 요청 {0}': ['Request {0}', '改善リクエスト {0}', '改进建议 {0}', 'Wunsch {0}'],
+  '공개 주소 변경: {0}{1}': ['Public address changed: {0}{1}', '公開アドレスを変更: {0}{1}', '公开地址已更改：{0}{1}', 'Öffentliche Adresse geändert: {0}{1}'],
+  '원격 명령: {0} → {1} {2}': ['Remote command: {0} → {1} {2}', 'リモートコマンド: {0} → {1} {2}', '远程指令：{0} → {1} {2}', 'Fernbefehl: {0} → {1} {2}'],
+  '관리자 설정': ['Admin setup', '管理者設定', '管理员设置', 'Administrator eingerichtet'],
+  '계정 생성: {0} (인증 {1}{2})': ['Account created: {0} (auth {1}{2})', 'アカウント作成: {0}（認証 {1}{2}）', '已创建账号：{0}（认证 {1}{2}）', 'Konto erstellt: {0} (Anmeldung {1}{2})'],
+  '인증 방식 변경: {0} → {1}{2}': ['Auth method changed: {0} → {1}{2}', '認証方式を変更: {0} → {1}{2}', '认证方式已更改：{0} → {1}{2}', 'Anmeldeverfahren geändert: {0} → {1}{2}'],
+  '계정 삭제: {0}': ['Account deleted: {0}', 'アカウント削除: {0}', '已删除账号：{0}', 'Konto gelöscht: {0}'],
+  '권한 변경: {0}.{1} = {2}': ['Permission changed: {0}.{1} = {2}', '権限を変更: {0}.{1} = {2}', '权限已更改：{0}.{1} = {2}', 'Berechtigung geändert: {0}.{1} = {2}'],
+  '개인정보 {0}: {1} → {2}': ['Personal data {0}: {1} → {2}', '個人情報 {0}: {1} → {2}', '个人信息 {0}：{1} → {2}', 'Persönliche Daten {0}: {1} → {2}'],
+  '승인 요청: {0} {1}': ['Approval requested: {0} {1}', '承認リクエスト: {0} {1}', '批准请求：{0} {1}', 'Freigabe angefragt: {0} {1}'],
+  '구글 로그인 설정 변경': ['Google sign-in settings changed', 'Googleログイン設定を変更', 'Google 登录设置已更改', 'Einstellungen der Google-Anmeldung geändert'],
+  'Qwen 최신 태그: {0}': ['Latest Qwen tag: {0}', 'Qwen 最新タグ: {0}', 'Qwen 最新标签：{0}', 'Neuestes Qwen-Tag: {0}'],
+  '구글 멤버 접속 계정 생성': ['Access account created for Google member', 'Googleメンバー用の接続アカウントを作成', '已为 Google 成员创建接入账号', 'Zugangskonto für Google-Mitglied erstellt'],
+  '그룹 생성: {0}': ['Group created: {0}', 'グループ作成: {0}', '已创建群组：{0}', 'Gruppe erstellt: {0}'],
+  '그룹 삭제: {0}': ['Group deleted: {0}', 'グループ削除: {0}', '已删除群组：{0}', 'Gruppe gelöscht: {0}'],
+  '그룹 가입 신청: {0} ({1})': ['Group application: {0} ({1})', 'グループ参加申請: {0}（{1}）', '群组加入申请：{0}（{1}）', 'Gruppenantrag: {0} ({1})'],
+  '계정 또는 비밀번호가 틀렸습니다': ['Wrong account or password', 'アカウントまたはパスワードが違います', '账号或密码错误', 'Konto oder Passwort falsch'],
+  '2단계 코드가 필요합니다': ['A two-step code is required', '2段階コードが必要です', '需要两步验证码', 'Ein Zwei-Faktor-Code ist erforderlich'],
+  '2단계 코드가 틀렸습니다': ['The two-step code is wrong', '2段階コードが違います', '两步验证码错误', 'Der Zwei-Faktor-Code ist falsch'],
+  '앱 로그인 ({0})': ['App sign-in ({0})', 'アプリログイン（{0}）', '应用登录（{0}）', 'App-Anmeldung ({0})'],
+  '구글 로그인 확인에 실패했습니다': ['Google sign-in could not be verified', 'Googleログインの確認に失敗しました', 'Google 登录验证失败', 'Die Google-Anmeldung konnte nicht bestätigt werden'],
+  '기기 정보가 없어 신청할 수 없습니다': ['Cannot apply without device information', 'デバイス情報がないため申請できません', '缺少设备信息，无法申请', 'Ohne Geräteinformationen ist kein Antrag möglich'],
+  '이 주소에서 대기 중인 신청이 너무 많습니다. 관리자가 처리한 뒤 다시 신청하세요': ['Too many applications are waiting from this address. Apply again after the admin has handled them', 'このアドレスからの待機中の申請が多すぎます。管理者が処理した後に再度申請してください', '来自此地址的待处理申请过多。请在管理员处理后再申请', 'Von dieser Adresse warten zu viele Anträge. Bitte erneut beantragen, nachdem der Administrator sie bearbeitet hat'],
+  '그런 이름의 그룹이 없습니다': ['There is no group with that name', 'その名前のグループはありません', '没有这个名称的群组', 'Es gibt keine Gruppe mit diesem Namen'],
+  '로그인이 필요합니다': ['Sign-in required', 'ログインが必要です', '需要登录', 'Anmeldung erforderlich'],
+  '내용을 1~4000자로 적어 주세요': ['Write between 1 and 4000 characters', '内容を1〜4000文字で入力してください', '请填写 1~4000 个字符', 'Bitte 1 bis 4000 Zeichen eingeben'],
+  '없는 주소': ['Unknown address', '存在しないアドレス', '地址不存在', 'Unbekannte Adresse'],
+  '잠시 후 다시 시도하세요': ['Try again shortly', 'しばらくしてからもう一度お試しください', '请稍后重试', 'Bitte gleich noch einmal versuchen'],
+  '관리자 로그인 실패 ({0})': ['Admin sign-in failed ({0})', '管理者ログイン失敗（{0}）', '管理员登录失败（{0}）', 'Administrator-Anmeldung fehlgeschlagen ({0})'],
+  '비밀번호 또는 2단계 코드가 틀렸습니다': ['Wrong password or two-step code', 'パスワードまたは2段階コードが違います', '密码或两步验证码错误', 'Passwort oder Zwei-Faktor-Code falsch'],
+  '관리자 로그인 ({0})': ['Admin sign-in ({0})', '管理者ログイン（{0}）', '管理员登录（{0}）', 'Administrator-Anmeldung ({0})'],
+  '관리자 로그인이 필요합니다': ['Admin sign-in required', '管理者ログインが必要です', '需要管理员登录', 'Administrator-Anmeldung erforderlich'],
+  '랑데부 위치 설정': ['Rendezvous location set', 'ランデブー場所を設定', '已设置会合位置', 'Rendezvous-Ort festgelegt'],
+  '새 요청': ['New', '新規', '新建议', 'Neu'],
+  '확인함': ['Seen', '確認済み', '已查看', 'Gesehen'],
+  '이렇게 말하면 됩니다.\n· 계정 만들어 홍길동 비밀번호 abcd1234\n· 홍길동 개인정보 groq 허용 / 차단\n· 홍길동 프로젝트 실행 자동 허용 / 매번 승인\n· 홍길동 업데이트 자동 / 관리자 시작 · 홍길동 정지 / 다시 켜기 · 홍길동 계정 삭제\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소\n· 기기 목록 · PC이름 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘': ['Say it like this (commands are recognized in Korean; NAME is an account name, the meaning is in brackets).\n· 계정 만들어 NAME 비밀번호 abcd1234 (create account)\n· NAME 개인정보 groq 허용 / 차단 (allow / block personal data for a provider)\n· NAME 프로젝트 실행 자동 허용 / 매번 승인 (project runs: automatic / approve each time)\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제 (updates auto / admin · suspend / re-enable · delete)\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인 (show pending · approve #1 · decline #2 · approve all)\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인 (research / show / approve new providers)\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소 (schedules)\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작 (devices: stop jobs / lock / unlock / start update / restart)\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘 (requests · address · logs)', '次のように言ってください（コマンドは韓国語で認識されます。NAME はアカウント名、かっこ内は意味）。\n· 계정 만들어 NAME 비밀번호 abcd1234（アカウント作成）\n· NAME 개인정보 groq 허용 / 차단（プロバイダーへの個人情報を許可 / ブロック）\n· NAME 프로젝트 실행 자동 허용 / 매번 승인（プロジェクト実行: 自動 / 毎回承認）\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제（更新 自動 / 管理者 · 停止 / 再開 · 削除）\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인（承認待ちを表示 · 1番を承認 · 2番を拒否 · すべて承認）\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인（新しいプロバイダーのリサーチ / 表示 / 承認）\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소（予定）\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작（デバイス: 作業停止 / ロック / 解除 / 更新開始 / 再起動）\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘（リクエスト · アドレス · ログ）', '请这样说（指令以韩语识别，NAME 为账号名，括号内为含义）。\n· 계정 만들어 NAME 비밀번호 abcd1234（创建账号）\n· NAME 개인정보 groq 허용 / 차단（允许 / 屏蔽对某服务商的个人信息）\n· NAME 프로젝트 실행 자동 허용 / 매번 승인（项目运行：自动 / 每次批准）\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제（更新 自动 / 管理员 · 停用 / 启用 · 删除）\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인（显示待批准 · 批准 1 号 · 拒绝 2 号 · 全部批准）\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인（调研 / 显示 / 批准新服务商）\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소（日程）\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작（设备：停止任务 / 锁定 / 解锁 / 开始更新 / 重启）\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘（建议 · 地址 · 日志）', 'So geht es (Befehle werden auf Koreanisch erkannt; NAME ist ein Kontoname, die Bedeutung steht in Klammern).\n· 계정 만들어 NAME 비밀번호 abcd1234 (Konto erstellen)\n· NAME 개인정보 groq 허용 / 차단 (persönliche Daten für einen Anbieter erlauben / sperren)\n· NAME 프로젝트 실행 자동 허용 / 매번 승인 (Projektausführung: automatisch / jedes Mal freigeben)\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제 (Updates automatisch / Administrator · sperren / aktivieren · löschen)\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인 (offene Freigaben zeigen · Nr. 1 freigeben · Nr. 2 ablehnen · alle freigeben)\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인 (neue Anbieter recherchieren / zeigen / freigeben)\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소 (Zeitpläne)\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작 (Geräte: Aufgaben stoppen / sperren / entsperren / Update starten / neu starten)\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘 (Wünsche · Adresse · Protokoll)'],
 };

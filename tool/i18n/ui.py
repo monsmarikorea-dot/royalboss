@@ -17,6 +17,7 @@ def cands(s):
         if e<0: i+=1; continue
         body=s[i+1:e-1]
         ls=s.rfind('\n',0,i)+1; pre=s[ls:i]
+        if 'static const' in pre: i=e; continue
         ok=re.search('[가-힣]',body) and not pre.lstrip().startswith('//') and not pre.endswith('r') \
            and not any(b in pre[-40:] for b in BAD) and not pre.endswith('T.s(') and '//' not in pre \
            and not (re.match(r"\s*:", s[e:e+3]) and not pre.rstrip().endswith('?')) and not pre.rstrip().endswith('==') and not pre.rstrip().endswith('import')
