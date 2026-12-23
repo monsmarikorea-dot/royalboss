@@ -5407,6 +5407,18 @@
 "すべて",
 "全部",
 "alle"
+],
+"PC 이름 {0} · 하드웨어 코드 {1}": [
+"PC name {0} · Hardware code {1}",
+"PC名 {0} · ハードウェアコード {1}",
+"电脑名 {0} · 硬件码 {1}",
+"PC-Name {0} · Hardware-Code {1}"
+],
+"비워 두면 기본 그룹으로 신청합니다": [
+"Leave empty to apply to the default group",
+"空欄なら基本グループに申請します",
+"留空则申请加入默认组",
+"Leer lassen für die Standardgruppe"
 ]
 }
 JSON*/
@@ -6312,4 +6324,6 @@ const Map<String, List<String>> kStrings = {
   '모르는 메뉴입니다: {0}': ['Unknown menu: {0}', '不明なメニューです: {0}', '未知的菜单: {0}', 'Unbekanntes Menü: {0}'],
   '메뉴 열기 변경: {0} · {1} = {2}': ['Menu access changed: {0} · {1} = {2}', 'メニュー表示を変更: {0} · {1} = {2}', '菜单开放已更改: {0} · {1} = {2}', 'Menüfreigabe geändert: {0} · {1} = {2}'],
   '전부': ['all', 'すべて', '全部', 'alle'],
+  'PC 이름 {0} · 하드웨어 코드 {1}': ['PC name {0} · Hardware code {1}', 'PC名 {0} · ハードウェアコード {1}', '电脑名 {0} · 硬件码 {1}', 'PC-Name {0} · Hardware-Code {1}'],
+  '비워 두면 기본 그룹으로 신청합니다': ['Leave empty to apply to the default group', '空欄なら基本グループに申請します', '留空则申请加入默认组', 'Leer lassen für die Standardgruppe'],
 };

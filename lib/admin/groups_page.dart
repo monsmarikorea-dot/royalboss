@@ -194,7 +194,8 @@ class _GroupsPageState extends State<GroupsPage> {
           ),
         ]),
         subtitle: Text(T.s('그룹: {0}{1} · IP {2} · 위치 {3}', [m['groupName'], noGroup ? T.s(' (없는 그룹)') : '', m['ip'] ?? '-', _where(m)]) +
-            '${'${m['device'] ?? ''}'.isEmpty ? '' : ' · ${m['device']}'}'),
+            '\n${T.s('PC 이름 {0} · 하드웨어 코드 {1}', ['${m['device'] ?? ''}'.isEmpty ? '-' : m['device'], '${m['hw'] ?? ''}'.isEmpty ? '-' : m['hw']])}'),
+        isThreeLine: true,
         trailing: Wrap(spacing: 0, crossAxisAlignment: WrapCrossAlignment.center, children: [
           Tooltip(
             message: blocked ? T.s('차단 중에는 허용할 수 없습니다') : (noGroup ? T.s('신청한 그룹이 없습니다') : T.s('허용 켜기/끄기')),

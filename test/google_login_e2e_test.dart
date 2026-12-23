@@ -158,6 +158,49 @@ void main() {
     expect(st.frameMenus['free'], isEmpty);
   });
 
+  test('설치 직후: 서버 주소를 몰라도 구글 확인을 요구하는 서버를 찾아 잠그고, 그룹 이름 없이 구글 계정만으로 확인받는다', () async {
+    SharedPreferences.setMockInitialValues({});
+    final fresh = await Settings.load(); // 방금 설치한 클라이언트: 서버 주소 없음
+    final a = GroupAuth(fresh,
+        candidates: () async => ['http://127.0.0.1:1', 'http://127.0.0.1:${s.port}'], // 죽은 주소가 앞에 있어도 찾는다
+        google: LoopbackGoogleSignIn(fresh, openBrowser: browser, authEndpoint: 'http://127.0.0.1:${google.port}/auth'));
+    expect(a.chatUnlocked, isTrue, reason: '서버를 찾기 전');
+    expect(await a.findVerifyServer(), isTrue);
+    expect(a.chatUnlocked, isFalse, reason: '찾은 순간부터 구글 확인 전에는 잠김');
+    expect(await a.signInAndEnroll('', device: 'DESKTOP-KIM', hw: 'HW-12AB-34CD-56EF-7890'), 'pending');
+    final m = s.memberByEmail('kim@gmail.com')!;
+    expect(m['groupName'], AdminServer.defaultGroupName);
+    expect(m['device'], 'DESKTOP-KIM');
+    expect(m['hw'], 'HW-12AB-34CD-56EF-7890');
+    expect(m['ip'], '127.0.0.1');
+    expect(a.chatUnlocked, isFalse, reason: '관리자가 허용하기 전');
+    await s.setMemberAllowed('kim@gmail.com', true);
+    // PC 이름이 바뀌어도 다음 확인 때 관리자 화면에 반영된다.
+    expect(await a.refreshStatus(device: 'DESKTOP-KIM2', hw: 'HW-12AB-34CD-56EF-7890'), 'allowed');
+    expect(s.memberByEmail('kim@gmail.com')!['device'], 'DESKTOP-KIM2');
+    expect(a.chatUnlocked, isTrue);
+    // 이상한 하드웨어 코드는 저장하지 않는다.
+    await a.refreshStatus(device: 'DESKTOP-KIM2', hw: '<script>alert(1)</script>');
+    expect(s.memberByEmail('kim@gmail.com')!['hw'], 'HW-12AB-34CD-56EF-7890');
+  });
+
+  test('구글 확인이 꺼진 서버는 설치 직후 잠그지 않는다(지금까지와 같음)', () async {
+    final tmp2 = Directory.systemTemp.createTempSync('rb_nog');
+    final plain = AdminServer(File('${tmp2.path}/admin.json'));
+    await plain.load();
+    await plain.start(port: 0);
+    addTearDown(() async {
+      await plain.stop();
+      tmp2.deleteSync(recursive: true);
+    });
+    SharedPreferences.setMockInitialValues({});
+    final fresh = await Settings.load();
+    final a = GroupAuth(fresh, candidates: () async => ['http://127.0.0.1:${plain.port}']);
+    expect(await a.findVerifyServer(), isFalse);
+    expect(fresh.adminUrl, isEmpty);
+    expect(a.chatUnlocked, isTrue);
+  });
+
   test('위조된 응답(state 불일치)은 무시하고 진짜 응답만 받는다', () async {
     browserMode = 'wrongstate-then-ok';
     expect(await auth().signInAndEnroll('영업팀'), 'pending');

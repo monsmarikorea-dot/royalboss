@@ -518,7 +518,8 @@ class LlmRouter {
       if (!_piiSafe(p)) {
         final found = <PiiFinding>[];
         for (final m in msgs) {
-          found.addAll(PiiGuard.scan(m.content));
+          // 여러 부분으로 된 내용·도구 호출 인자처럼 원본(raw)에만 있는 글자도 함께 본다.
+          found.addAll(PiiGuard.scan(m.raw == null ? m.content : '${m.content}\n${PiiGuard.flatten(m.raw)}'));
         }
         var allowRaw = false;
         if (found.isNotEmpty && isMajor3(p)) {
@@ -531,7 +532,8 @@ class LlmRouter {
         }
         if (!allowRaw) {
           masked.addAll(found);
-          msgs = msgs.map((m) => ChatMessage(m.role, PiiGuard.mask(m.content), via: m.via, at: m.at, raw: m.raw)).toList();
+          msgs = msgs.map((m) => ChatMessage(m.role, PiiGuard.mask(m.content), via: m.via, at: m.at,
+              raw: m.raw == null ? null : (PiiGuard.maskDeep(m.raw) as Map).cast<String, dynamic>())).toList();
         }
         if (found.isNotEmpty) _audit(allowRaw ? 'pii_consented' : 'pii_masked', p.id, found);
       }

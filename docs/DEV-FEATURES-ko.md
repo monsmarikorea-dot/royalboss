@@ -1,7 +1,7 @@
 # ROYALBOSS 개발 기능 요약 (빠르게 읽는 문서)
 
 > 사람과 AI가 함께 읽는 문서입니다. 새 작업을 시작하기 전에 이 파일만 읽으면 지금 무엇이 어떻게 만들어져 있는지 알 수 있게 썼습니다.
-> 기준 버전: **v1.4.5 (빌드 24)**, 2026-12-22. 요구 원문은 같은 폴더의 `ROUAL기본기능 설명.txt`.
+> 기준 버전: **v1.4.6 (빌드 25)**, 2026-12-22. 요구 원문은 같은 폴더의 `ROUAL기본기능 설명.txt`.
 > 사용 설명은 `ROYALBOSS-manual-ko.md`, FreeLLMAPI 대조는 `feature-parity-2026.md`.
 
 ## 1. 한 줄 정의
@@ -160,3 +160,13 @@ flutter build linux --release     # 컨테이너에서 화면 확인용
 - 서버: `AdminServer.setFrameMenus(id, frame, menus|null)`, 원격 `/admin/api/frame_menus`. 클라이언트는 `/api/me`·heartbeat의 perms로 받아 `settings.frameMenus`에 저장(오프라인에도 유지), `AppState.menuOpen(id)`로 `shell.dart`가 메뉴를 거른다.
 - **구글 계정**: 그룹에 구글로 로그인해 허용된 사람은 계정 목록에 `g:이메일`로 생기므로 똑같이 설정된다(`google_login_e2e_test`에서 가짜 구글로 종단 검증). 실제 구글 연결은 관리자 툴 그룹 화면에 OAuth 클라이언트 ID·보안 비밀을 넣어야 켜지며, 실제 구글로는 아직 미검증. 휴대폰 구글 로그인은 미지원.
 - 화면: `lib/admin/frame_menus_card.dart`. 테스트: `test/frame_menus_test.dart`.
+
+## 설치 때 구글 계정 확인 + 관리자 툴 기기 정보 (v1.4.6, 12/23)
+사용자 지시: 관리자 툴은 제외, **모든 클라이언트는 설치할 때 구글 계정으로 확인**. 관리자 툴에는 구글 계정·PC 이름·IP·하드웨어 고유 코드를 보여 준다.
+- **켜는 법**: 관리자 툴 → 그룹 → 구글 로그인 설정에 OAuth 클라이언트 ID·보안 비밀(Google Cloud, "데스크톱 앱" 유형)을 넣는다. 그 순간부터 `googleRequired=true`, 그룹이 없어도 `groupGate=true`.
+- **클라이언트**: 처음 실행하면(서버 주소 없음) 같은 PC·같은 네트워크에서 구글 확인을 요구하는 관리 서버를 찾는다(`GroupAuth.findVerifyServer`, 관리자 툴 빌드는 안 함). 찾으면 붙고 잠근다 → 설정 화면만 열리고 나머지는 확인 화면. "구글로 신청"을 누르면 브라우저 로그인(loopback+PKCE) → 서버에 신청(그룹 이름을 비우면 `기본` 그룹, 없으면 자동 생성) → 관리자가 허용하면 열린다.
+- **아직 강제가 아닌 경우**: 구글 설정을 넣기 전, 그리고 같은 네트워크에서 서버를 못 찾는 클라이언트(밖에서 처음 설치)는 지금처럼 열려 있다. 무조건 잠그려면 `GroupAuth.chatUnlocked`의 첫 줄(서버 주소 없으면 열림)을 바꾸면 되지만, 구글 설정 없이 켜면 아무도 못 쓴다.
+- **휴대폰**: PC와 같은 브라우저 로그인 방식을 켰다. 실기기 미검증.
+- **관리자 툴 표시**: 그룹 화면의 멤버 줄 = 구글 계정(이메일) · 그룹 · IP · 위치 / PC 이름 · 하드웨어 코드. IP·PC 이름·코드는 접속할 때마다(1분) 갱신.
+- **하드웨어 코드**(`lib/core/hardware_id.dart`): 윈도우 MachineGuid·리눅스 machine-id·맥 IOPlatformUUID를 읽기만 해서 해시 앞 16자리만 보낸다(`HW-XXXX-XXXX-XXXX-XXXX`). 못 읽으면 앱 기기 ID로 대신하고 `SW-`로 표시. 서버는 이 모양만 받는다.
+- 실제 구글로는 미검증(OAuth ID 없음). 가짜 구글 서버로 설치 직후 → 잠금 → 로그인 → 기본 그룹 → 허용 → 열림까지 종단 테스트(`google_login_e2e_test`).

@@ -90,7 +90,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   Widget page() {
     final t = _tab;
     // 그룹 게이트: 허용되기 전엔 프로젝트 채팅·프로젝트 화면을 잠근다(설정/키 화면은 열어 둠).
-    if (!app.chatUnlocked && (t == 'chat' || t == 'projects')) return GroupGate(app);
+    if (!app.chatUnlocked && t != 'settings') return GroupGate(app);
     return switch (t) {
       'chat' => ChatScreen(app),
       'projects' => ProjectsScreen(app),

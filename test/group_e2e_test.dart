@@ -122,8 +122,13 @@ void main() {
 
   test('그룹이 있는 서버는 로그인 전에도 잠금을 알린다 / 그룹이 없으면 열림', () async {
     st.adminUrl = base;
+    // 구글 확인이 켜진 서버는 그룹이 없어도 모든 클라이언트를 잠근다(12/23 요구: 설치 때 구글 계정 확인).
+    expect(await auth.refreshGate(), isTrue);
+    expect(auth.chatUnlocked, isFalse);
+    // 구글 확인이 꺼져 있고 그룹도 없으면 기존대로 열림.
+    s.googleVerify = null;
     expect(await auth.refreshGate(), isFalse);
-    expect(auth.chatUnlocked, isTrue, reason: '그룹을 안 쓰는 서버는 기존대로');
+    expect(auth.chatUnlocked, isTrue, reason: '그룹도 구글 확인도 안 쓰는 서버는 기존대로');
     await s.createGroup('영업팀');
     expect(await auth.refreshGate(), isTrue);
     expect(auth.chatUnlocked, isFalse, reason: '신청조차 안 한 클라이언트도 잠김');

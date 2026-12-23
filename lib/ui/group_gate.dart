@@ -55,7 +55,9 @@ class _GroupGateState extends State<GroupGate> {
             TextField(
               controller: _group,
               decoration: InputDecoration(
-                  labelText: T.of('groupName'), hintText: T.of('groupNameHint'), border: const OutlineInputBorder()),
+                  labelText: T.of('groupName'),
+                  hintText: a.settings.googleRequired ? T.s('비워 두면 기본 그룹으로 신청합니다') : T.of('groupNameHint'),
+                  border: const OutlineInputBorder()),
             ),
             const SizedBox(height: 12),
             Row(children: [

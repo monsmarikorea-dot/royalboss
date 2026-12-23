@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -25,6 +26,7 @@ import '../core/media.dart';
 import '../core/models.dart';
 import '../core/pii.dart';
 import '../core/frame_menus.dart';
+import '../core/hardware_id.dart';
 import '../core/policy.dart';
 import '../core/router.dart';
 import '../core/settings.dart';
@@ -58,16 +60,15 @@ class AppState extends ChangeNotifier {
   late final UpdateSearch updateSearch = UpdateSearch(this);
   // 구글 로그인: 데스크톱은 브라우저 로그인(loopback+PKCE). 휴대폰은 아직 미지원(안내만).
   late final GroupAuth groupAuth = GroupAuth(settings,
-      google: isHub
-          ? LoopbackGoogleSignIn(settings, openBrowser: (u) => launchUrl(u, mode: LaunchMode.externalApplication))
-          : null);
+      // 구글 로그인: 브라우저 로그인(loopback+PKCE). PC·휴대폰 같은 방식(휴대폰은 실기기 미검증).
+      google: LoopbackGoogleSignIn(settings, openBrowser: (u) => launchUrl(u, mode: LaunchMode.externalApplication)));
   // 그룹 게이트: 허용 전이면 프로젝트 채팅을 잠근다(단독/게이트 없는 서버면 항상 열림).
   bool get chatUnlocked => groupAuth.chatUnlocked;
   String get chatLockReason => groupAuth.lockReason;
 
   /// 구글 로그인 → 그룹 이용 신청. 허용 상태면 받은 토큰으로 바로 관리 서버에 붙는다.
   Future<String> groupEnroll(String groupName) async {
-    final st = await groupAuth.signInAndEnroll(groupName, device: Platform.localHostname);
+    final st = await groupAuth.signInAndEnroll(groupName, device: Platform.localHostname, hw: await hardwareCode());
     await _afterGroupStatus();
     return st;
   }
@@ -77,9 +78,30 @@ class AppState extends ChangeNotifier {
     await groupAuth.refreshGate();
     final st = settings.memberKey.isEmpty && settings.googleEmail.isEmpty
         ? settings.memberStatus
-        : await groupAuth.refreshStatus(build: appBuild);
+        : await groupAuth.refreshStatus(build: appBuild, device: Platform.localHostname, hw: await hardwareCode());
     await _afterGroupStatus();
     return st;
+  }
+
+  /// 관리자 툴에 보여 줄 이 기기의 하드웨어 고유 코드.
+  Future<String> hardwareCode() async {
+    if (settings.deviceId.isEmpty) {
+      final r = Random.secure();
+      settings.deviceId = List.generate(32, (_) => r.nextInt(16).toRadixString(16)).join();
+      await settings.save();
+    }
+    return HardwareId.get(fallbackId: settings.deviceId);
+  }
+
+  /// 설치 직후 구글 확인을 요구하는 관리 서버를 찾아 잠근다(관리자 툴은 하지 않는다).
+  /// 자동 테스트에서는 네트워크 탐색을 하지 않는다.
+  static bool autoFindVerifyServer = !Platform.environment.containsKey('FLUTTER_TEST');
+  Future<void> findVerifyServer() async {
+    if (appIsAdmin || settings.adminUrl.isNotEmpty) return;
+    if (await groupAuth.findVerifyServer()) {
+      notifyListeners();
+      unawaited(groupRefresh().catchError((_) => ''));
+    }
   }
 
   bool _groupUpdating = false;
@@ -437,6 +459,7 @@ class AppState extends ChangeNotifier {
       ..start();
     // 그룹 인증: 시작할 때와 1분마다 허용 여부·그룹 업데이트 신호를 확인(실패는 조용히 다음 주기에).
     if (settings.adminUrl.isNotEmpty) unawaited(groupRefresh().catchError((_) => ''));
+    if (autoFindVerifyServer) unawaited(findVerifyServer().catchError((_) {}));
     Timer.periodic(const Duration(minutes: 1), (_) {
       if (settings.adminUrl.isNotEmpty) unawaited(groupRefresh().catchError((_) => ''));
     });

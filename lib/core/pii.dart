@@ -60,6 +60,36 @@ class PiiGuard {
     return out;
   }
 
+  // 내용이 아니라 형식을 정하는 값(가리면 요청이 깨진다).
+  static const _structural = {'role', 'type', 'id', 'tool_call_id', 'call_id', 'name', 'detail', 'media_type', 'mime_type'};
+
+  /// 중첩된 요청 조각(여러 부분으로 된 내용·도구 호출 인자 등) 안의 글자를 모두 모은다(검사용).
+  static String flatten(Object? v) {
+    final b = StringBuffer();
+    void walk(Object? x, [String key = '']) {
+      if (x is String) {
+        if (!_structural.contains(key) && !x.startsWith('data:')) b.writeln(x);
+      } else if (x is Map) {
+        x.forEach((k, val) => walk(val, '$k'));
+      } else if (x is List) {
+        for (final e in x) {
+          walk(e, key);
+        }
+      }
+    }
+
+    walk(v);
+    return b.toString();
+  }
+
+  /// 중첩된 요청 조각 안의 모든 글자를 가린다(형식 값과 첨부 데이터는 그대로).
+  static Object? maskDeep(Object? v, [String key = '']) {
+    if (v is String) return _structural.contains(key) || v.startsWith('data:') ? v : mask(v);
+    if (v is Map) return <String, dynamic>{for (final e in v.entries) '${e.key}': maskDeep(e.value, '${e.key}')};
+    if (v is List) return [for (final e in v) maskDeep(e, key)];
+    return v;
+  }
+
   /// 찾은 개인정보를 [가림:종류] 로 바꾼다.
   static String mask(String text) {
     var t = normalize(text);

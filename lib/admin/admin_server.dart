@@ -678,7 +678,11 @@ class AdminServer {
   }
 
   /// 그룹 인증이 필요한 서버인가(그룹이 하나라도 있으면 필요). 클라이언트가 이 값으로 채팅을 잠근다.
-  bool get groupGate => groups.isNotEmpty;
+  /// 그룹이 있거나 구글 확인이 켜져 있으면 모든 클라이언트는 허용받기 전까지 잠긴다.
+  bool get groupGate => groups.isNotEmpty || googleRequired;
+
+  /// 그룹 이름 없이 들어온 구글 확인 신청이 들어가는 기본 그룹.
+  static const defaultGroupName = '기본';
 
   /// 신청자 확인 방식: 구글 로그인이 설정돼 있으면 google, 아니면 device(구글 없이 기기 단위 신청).
   /// device 방식은 신청자를 구글이 보증하지 않으므로, 관리자가 목록의 기기 이름·IP를 보고 허용한다.
@@ -700,6 +704,12 @@ class AdminServer {
       if (memberByEmail(id) == null) return id;
     }
     return null;
+  }
+
+  /// 하드웨어 코드는 정해진 모양(HW-/SW- + 16진수)만 받는다(목록에 아무 글자나 넣지 못하게).
+  static String _hw(Object? v) {
+    final s = '${v ?? ''}'.trim().toUpperCase();
+    return RegExp(r'^(HW|SW)-[0-9A-F]{4}(-[0-9A-F]{4}){3}$').hasMatch(s) ? s : '';
   }
 
   static String _memberAccountId(String email) => 'g:${email.toLowerCase()}';
@@ -794,9 +804,14 @@ class AdminServer {
 
   /// 클라이언트 자가 가입(이용 신청). 차단된 계정은 거부. 이미 허용이면 유지.
   Future<Map<String, dynamic>> enroll(String email, String groupName,
-      {String device = '', String ip = '', String location = '', String deviceId = ''}) async {
+      {String device = '', String ip = '', String location = '', String deviceId = '', String hw = ''}) async {
     final e = email.toLowerCase().trim();
     if (e.isEmpty) throw T.s('로그인이 필요합니다');
+    // 구글 확인만으로 들어온 신청(그룹 이름 없음)은 기본 그룹에 넣는다. 처음이면 기본 그룹을 만든다.
+    if (groupName.trim().isEmpty && googleRequired && memberByEmail(e) == null) {
+      groupName = defaultGroupName;
+      if (_groupIdByName(groupName) == null) await createGroup(groupName, by: 'system');
+    }
     var m = memberByEmail(e);
     if (m != null && m['status'] == 'blocked') {
       // 차단은 가입으로 풀 수 없다.
@@ -813,6 +828,7 @@ class AdminServer {
         'device': device,
         'ip': ip,
         'location': location,
+        if (hw.isNotEmpty) 'hw': hw,
         'status': 'pending',
         if (deviceId.isNotEmpty) 'deviceId': deviceId,
         'key': randomToken(),
@@ -827,6 +843,7 @@ class AdminServer {
       if (device.isNotEmpty) m['device'] = device;
       if (ip.isNotEmpty) m['ip'] = ip;
       if (location.isNotEmpty) m['location'] = location;
+      if (hw.isNotEmpty) m['hw'] = hw;
       m['key'] ??= randomToken();
       m['lastSeen'] = DateTime.now().toIso8601String();
       // 허용 상태는 그대로 유지, 그 외는 pending.
@@ -986,7 +1003,7 @@ class AdminServer {
           }
         }
         final m = await enroll(email, '${body['groupName'] ?? ''}',
-            device: '${body['device'] ?? ''}', ip: ip, location: '${body['location'] ?? ''}', deviceId: deviceId);
+            device: '${body['device'] ?? ''}', ip: ip, location: '${body['location'] ?? ''}', deviceId: deviceId, hw: _hw(body['hw']));
         // memberKey: 이후 상태 확인은 구글 재로그인 없이 이 키로 한다(구글 토큰은 1시간이면 만료).
         return _json(res, 200, {'email': email, 'status': m['status'], 'groupId': m['groupId'],
           'allowed': m['status'] == 'allowed', 'groupGate': groupGate, 'memberKey': m['key'],
@@ -1006,6 +1023,16 @@ class AdminServer {
           if (e == null) return _json(res, 401, {'error': T.s('구글 로그인 확인에 실패했습니다')});
           email = e;
           m = memberByEmail(email);
+        }
+        // 접속할 때마다 관리자 화면의 IP·PC 이름·하드웨어 코드를 최신으로.
+        if (m != null) {
+          m['ip'] = ip;
+          m['lastSeen'] = DateTime.now().toIso8601String();
+          final dev = '${body['device'] ?? ''}'.trim(), hw = _hw(body['hw']);
+          final changed = (dev.isNotEmpty && dev != m['device']) || (hw.isNotEmpty && hw != m['hw']);
+          if (dev.isNotEmpty) m['device'] = dev.length > 80 ? dev.substring(0, 80) : dev;
+          if (hw.isNotEmpty) m['hw'] = hw;
+          if (changed) await _save();
         }
         final myGroup = '${m?['groupId'] ?? ''}';
         final build = (body['build'] as num?)?.toInt() ?? 0;

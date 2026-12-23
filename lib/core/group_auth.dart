@@ -65,6 +65,28 @@ class GroupAuth {
     return false;
   }
 
+  /// 설치 직후(서버 주소가 아직 없을 때): 같은 PC·같은 네트워크에서 **구글 확인을 요구하는** 관리 서버를 찾는다.
+  /// 찾으면 그 서버에 붙고 잠금을 건다 → 구글 계정으로 확인받기 전에는 쓸 수 없다. 못 찾으면 false.
+  Future<bool> findVerifyServer() async {
+    if (settings.adminUrl.isNotEmpty) return false;
+    for (final url in await _candidates()) {
+      try {
+        final r = await _c.get(Uri.parse('$url/healthz')).timeout(const Duration(seconds: 4));
+        if (r.statusCode != 200) continue;
+        final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map;
+        if (j['service'] == 'admin' && j['googleRequired'] == true) {
+          settings
+            ..adminUrl = url
+            ..googleRequired = true
+            ..groupGateEnabled = true;
+          await settings.save();
+          return true;
+        }
+      } catch (_) {}
+    }
+    return false;
+  }
+
   String _lastIdToken = '';
 
   String get status => settings.memberStatus;
@@ -146,8 +168,9 @@ class GroupAuth {
   Uri _u(String p) => Uri.parse('${settings.adminUrl.replaceAll(RegExp(r'/$'), '')}$p');
 
   /// 구글 로그인 → 그룹 이름으로 이용 신청. 반환: 현재 상태 문자열.
-  Future<String> signInAndEnroll(String groupName, {String device = ''}) async {
-    if (groupName.trim().isEmpty) throw T.s('그룹 이름을 입력해 주세요');
+  Future<String> signInAndEnroll(String groupName, {String device = '', String hw = ''}) async {
+    // 구글 확인을 요구하는 서버는 그룹 이름 없이도 받는다(기본 그룹에 넣는다).
+    if (groupName.trim().isEmpty && !(settings.adminUrl.isNotEmpty && settings.googleRequired)) throw T.s('그룹 이름을 입력해 주세요');
     if (settings.adminUrl.isEmpty && !await locateServer(groupName)) {
       throw T.s('"{0}" 그룹이 있는 서버를 같은 네트워크에서 찾지 못했습니다. 그룹 이름을 확인하거나 설정에 서버 주소를 넣어 주세요', [groupName.trim()]);
     }
@@ -166,7 +189,7 @@ class GroupAuth {
     final r = await _c
         .post(_u('/api/enroll'),
             headers: {'content-type': 'application/json'},
-            body: jsonEncode({if (token != null) 'idToken': token else 'deviceId': settings.deviceId, 'groupName': groupName, 'device': device}))
+            body: jsonEncode({if (token != null) 'idToken': token else 'deviceId': settings.deviceId, 'groupName': groupName, 'device': device, if (hw.isNotEmpty) 'hw': hw}))
         .timeout(const Duration(seconds: 15));
     final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map;
     if (r.statusCode != 200) throw '${j['error'] ?? '가입 신청 실패'}';
@@ -178,10 +201,10 @@ class GroupAuth {
   }
 
   /// 서버에 현재 허용 상태를 다시 묻는다(승인됐는지 폴링). idToken이 없으면 다시 로그인.
-  Future<String> refreshStatus({int build = 0}) async {
+  Future<String> refreshStatus({int build = 0, String device = '', String hw = ''}) async {
     if (settings.adminUrl.isEmpty) return settings.memberStatus;
     // 가입 때 받은 memberKey로 묻는다(구글 재로그인 없음). 키가 없을 때만 구글 토큰으로.
-    final Map<String, dynamic> body = {'build': build};
+    final Map<String, dynamic> body = {'build': build, if (device.isNotEmpty) 'device': device, if (hw.isNotEmpty) 'hw': hw};
     if (settings.memberKey.isNotEmpty) {
       body['memberKey'] = settings.memberKey;
     } else {
