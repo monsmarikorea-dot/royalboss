@@ -534,9 +534,15 @@ class AdminServer {
     await _save();
   }
 
+  static const piiMajors = ['claude', 'chatgpt', 'gemini'];
+
   Future<void> allowPii(String id, String provider, bool allow, {String by = 'admin'}) async {
     final a = accounts[id] as Map?;
     if (a == null) throw StateError(T.s('계정이 없습니다: {0}', [id]));
+    // 강제 규칙: 개인정보는 무료 AI로 절대 넘기지 않는다 → 허용할 수 있는 곳은 메이저 3사뿐.
+    if (allow && !piiMajors.contains(provider)) {
+      throw StateError(T.s('개인정보는 무료·외부 AI에 허용할 수 없습니다. 허용할 수 있는 곳: {0}', [piiMajors.join(', ')]));
+    }
     final list = ((a['perms'] as Map)['piiProviders'] as List).cast<String>().toList();
     allow ? (list.contains(provider) ? null : list.add(provider)) : list.remove(provider);
     (a['perms'] as Map)['piiProviders'] = list;
@@ -571,6 +577,8 @@ class AdminServer {
   Future<void> decide(String requestId, bool approve, {String by = 'admin'}) async {
     final r = requests.cast<Map>().firstWhere((x) => x['id'] == requestId, orElse: () => {});
     if (r.isEmpty) throw StateError(T.s('요청이 없습니다'));
+    // 무료·외부 AI에 대한 개인정보 허용 요청은 승인할 수 없다(강제 규칙) → 거절로 닫는다.
+    if (approve && r['type'] == 'pii' && !piiMajors.contains(r['detail'])) approve = false;
     r['status'] = approve ? 'approved' : 'denied';
     r['decided'] = DateTime.now().toIso8601String();
     if (approve && r['type'] == 'pii') await allowPii(r['account'] as String, r['detail'] as String, true, by: by);

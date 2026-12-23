@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../core/guard.dart';
+import '../core/pii.dart';
 import 'limits.dart';
 import '../core/i18n.dart';
 
@@ -230,6 +231,9 @@ class CliManager {
     }
   }
 
+  /// 개인정보 때문에 무료 쪽 실행을 막았을 때 알림(감사 로그용).
+  void Function(String entry, List<PiiFinding> found)? onPiiBlocked;
+
   static final _exhausted = RegExp(
       r'usage_limit|rate_limit|rate limit|usage limit|quota|RESOURCE_EXHAUSTED|429|limit reached|out of credits|insufficient_quota|session limit',
       caseSensitive: false);
@@ -258,6 +262,17 @@ class CliManager {
       for (var i = 0; i < order.length; i++) {
         final entry = order[i];
         final cli = entry.split('@').first;
+        // 강제 규칙: 개인정보는 무료 AI로 절대 넘기지 않는다. 무료 쪽 항목은 건너뛰고 메이저로만 돌린다.
+        if (entry.contains('@')) {
+          final found = PiiGuard.scan(instruction);
+          if (found.isNotEmpty) {
+            onPiiBlocked?.call(entry, found);
+            yield JobEvent(T.s('개인정보({0})가 들어 있어 Free AI로는 보내지 않았습니다.', [found.map((f) => f.kind).join(', ')]),
+                kind: i + 1 < order.length ? 'switch' : 'error');
+            if (i + 1 < order.length) continue;
+            return;
+          }
+        }
         if (entry == 'claude') {
           final used = claudeUsedPercent();
           if (used != null && used >= switchAt && i + 1 < order.length) {

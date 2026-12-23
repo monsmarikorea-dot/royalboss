@@ -393,6 +393,7 @@ class AppState extends ChangeNotifier {
     a._loadLocal();
     a.router.onRecord = a._saveRecordsSoon;
     a.router.onPiiConsent = (p, f) async => await (a.piiConsentHandler?.call(p, f) ?? Future<bool>.value(false));
+    a.cli.onPiiBlocked = (entry, f) => a.router.audit('pii_blocked_free', entry, f);
     a.router.cliReady = (id) => a.isHub && (a.cli.installed[id] ?? false);
     a.router.onCliChat = a.askCli;
     IncidentLog.init(s, appVersion: appVersion, appBuild: appBuild);

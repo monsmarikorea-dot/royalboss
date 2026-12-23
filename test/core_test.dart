@@ -226,11 +226,17 @@ void main() {
       expect(jsonEncode(a.got.last), isNot(contains('010-1234-5678')));
       expect(res.masked, isNotEmpty);
     });
-    test('관리자가 허용한 업체에는 원문 그대로', () async {
+    test('관리자가 허용해도 무료·외부 업체에는 절대 원문이 가지 않는다(강제 규칙)', () async {
       final (s, _, r, a, b) = await setup();
-      s.piiAllowed = ['a'];
-      await r.chat([ChatMessage('user', '내 번호 010-1234-5678')]);
-      expect(jsonEncode(a.got.last), contains('010-1234-5678'));
+      s
+        ..piiAllowed = ['a', 'b']
+        ..blockPii = false;
+      final res = await r.chat([ChatMessage('user', '내 번호 010-1234-5678, 비밀번호: hunter2, 서울특별시 강남구 테헤란로 123')]);
+      final sent = jsonEncode(a.got.last);
+      expect(sent, isNot(contains('010-1234-5678')));
+      expect(sent, isNot(contains('hunter2')));
+      expect(sent, isNot(contains('테헤란로')));
+      expect(res.masked, isNotEmpty);
     });
     test('모델 자동 선택은 큰 최신 채팅 모델', () {
       expect(LlmRouter.pickBest(['small-7b', 'big-70b', 'text-embedding-3']), 'big-70b');

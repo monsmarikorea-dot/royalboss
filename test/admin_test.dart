@@ -86,11 +86,11 @@ void main() {
     await post('/admin/api/accounts', {'name': 'Dana', 'password': 'dpw'}, token: at);
     final ut = j(await post('/api/login', {'account': 'dana', 'password': 'dpw'}))['token'] as String;
 
-    final req = j(await post('/api/requests', {'type': 'pii', 'detail': 'ovh'}, token: ut));
+    final req = j(await post('/api/requests', {'type': 'pii', 'detail': 'claude'}, token: ut));
     expect(s.pending.length, 1);
     await post('/admin/api/decide', {'id': req['id'], 'approve': true}, token: at);
     final perms = (s.accounts['dana'] as Map)['perms'] as Map;
-    expect((perms['piiProviders'] as List), contains('ovh'));
+    expect((perms['piiProviders'] as List), contains('claude'));
     // 모든 변경은 감사 로그에 남는다
     expect(s.audit, isNotEmpty);
     expect(s.audit.cast<Map>().any((e) => '${e['what']}'.contains('개인정보 허용')), true);

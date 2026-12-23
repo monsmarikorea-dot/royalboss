@@ -84,7 +84,7 @@ void main() {
 
       final replies = <String>[
         await ai.handle('계정 만들어 kim 비밀번호 abcd1234efgh'),
-        await ai.handle('kim 개인정보 groq 허용'),
+        await ai.handle('kim 개인정보 claude 허용'),
         await ai.handle('kim 프로젝트 실행 자동 허용'),
         await ai.handle('6시간마다 업데이트 점검 잡아줘'),
         await ai.handle('일정 보여줘'),
@@ -94,7 +94,7 @@ void main() {
       ];
       final acc = s.accounts['kim'] as Map;
       final perms = acc['perms'] as Map;
-      expect((perms['piiProviders'] as List).contains('groq'), isTrue);
+      expect((perms['piiProviders'] as List).contains('claude'), isTrue);
       expect(perms['runProjects'], isTrue);
       expect(perms['disabled'], isTrue);
       expect(s.schedules.cast<Map>().single['everyMinutes'], 360);

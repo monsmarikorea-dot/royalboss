@@ -491,8 +491,14 @@ class _AdminHomeState extends State<AdminHome> {
               avatar: const Icon(Icons.add, size: 16),
               label: Text(T.s('업체 허용')),
               onPressed: () async {
-                final x = await _ask(T.s('개인정보를 허용할 업체 id (예: claude, chatgpt, groq)'));
-                if (x != null && x.trim().isNotEmpty) await s.allowPii(id, x.trim().toLowerCase(), true);
+                final x = await _ask(T.s('개인정보를 허용할 업체 id (예: claude, chatgpt, gemini)'));
+                if (x != null && x.trim().isNotEmpty) {
+                  try {
+                    await s.allowPii(id, x.trim().toLowerCase(), true);
+                  } on StateError catch (e) {
+                    _toast(e.message);
+                  }
+                }
               },
             ),
           ]),

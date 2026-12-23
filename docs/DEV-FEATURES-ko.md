@@ -1,7 +1,7 @@
 # ROYALBOSS 개발 기능 요약 (빠르게 읽는 문서)
 
 > 사람과 AI가 함께 읽는 문서입니다. 새 작업을 시작하기 전에 이 파일만 읽으면 지금 무엇이 어떻게 만들어져 있는지 알 수 있게 썼습니다.
-> 기준 버전: **v1.4.3 (빌드 22)**, 2026-12-22. 요구 원문은 같은 폴더의 `ROUAL기본기능 설명.txt`.
+> 기준 버전: **v1.4.4 (빌드 23)**, 2026-12-22. 요구 원문은 같은 폴더의 `ROUAL기본기능 설명.txt`.
 > 사용 설명은 `ROYALBOSS-manual-ko.md`, FreeLLMAPI 대조는 `feature-parity-2026.md`.
 
 ## 1. 한 줄 정의
@@ -142,3 +142,14 @@ flutter build linux --release     # 컨테이너에서 화면 확인용
 - **테스트는 바깥 인터넷을 쓰지 않는다**: `test/flutter_test_config.dart` + `test/support/net.dart`(LoopbackOnly). 클라우드 빌드에서만 테스트가 흔들리던 원인(실제 업체 응답이 섞임)을 없앰. 새 테스트에서 실제 서버가 필요하면 127.0.0.1에 띄운다.
 - 새 테스트: `connect_flow_fuzz_test.dart`(마법사 무작위 실패 400판), `cli_env_test.dart`, `net_guard_test.dart`.
 - 미니PC 실측: winget 1.30, node 26, claude·gemini 있음, codex 없음, FreeLLMAPI 스토어판 설치됨(AppID `TashAhmed.FreeLLMAPI_6nczed04ys4da!FreeLLMAPI`, 포트 31415, 설정 파일은 Packages\…\LocalCache\Roaming 아래 — 앱이 이미 그 경로를 찾는다). PowerShell은 FullLanguage, 스마트 앱 컨트롤은 평가 모드.
+
+## 강제 규칙: 개인정보는 절대 무료 AI로 넘기지 않는다 (v1.4.4, 12/23)
+사용자 지시. 설정·관리자 허용·동의 어느 것으로도 풀 수 없다.
+- **원문이 갈 수 있는 곳**: 내 구독 CLI(Claude Code·Gemini CLI·Codex CLI), 메이저 3사 직결(api.anthropic.com·api.openai.com·Google). 그 밖은 전부 무료·외부로 본다(FreeLLMapi, Free API 키 업체, Anthropic 호환 프록시 포함).
+- **채팅·게이트웨이·관리자 AI**(`LlmRouter.chat`): 무료·외부 업체로 갈 때는 항상 가린 뒤 보낸다. `piiAllowed(p)`는 관리자 허용 **그리고** `isMajor3(p)`일 때만 참.
+- **프로젝트 실행**(`CliManager.run`): 명령에 개인정보가 있으면 `claude@free`(Claude Code를 FreeLLMapi에 붙인 항목)를 건너뛰고 메이저로만 돌린다. 메이저가 없으면 실행하지 않는다. 감사 로그 `pii_blocked_free`.
+- **이미지·음성 생성 프롬프트**: 항상 가린다(예전부터).
+- **관리자**: `allowPii`는 claude·chatgpt·gemini만 받는다. 다른 업체는 오류, 승인 요청은 거절로 닫힌다.
+- **감지 종류**(`PiiGuard`): 주민·외국인등록번호, 카드, 휴대폰·유선전화, 이메일, 계좌, 여권, 운전면허, 비밀번호(“비밀번호: …”), 도로명·지번 주소, API 키, IP.
+- **한계(알고 있을 것)**: 사람 이름처럼 형식이 없는 정보는 규칙으로 못 잡는다. Free AI에 붙인 Claude Code가 작업 중 프로젝트 폴더의 파일을 읽으면 그 내용은 검사하지 못한다 → 개인정보가 든 폴더의 프로젝트는 메이저 프레임으로만 돌릴 것.
+- 테스트: `test/pii_free_test.dart`, `test/core_test.dart`.

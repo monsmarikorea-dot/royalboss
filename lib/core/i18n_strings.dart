@@ -2744,11 +2744,11 @@
 "允许服务商",
 "Anbieter erlauben"
 ],
-"개인정보를 허용할 업체 id (예: claude, chatgpt, groq)": [
-"Provider id to allow personal data for (e.g. claude, chatgpt, groq)",
-"個人情報を許可するプロバイダーID（例: claude, chatgpt, groq）",
-"允许个人信息的服务商 id（例如：claude, chatgpt, groq）",
-"Anbieter-ID, für die persönliche Daten erlaubt werden (z. B. claude, chatgpt, groq)"
+"개인정보를 허용할 업체 id (예: claude, chatgpt, gemini)": [
+"Provider id to allow personal data for (e.g. claude, chatgpt, gemini)",
+"個人情報を許可するプロバイダーID（例: claude, chatgpt, gemini）",
+"允许个人信息的服务商 id（例如：claude, chatgpt, gemini）",
+"Anbieter-ID, für die persönliche Daten erlaubt werden (z. B. claude, chatgpt, gemini)"
 ],
 "터널: {0}": [
 "Tunnel: {0}",
@@ -3770,11 +3770,11 @@
 "已删除账号 {0}。",
 "Konto {0} gelöscht."
 ],
-"어느 업체인지 알려 주세요. 예) {0} 개인정보 groq 허용": [
-"Say which provider. Example: {0} 개인정보 groq 허용",
-"どのプロバイダーか教えてください。例）{0} 개인정보 groq 허용",
-"请说明是哪个服务商。例如：{0} 개인정보 groq 허용",
-"Bitte den Anbieter nennen. Beispiel: {0} 개인정보 groq 허용"
+"어느 업체인지 알려 주세요. 예) {0} 개인정보 claude 허용": [
+"Say which provider. Example: {0} 개인정보 claude 허용",
+"どのプロバイダーか教えてください。例）{0} 개인정보 claude 허용",
+"请说明是哪个服务商。例如：{0} 개인정보 claude 허용",
+"Bitte den Anbieter nennen. Beispiel: {0} 개인정보 claude 허용"
 ],
 "{0}: {1}에 개인정보 {2}.": [
 "{0}: personal data for {1} – {2}.",
@@ -4160,11 +4160,11 @@
 "已查看",
 "Gesehen"
 ],
-"이렇게 말하면 됩니다.\n· 계정 만들어 홍길동 비밀번호 abcd1234\n· 홍길동 개인정보 groq 허용 / 차단\n· 홍길동 프로젝트 실행 자동 허용 / 매번 승인\n· 홍길동 업데이트 자동 / 관리자 시작 · 홍길동 정지 / 다시 켜기 · 홍길동 계정 삭제\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소\n· 기기 목록 · PC이름 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘": [
-"Say it like this (commands are recognized in Korean; NAME is an account name, the meaning is in brackets).\n· 계정 만들어 NAME 비밀번호 abcd1234 (create account)\n· NAME 개인정보 groq 허용 / 차단 (allow / block personal data for a provider)\n· NAME 프로젝트 실행 자동 허용 / 매번 승인 (project runs: automatic / approve each time)\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제 (updates auto / admin · suspend / re-enable · delete)\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인 (show pending · approve #1 · decline #2 · approve all)\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인 (research / show / approve new providers)\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소 (schedules)\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작 (devices: stop jobs / lock / unlock / start update / restart)\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘 (requests · address · logs)",
-"次のように言ってください（コマンドは韓国語で認識されます。NAME はアカウント名、かっこ内は意味）。\n· 계정 만들어 NAME 비밀번호 abcd1234（アカウント作成）\n· NAME 개인정보 groq 허용 / 차단（プロバイダーへの個人情報を許可 / ブロック）\n· NAME 프로젝트 실행 자동 허용 / 매번 승인（プロジェクト実行: 自動 / 毎回承認）\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제（更新 自動 / 管理者 · 停止 / 再開 · 削除）\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인（承認待ちを表示 · 1番を承認 · 2番を拒否 · すべて承認）\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인（新しいプロバイダーのリサーチ / 表示 / 承認）\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소（予定）\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작（デバイス: 作業停止 / ロック / 解除 / 更新開始 / 再起動）\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘（リクエスト · アドレス · ログ）",
-"请这样说（指令以韩语识别，NAME 为账号名，括号内为含义）。\n· 계정 만들어 NAME 비밀번호 abcd1234（创建账号）\n· NAME 개인정보 groq 허용 / 차단（允许 / 屏蔽对某服务商的个人信息）\n· NAME 프로젝트 실행 자동 허용 / 매번 승인（项目运行：自动 / 每次批准）\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제（更新 自动 / 管理员 · 停用 / 启用 · 删除）\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인（显示待批准 · 批准 1 号 · 拒绝 2 号 · 全部批准）\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인（调研 / 显示 / 批准新服务商）\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소（日程）\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작（设备：停止任务 / 锁定 / 解锁 / 开始更新 / 重启）\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘（建议 · 地址 · 日志）",
-"So geht es (Befehle werden auf Koreanisch erkannt; NAME ist ein Kontoname, die Bedeutung steht in Klammern).\n· 계정 만들어 NAME 비밀번호 abcd1234 (Konto erstellen)\n· NAME 개인정보 groq 허용 / 차단 (persönliche Daten für einen Anbieter erlauben / sperren)\n· NAME 프로젝트 실행 자동 허용 / 매번 승인 (Projektausführung: automatisch / jedes Mal freigeben)\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제 (Updates automatisch / Administrator · sperren / aktivieren · löschen)\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인 (offene Freigaben zeigen · Nr. 1 freigeben · Nr. 2 ablehnen · alle freigeben)\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인 (neue Anbieter recherchieren / zeigen / freigeben)\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소 (Zeitpläne)\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작 (Geräte: Aufgaben stoppen / sperren / entsperren / Update starten / neu starten)\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘 (Wünsche · Adresse · Protokoll)"
+"이렇게 말하면 됩니다.\n· 계정 만들어 홍길동 비밀번호 abcd1234\n· 홍길동 개인정보 claude 허용 / 차단\n· 홍길동 프로젝트 실행 자동 허용 / 매번 승인\n· 홍길동 업데이트 자동 / 관리자 시작 · 홍길동 정지 / 다시 켜기 · 홍길동 계정 삭제\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소\n· 기기 목록 · PC이름 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘": [
+"Say it like this (commands are recognized in Korean; NAME is an account name, the meaning is in brackets).\n· 계정 만들어 NAME 비밀번호 abcd1234 (create account)\n· NAME 개인정보 claude 허용 / 차단 (allow / block personal data for a provider)\n· NAME 프로젝트 실행 자동 허용 / 매번 승인 (project runs: automatic / approve each time)\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제 (updates auto / admin · suspend / re-enable · delete)\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인 (show pending · approve #1 · decline #2 · approve all)\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인 (research / show / approve new providers)\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소 (schedules)\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작 (devices: stop jobs / lock / unlock / start update / restart)\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘 (requests · address · logs)",
+"次のように言ってください（コマンドは韓国語で認識されます。NAME はアカウント名、かっこ内は意味）。\n· 계정 만들어 NAME 비밀번호 abcd1234（アカウント作成）\n· NAME 개인정보 claude 허용 / 차단（プロバイダーへの個人情報を許可 / ブロック）\n· NAME 프로젝트 실행 자동 허용 / 매번 승인（プロジェクト実行: 自動 / 毎回承認）\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제（更新 自動 / 管理者 · 停止 / 再開 · 削除）\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인（承認待ちを表示 · 1番を承認 · 2番を拒否 · すべて承認）\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인（新しいプロバイダーのリサーチ / 表示 / 承認）\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소（予定）\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작（デバイス: 作業停止 / ロック / 解除 / 更新開始 / 再起動）\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘（リクエスト · アドレス · ログ）",
+"请这样说（指令以韩语识别，NAME 为账号名，括号内为含义）。\n· 계정 만들어 NAME 비밀번호 abcd1234（创建账号）\n· NAME 개인정보 claude 허용 / 차단（允许 / 屏蔽对某服务商的个人信息）\n· NAME 프로젝트 실행 자동 허용 / 매번 승인（项目运行：自动 / 每次批准）\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제（更新 自动 / 管理员 · 停用 / 启用 · 删除）\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인（显示待批准 · 批准 1 号 · 拒绝 2 号 · 全部批准）\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인（调研 / 显示 / 批准新服务商）\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소（日程）\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작（设备：停止任务 / 锁定 / 解锁 / 开始更新 / 重启）\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘（建议 · 地址 · 日志）",
+"So geht es (Befehle werden auf Koreanisch erkannt; NAME ist ein Kontoname, die Bedeutung steht in Klammern).\n· 계정 만들어 NAME 비밀번호 abcd1234 (Konto erstellen)\n· NAME 개인정보 claude 허용 / 차단 (persönliche Daten für einen Anbieter erlauben / sperren)\n· NAME 프로젝트 실행 자동 허용 / 매번 승인 (Projektausführung: automatisch / jedes Mal freigeben)\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제 (Updates automatisch / Administrator · sperren / aktivieren · löschen)\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인 (offene Freigaben zeigen · Nr. 1 freigeben · Nr. 2 ablehnen · alle freigeben)\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인 (neue Anbieter recherchieren / zeigen / freigeben)\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소 (Zeitpläne)\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작 (Geräte: Aufgaben stoppen / sperren / entsperren / Update starten / neu starten)\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘 (Wünsche · Adresse · Protokoll)"
 ],
 "관리자 \"업데이트 시작\" 승인 필요.": [
 "Needs the admin to approve \"Start update\".",
@@ -5347,6 +5347,18 @@
 "新しいバージョンに切り替え中…",
 "正在切换到新版本…",
 "Wechsel zur neuen Version…"
+],
+"개인정보({0})가 들어 있어 Free AI로는 보내지 않았습니다.": [
+"Personal data ({0}) was found, so this was not sent to Free AI.",
+"個人情報（{0}）が含まれているため、Free AI には送信しませんでした。",
+"内容包含个人信息（{0}），因此未发送给 Free AI。",
+"Persönliche Daten ({0}) gefunden – nicht an Free AI gesendet."
+],
+"개인정보는 무료·외부 AI에 허용할 수 없습니다. 허용할 수 있는 곳: {0}": [
+"Personal data can never be allowed for free or external AI. Allowed only for: {0}",
+"個人情報を無料・外部のAIに許可することはできません。許可できるのは: {0}",
+"不能向免费或外部 AI 开放个人信息。仅可允许: {0}",
+"Persönliche Daten können für kostenlose oder externe KI nie erlaubt werden. Erlaubt nur für: {0}"
 ]
 }
 JSON*/
@@ -5808,7 +5820,7 @@ const Map<String, List<String>> kStrings = {
   '앱 업데이트 자동 (끄면 관리자가 "업데이트 시작")': ['Automatic app updates (off = the admin presses "Start update")', 'アプリ更新を自動（オフなら管理者が「更新開始」）', '应用自动更新（关闭则由管理员点击“开始更新”）', 'Automatische App-Updates (aus = Administrator drückt „Update starten“)'],
   '개인정보 허용 API: {0}': ['APIs allowed personal data: {0}', '個人情報を許可したAPI: {0}', '允许个人信息的 API：{0}', 'APIs mit erlaubten persönlichen Daten: {0}'],
   '업체 허용': ['Allow provider', 'プロバイダーを許可', '允许服务商', 'Anbieter erlauben'],
-  '개인정보를 허용할 업체 id (예: claude, chatgpt, groq)': ['Provider id to allow personal data for (e.g. claude, chatgpt, groq)', '個人情報を許可するプロバイダーID（例: claude, chatgpt, groq）', '允许个人信息的服务商 id（例如：claude, chatgpt, groq）', 'Anbieter-ID, für die persönliche Daten erlaubt werden (z. B. claude, chatgpt, groq)'],
+  '개인정보를 허용할 업체 id (예: claude, chatgpt, gemini)': ['Provider id to allow personal data for (e.g. claude, chatgpt, gemini)', '個人情報を許可するプロバイダーID（例: claude, chatgpt, gemini）', '允许个人信息的服务商 id（例如：claude, chatgpt, gemini）', 'Anbieter-ID, für die persönliche Daten erlaubt werden (z. B. claude, chatgpt, gemini)'],
   '터널: {0}': ['Tunnel: {0}', 'トンネル: {0}', '隧道：{0}', 'Tunnel: {0}'],
   '어디서든 접속 (공개 주소)': ['Access from anywhere (public address)', 'どこからでも接続（公開アドレス）', '随处访问（公开地址）', 'Zugriff von überall (öffentliche Adresse)'],
   '이 PC에서': ['From this PC', 'このPCから', '在本机', 'Von diesem PC'],
@@ -5979,7 +5991,7 @@ const Map<String, List<String>> kStrings = {
   '· {0} ({1}) {2} v{3} · 마지막 {4} · 작업 {5}': ['· {0} ({1}) {2} v{3} · last seen {4} · jobs {5}', '· {0}（{1}）{2} v{3} · 最終 {4} · 作業 {5}', '· {0}（{1}）{2} v{3} · 最后 {4} · 任务 {5}', '· {0} ({1}) {2} v{3} · zuletzt {4} · Aufgaben {5}'],
   '{0}에 "{1}" 명령을 보냈습니다 (다음 연락 때 실행, 최대 90초).': ['Sent "{1}" to {0} (runs at its next check-in, within 90 seconds).', '{0} に「{1}」コマンドを送信しました（次の通信時に実行、最大90秒）。', '已向 {0} 发送“{1}”指令（下次联络时执行，最多 90 秒）。', '„{1}“ an {0} gesendet (Ausführung beim nächsten Kontakt, höchstens 90 Sekunden).'],
   '{0} 계정을 삭제했습니다.': ['Account {0} deleted.', '{0} アカウントを削除しました。', '已删除账号 {0}。', 'Konto {0} gelöscht.'],
-  '어느 업체인지 알려 주세요. 예) {0} 개인정보 groq 허용': ['Say which provider. Example: {0} 개인정보 groq 허용', 'どのプロバイダーか教えてください。例）{0} 개인정보 groq 허용', '请说明是哪个服务商。例如：{0} 개인정보 groq 허용', 'Bitte den Anbieter nennen. Beispiel: {0} 개인정보 groq 허용'],
+  '어느 업체인지 알려 주세요. 예) {0} 개인정보 claude 허용': ['Say which provider. Example: {0} 개인정보 claude 허용', 'どのプロバイダーか教えてください。例）{0} 개인정보 claude 허용', '请说明是哪个服务商。例如：{0} 개인정보 claude 허용', 'Bitte den Anbieter nennen. Beispiel: {0} 개인정보 claude 허용'],
   '{0}: {1}에 개인정보 {2}.': ['{0}: personal data for {1} – {2}.', '{0}: {1} への個人情報を{2}。', '{0}：对 {1} 的个人信息 {2}。', '{0}: persönliche Daten für {1} – {2}.'],
   '{0}: 프로젝트 실행 {1}.': ['{0}: project runs – {1}.', '{0}: プロジェクト実行 {1}。', '{0}：项目运行 {1}。', '{0}: Projektausführung – {1}.'],
   '{0}: 앱 업데이트 {1}.': ['{0}: app updates – {1}.', '{0}: アプリ更新 {1}。', '{0}：应用更新 {1}。', '{0}: App-Updates – {1}.'],
@@ -6044,7 +6056,7 @@ const Map<String, List<String>> kStrings = {
   '랑데부 위치 설정': ['Rendezvous location set', 'ランデブー場所を設定', '已设置会合位置', 'Rendezvous-Ort festgelegt'],
   '새 요청': ['New', '新規', '新建议', 'Neu'],
   '확인함': ['Seen', '確認済み', '已查看', 'Gesehen'],
-  '이렇게 말하면 됩니다.\n· 계정 만들어 홍길동 비밀번호 abcd1234\n· 홍길동 개인정보 groq 허용 / 차단\n· 홍길동 프로젝트 실행 자동 허용 / 매번 승인\n· 홍길동 업데이트 자동 / 관리자 시작 · 홍길동 정지 / 다시 켜기 · 홍길동 계정 삭제\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소\n· 기기 목록 · PC이름 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘': ['Say it like this (commands are recognized in Korean; NAME is an account name, the meaning is in brackets).\n· 계정 만들어 NAME 비밀번호 abcd1234 (create account)\n· NAME 개인정보 groq 허용 / 차단 (allow / block personal data for a provider)\n· NAME 프로젝트 실행 자동 허용 / 매번 승인 (project runs: automatic / approve each time)\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제 (updates auto / admin · suspend / re-enable · delete)\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인 (show pending · approve #1 · decline #2 · approve all)\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인 (research / show / approve new providers)\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소 (schedules)\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작 (devices: stop jobs / lock / unlock / start update / restart)\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘 (requests · address · logs)', '次のように言ってください（コマンドは韓国語で認識されます。NAME はアカウント名、かっこ内は意味）。\n· 계정 만들어 NAME 비밀번호 abcd1234（アカウント作成）\n· NAME 개인정보 groq 허용 / 차단（プロバイダーへの個人情報を許可 / ブロック）\n· NAME 프로젝트 실행 자동 허용 / 매번 승인（プロジェクト実行: 自動 / 毎回承認）\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제（更新 自動 / 管理者 · 停止 / 再開 · 削除）\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인（承認待ちを表示 · 1番を承認 · 2番を拒否 · すべて承認）\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인（新しいプロバイダーのリサーチ / 表示 / 承認）\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소（予定）\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작（デバイス: 作業停止 / ロック / 解除 / 更新開始 / 再起動）\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘（リクエスト · アドレス · ログ）', '请这样说（指令以韩语识别，NAME 为账号名，括号内为含义）。\n· 계정 만들어 NAME 비밀번호 abcd1234（创建账号）\n· NAME 개인정보 groq 허용 / 차단（允许 / 屏蔽对某服务商的个人信息）\n· NAME 프로젝트 실행 자동 허용 / 매번 승인（项目运行：自动 / 每次批准）\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제（更新 自动 / 管理员 · 停用 / 启用 · 删除）\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인（显示待批准 · 批准 1 号 · 拒绝 2 号 · 全部批准）\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인（调研 / 显示 / 批准新服务商）\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소（日程）\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작（设备：停止任务 / 锁定 / 解锁 / 开始更新 / 重启）\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘（建议 · 地址 · 日志）', 'So geht es (Befehle werden auf Koreanisch erkannt; NAME ist ein Kontoname, die Bedeutung steht in Klammern).\n· 계정 만들어 NAME 비밀번호 abcd1234 (Konto erstellen)\n· NAME 개인정보 groq 허용 / 차단 (persönliche Daten für einen Anbieter erlauben / sperren)\n· NAME 프로젝트 실행 자동 허용 / 매번 승인 (Projektausführung: automatisch / jedes Mal freigeben)\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제 (Updates automatisch / Administrator · sperren / aktivieren · löschen)\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인 (offene Freigaben zeigen · Nr. 1 freigeben · Nr. 2 ablehnen · alle freigeben)\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인 (neue Anbieter recherchieren / zeigen / freigeben)\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소 (Zeitpläne)\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작 (Geräte: Aufgaben stoppen / sperren / entsperren / Update starten / neu starten)\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘 (Wünsche · Adresse · Protokoll)'],
+  '이렇게 말하면 됩니다.\n· 계정 만들어 홍길동 비밀번호 abcd1234\n· 홍길동 개인정보 claude 허용 / 차단\n· 홍길동 프로젝트 실행 자동 허용 / 매번 승인\n· 홍길동 업데이트 자동 / 관리자 시작 · 홍길동 정지 / 다시 켜기 · 홍길동 계정 삭제\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소\n· 기기 목록 · PC이름 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘': ['Say it like this (commands are recognized in Korean; NAME is an account name, the meaning is in brackets).\n· 계정 만들어 NAME 비밀번호 abcd1234 (create account)\n· NAME 개인정보 claude 허용 / 차단 (allow / block personal data for a provider)\n· NAME 프로젝트 실행 자동 허용 / 매번 승인 (project runs: automatic / approve each time)\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제 (updates auto / admin · suspend / re-enable · delete)\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인 (show pending · approve #1 · decline #2 · approve all)\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인 (research / show / approve new providers)\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소 (schedules)\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작 (devices: stop jobs / lock / unlock / start update / restart)\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘 (requests · address · logs)', '次のように言ってください（コマンドは韓国語で認識されます。NAME はアカウント名、かっこ内は意味）。\n· 계정 만들어 NAME 비밀번호 abcd1234（アカウント作成）\n· NAME 개인정보 claude 허용 / 차단（プロバイダーへの個人情報を許可 / ブロック）\n· NAME 프로젝트 실행 자동 허용 / 매번 승인（プロジェクト実行: 自動 / 毎回承認）\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제（更新 自動 / 管理者 · 停止 / 再開 · 削除）\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인（承認待ちを表示 · 1番を承認 · 2番を拒否 · すべて承認）\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인（新しいプロバイダーのリサーチ / 表示 / 承認）\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소（予定）\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작（デバイス: 作業停止 / ロック / 解除 / 更新開始 / 再起動）\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘（リクエスト · アドレス · ログ）', '请这样说（指令以韩语识别，NAME 为账号名，括号内为含义）。\n· 계정 만들어 NAME 비밀번호 abcd1234（创建账号）\n· NAME 개인정보 claude 허용 / 차단（允许 / 屏蔽对某服务商的个人信息）\n· NAME 프로젝트 실행 자동 허용 / 매번 승인（项目运行：自动 / 每次批准）\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제（更新 自动 / 管理员 · 停用 / 启用 · 删除）\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인（显示待批准 · 批准 1 号 · 拒绝 2 号 · 全部批准）\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인（调研 / 显示 / 批准新服务商）\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소（日程）\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작（设备：停止任务 / 锁定 / 解锁 / 开始更新 / 重启）\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘（建议 · 地址 · 日志）', 'So geht es (Befehle werden auf Koreanisch erkannt; NAME ist ein Kontoname, die Bedeutung steht in Klammern).\n· 계정 만들어 NAME 비밀번호 abcd1234 (Konto erstellen)\n· NAME 개인정보 claude 허용 / 차단 (persönliche Daten für einen Anbieter erlauben / sperren)\n· NAME 프로젝트 실행 자동 허용 / 매번 승인 (Projektausführung: automatisch / jedes Mal freigeben)\n· NAME 업데이트 자동 / 관리자 시작 · NAME 정지 / 다시 켜기 · NAME 계정 삭제 (Updates automatisch / Administrator · sperren / aktivieren · löschen)\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인 (offene Freigaben zeigen · Nr. 1 freigeben · Nr. 2 ablehnen · alle freigeben)\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인 (neue Anbieter recherchieren / zeigen / freigeben)\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소 (Zeitpläne)\n· 기기 목록 · PC-NAME 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작 (Geräte: Aufgaben stoppen / sperren / entsperren / Update starten / neu starten)\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘 (Wünsche · Adresse · Protokoll)'],
   '관리자 "업데이트 시작" 승인 필요.': ['Needs the admin to approve "Start update".', '管理者の「更新開始」承認が必要です。', '需要管理员批准“开始更新”。', 'Freigabe „Update starten“ durch den Administrator erforderlich.'],
   '폐기': ['revoked', '失効', '吊销', 'widerrufen'],
   '복구': ['restored', '復旧', '恢复', 'wiederhergestellt'],
@@ -6242,4 +6254,6 @@ const Map<String, List<String>> kStrings = {
   '로컬 AI 모델 연결은 추후 추가될 예정입니다. 지금은 상단에서 Free AI(FreeLLMapi)를 골라 쓰면 됩니다.': ['Connecting local AI models will be added later. For now, choose Free AI (FreeLLMapi) in the top bar.', 'ローカルAIモデルの接続は今後追加予定です。今は上部でFree AI（FreeLLMapi）を選んでお使いください。', '本地 AI 模型连接将在以后添加。现在请在顶部选择 Free AI（FreeLLMapi）使用。', 'Die Anbindung lokaler KI-Modelle wird später hinzugefügt. Bitte vorerst oben Free AI (FreeLLMapi) wählen.'],
   '{0}은 지금 API 키로 연결합니다. 키·모델에서 Qwen 키를 넣은 뒤 다시 눌러 주세요. (로컬 AI 모델은 추후 추가 예정)': ['{0} currently connects with an API key. Enter a Qwen key under Keys & Models, then press again. (Local AI models will be added later)', '{0} は現在APIキーで接続します。「キー・モデル」でQwenのキーを入れてからもう一度押してください。（ローカルAIモデルは今後追加予定）', '{0} 目前通过 API 密钥连接。请在“密钥·模型”中填入 Qwen 密钥后再点一次。（本地 AI 模型将在以后添加）', '{0} wird derzeit per API-Schlüssel verbunden. Bitte unter „Schlüssel & Modelle“ einen Qwen-Schlüssel eintragen und erneut drücken. (Lokale KI-Modelle folgen später)'],
   '새 버전으로 바꾸는 중…': ['Switching to the new version…', '新しいバージョンに切り替え中…', '正在切换到新版本…', 'Wechsel zur neuen Version…'],
+  '개인정보({0})가 들어 있어 Free AI로는 보내지 않았습니다.': ['Personal data ({0}) was found, so this was not sent to Free AI.', '個人情報（{0}）が含まれているため、Free AI には送信しませんでした。', '内容包含个人信息（{0}），因此未发送给 Free AI。', 'Persönliche Daten ({0}) gefunden – nicht an Free AI gesendet.'],
+  '개인정보는 무료·외부 AI에 허용할 수 없습니다. 허용할 수 있는 곳: {0}': ['Personal data can never be allowed for free or external AI. Allowed only for: {0}', '個人情報を無料・外部のAIに許可することはできません。許可できるのは: {0}', '不能向免费或外部 AI 开放个人信息。仅可允许: {0}', 'Persönliche Daten können für kostenlose oder externe KI nie erlaubt werden. Erlaubt nur für: {0}'],
 };

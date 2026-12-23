@@ -345,19 +345,25 @@ class LlmRouter {
   int usableCount(String modality) =>
       candidates().where((p) => p.modality == modality && skipReason(p) == null).length;
 
-  /// 업체가 개인정보를 받아도 되는지. API는 관리 서버가 허용한 업체만.
-  bool piiAllowed(Provider p) => settings.piiAllowed.contains(p.id);
+  /// 업체가 개인정보를 받아도 되는지. 관리 서버가 허용했고 **메이저 3사 직결일 때만**.
+  /// 강제 규칙(12/23): 개인정보는 어떤 경우에도 무료 AI로 넘기지 않는다 — 관리자 허용으로도 못 푼다.
+  bool piiAllowed(Provider p) => settings.piiAllowed.contains(p.id) && isMajor3(p);
+
+  /// 관리 서버가 승인한 업체(코드 보호용). 개인정보에는 [piiAllowed]만 쓴다.
+  bool _adminApproved(Provider p) => settings.piiAllowed.contains(p.id);
+
+  /// 개인정보 원문이 그대로 가도 되는 곳: 내 기기 안, 내 구독 CLI, 관리자가 허용한 메이저.
+  bool _piiSafe(Provider p) => p.id.startsWith('local-') || p.kind == ApiKind.cli || piiAllowed(p);
 
   /// 믿을 수 있는 업체: 내 기기에서 도는 로컬 AI, 또는 관리 서버가 승인한 업체.
   /// 이들에게는 개인정보·코드가 그대로 가도 된다(기기 안 또는 승인됨).
   /// 내 구독으로 도는 코딩 CLI(Claude Code·Gemini CLI·Codex CLI)도 여기에 든다(개인정보·코드 허용 대상).
-  bool _codeSafe(Provider p) => p.id.startsWith('local-') || p.kind == ApiKind.cli || piiAllowed(p);
+  bool _codeSafe(Provider p) => p.id.startsWith('local-') || p.kind == ApiKind.cli || _adminApproved(p);
 
   /// 메이저 3개사(Claude·ChatGPT·Gemini) 직결인지. 개인정보 차단을 꺼도 이 3곳만 허용,
   /// 켜면 이 3곳도 매번 동의를 받아야 원문이 나간다.
   bool isMajor3(Provider p) {
     if (p.id == 'claude' || p.id == 'chatgpt' || p.id == 'gemini') return true;
-    if (p.kind == ApiKind.anthropic) return true;
     final h = Uri.tryParse(p.baseUrl)?.host.toLowerCase() ?? '';
     return h == 'api.anthropic.com' ||
         h == 'api.openai.com' ||
@@ -509,7 +515,7 @@ class LlmRouter {
       // - 그 외: 메이저3는 (차단 끔→원문 / 차단 켬→매번 동의받아야 원문), 나머지는 항상 가림.
       var msgs = history.where((m) => !m.system).toList();
       final masked = <PiiFinding>[];
-      if (!_codeSafe(p)) {
+      if (!_piiSafe(p)) {
         final found = <PiiFinding>[];
         for (final m in msgs) {
           found.addAll(PiiGuard.scan(m.content));

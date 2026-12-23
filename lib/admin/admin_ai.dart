@@ -11,7 +11,7 @@ class AdminAssistant {
   final LlmRouter router;
   final List<ChatMessage> history = [];
 
-  static String get help => T.s('이렇게 말하면 됩니다.\n· 계정 만들어 홍길동 비밀번호 abcd1234\n· 홍길동 개인정보 groq 허용 / 차단\n· 홍길동 프로젝트 실행 자동 허용 / 매번 승인\n· 홍길동 업데이트 자동 / 관리자 시작 · 홍길동 정지 / 다시 켜기 · 홍길동 계정 삭제\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소\n· 기기 목록 · PC이름 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘');
+  static String get help => T.s('이렇게 말하면 됩니다.\n· 계정 만들어 홍길동 비밀번호 abcd1234\n· 홍길동 개인정보 claude 허용 / 차단\n· 홍길동 프로젝트 실행 자동 허용 / 매번 승인\n· 홍길동 업데이트 자동 / 관리자 시작 · 홍길동 정지 / 다시 켜기 · 홍길동 계정 삭제\n· 승인 대기 보여줘 · 1번 승인 · 2번 거절 · 모두 승인\n· 새 업체 리서치 · 새 업체 보여줘 · 새 업체 모두 승인\n· 매일 새 업체 리서치해줘 · 6시간마다 업데이트 점검 잡아줘 · 일정 보여줘 · 일정 1번 취소\n· 기기 목록 · PC이름 작업 중지 / 잠금 / 잠금 해제 / 업데이트 시작 / 재시작\n· 개선 요청 보여줘 · 주소 알려줘 · 로그 보여줘');
 
   Future<String> handle(String text) async {
     final t = text.trim();
@@ -156,9 +156,13 @@ class AdminAssistant {
       }
       if (low.contains('개인정보')) {
         final pm = RegExp(r'개인정보\s+(\S+)\s*(허용|차단|해제)').firstMatch(t);
-        if (pm == null) return T.s('어느 업체인지 알려 주세요. 예) {0} 개인정보 groq 허용', [acc]);
+        if (pm == null) return T.s('어느 업체인지 알려 주세요. 예) {0} 개인정보 claude 허용', [acc]);
         final allow = pm.group(2) == '허용';
-        await server.allowPii(acc, pm.group(1)!.toLowerCase(), allow, by: 'admin(AI)');
+        try {
+          await server.allowPii(acc, pm.group(1)!.toLowerCase(), allow, by: 'admin(AI)');
+        } on StateError catch (e) {
+          return e.message;
+        }
         return T.s('{0}: {1}에 개인정보 {2}.', [acc, pm.group(1), allow ? T.s('허용') : T.s('차단')]);
       }
       if (low.contains('프로젝트')) {
