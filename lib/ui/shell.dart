@@ -1,3 +1,4 @@
+import 'unreal_test_screen.dart';
 import 'dart:ui' show DisplayFeatureType;
 
 import 'package:material_ui/material_ui.dart';
@@ -64,6 +65,9 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   String tab = 'chat';
+
+  /// 상단 탭: main(기존 화면) | unreal(언리얼 엔진 게임 테스트).
+  String topTab = 'main';
   late final AnimationController blink = AnimationController(vsync: this, duration: const Duration(milliseconds: 700))..repeat(reverse: true);
 
   @override
@@ -100,6 +104,44 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
       'feedback' => FeedbackScreen(app),
       _ => SettingsScreen(app),
     };
+  }
+
+  /// 상단 탭 메뉴: 프레임 바 바로 아래. 기존 화면 전체가 첫 탭, 그 옆에 기능 탭이 붙는다.
+  Widget _topTabs() {
+    final cs = Theme.of(context).colorScheme;
+    Widget tabBtn(String id, IconData icon, String label) {
+      final on = topTab == id;
+      return InkWell(
+        key: Key('top.$id'),
+        onTap: () => setState(() => topTab = id),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: on ? cs.primary : Colors.transparent, width: 2))),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 16, color: on ? cs.primary : cs.onSurfaceVariant),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 13 * app.settings.fontScale, fontWeight: on ? FontWeight.w700 : FontWeight.w500, color: on ? cs.primary : cs.onSurfaceVariant)),
+            ),
+          ]),
+        ),
+      );
+    }
+
+    return Material(
+      color: cs.surface,
+      child: Container(
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: cs.outlineVariant))),
+        child: Row(children: [
+          const SizedBox(width: 6),
+          tabBtn('main', Icons.forum_outlined, T.s('AI 작업')),
+          Flexible(child: tabBtn('unreal', Icons.sports_esports_outlined, T.s('언리얼 엔진 게임 테스트'))),
+        ]),
+      ),
+    );
   }
 
   Widget _badge(Widget icon, int n) => n == 0 ? icon : Badge(label: Text('$n'), child: icon);
@@ -232,6 +274,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
 
     final top = Column(mainAxisSize: MainAxisSize.min, children: [
       FrameBar(app, blink: blink, compact: mode == NavMode.phone, onUpdate: () => _update(context)),
+      _topTabs(),
       if (app.notice != null)
         MaterialBanner(
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -239,6 +282,16 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
           actions: [TextButton(onPressed: () => setState(() => app.notice = null), child: Text(T.s('닫기')))],
         ),
     ]);
+
+    // 상단 탭 "언리얼 엔진 게임 테스트": 한 페이지를 화면 전체에 쓴다(확인 전이면 잠금 화면).
+    if (topTab == 'unreal') {
+      return Scaffold(
+        body: Column(children: [
+          top,
+          Expanded(child: RbBackground(kind: app.settings.background, child: SafeArea(top: false, child: app.chatUnlocked ? UnrealTestScreen(app) : GroupGate(app)))),
+        ]),
+      );
+    }
 
     if (mode == NavMode.phone) {
       final d = dests;

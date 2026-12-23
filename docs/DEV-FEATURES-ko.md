@@ -1,7 +1,7 @@
 # ROYALBOSS 개발 기능 요약 (빠르게 읽는 문서)
 
 > 사람과 AI가 함께 읽는 문서입니다. 새 작업을 시작하기 전에 이 파일만 읽으면 지금 무엇이 어떻게 만들어져 있는지 알 수 있게 썼습니다.
-> 기준 버전: **v1.4.7 (빌드 26)**, 2026-12-22. 요구 원문은 같은 폴더의 `ROUAL기본기능 설명.txt`.
+> 기준 버전: **v1.4.8 (빌드 27)**, 2026-12-22. 요구 원문은 같은 폴더의 `ROUAL기본기능 설명.txt`.
 > 사용 설명은 `ROYALBOSS-manual-ko.md`, FreeLLMAPI 대조는 `feature-parity-2026.md`.
 
 ## 1. 한 줄 정의
@@ -170,3 +170,13 @@ flutter build linux --release     # 컨테이너에서 화면 확인용
 - **관리자 툴 표시**: 그룹 화면의 멤버 줄 = 구글 계정(이메일) · 그룹 · IP · 위치 / PC 이름 · 하드웨어 코드. IP·PC 이름·코드는 접속할 때마다(1분) 갱신.
 - **하드웨어 코드**(`lib/core/hardware_id.dart`): 윈도우 MachineGuid·리눅스 machine-id·맥 IOPlatformUUID를 읽기만 해서 해시 앞 16자리만 보낸다(`HW-XXXX-XXXX-XXXX-XXXX`). 못 읽으면 앱 기기 ID로 대신하고 `SW-`로 표시. 서버는 이 모양만 받는다.
 - 실제 구글로는 미검증(OAuth ID 없음). 가짜 구글 서버로 설치 직후 → 잠금 → 로그인 → 기본 그룹 → 허용 → 열림까지 종단 테스트(`google_login_e2e_test`).
+
+## 언리얼 엔진 게임 테스트 탭 (v1.4.8, 12/23)
+사용자 지시: 상단 탭 "언리얼 엔진 게임 테스트"를 만들고, 입력한 종목을 지정한 시각까지 자동으로 테스트. 기능은 그 한 페이지에 전부(개선 의견 넣기 포함). **실제 언리얼 엔진으로 돌려 보는 검증은 사용자 지시로 건너뜀. 가짜 엔진 출력으로만 확인했다.**
+- **화면**: 프레임 바 아래 상단 탭 띠(`shell.dart` `_topTabs`, 키 `top.main`/`top.unreal`). 페이지는 `lib/ui/unreal_test_screen.dart` 하나. 프로젝트 찾기, 1 종목 입력(채팅식), 2 끝나는 날짜·시각(날짜를 비우면 오늘, 이미 지난 시각이면 내일, "2시간" 같은 길이도 가능), 크로스 체크 AI, 보안 위험 체크, 시작. 테스트 중에는 화면이 바뀌고 종목 추가·10/30/60분 연장·중지. 끝나면 왼쪽 칸에 목적별 결과, 오른쪽 칸에 오류 항목과 검토할 부분.
+- **프로젝트·엔진 찾기**(`lib/core/unreal.dart` `Unreal.find`, 윈도우 전용, 읽기만): ① 켜져 있는 `UnrealEditor*`/`UE4Editor*` 프로세스의 실행 정보에서 `.uproject`와 실행 파일 위치 → 같은 폴더의 `UnrealEditor-Cmd.exe` ② `%LOCALAPPDATA%\UnrealEngine\<버전>\Saved\Config\WindowsEditor\EditorSettings.ini`의 최근 연 프로젝트 ③ `문서\Unreal Projects` ④ 엔진 위치는 `C:\ProgramData\Epic\UnrealEngineLauncher\LauncherInstalled.dat`와 `.uproject`의 `EngineAssociation`.
+- **테스트 방법**: 에디터 화면을 조작하지 않고 `UnrealEditor-Cmd.exe <프로젝트> -ExecCmds="Automation RunTests A+B;Quit" -TestExit="Automation Test Queue Empty" -ReportExportPath=<폴더> -unattended -nopause -nullrhi`를 따로 실행하고 `index.json`과 로그를 읽는다. 목록은 `Automation List`. 종목에 맞는 테스트는 이름 대조(`pickTests`) → 없으면 메이저 AI에게 목록에서 고르게 함 → 그래도 없으면 프로젝트가 뜨는지 기본 점검. 플러그인이 필요한 방식(Remote Control API, Python 원격 실행)은 쓰지 않았다.
+- **진행**(`lib/app/unreal_session.dart` `UnrealSession`): 끝나는 시각까지 종목을 돌아가며 반복, 통과/실패/불안정(오락가락) 집계, 로그의 오류·경고·크래시 수집. 실행기·AI·시계를 주입할 수 있어 테스트에서 가짜로 바꾼다.
+- **AI 역할**: 무료 AI = 리서치만(크로스 체크의 시장 조사, 매일 한 번 "이 기능 개선 리서치" `AppState.unrealDailyResearch`, 결과는 페이지 아래 표시). 메이저(Claude 우선) = 결과 정리, 오류 검토, 보안 검토(Fable). 무료 AI로 가는 글은 기존 개인정보 가림을 거친다. **리서치 결과를 코드에 반영하는 일은 사람·Claude가 다음 패치에서 한다(자동으로 코드가 바뀌지 않음).**
+- **개선 의견**: 페이지 아래 입력 → `[언리얼 엔진 게임 테스트]` 머리말로 기존 개선 요청(관리자 툴 알림)에 들어간다.
+- **미확인**: 실제 엔진에서의 명령 인자, `index.json` 실제 형식(5.x 문서 기준), UE4의 `-ReportOutputPath` 차이, 에디터가 같은 프로젝트를 열고 있을 때 두 번째 실행의 충돌 여부, 휴대폰(이 탭은 윈도우 PC 전용 안내만 표시). 테스트는 `test/unreal_test.dart`.

@@ -78,6 +78,8 @@ void main() {
         expect(find.textContaining('DESKTOP-LONGNAME-0123456789'), findsOneWidget);
         expect(find.textContaining('192.168.123.234'), findsOneWidget);
         expect(find.textContaining('HW-12AB-34CD-56EF-7890'), findsOneWidget);
+        expect(find.byKey(Key('fm.${AdminServer.memberAccountId('very.long.account.name.for.layout.check@example-company.co.kr')}')), findsOneWidget,
+            reason: '허용된 사람 줄에서 바로 메뉴를 정할 수 있어야 함');
         expect(t.takeException(), isNull, reason: '그룹 화면 ${size.width}');
         final id = s.accounts.keys.firstWhere((k) => k.startsWith('g:'));
         await t.pumpWidget(MaterialApp(home: Scaffold(body: SingleChildScrollView(child: FrameMenusCard(s, id)))));

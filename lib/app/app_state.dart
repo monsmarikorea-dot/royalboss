@@ -28,6 +28,8 @@ import '../core/pii.dart';
 import '../core/frame_menus.dart';
 import '../core/hardware_id.dart';
 import '../core/policy.dart';
+import '../core/unreal.dart';
+import 'unreal_session.dart';
 import '../core/router.dart';
 import '../core/settings.dart';
 import '../core/totp.dart';
@@ -81,6 +83,64 @@ class AppState extends ChangeNotifier {
         : await groupAuth.refreshStatus(build: appBuild, device: Platform.localHostname, hw: await hardwareCode());
     await _afterGroupStatus();
     return st;
+  }
+
+  // ───── 언리얼 엔진 게임 테스트 ─────
+  /// 메이저 AI(고른 프레임의 구독 CLI, 없으면 자동 라우팅)에 한 번 묻는다.
+  Future<String> _askMajor(String prompt) async {
+    final c = AiFrame.cliOf[frame.main];
+    if (c != null && (cli.installed[c] ?? false)) return askCli(c, prompt);
+    if (cli.installed['claude'] ?? false) return askCli('claude', prompt);
+    return (await router.chat([ChatMessage('user', prompt)])).text;
+  }
+
+  /// 무료 AI에 한 번 묻는다(리서치 전용). 개인정보는 라우터가 가린다.
+  Future<String> _askFree(String prompt) async =>
+      (await router.chat([ChatMessage('user', prompt)], strategy: settings.freeLlmApiEnabled ? 'auto:freellmapi' : 'auto')).text;
+
+  late final UnrealSession unreal = UnrealSession(
+    runProc: (exe, args, {timeout}) => Process.run(exe, args).timeout(timeout ?? const Duration(minutes: 30)),
+    askMajor: _askMajor,
+    askFree: _askFree,
+    // 보안 위협 검토는 Claude(Fable)로. Claude Code가 없으면 메이저 AI로 대신한다.
+    askSecurity: (p) => (cli.installed['claude'] ?? false) ? askCli('claude', p) : _askMajor(p),
+    onChange: notifyListeners,
+  );
+  List<UnrealProject> unrealProjects = [];
+  bool unrealSearching = false;
+
+  /// 이 PC에서 언리얼 프로젝트를 찾는다(켜져 있는 에디터 우선).
+  Future<void> findUnrealProjects() async {
+    unrealSearching = true;
+    notifyListeners();
+    try {
+      unrealProjects = await (unrealFinder ?? Unreal.find)();
+      if (unreal.project == null && unrealProjects.isNotEmpty) unreal.project = unrealProjects.first;
+    } finally {
+      unrealSearching = false;
+      notifyListeners();
+    }
+  }
+
+  @visibleForTesting
+  Future<List<UnrealProject>> Function()? unrealFinder;
+
+  /// 매일 한 번: 무료 AI가 언리얼 테스트 기능을 리서치해 개선 후보를 남긴다(개선은 다음 패치에서 Claude가 한다).
+  Future<String> unrealDailyResearch({bool force = false}) async {
+    final today = DateTime.now().toIso8601String().substring(0, 10);
+    if (!force && settings.getString('unreal.researchDay') == today) return settings.getString('unreal.research') ?? '';
+    await settings.setString('unreal.researchDay', today);
+    try {
+      final text = await _askFree('언리얼 엔진 게임을 자동으로 테스트하는 도구를 개선하려고 합니다. 최신 언리얼 엔진의 자동화 테스트 기능'
+          '(Automation Test Framework, Functional Test, Gauntlet, Automation Driver, 성능·메모리 측정)과 다른 게임 테스트 도구의 기능 중에서, '
+          '"종목을 적으면 정해진 시간 동안 자동으로 테스트하고 결과를 정리해 주는 도구"에 추가하면 좋은 기능 5가지를 한국어로, '
+          '각각 한 줄 설명과 구현 방법 한 줄로 적어 주세요.');
+      await settings.setString('unreal.research', text.trim());
+      notifyListeners();
+      return text.trim();
+    } catch (_) {
+      return settings.getString('unreal.research') ?? '';
+    }
   }
 
   /// 관리자 툴에 보여 줄 이 기기의 하드웨어 고유 코드.

@@ -712,13 +712,13 @@ class AdminServer {
     return RegExp(r'^(HW|SW)-[0-9A-F]{4}(-[0-9A-F]{4}){3}$').hasMatch(s) ? s : '';
   }
 
-  static String _memberAccountId(String email) => 'g:${email.toLowerCase()}';
+  static String memberAccountId(String email) => 'g:${email.toLowerCase()}';
 
   /// 허용된 구글 멤버의 접속 세션(토큰). 허용이 아니면 null.
   /// 멤버마다 전용 계정을 두어 heartbeat·권한·원격 명령·업데이트가 기존 계정과 같은 길로 흐른다.
   Future<Map<String, dynamic>?> memberSession(String email) async {
     if (!isMemberAllowed(email)) return null;
-    final id = _memberAccountId(email);
+    final id = memberAccountId(email);
     if (!accounts.containsKey(id)) {
       final salt = randomToken(16);
       accounts[id] = {
@@ -738,7 +738,7 @@ class AdminServer {
 
   /// 허용이 꺼지면 발급했던 토큰을 바꿔 즉시 무효화한다.
   void _revokeMemberSession(String email, {bool remove = false}) {
-    final id = _memberAccountId(email);
+    final id = memberAccountId(email);
     if (remove) {
       accounts.remove(id);
     } else if (accounts[id] is Map) {
@@ -869,6 +869,8 @@ class AdminServer {
     if (!allow) _revokeMemberSession(email);
     _log(by, '${allow ? '허용' : '허용취소'}: $email');
     await _save();
+    // 허용하는 즉시 접속 계정을 만들어 둔다 → 그 사람이 접속하기 전에도 계정 화면에서 메뉴·권한을 정할 수 있다.
+    if (allow) await memberSession(email);
   }
 
   Future<void> blockAccount(String email, bool block, {String by = 'admin'}) async {

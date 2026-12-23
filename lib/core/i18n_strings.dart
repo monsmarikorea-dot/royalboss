@@ -5431,6 +5431,444 @@
 "グループ名（空欄なら基本グループ）",
 "组名（留空为默认组）",
 "Gruppenname (leer = Standardgruppe)"
+],
+"끝낼 시각을 알아볼 수 없습니다. 예) 18:30 · 오후 6시 · 2시간 · 30분": [
+"Could not read the end time. Examples: 18:30 · 2h · 30m",
+"終了時刻を読み取れません。例）18:30 · 2h · 30m",
+"无法识别结束时间。例如：18:30 · 2h · 30m",
+"Endzeit nicht erkannt. Beispiele: 18:30 · 2h · 30m"
+],
+"테스트 중에도 종목을 추가할 수 있습니다": [
+"You can add items while the test is running",
+"テスト中でも項目を追加できます",
+"测试进行中也可以添加项目",
+"Auch während des Tests können Punkte ergänzt werden"
+],
+"테스트할 종목을 적고 Enter. 예) 전투 밸런스, 맵 이동, 저장·불러오기": [
+"Type what to test and press Enter. E.g. combat balance, map travel, save/load",
+"テストする項目を入力して Enter。例）戦闘バランス、マップ移動、セーブ・ロード",
+"输入要测试的项目并按 Enter。例如：战斗平衡、地图移动、存档/读档",
+"Testpunkt eingeben und Enter. Z. B. Kampfbalance, Kartenwechsel, Speichern/Laden"
+],
+"프로젝트": [
+"Project",
+"プロジェクト",
+"项目",
+"Projekt"
+],
+"언리얼 엔진 테스트는 언리얼 엔진이 설치된 윈도우 PC의 앱에서 실행합니다.": [
+"Unreal Engine tests run from the app on a Windows PC that has Unreal Engine installed.",
+"Unreal Engine のテストは、Unreal Engine が入った Windows PC のアプリで実行します。",
+"虚幻引擎测试需在安装了虚幻引擎的 Windows 电脑上的应用中运行。",
+"Unreal-Engine-Tests laufen in der App auf einem Windows-PC mit installierter Unreal Engine."
+],
+"언리얼 프로젝트를 찾지 못했습니다. 언리얼 에디터에서 프로젝트를 연 뒤 \"프로젝트 찾기\"를 눌러 주세요.": [
+"No Unreal project found. Open your project in the Unreal Editor, then press \"Find projects\".",
+"Unreal プロジェクトが見つかりません。Unreal Editor でプロジェクトを開いてから「プロジェクトを探す」を押してください。",
+"未找到虚幻项目。请在虚幻编辑器中打开项目后点击“查找项目”。",
+"Kein Unreal-Projekt gefunden. Projekt im Unreal Editor öffnen und dann „Projekte suchen“ drücken."
+],
+"에디터에 열려 있음": [
+"open in the editor",
+"エディターで開いています",
+"已在编辑器中打开",
+"im Editor geöffnet"
+],
+"엔진 실행 파일을 찾지 못함": [
+"engine executable not found",
+"エンジンの実行ファイルが見つかりません",
+"未找到引擎可执行文件",
+"Engine-Programm nicht gefunden"
+],
+"프로젝트 찾기": [
+"Find projects",
+"プロジェクトを探す",
+"查找项目",
+"Projekte suchen"
+],
+"1. 테스트할 종목": [
+"1. What to test",
+"1. テストする項目",
+"1. 测试项目",
+"1. Testpunkte"
+],
+"2. 테스트 진행 시간": [
+"2. Test time",
+"2. テスト時間",
+"2. 测试时间",
+"2. Testdauer"
+],
+"끝나는 날짜 (비우면 오늘)": [
+"End date (empty = today)",
+"終了日（空欄なら今日）",
+"结束日期（留空为今天）",
+"Enddatum (leer = heute)"
+],
+"끝나는 시각 또는 길이": [
+"End time or length",
+"終了時刻または長さ",
+"结束时间或时长",
+"Endzeit oder Dauer"
+],
+"18:30 · 2시간 · 30분": [
+"18:30 · 2h · 30m",
+"18:30 · 2h · 30m",
+"18:30 · 2h · 30m",
+"18:30 · 2h · 30m"
+],
+"크로스 체크 의견을 받을 AI 추가": [
+"Add AIs for cross-check opinions",
+"クロスチェック用の AI を追加",
+"添加用于交叉检查的 AI",
+"KIs für Gegenprüfung hinzufügen"
+],
+"다른 AI들이 시장 조사와 관련 자료 리서치를 함께 합니다(무료 AI, 개인정보는 가려서 보냄).": [
+"Other AIs also research the market and related material (free AI; personal data is masked).",
+"他の AI が市場調査と関連資料のリサーチも行います（無料 AI、個人情報は伏せて送信）。",
+"其他 AI 会同时进行市场调查和相关资料研究（免费 AI，个人信息会被遮盖）。",
+"Weitere KIs recherchieren Markt und Material mit (kostenlose KI, persönliche Daten werden geschwärzt)."
+],
+"보안 위험 체크": [
+"Security risk check",
+"セキュリティリスクのチェック",
+"安全风险检查",
+"Sicherheitsrisiken prüfen"
+],
+"클라이언트 보안 위협을 Fable(Claude)로 검토해 리포트에 넣습니다.": [
+"Client security threats are reviewed with Fable (Claude) and added to the report.",
+"クライアントのセキュリティ脅威を Fable（Claude）で検討し、レポートに含めます。",
+"使用 Fable（Claude）审查客户端安全威胁并写入报告。",
+"Client-Sicherheitsbedrohungen werden mit Fable (Claude) geprüft und in den Bericht aufgenommen."
+],
+"테스트 시작": [
+"Start test",
+"テスト開始",
+"开始测试",
+"Test starten"
+],
+"마무리 중": [
+"Finishing",
+"仕上げ中",
+"收尾中",
+"Abschluss läuft"
+],
+"남은 시간 {0}시간 {1}분": [
+"{0} h {1} min left",
+"残り {0} 時間 {1} 分",
+"剩余 {0} 小时 {1} 分钟",
+"Noch {0} Std. {1} Min."
+],
+"테스트 중": [
+"Testing",
+"テスト中",
+"测试中",
+"Test läuft"
+],
+"+{0}분": [
+"+{0} min",
+"+{0} 分",
+"+{0} 分钟",
+"+{0} Min."
+],
+"지금 끝내고 결과 보기": [
+"Finish now and show results",
+"今すぐ終了して結果を見る",
+"立即结束并查看结果",
+"Jetzt beenden und Ergebnis zeigen"
+],
+"추가 테스트 사항": [
+"Additional test items",
+"追加のテスト項目",
+"追加测试项目",
+"Zusätzliche Testpunkte"
+],
+"진행 기록": [
+"Progress log",
+"進行記録",
+"进度记录",
+"Verlauf"
+],
+"테스트 결과": [
+"Test results",
+"テスト結果",
+"测试结果",
+"Testergebnis"
+],
+"오류 항목 · 검토할 부분": [
+"Errors · areas to review",
+"エラー項目 · 検討が必要な箇所",
+"错误项 · 需要检查的部分",
+"Fehler · zu prüfende Stellen"
+],
+"크로스 체크 · 시장 조사와 관련 자료": [
+"Cross-check · market research and references",
+"クロスチェック · 市場調査と関連資料",
+"交叉检查 · 市场调查与相关资料",
+"Gegenprüfung · Marktrecherche und Material"
+],
+"보안 위험 검토": [
+"Security risk review",
+"セキュリティリスクの検討",
+"安全风险审查",
+"Prüfung der Sicherheitsrisiken"
+],
+"새 테스트": [
+"New test",
+"新しいテスト",
+"新测试",
+"Neuer Test"
+],
+"어떻게 프로젝트를 찾고 테스트하나요": [
+"How projects are found and tested",
+"プロジェクトの探し方とテスト方法",
+"如何查找项目并测试",
+"So werden Projekte gefunden und getestet"
+],
+"① 언리얼 에디터가 켜져 있으면 그 실행 정보에서 열려 있는 프로젝트(.uproject)와 엔진 위치를 읽습니다. 꺼져 있으면 최근에 연 프로젝트와 \"문서/Unreal Projects\" 폴더에서 찾습니다.": [
+"① If the Unreal Editor is running, the open project (.uproject) and engine location are read from its process info. Otherwise recent projects and the \"Documents/Unreal Projects\" folder are searched.",
+"① Unreal Editor が起動中なら、その実行情報から開いているプロジェクト（.uproject）とエンジンの場所を読み取ります。起動していなければ、最近開いたプロジェクトと「Documents/Unreal Projects」フォルダーから探します。",
+"① 如果虚幻编辑器正在运行，会从其进程信息读取已打开的项目（.uproject）和引擎位置。否则在最近打开的项目和“Documents/Unreal Projects”文件夹中查找。",
+"① Läuft der Unreal Editor, werden geöffnetes Projekt (.uproject) und Engine-Ort aus den Prozessdaten gelesen. Sonst wird in den zuletzt geöffneten Projekten und in „Dokumente/Unreal Projects“ gesucht."
+],
+"② 테스트는 열려 있는 에디터를 건드리지 않고, 같은 엔진을 창 없이 따로 띄워 언리얼의 자동화 테스트(Automation Test)를 돌립니다.": [
+"② Tests do not touch the open editor: the same engine is started separately without a window to run Unreal's Automation Tests.",
+"② テストは開いているエディターに触れず、同じエンジンをウィンドウなしで別に起動して Unreal の自動化テスト（Automation Test）を実行します。",
+"② 测试不会影响已打开的编辑器：会另外以无窗口方式启动同一引擎来运行虚幻的自动化测试（Automation Test）。",
+"② Der offene Editor bleibt unberührt: Dieselbe Engine wird separat ohne Fenster gestartet und führt Unreals Automation Tests aus."
+],
+"③ 적어 주신 종목과 이름이 맞는 테스트를 고르고, 못 찾으면 AI가 목록에서 고릅니다. 맞는 테스트가 없으면 프로젝트를 띄웠다 닫으며 오류만 봅니다.": [
+"③ Tests whose names match your items are chosen; if none match, the AI picks from the list. If there is still nothing, the project is started and closed and only errors are checked.",
+"③ 入力した項目と名前が合うテストを選び、見つからなければ AI が一覧から選びます。合うテストがなければ、プロジェクトを起動して閉じ、エラーだけを確認します。",
+"③ 选择名称与您的项目匹配的测试；找不到时由 AI 从列表中挑选。仍然没有时，只启动并关闭项目来检查错误。",
+"③ Es werden Tests gewählt, deren Namen zu Ihren Punkten passen; sonst wählt die KI aus der Liste. Gibt es keine, wird das Projekt nur gestartet und beendet und auf Fehler geprüft."
+],
+"④ 끝나는 시각까지 반복하면서 통과·실패·불안정한 테스트와 로그의 오류를 모아 리포트를 만듭니다.": [
+"④ Tests repeat until the end time; passes, failures, unstable tests and log errors are collected into the report.",
+"④ 終了時刻まで繰り返し、合格・失敗・不安定なテストとログのエラーを集めてレポートを作ります。",
+"④ 一直重复到结束时间，汇总通过、失败、不稳定的测试和日志错误并生成报告。",
+"④ Bis zur Endzeit wird wiederholt; bestandene, fehlgeschlagene und instabile Tests sowie Logfehler fließen in den Bericht."
+],
+"※ 종목을 제대로 검증하려면 프로젝트에 그 종목의 자동화 테스트(Functional Test 등)가 있어야 합니다.": [
+"※ To verify an item properly, the project needs automation tests (e.g. Functional Tests) for it.",
+"※ 項目をきちんと検証するには、プロジェクトにその項目の自動化テスト（Functional Test など）が必要です。",
+"※ 要正确验证某个项目，工程中需要有对应的自动化测试（如 Functional Test）。",
+"※ Für eine echte Prüfung braucht das Projekt passende Automation Tests (z. B. Functional Tests)."
+],
+"개선 의견 넣기": [
+"Send an improvement idea",
+"改善意見を送る",
+"提交改进意见",
+"Verbesserungsidee senden"
+],
+"이 테스트 기능에 바라는 점을 적어 주세요": [
+"Tell us what you want from this test feature",
+"このテスト機能への要望を書いてください",
+"请写下您对此测试功能的期望",
+"Was wünschen Sie sich von dieser Testfunktion?"
+],
+"언리얼 엔진 게임 테스트": [
+"Unreal Engine game test",
+"Unreal Engine ゲームテスト",
+"虚幻引擎游戏测试",
+"Unreal-Engine-Spieltest"
+],
+"오늘의 무료 AI 리서치 (개선 후보)": [
+"Today's free-AI research (improvement candidates)",
+"今日の無料 AI リサーチ（改善候補）",
+"今日免费 AI 调研（改进候选）",
+"Heutige Recherche der kostenlosen KI (Verbesserungskandidaten)"
+],
+"종목 추가: {0}": [
+"Item added: {0}",
+"項目を追加: {0}",
+"已添加项目: {0}",
+"Punkt hinzugefügt: {0}"
+],
+"시간 연장: {0}분": [
+"Extended by {0} min",
+"{0} 分延長",
+"延长 {0} 分钟",
+"Um {0} Min. verlängert"
+],
+"멈추는 중… 지금 돌고 있는 테스트가 끝나면 결과를 정리합니다": [
+"Stopping… results will be prepared when the current test ends",
+"停止中… 実行中のテストが終わったら結果をまとめます",
+"正在停止… 当前测试结束后整理结果",
+"Wird beendet … Ergebnis folgt nach dem laufenden Test"
+],
+"테스트할 언리얼 프로젝트를 골라 주세요": [
+"Choose the Unreal project to test",
+"テストする Unreal プロジェクトを選んでください",
+"请选择要测试的虚幻项目",
+"Bitte das zu testende Unreal-Projekt wählen"
+],
+"이 프로젝트를 돌릴 언리얼 엔진 실행 파일을 찾지 못했습니다. 에디터를 켠 뒤 \"프로젝트 찾기\"를 다시 눌러 주세요": [
+"The Unreal Engine executable for this project was not found. Start the editor and press \"Find projects\" again",
+"このプロジェクトを実行する Unreal Engine の実行ファイルが見つかりません。エディターを起動してから「プロジェクトを探す」をもう一度押してください",
+"未找到运行此项目的虚幻引擎可执行文件。请启动编辑器后再次点击“查找项目”",
+"Das Unreal-Engine-Programm für dieses Projekt wurde nicht gefunden. Editor starten und „Projekte suchen“ erneut drücken"
+],
+"테스트할 종목을 하나 이상 적어 주세요": [
+"Enter at least one item to test",
+"テストする項目を 1 つ以上入力してください",
+"请至少输入一个测试项目",
+"Bitte mindestens einen Testpunkt eingeben"
+],
+"테스트를 끝낼 시각을 적어 주세요": [
+"Enter when the test should end",
+"テストを終える時刻を入力してください",
+"请输入测试结束时间",
+"Bitte die Endzeit des Tests eingeben"
+],
+"AI 응답 실패: {0}": [
+"AI did not answer: {0}",
+"AI の応答に失敗: {0}",
+"AI 响应失败: {0}",
+"KI-Antwort fehlgeschlagen: {0}"
+],
+"실행이 제한 시간 안에 끝나지 않았습니다(멈춤 의심)": [
+"The run did not finish within the time limit (possible hang)",
+"実行が制限時間内に終わりませんでした（フリーズの疑い）",
+"运行未在限定时间内结束（疑似卡死）",
+"Lauf endete nicht im Zeitlimit (möglicher Hänger)"
+],
+"테스트 시작: {0} · 끝나는 시각 {1}": [
+"Test started: {0} · ends {1}",
+"テスト開始: {0} · 終了 {1}",
+"测试开始: {0} · 结束时间 {1}",
+"Test gestartet: {0} · Ende {1}"
+],
+"테스트 목록 읽는 중": [
+"Reading the test list",
+"テスト一覧を読み込み中",
+"正在读取测试列表",
+"Testliste wird gelesen"
+],
+"테스트 목록을 읽지 못했습니다: {0}": [
+"Could not read the test list: {0}",
+"テスト一覧を読み込めませんでした: {0}",
+"无法读取测试列表: {0}",
+"Testliste konnte nicht gelesen werden: {0}"
+],
+"자동화 테스트 {0}개를 찾았습니다": [
+"Found {0} automation tests",
+"自動化テストを {0} 件見つけました",
+"找到 {0} 个自动化测试",
+"{0} Automation Tests gefunden"
+],
+"AI가 고른 테스트 {0}개": [
+"{0} tests picked by AI",
+"AI が選んだテスト {0} 件",
+"AI 挑选了 {0} 个测试",
+"{0} von der KI gewählte Tests"
+],
+"{0}바퀴 · {1}": [
+"Round {0} · {1}",
+"{0} 周目 · {1}",
+"第 {0} 轮 · {1}",
+"Runde {0} · {1}"
+],
+"{0}: 맞는 자동화 테스트가 없어 기본 점검만 했습니다 (오류 {1}줄)": [
+"{0}: no matching automation test, basic check only ({1} error lines)",
+"{0}: 合う自動化テストがないため基本点検のみ（エラー {1} 行）",
+"{0}: 没有匹配的自动化测试，仅做基本检查（错误 {1} 行）",
+"{0}: kein passender Automation Test, nur Basisprüfung ({1} Fehlerzeilen)"
+],
+"결과 파일을 읽지 못했습니다(종료 코드 {0})": [
+"Could not read the result file (exit code {0})",
+"結果ファイルを読み込めませんでした（終了コード {0}）",
+"无法读取结果文件（退出码 {0}）",
+"Ergebnisdatei nicht lesbar (Exit-Code {0})"
+],
+"{0}: 통과 {1} · 실패 {2}": [
+"{0}: passed {1} · failed {2}",
+"{0}: 合格 {1} · 失敗 {2}",
+"{0}: 通过 {1} · 失败 {2}",
+"{0}: bestanden {1} · fehlgeschlagen {2}"
+],
+"결과 정리 중": [
+"Preparing results",
+"結果をまとめています",
+"正在整理结果",
+"Ergebnis wird aufbereitet"
+],
+"테스트 도중 기록된 오류가 없습니다.": [
+"No errors were recorded during the test.",
+"テスト中に記録されたエラーはありません。",
+"测试期间未记录到错误。",
+"Während des Tests wurden keine Fehler aufgezeichnet."
+],
+"테스트 종료": [
+"Test finished",
+"テスト終了",
+"测试结束",
+"Test beendet"
+],
+"진행": [
+"Run",
+"進行",
+"进行",
+"Ablauf"
+],
+"{0}바퀴": [
+"{0} rounds",
+"{0} 周",
+"{0} 轮",
+"{0} Runden"
+],
+"시간이 끝나 실행하지 못했습니다": [
+"Not run: time ran out",
+"時間切れで実行できませんでした",
+"时间已到，未能运行",
+"Nicht ausgeführt: Zeit abgelaufen"
+],
+"실행 {0}회 · 테스트 {1}개 · 통과 {2} · 실패 {3}": [
+"{0} runs · {1} tests · passed {2} · failed {3}",
+"実行 {0} 回 · テスト {1} 件 · 合格 {2} · 失敗 {3}",
+"运行 {0} 次 · 测试 {1} 个 · 通过 {2} · 失败 {3}",
+"{0} Läufe · {1} Tests · bestanden {2} · fehlgeschlagen {3}"
+],
+"맞는 자동화 테스트가 없어 기본 점검(실행·종료)만 했습니다": [
+"No matching automation test: basic check (start and quit) only",
+"合う自動化テストがないため、基本点検（起動・終了）のみ行いました",
+"没有匹配的自动化测试，仅做了基本检查（启动和退出）",
+"Kein passender Automation Test: nur Basisprüfung (Start und Beenden)"
+],
+"실패 {0}회": [
+"failed {0}×",
+"失敗 {0} 回",
+"失败 {0} 次",
+"{0}× fehlgeschlagen"
+],
+"불안정(통과와 실패를 오감)": [
+"Unstable (passes and fails)",
+"不安定（合格と失敗を行き来）",
+"不稳定（时过时不过）",
+"Instabil (mal bestanden, mal nicht)"
+],
+"오류 줄": [
+"Error lines",
+"エラー行",
+"错误行",
+"Fehlerzeilen"
+],
+"경고": [
+"Warnings",
+"警告",
+"警告",
+"Warnungen"
+],
+"충돌 발생": [
+"crash detected",
+"クラッシュ発生",
+"发生崩溃",
+"Absturz erkannt"
+],
+"AI 작업": [
+"AI work",
+"AI 作業",
+"AI 工作",
+"KI-Arbeit"
 ]
 }
 JSON*/
@@ -6340,4 +6778,77 @@ const Map<String, List<String>> kStrings = {
   '비워 두면 기본 그룹으로 신청합니다': ['Leave empty to apply to the default group', '空欄なら基本グループに申請します', '留空则申请加入默认组', 'Leer lassen für die Standardgruppe'],
   '구글 계정 확인이 필요합니다': ['Google account verification required', 'Googleアカウントの確認が必要です', '需要验证 Google 账号', 'Google-Konto-Bestätigung erforderlich'],
   '그룹 이름 (비워 두면 기본 그룹)': ['Group name (empty = default group)', 'グループ名（空欄なら基本グループ）', '组名（留空为默认组）', 'Gruppenname (leer = Standardgruppe)'],
+  '끝낼 시각을 알아볼 수 없습니다. 예) 18:30 · 오후 6시 · 2시간 · 30분': ['Could not read the end time. Examples: 18:30 · 2h · 30m', '終了時刻を読み取れません。例）18:30 · 2h · 30m', '无法识别结束时间。例如：18:30 · 2h · 30m', 'Endzeit nicht erkannt. Beispiele: 18:30 · 2h · 30m'],
+  '테스트 중에도 종목을 추가할 수 있습니다': ['You can add items while the test is running', 'テスト中でも項目を追加できます', '测试进行中也可以添加项目', 'Auch während des Tests können Punkte ergänzt werden'],
+  '테스트할 종목을 적고 Enter. 예) 전투 밸런스, 맵 이동, 저장·불러오기': ['Type what to test and press Enter. E.g. combat balance, map travel, save/load', 'テストする項目を入力して Enter。例）戦闘バランス、マップ移動、セーブ・ロード', '输入要测试的项目并按 Enter。例如：战斗平衡、地图移动、存档/读档', 'Testpunkt eingeben und Enter. Z. B. Kampfbalance, Kartenwechsel, Speichern/Laden'],
+  '프로젝트': ['Project', 'プロジェクト', '项目', 'Projekt'],
+  '언리얼 엔진 테스트는 언리얼 엔진이 설치된 윈도우 PC의 앱에서 실행합니다.': ['Unreal Engine tests run from the app on a Windows PC that has Unreal Engine installed.', 'Unreal Engine のテストは、Unreal Engine が入った Windows PC のアプリで実行します。', '虚幻引擎测试需在安装了虚幻引擎的 Windows 电脑上的应用中运行。', 'Unreal-Engine-Tests laufen in der App auf einem Windows-PC mit installierter Unreal Engine.'],
+  '언리얼 프로젝트를 찾지 못했습니다. 언리얼 에디터에서 프로젝트를 연 뒤 "프로젝트 찾기"를 눌러 주세요.': ['No Unreal project found. Open your project in the Unreal Editor, then press "Find projects".', 'Unreal プロジェクトが見つかりません。Unreal Editor でプロジェクトを開いてから「プロジェクトを探す」を押してください。', '未找到虚幻项目。请在虚幻编辑器中打开项目后点击“查找项目”。', 'Kein Unreal-Projekt gefunden. Projekt im Unreal Editor öffnen und dann „Projekte suchen“ drücken.'],
+  '에디터에 열려 있음': ['open in the editor', 'エディターで開いています', '已在编辑器中打开', 'im Editor geöffnet'],
+  '엔진 실행 파일을 찾지 못함': ['engine executable not found', 'エンジンの実行ファイルが見つかりません', '未找到引擎可执行文件', 'Engine-Programm nicht gefunden'],
+  '프로젝트 찾기': ['Find projects', 'プロジェクトを探す', '查找项目', 'Projekte suchen'],
+  '1. 테스트할 종목': ['1. What to test', '1. テストする項目', '1. 测试项目', '1. Testpunkte'],
+  '2. 테스트 진행 시간': ['2. Test time', '2. テスト時間', '2. 测试时间', '2. Testdauer'],
+  '끝나는 날짜 (비우면 오늘)': ['End date (empty = today)', '終了日（空欄なら今日）', '结束日期（留空为今天）', 'Enddatum (leer = heute)'],
+  '끝나는 시각 또는 길이': ['End time or length', '終了時刻または長さ', '结束时间或时长', 'Endzeit oder Dauer'],
+  '18:30 · 2시간 · 30분': ['18:30 · 2h · 30m', '18:30 · 2h · 30m', '18:30 · 2h · 30m', '18:30 · 2h · 30m'],
+  '크로스 체크 의견을 받을 AI 추가': ['Add AIs for cross-check opinions', 'クロスチェック用の AI を追加', '添加用于交叉检查的 AI', 'KIs für Gegenprüfung hinzufügen'],
+  '다른 AI들이 시장 조사와 관련 자료 리서치를 함께 합니다(무료 AI, 개인정보는 가려서 보냄).': ['Other AIs also research the market and related material (free AI; personal data is masked).', '他の AI が市場調査と関連資料のリサーチも行います（無料 AI、個人情報は伏せて送信）。', '其他 AI 会同时进行市场调查和相关资料研究（免费 AI，个人信息会被遮盖）。', 'Weitere KIs recherchieren Markt und Material mit (kostenlose KI, persönliche Daten werden geschwärzt).'],
+  '보안 위험 체크': ['Security risk check', 'セキュリティリスクのチェック', '安全风险检查', 'Sicherheitsrisiken prüfen'],
+  '클라이언트 보안 위협을 Fable(Claude)로 검토해 리포트에 넣습니다.': ['Client security threats are reviewed with Fable (Claude) and added to the report.', 'クライアントのセキュリティ脅威を Fable（Claude）で検討し、レポートに含めます。', '使用 Fable（Claude）审查客户端安全威胁并写入报告。', 'Client-Sicherheitsbedrohungen werden mit Fable (Claude) geprüft und in den Bericht aufgenommen.'],
+  '테스트 시작': ['Start test', 'テスト開始', '开始测试', 'Test starten'],
+  '마무리 중': ['Finishing', '仕上げ中', '收尾中', 'Abschluss läuft'],
+  '남은 시간 {0}시간 {1}분': ['{0} h {1} min left', '残り {0} 時間 {1} 分', '剩余 {0} 小时 {1} 分钟', 'Noch {0} Std. {1} Min.'],
+  '테스트 중': ['Testing', 'テスト中', '测试中', 'Test läuft'],
+  '+{0}분': ['+{0} min', '+{0} 分', '+{0} 分钟', '+{0} Min.'],
+  '지금 끝내고 결과 보기': ['Finish now and show results', '今すぐ終了して結果を見る', '立即结束并查看结果', 'Jetzt beenden und Ergebnis zeigen'],
+  '추가 테스트 사항': ['Additional test items', '追加のテスト項目', '追加测试项目', 'Zusätzliche Testpunkte'],
+  '진행 기록': ['Progress log', '進行記録', '进度记录', 'Verlauf'],
+  '테스트 결과': ['Test results', 'テスト結果', '测试结果', 'Testergebnis'],
+  '오류 항목 · 검토할 부분': ['Errors · areas to review', 'エラー項目 · 検討が必要な箇所', '错误项 · 需要检查的部分', 'Fehler · zu prüfende Stellen'],
+  '크로스 체크 · 시장 조사와 관련 자료': ['Cross-check · market research and references', 'クロスチェック · 市場調査と関連資料', '交叉检查 · 市场调查与相关资料', 'Gegenprüfung · Marktrecherche und Material'],
+  '보안 위험 검토': ['Security risk review', 'セキュリティリスクの検討', '安全风险审查', 'Prüfung der Sicherheitsrisiken'],
+  '새 테스트': ['New test', '新しいテスト', '新测试', 'Neuer Test'],
+  '어떻게 프로젝트를 찾고 테스트하나요': ['How projects are found and tested', 'プロジェクトの探し方とテスト方法', '如何查找项目并测试', 'So werden Projekte gefunden und getestet'],
+  '① 언리얼 에디터가 켜져 있으면 그 실행 정보에서 열려 있는 프로젝트(.uproject)와 엔진 위치를 읽습니다. 꺼져 있으면 최근에 연 프로젝트와 "문서/Unreal Projects" 폴더에서 찾습니다.': ['① If the Unreal Editor is running, the open project (.uproject) and engine location are read from its process info. Otherwise recent projects and the "Documents/Unreal Projects" folder are searched.', '① Unreal Editor が起動中なら、その実行情報から開いているプロジェクト（.uproject）とエンジンの場所を読み取ります。起動していなければ、最近開いたプロジェクトと「Documents/Unreal Projects」フォルダーから探します。', '① 如果虚幻编辑器正在运行，会从其进程信息读取已打开的项目（.uproject）和引擎位置。否则在最近打开的项目和“Documents/Unreal Projects”文件夹中查找。', '① Läuft der Unreal Editor, werden geöffnetes Projekt (.uproject) und Engine-Ort aus den Prozessdaten gelesen. Sonst wird in den zuletzt geöffneten Projekten und in „Dokumente/Unreal Projects“ gesucht.'],
+  '② 테스트는 열려 있는 에디터를 건드리지 않고, 같은 엔진을 창 없이 따로 띄워 언리얼의 자동화 테스트(Automation Test)를 돌립니다.': ['② Tests do not touch the open editor: the same engine is started separately without a window to run Unreal\'s Automation Tests.', '② テストは開いているエディターに触れず、同じエンジンをウィンドウなしで別に起動して Unreal の自動化テスト（Automation Test）を実行します。', '② 测试不会影响已打开的编辑器：会另外以无窗口方式启动同一引擎来运行虚幻的自动化测试（Automation Test）。', '② Der offene Editor bleibt unberührt: Dieselbe Engine wird separat ohne Fenster gestartet und führt Unreals Automation Tests aus.'],
+  '③ 적어 주신 종목과 이름이 맞는 테스트를 고르고, 못 찾으면 AI가 목록에서 고릅니다. 맞는 테스트가 없으면 프로젝트를 띄웠다 닫으며 오류만 봅니다.': ['③ Tests whose names match your items are chosen; if none match, the AI picks from the list. If there is still nothing, the project is started and closed and only errors are checked.', '③ 入力した項目と名前が合うテストを選び、見つからなければ AI が一覧から選びます。合うテストがなければ、プロジェクトを起動して閉じ、エラーだけを確認します。', '③ 选择名称与您的项目匹配的测试；找不到时由 AI 从列表中挑选。仍然没有时，只启动并关闭项目来检查错误。', '③ Es werden Tests gewählt, deren Namen zu Ihren Punkten passen; sonst wählt die KI aus der Liste. Gibt es keine, wird das Projekt nur gestartet und beendet und auf Fehler geprüft.'],
+  '④ 끝나는 시각까지 반복하면서 통과·실패·불안정한 테스트와 로그의 오류를 모아 리포트를 만듭니다.': ['④ Tests repeat until the end time; passes, failures, unstable tests and log errors are collected into the report.', '④ 終了時刻まで繰り返し、合格・失敗・不安定なテストとログのエラーを集めてレポートを作ります。', '④ 一直重复到结束时间，汇总通过、失败、不稳定的测试和日志错误并生成报告。', '④ Bis zur Endzeit wird wiederholt; bestandene, fehlgeschlagene und instabile Tests sowie Logfehler fließen in den Bericht.'],
+  '※ 종목을 제대로 검증하려면 프로젝트에 그 종목의 자동화 테스트(Functional Test 등)가 있어야 합니다.': ['※ To verify an item properly, the project needs automation tests (e.g. Functional Tests) for it.', '※ 項目をきちんと検証するには、プロジェクトにその項目の自動化テスト（Functional Test など）が必要です。', '※ 要正确验证某个项目，工程中需要有对应的自动化测试（如 Functional Test）。', '※ Für eine echte Prüfung braucht das Projekt passende Automation Tests (z. B. Functional Tests).'],
+  '개선 의견 넣기': ['Send an improvement idea', '改善意見を送る', '提交改进意见', 'Verbesserungsidee senden'],
+  '이 테스트 기능에 바라는 점을 적어 주세요': ['Tell us what you want from this test feature', 'このテスト機能への要望を書いてください', '请写下您对此测试功能的期望', 'Was wünschen Sie sich von dieser Testfunktion?'],
+  '언리얼 엔진 게임 테스트': ['Unreal Engine game test', 'Unreal Engine ゲームテスト', '虚幻引擎游戏测试', 'Unreal-Engine-Spieltest'],
+  '오늘의 무료 AI 리서치 (개선 후보)': ['Today\'s free-AI research (improvement candidates)', '今日の無料 AI リサーチ（改善候補）', '今日免费 AI 调研（改进候选）', 'Heutige Recherche der kostenlosen KI (Verbesserungskandidaten)'],
+  '종목 추가: {0}': ['Item added: {0}', '項目を追加: {0}', '已添加项目: {0}', 'Punkt hinzugefügt: {0}'],
+  '시간 연장: {0}분': ['Extended by {0} min', '{0} 分延長', '延长 {0} 分钟', 'Um {0} Min. verlängert'],
+  '멈추는 중… 지금 돌고 있는 테스트가 끝나면 결과를 정리합니다': ['Stopping… results will be prepared when the current test ends', '停止中… 実行中のテストが終わったら結果をまとめます', '正在停止… 当前测试结束后整理结果', 'Wird beendet … Ergebnis folgt nach dem laufenden Test'],
+  '테스트할 언리얼 프로젝트를 골라 주세요': ['Choose the Unreal project to test', 'テストする Unreal プロジェクトを選んでください', '请选择要测试的虚幻项目', 'Bitte das zu testende Unreal-Projekt wählen'],
+  '이 프로젝트를 돌릴 언리얼 엔진 실행 파일을 찾지 못했습니다. 에디터를 켠 뒤 "프로젝트 찾기"를 다시 눌러 주세요': ['The Unreal Engine executable for this project was not found. Start the editor and press "Find projects" again', 'このプロジェクトを実行する Unreal Engine の実行ファイルが見つかりません。エディターを起動してから「プロジェクトを探す」をもう一度押してください', '未找到运行此项目的虚幻引擎可执行文件。请启动编辑器后再次点击“查找项目”', 'Das Unreal-Engine-Programm für dieses Projekt wurde nicht gefunden. Editor starten und „Projekte suchen“ erneut drücken'],
+  '테스트할 종목을 하나 이상 적어 주세요': ['Enter at least one item to test', 'テストする項目を 1 つ以上入力してください', '请至少输入一个测试项目', 'Bitte mindestens einen Testpunkt eingeben'],
+  '테스트를 끝낼 시각을 적어 주세요': ['Enter when the test should end', 'テストを終える時刻を入力してください', '请输入测试结束时间', 'Bitte die Endzeit des Tests eingeben'],
+  'AI 응답 실패: {0}': ['AI did not answer: {0}', 'AI の応答に失敗: {0}', 'AI 响应失败: {0}', 'KI-Antwort fehlgeschlagen: {0}'],
+  '실행이 제한 시간 안에 끝나지 않았습니다(멈춤 의심)': ['The run did not finish within the time limit (possible hang)', '実行が制限時間内に終わりませんでした（フリーズの疑い）', '运行未在限定时间内结束（疑似卡死）', 'Lauf endete nicht im Zeitlimit (möglicher Hänger)'],
+  '테스트 시작: {0} · 끝나는 시각 {1}': ['Test started: {0} · ends {1}', 'テスト開始: {0} · 終了 {1}', '测试开始: {0} · 结束时间 {1}', 'Test gestartet: {0} · Ende {1}'],
+  '테스트 목록 읽는 중': ['Reading the test list', 'テスト一覧を読み込み中', '正在读取测试列表', 'Testliste wird gelesen'],
+  '테스트 목록을 읽지 못했습니다: {0}': ['Could not read the test list: {0}', 'テスト一覧を読み込めませんでした: {0}', '无法读取测试列表: {0}', 'Testliste konnte nicht gelesen werden: {0}'],
+  '자동화 테스트 {0}개를 찾았습니다': ['Found {0} automation tests', '自動化テストを {0} 件見つけました', '找到 {0} 个自动化测试', '{0} Automation Tests gefunden'],
+  'AI가 고른 테스트 {0}개': ['{0} tests picked by AI', 'AI が選んだテスト {0} 件', 'AI 挑选了 {0} 个测试', '{0} von der KI gewählte Tests'],
+  '{0}바퀴 · {1}': ['Round {0} · {1}', '{0} 周目 · {1}', '第 {0} 轮 · {1}', 'Runde {0} · {1}'],
+  '{0}: 맞는 자동화 테스트가 없어 기본 점검만 했습니다 (오류 {1}줄)': ['{0}: no matching automation test, basic check only ({1} error lines)', '{0}: 合う自動化テストがないため基本点検のみ（エラー {1} 行）', '{0}: 没有匹配的自动化测试，仅做基本检查（错误 {1} 行）', '{0}: kein passender Automation Test, nur Basisprüfung ({1} Fehlerzeilen)'],
+  '결과 파일을 읽지 못했습니다(종료 코드 {0})': ['Could not read the result file (exit code {0})', '結果ファイルを読み込めませんでした（終了コード {0}）', '无法读取结果文件（退出码 {0}）', 'Ergebnisdatei nicht lesbar (Exit-Code {0})'],
+  '{0}: 통과 {1} · 실패 {2}': ['{0}: passed {1} · failed {2}', '{0}: 合格 {1} · 失敗 {2}', '{0}: 通过 {1} · 失败 {2}', '{0}: bestanden {1} · fehlgeschlagen {2}'],
+  '결과 정리 중': ['Preparing results', '結果をまとめています', '正在整理结果', 'Ergebnis wird aufbereitet'],
+  '테스트 도중 기록된 오류가 없습니다.': ['No errors were recorded during the test.', 'テスト中に記録されたエラーはありません。', '测试期间未记录到错误。', 'Während des Tests wurden keine Fehler aufgezeichnet.'],
+  '테스트 종료': ['Test finished', 'テスト終了', '测试结束', 'Test beendet'],
+  '진행': ['Run', '進行', '进行', 'Ablauf'],
+  '{0}바퀴': ['{0} rounds', '{0} 周', '{0} 轮', '{0} Runden'],
+  '시간이 끝나 실행하지 못했습니다': ['Not run: time ran out', '時間切れで実行できませんでした', '时间已到，未能运行', 'Nicht ausgeführt: Zeit abgelaufen'],
+  '실행 {0}회 · 테스트 {1}개 · 통과 {2} · 실패 {3}': ['{0} runs · {1} tests · passed {2} · failed {3}', '実行 {0} 回 · テスト {1} 件 · 合格 {2} · 失敗 {3}', '运行 {0} 次 · 测试 {1} 个 · 通过 {2} · 失败 {3}', '{0} Läufe · {1} Tests · bestanden {2} · fehlgeschlagen {3}'],
+  '맞는 자동화 테스트가 없어 기본 점검(실행·종료)만 했습니다': ['No matching automation test: basic check (start and quit) only', '合う自動化テストがないため、基本点検（起動・終了）のみ行いました', '没有匹配的自动化测试，仅做了基本检查（启动和退出）', 'Kein passender Automation Test: nur Basisprüfung (Start und Beenden)'],
+  '실패 {0}회': ['failed {0}×', '失敗 {0} 回', '失败 {0} 次', '{0}× fehlgeschlagen'],
+  '불안정(통과와 실패를 오감)': ['Unstable (passes and fails)', '不安定（合格と失敗を行き来）', '不稳定（时过时不过）', 'Instabil (mal bestanden, mal nicht)'],
+  '오류 줄': ['Error lines', 'エラー行', '错误行', 'Fehlerzeilen'],
+  '경고': ['Warnings', '警告', '警告', 'Warnungen'],
+  '충돌 발생': ['crash detected', 'クラッシュ発生', '发生崩溃', 'Absturz erkannt'],
+  'AI 작업': ['AI work', 'AI 作業', 'AI 工作', 'KI-Arbeit'],
 };
