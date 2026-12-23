@@ -7,6 +7,10 @@ import '../core/pii.dart';
 import 'limits.dart';
 import '../core/i18n.dart';
 
+/// 프로그램 출력 읽기용. 한국어 윈도우는 `where` 같은 명령이 CP949로 답해서
+/// 엄격한 UTF-8로 읽으면 예외가 난다(실기기에서 CLI 확인이 통째로 실패했던 원인).
+const procText = Utf8Codec(allowMalformed: true);
+
 /// 연동하는 코딩 AI CLI 3종.
 class CliTool {
   const CliTool(this.id, this.name, this.exe, this.npmPackage, this.loginArgs, this.aliases);
@@ -73,7 +77,7 @@ class CliManager {
 
   Future<ProcessResult> _sh(String cmd) => Process.run(
       Platform.isWindows ? 'cmd' : 'bash', Platform.isWindows ? ['/c', cmd] : ['-lc', cmd],
-      runInShell: false, stdoutEncoding: utf8, stderrEncoding: utf8);
+      runInShell: false, stdoutEncoding: procText, stderrEncoding: procText);
 
   Future<bool> which(String exe) async {
     final r = await _sh(Platform.isWindows ? 'where $exe' : 'command -v $exe');
@@ -291,8 +295,8 @@ class CliManager {
         _procs.add(proc);
         var hitLimit = false;
         final lines = StreamGroupLite.merge([
-          proc.stdout.transform(utf8.decoder).transform(const LineSplitter()),
-          proc.stderr.transform(utf8.decoder).transform(const LineSplitter()),
+          proc.stdout.transform(procText.decoder).transform(const LineSplitter()),
+          proc.stderr.transform(procText.decoder).transform(const LineSplitter()),
         ]);
         await for (final line in lines) {
           final shown = _readable(cli, line, p, entry: entry);
@@ -393,8 +397,8 @@ class CliManager {
     try {
       proc.stdin.add(utf8.encode(prompt));
       await proc.stdin.close();
-      final out = proc.stdout.transform(utf8.decoder).join();
-      final err = proc.stderr.transform(utf8.decoder).join();
+      final out = proc.stdout.transform(procText.decoder).join();
+      final err = proc.stderr.transform(procText.decoder).join();
       final code = await proc.exitCode.timeout(timeout, onTimeout: () {
         proc.kill();
         return -1;

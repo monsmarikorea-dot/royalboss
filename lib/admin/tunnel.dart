@@ -70,8 +70,8 @@ class Tunnel {
       if (line.contains('Registered tunnel connection')) state = T.s('켜짐');
     }
 
-    _p!.stderr.transform(utf8.decoder).transform(const LineSplitter()).listen(read);
-    _p!.stdout.transform(utf8.decoder).transform(const LineSplitter()).listen(read);
+    _p!.stderr.transform(const Utf8Decoder(allowMalformed: true)).transform(const LineSplitter()).listen(read);
+    _p!.stdout.transform(const Utf8Decoder(allowMalformed: true)).transform(const LineSplitter()).listen(read);
     unawaited(_p!.exitCode.then((code) {
       state = T.s('끊김 (코드 {0}) · {1}초 뒤 다시 연결', [code, _backoff]);
       onLog?.call(state);

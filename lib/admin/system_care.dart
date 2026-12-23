@@ -206,7 +206,7 @@ class SystemCare {
       '-NoProfile', '-Command',
       r"Get-CimInstance Win32_PerfFormattedData_PerfProc_Process | Where-Object { $_.IDProcess -gt 4 } | "
           r"Select-Object Name,IDProcess,PercentProcessorTime,WorkingSetPrivate | ConvertTo-Json -Compress"
-    ], stdoutEncoding: utf8);
+    ], stdoutEncoding: const Utf8Codec(allowMalformed: true));
     final j = jsonDecode('${r.stdout}'.trim().isEmpty ? '[]' : '${r.stdout}');
     final cores = Platform.numberOfProcessors;
     final list = <ProcInfo>[
