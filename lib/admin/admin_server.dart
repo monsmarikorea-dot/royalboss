@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:http/http.dart' as http;
 
@@ -9,6 +10,7 @@ import '../core/catalog.dart';
 import '../core/discovery.dart';
 import '../core/totp.dart';
 import '../core/trust.dart';
+import 'recovery_mail.dart';
 import 'web_console.dart';
 import '../core/i18n.dart';
 
@@ -469,6 +471,112 @@ class AdminServer {
 
   bool checkAdmin(String password, String code) =>
       isSetUp && hashPassword(password, admin['salt'] as String) == admin['hash'] && Totp.verify(admin['totp'] as String, code);
+
+  // ───── 관리자 로그인 복구(복구 메일) ─────
+  /// 메일을 실제로 보내는 함수(테스트에서 바꾼다).
+  MailSender mailSender = sendSmtp;
+  DateTime Function() clock = DateTime.now;
+  Map<String, dynamic>? _recCode; // {salt, hash, exp, tries} — 메모리에만 둔다(다시 시작하면 무효).
+  final List<DateTime> _recSent = [];
+
+  Map<String, dynamic> get recovery => ((admin['recovery'] as Map?) ?? const {}).cast<String, dynamic>();
+  String get recoveryEmail => '${recovery['email'] ?? ''}';
+  Map<String, dynamic> get recoverySmtp => ((recovery['smtp'] as Map?) ?? const {}).cast<String, dynamic>();
+
+  /// 복구 메일 주소와 보내는 메일 서버가 모두 있어야 코드를 보낼 수 있다.
+  bool get recoveryReady => recoveryEmail.isNotEmpty && '${recoverySmtp['host'] ?? ''}'.isNotEmpty;
+
+  static final _emailRe = RegExp(r'^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$');
+
+  /// 복구 메일과 메일 서버를 저장한다. [pass]를 null로 주면 예전 비밀번호를 그대로 둔다.
+  Future<void> setRecovery({required String email, String? host, int? port, String? user, String? pass, String by = 'admin'}) async {
+    email = email.trim();
+    if (email.isNotEmpty && !_emailRe.hasMatch(email)) throw StateError(T.s('메일 주소 형식이 아닙니다'));
+    final old = recoverySmtp;
+    final smtp = <String, dynamic>{
+      'host': (host ?? '${old['host'] ?? ''}').trim(),
+      'port': port ?? old['port'] ?? 587,
+      'user': (user ?? '${old['user'] ?? ''}').trim(),
+      'pass': pass ?? '${old['pass'] ?? ''}',
+    };
+    admin['recovery'] = {'email': email, 'smtp': smtp};
+    _recCode = null;
+    _log(by, T.s('복구 메일 설정 변경'));
+    await _save();
+  }
+
+  /// 설정이 맞는지 확인용 메일을 보낸다.
+  Future<void> testRecoveryMail() async {
+    if (!recoveryReady) throw StateError(T.s('복구 메일과 메일 서버를 먼저 저장하세요'));
+    await mailSender(recoverySmtp, recoveryEmail, T.s('ROYALBOSS 복구 메일 확인'), T.s('이 메일이 보이면 복구 메일 설정이 맞습니다.'));
+    _log('admin', T.s('복구 메일 확인 발송'));
+    await _save();
+  }
+
+  /// 8자리 숫자 코드를 복구 메일로 보낸다. 10분 동안 한 번만 쓸 수 있다.
+  /// 돌려주는 값은 가린 메일 주소. 1분에 한 번, 한 시간에 5번까지만 보낸다.
+  Future<String> sendRecoveryCode({String ip = '?'}) async {
+    if (!isSetUp) throw StateError(T.s('아직 처음 설정을 하지 않았습니다'));
+    if (!recoveryReady) throw StateError(T.s('복구 메일이 등록되어 있지 않습니다. 관리자 PC의 관리자 툴에서 비밀번호를 다시 정하세요'));
+    final now = clock();
+    _recSent.removeWhere((t) => now.difference(t) > const Duration(hours: 1));
+    if (_recSent.isNotEmpty && now.difference(_recSent.last) < const Duration(minutes: 1)) throw StateError(T.s('방금 보냈습니다. 1분 뒤에 다시 시도하세요'));
+    if (_recSent.length >= 5) throw StateError(T.s('너무 많이 요청했습니다. 한 시간 뒤에 다시 시도하세요'));
+    final rnd = Random.secure();
+    final code = List.generate(8, (_) => rnd.nextInt(10)).join();
+    final salt = randomToken(16);
+    await mailSender(
+        recoverySmtp,
+        recoveryEmail,
+        T.s('ROYALBOSS 관리자 복구 코드'),
+        '${T.s('관리자 로그인 복구 코드')}: $code\n\n${T.s('10분 안에 한 번만 쓸 수 있습니다. 요청한 적이 없다면 이 메일을 무시하세요.')}\n(${T.s('요청한 곳')}: $ip)');
+    _recSent.add(now);
+    _recCode = {'salt': salt, 'hash': hashPassword(code, salt), 'exp': now.add(const Duration(minutes: 10)), 'tries': 0};
+    _log('?', T.s('관리자 복구 코드 발송 ({0})', [ip]));
+    await _save();
+    return maskEmail(recoveryEmail);
+  }
+
+  /// 복구 코드가 맞으면 관리자 세션 토큰을 돌려준다(틀리면 null). 5번 틀리면 코드를 버린다.
+  Future<String?> recoveryLogin(String code, {String ip = '?'}) async {
+    final r = _recCode;
+    code = code.replaceAll(RegExp(r'\D'), '');
+    if (r == null || clock().isAfter(r['exp'] as DateTime)) {
+      _recCode = null;
+      return null;
+    }
+    if (code.length != 8 || hashPassword(code, r['salt'] as String) != r['hash']) {
+      r['tries'] = (r['tries'] as int) + 1;
+      if ((r['tries'] as int) >= 5) _recCode = null;
+      _log('?', T.s('관리자 복구 코드 틀림 ({0})', [ip]));
+      await _save();
+      return null;
+    }
+    _recCode = null;
+    final t = randomToken();
+    _adminSessions[t] = clock().add(const Duration(hours: 8));
+    admin['mustReset'] = true; // 복구로 들어오면 비밀번호·인증 앱을 새로 정하라고 안내
+    _log('admin', T.s('관리자 복구 코드로 로그인 ({0})', [ip]));
+    await _save();
+    return t;
+  }
+
+  /// 관리자 비밀번호와 2단계 비밀키를 새로 정한다(복구 메일 설정은 그대로). 예전 로그인은 모두 끊는다.
+  Future<String> resetAdmin(String password, {String? keepSession, String by = 'admin'}) async {
+    if (password.length < 12) throw StateError(T.s('12자 이상으로 정해 주세요'));
+    final salt = randomToken(16);
+    final secret = Totp.newSecret();
+    admin
+      ..['salt'] = salt
+      ..['hash'] = hashPassword(password, salt)
+      ..['totp'] = secret
+      ..remove('mustReset');
+    _adminSessions.removeWhere((k, _) => k != keepSession);
+    _failures.clear();
+    _log(by, T.s('관리자 비밀번호·2단계 다시 정함'));
+    await _save();
+    return secret;
+  }
 
   // ───── 계정·권한 ─────
   static Map<String, dynamic> defaultPerms() => {
@@ -1112,6 +1220,27 @@ class AdminServer {
       }
 
       // 관리자 API
+      if (path == '/admin/api/recover_send' && req.method == 'POST') {
+        if ((_failures[ip] ?? 0) >= 5) return _json(res, 429, {'error': T.s('잠시 후 다시 시도하세요')});
+        try {
+          return _json(res, 200, {'sentTo': await sendRecoveryCode(ip: ip)});
+        } on StateError catch (e) {
+          return _json(res, 400, {'error': e.message});
+        } catch (e) {
+          _log('?', T.s('복구 메일 발송 실패: {0}', [e]));
+          return _json(res, 502, {'error': T.s('복구 메일을 보내지 못했습니다. 관리자 PC에서 메일 서버 설정을 확인하세요')});
+        }
+      }
+      if (path == '/admin/api/recover_login' && req.method == 'POST') {
+        if ((_failures[ip] ?? 0) >= 5) return _json(res, 429, {'error': T.s('잠시 후 다시 시도하세요')});
+        final t = await recoveryLogin('${body['code']}', ip: ip);
+        if (t == null) {
+          _failures[ip] = (_failures[ip] ?? 0) + 1;
+          Timer(const Duration(minutes: 10), () => _failures.remove(ip));
+          return _json(res, 401, {'error': T.s('복구 코드가 틀렸거나 시간이 지났습니다')});
+        }
+        return _json(res, 200, {'token': t, 'mustReset': true});
+      }
       if (path == '/admin/api/login' && req.method == 'POST') {
         if ((_failures[ip] ?? 0) >= 5) return _json(res, 429, {'error': T.s('잠시 후 다시 시도하세요')});
         if (!checkAdmin('${body['password']}', '${body['code']}')) {
@@ -1132,6 +1261,13 @@ class AdminServer {
         if (exp == null || DateTime.now().isAfter(exp)) return _json(res, 401, {'error': T.s('관리자 로그인이 필요합니다')});
         final seg = path.substring('/admin/api/'.length).split('/');
         switch ((req.method, seg.first)) {
+          case ('POST', 'reset_admin'):
+            try {
+              final secret = await resetAdmin('${body['password']}', keepSession: auth);
+              return _json(res, 200, {'totp': secret, 'uri': Totp.uri(secret, 'admin')});
+            } on StateError catch (e) {
+              return _json(res, 400, {'error': e.message});
+            }
           case ('POST', 'command'):
             final c = await queueCommand('${body['device']}', '${body['cmd']}', (body['args'] as Map? ?? {}).cast<String, dynamic>());
             return _json(res, 200, c);

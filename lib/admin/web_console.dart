@@ -16,7 +16,11 @@ code{font-family:"JetBrains Mono",monospace;font-size:13px}
 <h1>ROYALBOSS 원격 관리</h1>
 <div id="login" class="c"><div class="m">관리자 비밀번호와 2단계 인증 앱의 6자리 코드</div>
 <input id="pw" type="password" placeholder="비밀번호"><input id="code" inputmode="numeric" placeholder="2단계 코드">
-<button onclick="login()">로그인</button><div id="err" class="m"></div></div>
+<button onclick="login()">로그인</button> <a href="#" onclick="lost();return false" class="m">비밀번호나 인증 앱을 잃어버렸어요</a><div id="err" class="m"></div>
+<div id="rec" hidden><div class="m" id="recmsg"></div><input id="rcode" inputmode="numeric" maxlength="8" placeholder="메일로 받은 8자리 숫자"><button onclick="recLogin()">복구 코드로 로그인</button></div></div>
+<div id="reset" class="c" hidden><div class="m">복구 코드로 들어왔습니다. 새 관리자 비밀번호(12자 이상)를 정하세요. 인증 앱도 새로 등록해야 합니다.</div>
+<input id="npw" type="password" placeholder="새 비밀번호"><input id="npw2" type="password" placeholder="새 비밀번호 확인"><button onclick="resetAdmin()">다시 정하기</button><div id="rerr" class="m"></div>
+<div id="newkey" hidden><div class="m">인증 앱(Google Authenticator 등)에 아래 키를 직접 입력해 새로 등록하세요. 이 화면을 닫으면 다시 볼 수 없습니다.</div><code id="keytxt"></code></div></div>
 <div id="app" hidden>
 <h2>기기</h2><div id="devs" class="c"></div>
 <h2>승인 대기</h2><div id="reqs" class="c"></div>
@@ -30,6 +34,10 @@ code{font-family:"JetBrains Mono",monospace;font-size:13px}
 <script>
 let T='';const $=i=>document.getElementById(i);
 async function api(p,b){const r=await fetch('/admin/api/'+p,{method:b?'POST':'GET',headers:{'content-type':'application/json',authorization:'Bearer '+T},body:b?JSON.stringify(b):undefined});const j=await r.json();if(!r.ok)throw j.error;return j}
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:Object.assign({'content-type':'application/json'},T?{authorization:'Bearer '+T}:{}),body:JSON.stringify(b||{})});const j=await r.json();if(!r.ok)throw j.error;return j}
+async function lost(){try{$('err').textContent='복구 메일을 보내는 중…';const j=await post('/admin/api/recover_send');$('err').textContent='';$('rec').hidden=false;$('recmsg').textContent=j.sentTo+' 로 8자리 숫자를 보냈습니다. 10분 안에 넣으세요.'}catch(e){$('err').textContent=e}}
+async function recLogin(){try{const j=await post('/admin/api/recover_login',{code:$('rcode').value});T=j.token;$('login').hidden=true;$('reset').hidden=false;$('app').hidden=false;load();setInterval(load,5000)}catch(e){$('err').textContent=e}}
+async function resetAdmin(){try{if($('npw').value!==$('npw2').value)throw '두 비밀번호가 다릅니다';const j=await post('/admin/api/reset_admin',{password:$('npw').value});$('rerr').textContent='새 비밀번호를 저장했습니다.';$('newkey').hidden=false;$('keytxt').textContent=j.totp}catch(e){$('rerr').textContent=e}}
 async function login(){try{const r=await fetch('/admin/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:$('pw').value,code:$('code').value})});const j=await r.json();if(!r.ok)throw j.error;T=j.token;$('login').hidden=true;$('app').hidden=false;load();setInterval(load,5000)}catch(e){$('err').textContent=e}}
 const TN={pii:'개인정보 허용',project_run:'프로젝트 실행',app_update:'앱 업데이트 시작'};
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}

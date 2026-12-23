@@ -5869,6 +5869,252 @@
 "AI 作業",
 "AI 工作",
 "KI-Arbeit"
+],
+"메일 주소 형식이 아닙니다": [
+"That is not a valid email address",
+"メールアドレスの形式ではありません",
+"邮箱地址格式不正确",
+"Das ist keine gültige E-Mail-Adresse"
+],
+"복구 메일 설정 변경": [
+"Recovery email settings changed",
+"復旧メール設定を変更",
+"恢复邮箱设置已更改",
+"Wiederherstellungs-E-Mail geändert"
+],
+"복구 메일과 메일 서버를 먼저 저장하세요": [
+"Save the recovery email and mail server first",
+"先に復旧メールとメールサーバーを保存してください",
+"请先保存恢复邮箱和邮件服务器",
+"Speichern Sie zuerst Wiederherstellungs-E-Mail und Mailserver"
+],
+"ROYALBOSS 복구 메일 확인": [
+"ROYALBOSS recovery email check",
+"ROYALBOSS 復旧メールの確認",
+"ROYALBOSS 恢复邮箱确认",
+"ROYALBOSS: Test der Wiederherstellungs-E-Mail"
+],
+"이 메일이 보이면 복구 메일 설정이 맞습니다.": [
+"If you can read this, your recovery email is set up correctly.",
+"このメールが届いていれば、復旧メールの設定は正しいです。",
+"如果您看到这封邮件，说明恢复邮箱设置正确。",
+"Wenn Sie diese E-Mail sehen, ist die Wiederherstellungs-E-Mail richtig eingerichtet."
+],
+"복구 메일 확인 발송": [
+"Recovery email test sent",
+"復旧メールの確認を送信",
+"已发送恢复邮箱确认邮件",
+"Test-E-Mail gesendet"
+],
+"아직 처음 설정을 하지 않았습니다": [
+"First-time setup has not been done yet",
+"まだ初期設定が済んでいません",
+"尚未完成初始设置",
+"Die Ersteinrichtung wurde noch nicht durchgeführt"
+],
+"복구 메일이 등록되어 있지 않습니다. 관리자 PC의 관리자 툴에서 비밀번호를 다시 정하세요": [
+"No recovery email is registered. Reset the password in the admin tool on the admin PC",
+"復旧メールが登録されていません。管理者PCの管理ツールでパスワードを再設定してください",
+"尚未登记恢复邮箱。请在管理员电脑的管理工具中重设密码",
+"Keine Wiederherstellungs-E-Mail hinterlegt. Setzen Sie das Passwort im Admin-Tool auf dem Admin-PC neu"
+],
+"방금 보냈습니다. 1분 뒤에 다시 시도하세요": [
+"Just sent. Try again in 1 minute",
+"送信したばかりです。1分後にもう一度お試しください",
+"刚刚已发送。请1分钟后再试",
+"Gerade gesendet. Versuchen Sie es in 1 Minute erneut"
+],
+"너무 많이 요청했습니다. 한 시간 뒤에 다시 시도하세요": [
+"Too many requests. Try again in an hour",
+"リクエストが多すぎます。1時間後にもう一度お試しください",
+"请求过多。请一小时后再试",
+"Zu viele Anfragen. Versuchen Sie es in einer Stunde erneut"
+],
+"ROYALBOSS 관리자 복구 코드": [
+"ROYALBOSS admin recovery code",
+"ROYALBOSS 管理者復旧コード",
+"ROYALBOSS 管理员恢复码",
+"ROYALBOSS Admin-Wiederherstellungscode"
+],
+"관리자 로그인 복구 코드": [
+"Admin sign-in recovery code",
+"管理者ログイン復旧コード",
+"管理员登录恢复码",
+"Wiederherstellungscode für die Admin-Anmeldung"
+],
+"10분 안에 한 번만 쓸 수 있습니다. 요청한 적이 없다면 이 메일을 무시하세요.": [
+"It works once, within 10 minutes. If you did not request it, ignore this email.",
+"10分以内に1回だけ使えます。心当たりがなければこのメールを無視してください。",
+"10分钟内仅可使用一次。如非本人请求，请忽略此邮件。",
+"Er gilt einmalig für 10 Minuten. Wenn Sie ihn nicht angefordert haben, ignorieren Sie diese E-Mail."
+],
+"요청한 곳": [
+"Requested from",
+"リクエスト元",
+"请求来源",
+"Angefordert von"
+],
+"관리자 복구 코드 발송 ({0})": [
+"Admin recovery code sent ({0})",
+"管理者復旧コードを送信 ({0})",
+"已发送管理员恢复码 ({0})",
+"Admin-Wiederherstellungscode gesendet ({0})"
+],
+"관리자 복구 코드 틀림 ({0})": [
+"Wrong admin recovery code ({0})",
+"管理者復旧コードが違います ({0})",
+"管理员恢复码错误 ({0})",
+"Falscher Admin-Wiederherstellungscode ({0})"
+],
+"관리자 복구 코드로 로그인 ({0})": [
+"Admin signed in with recovery code ({0})",
+"復旧コードで管理者ログイン ({0})",
+"使用恢复码登录管理员 ({0})",
+"Admin-Anmeldung per Wiederherstellungscode ({0})"
+],
+"관리자 비밀번호·2단계 다시 정함": [
+"Admin password and 2-step reset",
+"管理者パスワード・2段階を再設定",
+"已重设管理员密码和两步验证",
+"Admin-Passwort und 2-Stufen-Code neu gesetzt"
+],
+"복구 메일 발송 실패: {0}": [
+"Recovery email failed: {0}",
+"復旧メールの送信に失敗: {0}",
+"恢复邮件发送失败：{0}",
+"Wiederherstellungs-E-Mail fehlgeschlagen: {0}"
+],
+"복구 메일을 보내지 못했습니다. 관리자 PC에서 메일 서버 설정을 확인하세요": [
+"Could not send the recovery email. Check the mail server settings on the admin PC",
+"復旧メールを送信できませんでした。管理者PCでメールサーバー設定を確認してください",
+"无法发送恢复邮件。请在管理员电脑上检查邮件服务器设置",
+"Die Wiederherstellungs-E-Mail konnte nicht gesendet werden. Prüfen Sie den Mailserver auf dem Admin-PC"
+],
+"복구 코드가 틀렸거나 시간이 지났습니다": [
+"The recovery code is wrong or has expired",
+"復旧コードが違うか、期限切れです",
+"恢复码错误或已过期",
+"Der Wiederherstellungscode ist falsch oder abgelaufen"
+],
+"확인 메일을 보내는 중…": [
+"Sending a test email…",
+"確認メールを送信中…",
+"正在发送确认邮件…",
+"Test-E-Mail wird gesendet…"
+],
+"확인 메일을 보냈습니다. {0} 메일함을 확인하세요": [
+"Test email sent. Check the inbox of {0}",
+"確認メールを送信しました。{0} の受信箱を確認してください",
+"已发送确认邮件。请查看 {0} 的收件箱",
+"Test-E-Mail gesendet. Prüfen Sie das Postfach von {0}"
+],
+"보내지 못했습니다: {0}": [
+"Could not send: {0}",
+"送信できませんでした: {0}",
+"发送失败：{0}",
+"Senden fehlgeschlagen: {0}"
+],
+"관리자 비밀번호 다시 정하기": [
+"Reset admin password",
+"管理者パスワードを再設定",
+"重设管理员密码",
+"Admin-Passwort neu festlegen"
+],
+"비밀번호와 인증 앱 등록을 새로 합니다. 예전 것은 더 쓸 수 없습니다.": [
+"This sets a new password and a new authenticator registration. The old ones stop working.",
+"パスワードと認証アプリの登録を新しくします。以前のものは使えなくなります。",
+"将重新设置密码并重新登记验证器应用。旧的将无法再使用。",
+"Passwort und Authenticator werden neu eingerichtet. Die alten funktionieren dann nicht mehr."
+],
+"다시 정하기": [
+"Reset",
+"再設定",
+"重设",
+"Neu festlegen"
+],
+"관리자 로그인 복구": [
+"Admin sign-in recovery",
+"管理者ログインの復旧",
+"管理员登录恢复",
+"Wiederherstellung der Admin-Anmeldung"
+],
+"비밀번호나 인증 앱을 잃어버리면 로그인 화면의 \"잃어버렸어요\"를 누르세요. 복구 메일로 8자리 숫자가 갑니다.": [
+"If you lose the password or authenticator, press \"I lost it\" on the sign-in screen. An 8-digit number is sent to the recovery email.",
+"パスワードや認証アプリをなくしたら、ログイン画面の「なくしました」を押してください。復旧メールに8桁の数字が届きます。",
+"如果丢失密码或验证器，请在登录页面点击\"我丢失了\"。8位数字会发送到恢复邮箱。",
+"Wenn Sie Passwort oder Authenticator verlieren, klicken Sie im Anmeldebildschirm auf \"Verloren\". Eine 8-stellige Zahl geht an die Wiederherstellungs-E-Mail."
+],
+"복구 메일을 미리 등록해 두세요. 등록하지 않으면 비밀번호를 잃어버렸을 때 이 PC에서만 다시 정할 수 있습니다.": [
+"Register a recovery email in advance. Without it, a lost password can only be reset on this PC.",
+"復旧メールを事前に登録してください。登録しないと、パスワードをなくしたときこのPCでしか再設定できません。",
+"请提前登记恢复邮箱。否则丢失密码时只能在这台电脑上重设。",
+"Hinterlegen Sie vorab eine Wiederherstellungs-E-Mail. Ohne sie lässt sich ein verlorenes Passwort nur an diesem PC neu festlegen."
+],
+"복구 메일 주소": [
+"Recovery email address",
+"復旧メールアドレス",
+"恢复邮箱地址",
+"Wiederherstellungs-E-Mail"
+],
+"코드를 보낼 메일 서버(보내는 메일 계정)": [
+"Mail server that sends the code (sending account)",
+"コードを送るメールサーバー（送信用アカウント）",
+"发送验证码的邮件服务器（发件账户）",
+"Mailserver für den Versand des Codes (Absenderkonto)"
+],
+"메일 서버 주소 (SMTP)": [
+"Mail server address (SMTP)",
+"メールサーバーアドレス (SMTP)",
+"邮件服务器地址 (SMTP)",
+"Mailserver-Adresse (SMTP)"
+],
+"포트": [
+"Port",
+"ポート",
+"端口",
+"Port"
+],
+"보내는 메일 계정": [
+"Sending mail account",
+"送信用メールアカウント",
+"发件邮箱账户",
+"Absender-Mailkonto"
+],
+"메일 계정의 앱 비밀번호": [
+"App password of the mail account",
+"メールアカウントのアプリパスワード",
+"邮箱账户的应用专用密码",
+"App-Passwort des Mailkontos"
+],
+"저장된 값이 있습니다. 바꿀 때만 입력하세요": [
+"A value is saved. Type only to change it",
+"保存済みの値があります。変更するときだけ入力してください",
+"已有保存的值。仅在更改时输入",
+"Ein Wert ist gespeichert. Nur zum Ändern eingeben"
+],
+"Gmail·네이버는 평소 비밀번호가 아니라 \"앱 비밀번호\"를 만들어 넣어야 합니다(2단계 인증을 켠 뒤 계정 보안 메뉴에서 발급).": [
+"Gmail and Naver need an \"app password\", not your usual password (turn on 2-step verification, then create one in the account security menu).",
+"Gmail・Naverは通常のパスワードではなく「アプリパスワード」が必要です（2段階認証を有効にし、アカウントのセキュリティメニューで発行）。",
+"Gmail 和 Naver 需要\"应用专用密码\"，而不是平时的密码（开启两步验证后在账户安全菜单中生成）。",
+"Gmail und Naver brauchen ein \"App-Passwort\", nicht Ihr normales Passwort (2-Stufen-Bestätigung einschalten, dann im Sicherheitsmenü des Kontos erstellen)."
+],
+"저장하고 확인 메일 보내기": [
+"Save and send a test email",
+"保存して確認メールを送信",
+"保存并发送确认邮件",
+"Speichern und Test-E-Mail senden"
+],
+"비밀번호를 잃어버렸을 때 8자리 코드를 받을 메일입니다": [
+"The email that receives the 8-digit code if you lose the password",
+"パスワードをなくしたとき8桁コードを受け取るメールです",
+"丢失密码时接收8位验证码的邮箱",
+"E-Mail, die den 8-stelligen Code erhält, wenn Sie das Passwort verlieren"
+],
+"복구 메일 주소를 넣어 주세요": [
+"Please enter a recovery email address",
+"復旧メールアドレスを入力してください",
+"请输入恢复邮箱地址",
+"Bitte geben Sie eine Wiederherstellungs-E-Mail ein"
 ]
 }
 JSON*/
@@ -6851,4 +7097,45 @@ const Map<String, List<String>> kStrings = {
   '경고': ['Warnings', '警告', '警告', 'Warnungen'],
   '충돌 발생': ['crash detected', 'クラッシュ発生', '发生崩溃', 'Absturz erkannt'],
   'AI 작업': ['AI work', 'AI 作業', 'AI 工作', 'KI-Arbeit'],
+  '메일 주소 형식이 아닙니다': ['That is not a valid email address', 'メールアドレスの形式ではありません', '邮箱地址格式不正确', 'Das ist keine gültige E-Mail-Adresse'],
+  '복구 메일 설정 변경': ['Recovery email settings changed', '復旧メール設定を変更', '恢复邮箱设置已更改', 'Wiederherstellungs-E-Mail geändert'],
+  '복구 메일과 메일 서버를 먼저 저장하세요': ['Save the recovery email and mail server first', '先に復旧メールとメールサーバーを保存してください', '请先保存恢复邮箱和邮件服务器', 'Speichern Sie zuerst Wiederherstellungs-E-Mail und Mailserver'],
+  'ROYALBOSS 복구 메일 확인': ['ROYALBOSS recovery email check', 'ROYALBOSS 復旧メールの確認', 'ROYALBOSS 恢复邮箱确认', 'ROYALBOSS: Test der Wiederherstellungs-E-Mail'],
+  '이 메일이 보이면 복구 메일 설정이 맞습니다.': ['If you can read this, your recovery email is set up correctly.', 'このメールが届いていれば、復旧メールの設定は正しいです。', '如果您看到这封邮件，说明恢复邮箱设置正确。', 'Wenn Sie diese E-Mail sehen, ist die Wiederherstellungs-E-Mail richtig eingerichtet.'],
+  '복구 메일 확인 발송': ['Recovery email test sent', '復旧メールの確認を送信', '已发送恢复邮箱确认邮件', 'Test-E-Mail gesendet'],
+  '아직 처음 설정을 하지 않았습니다': ['First-time setup has not been done yet', 'まだ初期設定が済んでいません', '尚未完成初始设置', 'Die Ersteinrichtung wurde noch nicht durchgeführt'],
+  '복구 메일이 등록되어 있지 않습니다. 관리자 PC의 관리자 툴에서 비밀번호를 다시 정하세요': ['No recovery email is registered. Reset the password in the admin tool on the admin PC', '復旧メールが登録されていません。管理者PCの管理ツールでパスワードを再設定してください', '尚未登记恢复邮箱。请在管理员电脑的管理工具中重设密码', 'Keine Wiederherstellungs-E-Mail hinterlegt. Setzen Sie das Passwort im Admin-Tool auf dem Admin-PC neu'],
+  '방금 보냈습니다. 1분 뒤에 다시 시도하세요': ['Just sent. Try again in 1 minute', '送信したばかりです。1分後にもう一度お試しください', '刚刚已发送。请1分钟后再试', 'Gerade gesendet. Versuchen Sie es in 1 Minute erneut'],
+  '너무 많이 요청했습니다. 한 시간 뒤에 다시 시도하세요': ['Too many requests. Try again in an hour', 'リクエストが多すぎます。1時間後にもう一度お試しください', '请求过多。请一小时后再试', 'Zu viele Anfragen. Versuchen Sie es in einer Stunde erneut'],
+  'ROYALBOSS 관리자 복구 코드': ['ROYALBOSS admin recovery code', 'ROYALBOSS 管理者復旧コード', 'ROYALBOSS 管理员恢复码', 'ROYALBOSS Admin-Wiederherstellungscode'],
+  '관리자 로그인 복구 코드': ['Admin sign-in recovery code', '管理者ログイン復旧コード', '管理员登录恢复码', 'Wiederherstellungscode für die Admin-Anmeldung'],
+  '10분 안에 한 번만 쓸 수 있습니다. 요청한 적이 없다면 이 메일을 무시하세요.': ['It works once, within 10 minutes. If you did not request it, ignore this email.', '10分以内に1回だけ使えます。心当たりがなければこのメールを無視してください。', '10分钟内仅可使用一次。如非本人请求，请忽略此邮件。', 'Er gilt einmalig für 10 Minuten. Wenn Sie ihn nicht angefordert haben, ignorieren Sie diese E-Mail.'],
+  '요청한 곳': ['Requested from', 'リクエスト元', '请求来源', 'Angefordert von'],
+  '관리자 복구 코드 발송 ({0})': ['Admin recovery code sent ({0})', '管理者復旧コードを送信 ({0})', '已发送管理员恢复码 ({0})', 'Admin-Wiederherstellungscode gesendet ({0})'],
+  '관리자 복구 코드 틀림 ({0})': ['Wrong admin recovery code ({0})', '管理者復旧コードが違います ({0})', '管理员恢复码错误 ({0})', 'Falscher Admin-Wiederherstellungscode ({0})'],
+  '관리자 복구 코드로 로그인 ({0})': ['Admin signed in with recovery code ({0})', '復旧コードで管理者ログイン ({0})', '使用恢复码登录管理员 ({0})', 'Admin-Anmeldung per Wiederherstellungscode ({0})'],
+  '관리자 비밀번호·2단계 다시 정함': ['Admin password and 2-step reset', '管理者パスワード・2段階を再設定', '已重设管理员密码和两步验证', 'Admin-Passwort und 2-Stufen-Code neu gesetzt'],
+  '복구 메일 발송 실패: {0}': ['Recovery email failed: {0}', '復旧メールの送信に失敗: {0}', '恢复邮件发送失败：{0}', 'Wiederherstellungs-E-Mail fehlgeschlagen: {0}'],
+  '복구 메일을 보내지 못했습니다. 관리자 PC에서 메일 서버 설정을 확인하세요': ['Could not send the recovery email. Check the mail server settings on the admin PC', '復旧メールを送信できませんでした。管理者PCでメールサーバー設定を確認してください', '无法发送恢复邮件。请在管理员电脑上检查邮件服务器设置', 'Die Wiederherstellungs-E-Mail konnte nicht gesendet werden. Prüfen Sie den Mailserver auf dem Admin-PC'],
+  '복구 코드가 틀렸거나 시간이 지났습니다': ['The recovery code is wrong or has expired', '復旧コードが違うか、期限切れです', '恢复码错误或已过期', 'Der Wiederherstellungscode ist falsch oder abgelaufen'],
+  '확인 메일을 보내는 중…': ['Sending a test email…', '確認メールを送信中…', '正在发送确认邮件…', 'Test-E-Mail wird gesendet…'],
+  '확인 메일을 보냈습니다. {0} 메일함을 확인하세요': ['Test email sent. Check the inbox of {0}', '確認メールを送信しました。{0} の受信箱を確認してください', '已发送确认邮件。请查看 {0} 的收件箱', 'Test-E-Mail gesendet. Prüfen Sie das Postfach von {0}'],
+  '보내지 못했습니다: {0}': ['Could not send: {0}', '送信できませんでした: {0}', '发送失败：{0}', 'Senden fehlgeschlagen: {0}'],
+  '관리자 비밀번호 다시 정하기': ['Reset admin password', '管理者パスワードを再設定', '重设管理员密码', 'Admin-Passwort neu festlegen'],
+  '비밀번호와 인증 앱 등록을 새로 합니다. 예전 것은 더 쓸 수 없습니다.': ['This sets a new password and a new authenticator registration. The old ones stop working.', 'パスワードと認証アプリの登録を新しくします。以前のものは使えなくなります。', '将重新设置密码并重新登记验证器应用。旧的将无法再使用。', 'Passwort und Authenticator werden neu eingerichtet. Die alten funktionieren dann nicht mehr.'],
+  '다시 정하기': ['Reset', '再設定', '重设', 'Neu festlegen'],
+  '관리자 로그인 복구': ['Admin sign-in recovery', '管理者ログインの復旧', '管理员登录恢复', 'Wiederherstellung der Admin-Anmeldung'],
+  '비밀번호나 인증 앱을 잃어버리면 로그인 화면의 "잃어버렸어요"를 누르세요. 복구 메일로 8자리 숫자가 갑니다.': ['If you lose the password or authenticator, press "I lost it" on the sign-in screen. An 8-digit number is sent to the recovery email.', 'パスワードや認証アプリをなくしたら、ログイン画面の「なくしました」を押してください。復旧メールに8桁の数字が届きます。', '如果丢失密码或验证器，请在登录页面点击"我丢失了"。8位数字会发送到恢复邮箱。', 'Wenn Sie Passwort oder Authenticator verlieren, klicken Sie im Anmeldebildschirm auf "Verloren". Eine 8-stellige Zahl geht an die Wiederherstellungs-E-Mail.'],
+  '복구 메일을 미리 등록해 두세요. 등록하지 않으면 비밀번호를 잃어버렸을 때 이 PC에서만 다시 정할 수 있습니다.': ['Register a recovery email in advance. Without it, a lost password can only be reset on this PC.', '復旧メールを事前に登録してください。登録しないと、パスワードをなくしたときこのPCでしか再設定できません。', '请提前登记恢复邮箱。否则丢失密码时只能在这台电脑上重设。', 'Hinterlegen Sie vorab eine Wiederherstellungs-E-Mail. Ohne sie lässt sich ein verlorenes Passwort nur an diesem PC neu festlegen.'],
+  '복구 메일 주소': ['Recovery email address', '復旧メールアドレス', '恢复邮箱地址', 'Wiederherstellungs-E-Mail'],
+  '코드를 보낼 메일 서버(보내는 메일 계정)': ['Mail server that sends the code (sending account)', 'コードを送るメールサーバー（送信用アカウント）', '发送验证码的邮件服务器（发件账户）', 'Mailserver für den Versand des Codes (Absenderkonto)'],
+  '메일 서버 주소 (SMTP)': ['Mail server address (SMTP)', 'メールサーバーアドレス (SMTP)', '邮件服务器地址 (SMTP)', 'Mailserver-Adresse (SMTP)'],
+  '포트': ['Port', 'ポート', '端口', 'Port'],
+  '보내는 메일 계정': ['Sending mail account', '送信用メールアカウント', '发件邮箱账户', 'Absender-Mailkonto'],
+  '메일 계정의 앱 비밀번호': ['App password of the mail account', 'メールアカウントのアプリパスワード', '邮箱账户的应用专用密码', 'App-Passwort des Mailkontos'],
+  '저장된 값이 있습니다. 바꿀 때만 입력하세요': ['A value is saved. Type only to change it', '保存済みの値があります。変更するときだけ入力してください', '已有保存的值。仅在更改时输入', 'Ein Wert ist gespeichert. Nur zum Ändern eingeben'],
+  'Gmail·네이버는 평소 비밀번호가 아니라 "앱 비밀번호"를 만들어 넣어야 합니다(2단계 인증을 켠 뒤 계정 보안 메뉴에서 발급).': ['Gmail and Naver need an "app password", not your usual password (turn on 2-step verification, then create one in the account security menu).', 'Gmail・Naverは通常のパスワードではなく「アプリパスワード」が必要です（2段階認証を有効にし、アカウントのセキュリティメニューで発行）。', 'Gmail 和 Naver 需要"应用专用密码"，而不是平时的密码（开启两步验证后在账户安全菜单中生成）。', 'Gmail und Naver brauchen ein "App-Passwort", nicht Ihr normales Passwort (2-Stufen-Bestätigung einschalten, dann im Sicherheitsmenü des Kontos erstellen).'],
+  '저장하고 확인 메일 보내기': ['Save and send a test email', '保存して確認メールを送信', '保存并发送确认邮件', 'Speichern und Test-E-Mail senden'],
+  '비밀번호를 잃어버렸을 때 8자리 코드를 받을 메일입니다': ['The email that receives the 8-digit code if you lose the password', 'パスワードをなくしたとき8桁コードを受け取るメールです', '丢失密码时接收8位验证码的邮箱', 'E-Mail, die den 8-stelligen Code erhält, wenn Sie das Passwort verlieren'],
+  '복구 메일 주소를 넣어 주세요': ['Please enter a recovery email address', '復旧メールアドレスを入力してください', '请输入恢复邮箱地址', 'Bitte geben Sie eine Wiederherstellungs-E-Mail ein'],
 };

@@ -25,6 +25,7 @@ import 'core/router.dart';
 import 'core/settings.dart';
 import 'core/themes.dart';
 import 'core/totp.dart';
+import 'admin/recovery_card.dart';
 import 'core/updates.dart' show appIsAdmin, Updates;
 
 /// ROYALBOSS Admin: 계정·권한·승인·원격 제어·새 업체 승인 + AI 비서.
@@ -130,6 +131,7 @@ class SetupPage extends StatefulWidget {
 class _SetupPageState extends State<SetupPage> {
   final pw = TextEditingController();
   final pw2 = TextEditingController();
+  final rmail = TextEditingController();
   String? secret;
   final code = TextEditingController();
   String msg = '';
@@ -147,9 +149,16 @@ class _SetupPageState extends State<SetupPage> {
               TextField(controller: pw, obscureText: true, decoration: InputDecoration(labelText: T.s('관리자 비밀번호 (12자 이상)'))),
               const SizedBox(height: 8),
               TextField(controller: pw2, obscureText: true, decoration: InputDecoration(labelText: T.s('비밀번호 확인'))),
+              const SizedBox(height: 8),
+              TextField(
+                  key: const Key('setup.recoveryEmail'),
+                  controller: rmail,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: InputDecoration(labelText: T.s('복구 메일 주소'), helperText: T.s('비밀번호를 잃어버렸을 때 8자리 코드를 받을 메일입니다'), helperMaxLines: 2)),
               const SizedBox(height: 12),
               FilledButton(
                 onPressed: () {
+                  if (!rmail.text.contains('@')) return setState(() => msg = T.s('복구 메일 주소를 넣어 주세요'));
                   if (pw.text.length < 12) return setState(() => msg = T.s('12자 이상으로 정해 주세요'));
                   if (pw.text != pw2.text) return setState(() => msg = T.s('두 비밀번호가 다릅니다'));
                   setState(() => secret = Totp.newSecret());
@@ -168,6 +177,9 @@ class _SetupPageState extends State<SetupPage> {
                 onPressed: () async {
                   if (!Totp.verify(secret!, code.text)) return setState(() => msg = T.s('코드가 맞지 않습니다. 휴대폰 시간이 자동인지 확인하세요'));
                   await widget.c.server.setupAdmin(pw.text, secret: secret);
+                  try {
+                    await widget.c.server.setRecovery(email: rmail.text);
+                  } on StateError catch (_) {}
                   unawaited(widget.c.startTunnel());
                   widget.c.refresh();
                 },
@@ -521,6 +533,8 @@ class _AdminHomeState extends State<AdminHome> {
           trailing: IconButton(icon: const Icon(Icons.copy), onPressed: () => Clipboard.setData(ClipboardData(text: v))),
         );
     return ListView(padding: const EdgeInsets.all(16), children: [
+      RecoveryCard(s),
+      const SizedBox(height: 12),
       Text(T.s('터널: {0}', [c.tunnel.state])),
       copy(T.s('어디서든 접속 (공개 주소)'), pub),
       copy(T.s('이 PC에서'), 'http://localhost:${s.port}'),
