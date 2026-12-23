@@ -807,6 +807,10 @@ class AdminServer {
       {String device = '', String ip = '', String location = '', String deviceId = '', String hw = ''}) async {
     final e = email.toLowerCase().trim();
     if (e.isEmpty) throw T.s('로그인이 필요합니다');
+    // 목록에 아주 긴 글자가 들어가지 않게 자른다.
+    if (device.length > 80) device = device.substring(0, 80);
+    if (groupName.length > 60) groupName = groupName.substring(0, 60);
+    if (location.length > 80) location = location.substring(0, 80);
     // 구글 확인만으로 들어온 신청(그룹 이름 없음)은 기본 그룹에 넣는다. 처음이면 기본 그룹을 만든다.
     if (groupName.trim().isEmpty && googleRequired && memberByEmail(e) == null) {
       groupName = defaultGroupName;

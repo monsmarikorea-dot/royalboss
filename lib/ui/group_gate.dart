@@ -13,8 +13,7 @@ class GroupGate extends StatefulWidget {
 }
 
 class _GroupGateState extends State<GroupGate> {
-  late final TextEditingController _group =
-      TextEditingController(text: widget.app.settings.groupNameWanted);
+  late final TextEditingController _group = TextEditingController(text: widget.app.settings.groupNameWanted);
   String _msg = '';
   bool _busy = false;
 
@@ -34,64 +33,66 @@ class _GroupGateState extends State<GroupGate> {
   @override
   Widget build(BuildContext context) {
     final a = widget.app;
+    // 작은 휴대폰·긴 언어(영어·독일어)에서도 넘치지 않게: 세로는 스크롤, 버튼은 한 줄에 하나씩.
     return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.lock_outline, size: 48),
-            const SizedBox(height: 16),
-            Text(T.of('gateTitle'),
-                style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
-            const SizedBox(height: 8),
-            Text(a.chatLockReason, textAlign: TextAlign.center),
-            if (a.settings.googleEmail.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text('${T.of(a.settings.googleRequired ? 'account' : 'thisDevice')}: ${a.settings.googleEmail}',
-                  style: Theme.of(context).textTheme.bodySmall),
-            ],
-            const SizedBox(height: 20),
-            TextField(
-              controller: _group,
-              decoration: InputDecoration(
-                  labelText: T.of('groupName'),
-                  hintText: a.settings.googleRequired ? T.s('비워 두면 기본 그룹으로 신청합니다') : T.of('groupNameHint'),
-                  border: const OutlineInputBorder()),
-            ),
-            const SizedBox(height: 12),
-            Row(children: [
-              Expanded(
-                child: FilledButton.icon(
+      child: SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Icon(Icons.lock_outline, size: 48),
+                const SizedBox(height: 16),
+                Text(a.settings.googleRequired ? T.s('구글 계정 확인이 필요합니다') : T.of('gateTitle'), style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
+                const SizedBox(height: 8),
+                Text(a.chatLockReason, textAlign: TextAlign.center),
+                if (a.settings.googleEmail.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    '${T.of(a.settings.googleRequired ? 'account' : 'thisDevice')}: ${a.settings.googleEmail}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+                const SizedBox(height: 20),
+                TextField(
+                  controller: _group,
+                  decoration: InputDecoration(
+                    labelText: a.settings.googleRequired ? T.s('그룹 이름 (비워 두면 기본 그룹)') : T.of('groupName'),
+                hintText: T.of('groupNameHint'),
+                border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
                   onPressed: _busy
                       ? null
                       : () => _run(() async {
-                            final st = await a.groupEnroll(_group.text);
-                            _msg = T.of(st == 'allowed' ? 'gateApproved' : 'gateSent');
-                            a.refresh();
-                          }),
+                          final st = await a.groupEnroll(_group.text);
+                          _msg = T.of(st == 'allowed' ? 'gateApproved' : 'gateSent');
+                          a.refresh();
+                        }),
                   icon: Icon(a.settings.googleRequired ? Icons.login : Icons.how_to_reg_outlined),
                   label: Text(T.of(a.settings.googleRequired ? 'applyGoogle' : 'apply')),
                 ),
-              ),
-              const SizedBox(width: 8),
-              OutlinedButton.icon(
-                onPressed: _busy
-                    ? null
-                    : () => _run(() async {
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: _busy
+                      ? null
+                      : () => _run(() async {
                           await a.groupRefresh();
                           a.refresh();
                         }),
-                icon: const Icon(Icons.refresh),
-                label: Text(T.of('checkStatus')),
-              ),
-            ]),
-            if (_msg.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Text(_msg, textAlign: TextAlign.center),
-            ],
-            if (_busy) ...[const SizedBox(height: 12), const LinearProgressIndicator()],
-          ]),
+                  icon: const Icon(Icons.refresh),
+                  label: Text(T.of('checkStatus')),
+                ),
+                if (_msg.isNotEmpty) ...[const SizedBox(height: 12), Text(_msg, textAlign: TextAlign.center)],
+                if (_busy) ...[const SizedBox(height: 12), const LinearProgressIndicator()],
+              ],
+            ),
+          ),
         ),
       ),
     );

@@ -5419,6 +5419,18 @@
 "空欄なら基本グループに申請します",
 "留空则申请加入默认组",
 "Leer lassen für die Standardgruppe"
+],
+"구글 계정 확인이 필요합니다": [
+"Google account verification required",
+"Googleアカウントの確認が必要です",
+"需要验证 Google 账号",
+"Google-Konto-Bestätigung erforderlich"
+],
+"그룹 이름 (비워 두면 기본 그룹)": [
+"Group name (empty = default group)",
+"グループ名（空欄なら基本グループ）",
+"组名（留空为默认组）",
+"Gruppenname (leer = Standardgruppe)"
 ]
 }
 JSON*/
@@ -6326,4 +6338,6 @@ const Map<String, List<String>> kStrings = {
   '전부': ['all', 'すべて', '全部', 'alle'],
   'PC 이름 {0} · 하드웨어 코드 {1}': ['PC name {0} · Hardware code {1}', 'PC名 {0} · ハードウェアコード {1}', '电脑名 {0} · 硬件码 {1}', 'PC-Name {0} · Hardware-Code {1}'],
   '비워 두면 기본 그룹으로 신청합니다': ['Leave empty to apply to the default group', '空欄なら基本グループに申請します', '留空则申请加入默认组', 'Leer lassen für die Standardgruppe'],
+  '구글 계정 확인이 필요합니다': ['Google account verification required', 'Googleアカウントの確認が必要です', '需要验证 Google 账号', 'Google-Konto-Bestätigung erforderlich'],
+  '그룹 이름 (비워 두면 기본 그룹)': ['Group name (empty = default group)', 'グループ名（空欄なら基本グループ）', '组名（留空为默认组）', 'Gruppenname (leer = Standardgruppe)'],
 };
