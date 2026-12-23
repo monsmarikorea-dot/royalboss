@@ -1,3 +1,4 @@
+import 'frame_menus.dart';
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
@@ -137,6 +138,9 @@ class Settings extends ChangeNotifier {
   // 개인정보: 관리 서버가 허용한 업체 id 목록 (서버 승인으로만 바뀜)
   List<String> piiAllowed = [];
 
+  /// 관리자가 이 계정에 정해 준 프레임별 열린 메뉴(오프라인에서도 유지). 비어 있으면 전부 열림.
+  Map<String, List<String>> frameMenus = {};
+
   // ───── AI 프레임 (상단 프레임 바) ─────
   // 슬롯1(메인): ''(미선택=기존 자동 라우팅) | claude | gemini | openai | free
   String frameMain = '';
@@ -178,7 +182,7 @@ class Settings extends ChangeNotifier {
         'memberStatus': memberStatus, 'groupGateEnabled': groupGateEnabled, 'groupId': groupId,
         'keyExpiry': keyExpiry, 'authVia': authVia, 'deviceId': deviceId, 'googleRequired': googleRequired, 'memberKey': memberKey, 'qwenInstalledTag': qwenInstalledTag, 'qwenLatestTag': qwenLatestTag,
         'updateSource': updateSource,
-        'autoRestart': autoRestart, 'selfCheck': selfCheck, 'piiAllowed': piiAllowed,
+        'autoRestart': autoRestart, 'selfCheck': selfCheck, 'piiAllowed': piiAllowed, 'frameMenus': frameMenus,
         'localAiOnAndroid': localAiOnAndroid, 'thinkingEffort': thinkingEffort, 'jsonMode': jsonMode,
         'frameMain': frameMain, 'frameCompanion': frameCompanion, 'freeLlmApiUrl': freeLlmApiUrl,
         'freeApiEnabled': freeApiEnabled,
@@ -255,6 +259,7 @@ class Settings extends ChangeNotifier {
     autoRestart = j['autoRestart'] as bool? ?? autoRestart;
     selfCheck = j['selfCheck'] as bool? ?? selfCheck;
     piiAllowed = (j['piiAllowed'] as List?)?.cast<String>() ?? piiAllowed;
+    frameMenus = j['frameMenus'] is Map ? FrameMenus.clean(j['frameMenus']) : frameMenus;
     localAiOnAndroid = j['localAiOnAndroid'] as bool? ?? localAiOnAndroid;
     thinkingEffort = j['thinkingEffort'] as String? ?? thinkingEffort;
     jsonMode = j['jsonMode'] as bool? ?? jsonMode;

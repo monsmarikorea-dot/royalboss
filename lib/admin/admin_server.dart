@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import '../core/frame_menus.dart';
 import '../core/catalog.dart';
 import '../core/discovery.dart';
 import '../core/totp.dart';
@@ -531,6 +532,21 @@ class AdminServer {
     (a['perms'] as Map)[key] = value;
     db['policyVersion'] = (db['policyVersion'] as int? ?? 1) + 1;
     _log(by, T.s('권한 변경: {0}.{1} = {2}', [id, key, value]));
+    await _save();
+  }
+
+  /// 계정의 한 프레임에서 클라이언트에 열어 줄 메뉴를 정한다. [menus]가 null이면 그 프레임 제한을 없앤다(전부 열림).
+  Future<void> setFrameMenus(String id, String frame, List<String>? menus, {String by = 'admin'}) async {
+    final a = accounts[id] as Map?;
+    if (a == null) throw StateError(T.s('계정이 없습니다: {0}', [id]));
+    if (!FrameMenus.frames.contains(frame)) throw StateError(T.s('모르는 프레임입니다: {0}', [frame]));
+    final bad = (menus ?? const <String>[]).where((m) => !FrameMenus.menus.contains(m)).toList();
+    if (bad.isNotEmpty) throw StateError(T.s('모르는 메뉴입니다: {0}', [bad.join(', ')]));
+    final cur = FrameMenus.clean((a['perms'] as Map)['frameMenus']).map((k, v) => MapEntry(k, v as Object));
+    menus == null ? cur.remove(frame) : cur[frame] = [for (final m in FrameMenus.menus) if (menus.contains(m)) m];
+    (a['perms'] as Map)['frameMenus'] = cur;
+    db['policyVersion'] = (db['policyVersion'] as int? ?? 1) + 1;
+    _log(by, T.s('메뉴 열기 변경: {0} · {1} = {2}', [id, frame, menus == null ? T.s('전부') : (cur[frame] as List).join(', ')]));
     await _save();
   }
 
@@ -1115,6 +1131,9 @@ class AdminServer {
             return _json(res, 200, {'ok': true});
           case ('POST', 'perm'):
             await setPerm('${body['account']}', '${body['key']}', body['value'] as Object);
+            return _json(res, 200, {'ok': true});
+          case ('POST', 'frame_menus'):
+            await setFrameMenus('${body['account']}', '${body['frame']}', (body['menus'] as List?)?.map((e) => '$e').toList());
             return _json(res, 200, {'ok': true});
           case ('POST', 'pii'):
             await allowPii('${body['account']}', '${body['provider']}', body['allow'] == true);

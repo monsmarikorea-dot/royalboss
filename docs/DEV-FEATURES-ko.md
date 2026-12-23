@@ -1,7 +1,7 @@
 # ROYALBOSS 개발 기능 요약 (빠르게 읽는 문서)
 
 > 사람과 AI가 함께 읽는 문서입니다. 새 작업을 시작하기 전에 이 파일만 읽으면 지금 무엇이 어떻게 만들어져 있는지 알 수 있게 썼습니다.
-> 기준 버전: **v1.4.4 (빌드 23)**, 2026-12-22. 요구 원문은 같은 폴더의 `ROUAL기본기능 설명.txt`.
+> 기준 버전: **v1.4.5 (빌드 24)**, 2026-12-22. 요구 원문은 같은 폴더의 `ROUAL기본기능 설명.txt`.
 > 사용 설명은 `ROYALBOSS-manual-ko.md`, FreeLLMAPI 대조는 `feature-parity-2026.md`.
 
 ## 1. 한 줄 정의
@@ -150,6 +150,13 @@ flutter build linux --release     # 컨테이너에서 화면 확인용
 - **프로젝트 실행**(`CliManager.run`): 명령에 개인정보가 있으면 `claude@free`(Claude Code를 FreeLLMapi에 붙인 항목)를 건너뛰고 메이저로만 돌린다. 메이저가 없으면 실행하지 않는다. 감사 로그 `pii_blocked_free`.
 - **이미지·음성 생성 프롬프트**: 항상 가린다(예전부터).
 - **관리자**: `allowPii`는 claude·chatgpt·gemini만 받는다. 다른 업체는 오류, 승인 요청은 거절로 닫힌다.
-- **감지 종류**(`PiiGuard`): 주민·외국인등록번호, 카드, 휴대폰·유선전화, 이메일, 계좌, 여권, 운전면허, 비밀번호(“비밀번호: …”), 도로명·지번 주소, API 키, IP.
+- **감지 종류**(`PiiGuard`, v1.4.5에서 표기 변형까지): 주민·외국인등록번호(대시 없음·점·별표 포함), 카드(아멕스 포함), 휴대폰·유선전화(점·괄호·+82), 이메일(한글·“at … dot”), 계좌(은행명+숫자), 여권, 운전면허, 차량번호, 생년월일, 비밀번호, 주소(시도 약칭·동호수), API 키·토큰(GitHub·AWS·HF·JWT·Bearer), IP, 10자리 이상 숫자 덩어리. 전각 숫자는 반각으로 바꿔 검사.
 - **한계(알고 있을 것)**: 사람 이름처럼 형식이 없는 정보는 규칙으로 못 잡는다. Free AI에 붙인 Claude Code가 작업 중 프로젝트 폴더의 파일을 읽으면 그 내용은 검사하지 못한다 → 개인정보가 든 폴더의 프로젝트는 메이저 프레임으로만 돌릴 것.
 - 테스트: `test/pii_free_test.dart`, `test/core_test.dart`.
+
+## 계정별·프레임별 메뉴 열기 (v1.4.5, 12/23)
+관리자 툴 → 계정 → 계정 카드의 **프레임별 메뉴 열기**. 큰 프레임(Claude Code·Gemini·OpenAI·Free AI·프레임 미선택)마다 그 계정의 클라이언트에 열어 줄 메뉴(프로젝트·Free AI·키·모델·토큰·개선 요청)를 칩으로 고른다. 채팅·설정은 항상 열림.
+- 저장: 계정 `perms.frameMenus = {프레임: [메뉴…]}`. 프레임 키가 없으면 전부 열림(예전 계정 호환). 규칙은 `lib/core/frame_menus.dart`.
+- 서버: `AdminServer.setFrameMenus(id, frame, menus|null)`, 원격 `/admin/api/frame_menus`. 클라이언트는 `/api/me`·heartbeat의 perms로 받아 `settings.frameMenus`에 저장(오프라인에도 유지), `AppState.menuOpen(id)`로 `shell.dart`가 메뉴를 거른다.
+- **구글 계정**: 그룹에 구글로 로그인해 허용된 사람은 계정 목록에 `g:이메일`로 생기므로 똑같이 설정된다(`google_login_e2e_test`에서 가짜 구글로 종단 검증). 실제 구글 연결은 관리자 툴 그룹 화면에 OAuth 클라이언트 ID·보안 비밀을 넣어야 켜지며, 실제 구글로는 아직 미검증. 휴대폰 구글 로그인은 미지원.
+- 화면: `lib/admin/frame_menus_card.dart`. 테스트: `test/frame_menus_test.dart`.

@@ -1,3 +1,4 @@
+import 'frame_menus.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -85,6 +86,7 @@ class Policy {
     perms = (j['perms'] as Map).cast<String, dynamic>();
     name = '${j['name']}';
     settings.piiAllowed = (perms['piiProviders'] as List? ?? []).cast<String>();
+    settings.frameMenus = FrameMenus.clean(perms['frameMenus']);
     status = T.s('{0} 계정 연결됨', [name]);
   }
 

@@ -5359,6 +5359,54 @@
 "個人情報を無料・外部のAIに許可することはできません。許可できるのは: {0}",
 "不能向免费或外部 AI 开放个人信息。仅可允许: {0}",
 "Persönliche Daten können für kostenlose oder externe KI nie erlaubt werden. Erlaubt nur für: {0}"
+],
+"프레임 미선택": [
+"No frame selected",
+"フレーム未選択",
+"未选择框架",
+"Kein Frame gewählt"
+],
+"프레임별 메뉴 열기": [
+"Menus by frame",
+"フレーム別メニュー",
+"按框架开放菜单",
+"Menüs je Frame"
+],
+"모든 프레임에서 전부 열림": [
+"All menus open in every frame",
+"すべてのフレームで全メニュー表示",
+"所有框架下全部开放",
+"In allen Frames alles offen"
+],
+"제한한 프레임 {0}개 (채팅·설정은 항상 열림)": [
+"{0} frame(s) restricted (Chat and Settings always open)",
+"制限中のフレーム {0} 個（チャット・設定は常に表示）",
+"已限制 {0} 个框架（聊天和设置始终开放）",
+"{0} Frame(s) eingeschränkt (Chat und Einstellungen immer offen)"
+],
+"모르는 프레임입니다: {0}": [
+"Unknown frame: {0}",
+"不明なフレームです: {0}",
+"未知的框架: {0}",
+"Unbekannter Frame: {0}"
+],
+"모르는 메뉴입니다: {0}": [
+"Unknown menu: {0}",
+"不明なメニューです: {0}",
+"未知的菜单: {0}",
+"Unbekanntes Menü: {0}"
+],
+"메뉴 열기 변경: {0} · {1} = {2}": [
+"Menu access changed: {0} · {1} = {2}",
+"メニュー表示を変更: {0} · {1} = {2}",
+"菜单开放已更改: {0} · {1} = {2}",
+"Menüfreigabe geändert: {0} · {1} = {2}"
+],
+"전부": [
+"all",
+"すべて",
+"全部",
+"alle"
 ]
 }
 JSON*/
@@ -6256,4 +6304,12 @@ const Map<String, List<String>> kStrings = {
   '새 버전으로 바꾸는 중…': ['Switching to the new version…', '新しいバージョンに切り替え中…', '正在切换到新版本…', 'Wechsel zur neuen Version…'],
   '개인정보({0})가 들어 있어 Free AI로는 보내지 않았습니다.': ['Personal data ({0}) was found, so this was not sent to Free AI.', '個人情報（{0}）が含まれているため、Free AI には送信しませんでした。', '内容包含个人信息（{0}），因此未发送给 Free AI。', 'Persönliche Daten ({0}) gefunden – nicht an Free AI gesendet.'],
   '개인정보는 무료·외부 AI에 허용할 수 없습니다. 허용할 수 있는 곳: {0}': ['Personal data can never be allowed for free or external AI. Allowed only for: {0}', '個人情報を無料・外部のAIに許可することはできません。許可できるのは: {0}', '不能向免费或外部 AI 开放个人信息。仅可允许: {0}', 'Persönliche Daten können für kostenlose oder externe KI nie erlaubt werden. Erlaubt nur für: {0}'],
+  '프레임 미선택': ['No frame selected', 'フレーム未選択', '未选择框架', 'Kein Frame gewählt'],
+  '프레임별 메뉴 열기': ['Menus by frame', 'フレーム別メニュー', '按框架开放菜单', 'Menüs je Frame'],
+  '모든 프레임에서 전부 열림': ['All menus open in every frame', 'すべてのフレームで全メニュー表示', '所有框架下全部开放', 'In allen Frames alles offen'],
+  '제한한 프레임 {0}개 (채팅·설정은 항상 열림)': ['{0} frame(s) restricted (Chat and Settings always open)', '制限中のフレーム {0} 個（チャット・設定は常に表示）', '已限制 {0} 个框架（聊天和设置始终开放）', '{0} Frame(s) eingeschränkt (Chat und Einstellungen immer offen)'],
+  '모르는 프레임입니다: {0}': ['Unknown frame: {0}', '不明なフレームです: {0}', '未知的框架: {0}', 'Unbekannter Frame: {0}'],
+  '모르는 메뉴입니다: {0}': ['Unknown menu: {0}', '不明なメニューです: {0}', '未知的菜单: {0}', 'Unbekanntes Menü: {0}'],
+  '메뉴 열기 변경: {0} · {1} = {2}': ['Menu access changed: {0} · {1} = {2}', 'メニュー表示を変更: {0} · {1} = {2}', '菜单开放已更改: {0} · {1} = {2}', 'Menüfreigabe geändert: {0} · {1} = {2}'],
+  '전부': ['all', 'すべて', '全部', 'alle'],
 };

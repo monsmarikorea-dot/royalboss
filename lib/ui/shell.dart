@@ -76,10 +76,14 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
 
   int get keyBadge => app.catalog.news.length + app.catalog.newIds.length;
 
-  List<NavDest> get dests => navDests(app.frame, keyBadge: keyBadge);
+  List<NavDest> get dests => navDests(app.frame, keyBadge: keyBadge).where((d) => app.menuOpen(d.id)).toList();
 
   /// 지금 보이는 탭(키·모델이 숨겨졌는데 그 탭에 있었다면 Free AI로).
-  String get _tab => dests.any((d) => d.id == tab) ? tab : 'freeai';
+  String get _tab {
+    final d = dests;
+    if (d.any((x) => x.id == tab)) return tab;
+    return d.any((x) => x.id == 'freeai') ? 'freeai' : 'chat';
+  }
 
   void _go(String id) => setState(() => tab = id);
 
@@ -171,8 +175,10 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
             title: Text(T.s('만들기'), style: TextStyle(fontSize: 13.5 * fs)),
             childrenPadding: const EdgeInsets.only(left: 12),
             children: [
-              navTile(const Icon(Icons.folder_open_outlined, size: 20), T.s('프로젝트 연결'), '', onTap: () => _go('projects')),
-              navTile(const Icon(Icons.smart_toy_outlined, size: 20), T.s('AI 연동'), '', onTap: () => _go('freeai')),
+              if (app.menuOpen('projects'))
+                navTile(const Icon(Icons.folder_open_outlined, size: 20), T.s('프로젝트 연결'), '', onTap: () => _go('projects')),
+              if (app.menuOpen('freeai'))
+                navTile(const Icon(Icons.smart_toy_outlined, size: 20), T.s('AI 연동'), '', onTap: () => _go('freeai')),
             ],
           ),
         ),

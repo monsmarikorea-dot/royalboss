@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import 'admin/frame_menus_card.dart';
 import 'admin/admin_ai.dart';
 import 'admin/admin_server.dart';
 import 'admin/client_logs_page.dart';
@@ -484,6 +485,7 @@ class _AdminHomeState extends State<AdminHome> {
           ]),
           SwitchListTile(contentPadding: EdgeInsets.zero, dense: true, title: Text(T.s('프로젝트 실행 자동 허용 (끄면 매번 승인)')), value: p['runProjects'] == true, onChanged: (v) => s.setPerm(id, 'runProjects', v)),
           SwitchListTile(contentPadding: EdgeInsets.zero, dense: true, title: Text(T.s('앱 업데이트 자동 (끄면 관리자가 "업데이트 시작")')), value: p['appUpdate'] == true, onChanged: (v) => s.setPerm(id, 'appUpdate', v)),
+          FrameMenusCard(s, id),
           Text(T.s('개인정보 허용 API: {0}', [pii.isEmpty ? T.s('없음 (Claude Code·Gemini CLI·Codex CLI만)') : ''])),
           Wrap(spacing: 6, children: [
             for (final x in pii) InputChip(label: Text(x), onDeleted: () => s.allowPii(id, x, false)),

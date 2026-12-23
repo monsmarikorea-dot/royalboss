@@ -1,3 +1,4 @@
+import 'frame_menus.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -19,6 +20,9 @@ class Heartbeat {
   Heartbeat(this.settings, this.policy, this.catalog, {required this.onCommand, required this.status, this.onNews});
   final Settings settings;
   final Policy policy;
+
+  /// 관리자가 메뉴 열기를 바꿨을 때(화면 갱신용).
+  void Function()? onMenus;
   final Catalog catalog;
 
   /// 원격 명령 실행. 결과 문자열을 돌려주고, 실패하면 예외.
@@ -70,6 +74,11 @@ class Heartbeat {
       if (j['perms'] is Map) {
         policy.perms = (j['perms'] as Map).cast<String, dynamic>();
         settings.piiAllowed = (policy.perms['piiProviders'] as List? ?? []).cast<String>();
+        final fm = FrameMenus.clean(policy.perms['frameMenus']);
+        if ('$fm' != '${settings.frameMenus}') {
+          settings.frameMenus = fm;
+          onMenus?.call();
+        }
       }
       // 관리자 PC 신원: 루트 키는 비어 있을 때만 핀닝(이미 있으면 유지), 폐기목록은 갱신
       final rootKey = '${j['rootKey'] ?? ''}';

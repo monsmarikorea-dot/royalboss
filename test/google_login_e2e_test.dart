@@ -8,7 +8,9 @@ import 'support/net.dart';
 import 'package:http/http.dart' as http;
 import 'package:royalboss/admin/admin_server.dart';
 import 'package:royalboss/core/google_loopback.dart';
+import 'package:royalboss/core/frame_menus.dart';
 import 'package:royalboss/core/group_auth.dart';
+import 'package:royalboss/core/policy.dart';
 import 'package:royalboss/core/settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -121,6 +123,39 @@ void main() {
     expect(browserOpened, 1, reason: '허용 확인에 브라우저를 다시 열지 않음');
     expect(a.chatUnlocked, isTrue);
     expect(st.accountToken, isNotEmpty);
+  });
+
+  test('구글 계정으로 확인된 사람에게 계정별·프레임별 메뉴가 그대로 내려간다', () async {
+    final a = auth();
+    await a.signInAndEnroll('영업팀', device: 'PC-1');
+    await s.setMemberAllowed('kim@gmail.com', true);
+    expect(await a.refreshStatus(), 'allowed');
+    // 관리자 화면의 계정 목록에 구글 계정이 그대로 보인다.
+    expect(s.accounts.keys, contains('g:kim@gmail.com'));
+    expect((s.accounts['g:kim@gmail.com'] as Map)['authMethod'], 'google');
+    await s.setFrameMenus('g:kim@gmail.com', 'claude', ['projects', 'usage']);
+    await s.setFrameMenus('g:kim@gmail.com', 'free', []);
+    final pol = Policy(st);
+    await pol.sync();
+    expect(st.frameMenus, {'claude': ['projects', 'usage'], 'free': <String>[]});
+    expect(FrameMenus.open(st.frameMenus, 'claude', 'projects'), true);
+    expect(FrameMenus.open(st.frameMenus, 'claude', 'keys'), false);
+    expect(FrameMenus.open(st.frameMenus, 'free', 'projects'), false);
+    expect(FrameMenus.open(st.frameMenus, 'gemini', 'keys'), true, reason: '정하지 않은 프레임은 전부 열림');
+    // 다른 구글 계정은 영향받지 않는다.
+    who = 'lee@gmail.com';
+    SharedPreferences.setMockInitialValues({});
+    final st2 = await Settings.load()..adminUrl = st.adminUrl;
+    final b = GroupAuth(st2, google: LoopbackGoogleSignIn(st2, openBrowser: browser, authEndpoint: 'http://127.0.0.1:${google.port}/auth'));
+    await b.signInAndEnroll('영업팀', device: 'PC-2');
+    await s.setMemberAllowed('lee@gmail.com', true);
+    await b.refreshStatus();
+    await Policy(st2).sync();
+    expect(st2.frameMenus, isEmpty);
+    // 허용을 취소하면 토큰이 죽어 더는 권한을 받지 못한다(메뉴 제한은 마지막 상태로 남는다).
+    await s.setMemberAllowed('kim@gmail.com', false);
+    await pol.sync();
+    expect(st.frameMenus['free'], isEmpty);
   });
 
   test('위조된 응답(state 불일치)은 무시하고 진짜 응답만 받는다', () async {

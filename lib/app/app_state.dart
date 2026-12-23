@@ -24,6 +24,7 @@ import '../core/qwen.dart';
 import '../core/media.dart';
 import '../core/models.dart';
 import '../core/pii.dart';
+import '../core/frame_menus.dart';
 import '../core/policy.dart';
 import '../core/router.dart';
 import '../core/settings.dart';
@@ -138,6 +139,9 @@ class AppState extends ChangeNotifier {
 
   // ───── AI 프레임 (상단 프레임 바) ─────
   AiFrame get frame => router.frame;
+
+  /// 관리자가 이 계정·지금 프레임에 열어 준 메뉴인가(채팅·설정은 항상 열림).
+  bool menuOpen(String menu) => FrameMenus.open(settings.frameMenus, settings.frameMain, menu);
   late final FreeHub freeHub = FreeHub(settings, selfPort: () => gateway?.running == true ? gateway!.port : null);
   /// 지금 연결(설치·실행) 중인 프레임 항목 id — 화면에서 진행 표시.
   String? frameBusy;
@@ -429,6 +433,7 @@ class AppState extends ChangeNotifier {
       notice = T.s('새 API 업체 {0}곳이 승인되었습니다. 키·모델 → 키 미등록 탭에서 확인하세요', [n]);
       notifyListeners();
     })
+      ..onMenus = notifyListeners
       ..start();
     // 그룹 인증: 시작할 때와 1분마다 허용 여부·그룹 업데이트 신호를 확인(실패는 조용히 다음 주기에).
     if (settings.adminUrl.isNotEmpty) unawaited(groupRefresh().catchError((_) => ''));
