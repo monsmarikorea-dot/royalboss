@@ -963,6 +963,69 @@ class AdminServer {
     return m != null && m['status'] == 'allowed';
   }
 
+  // ───── 회사 저장 위치(회사 구글 드라이브 또는 NAS 공유 폴더) ─────
+  // 관리자가 회사 이름과 저장 위치를 정하고 그룹을 지정하면, 그 그룹 사용자의 공유 자료(리서치·툴 목록 등)는
+  // 개인 드라이브가 아니라 회사 저장소에 모인다. 회사 계정 로그인 정보·NAS 접속 정보는 이 서버에만 두고
+  // 사용자 PC에는 주지 않는다(자료는 관리자 서버를 거쳐 저장). 실제 올리기·받기는 다음 단계(PC 간 공유).
+  Map<String, dynamic> get company => ((db['company'] as Map?) ?? (db['company'] = <String, dynamic>{
+        'name': '', 'storage': 'none', 'driveEmail': '', 'nasPath': '', 'groups': <dynamic>[],
+      })).cast<String, dynamic>();
+  String get companyName => '${company['name'] ?? ''}';
+  String get companyStorage => '${company['storage'] ?? 'none'}';
+  List<String> get companyGroups => [for (final g in (company['groups'] as List? ?? const [])) '$g'];
+  bool get companyReady =>
+      companyName.isNotEmpty &&
+      ((companyStorage == 'drive' && '${company['driveEmail'] ?? ''}'.isNotEmpty) ||
+          (companyStorage == 'nas' && '${company['nasOkAt'] ?? ''}'.isNotEmpty));
+
+  Future<void> setCompany({String? name, String? storage, String? nasPath, List<String>? groups, String by = 'admin'}) async {
+    final c = company;
+    if (name != null) c['name'] = name.trim().length > 60 ? name.trim().substring(0, 60) : name.trim();
+    if (storage != null) c['storage'] = const ['none', 'drive', 'nas'].contains(storage) ? storage : 'none';
+    if (nasPath != null && nasPath.trim() != c['nasPath']) {
+      c['nasPath'] = nasPath.trim();
+      c.remove('nasOkAt'); // 경로가 바뀌면 다시 확인해야 쓴다
+    }
+    if (groups != null) c['groups'] = [for (final g in groups) if (this.groups.containsKey(g)) g];
+    _log(by, T.s('회사 저장 위치 설정: {0} ({1})', [companyName, companyStorage]));
+    await _save();
+  }
+
+  /// 회사 구글 계정 연결(관리자가 회사 계정으로 구글 로그인). 갱신 토큰은 이 서버 파일에만.
+  Future<void> setCompanyDrive(String email, String refreshToken, {String by = 'admin'}) async {
+    company
+      ..['driveEmail'] = email.trim().toLowerCase()
+      ..['driveRefresh'] = refreshToken;
+    _log(by, T.s('회사 구글 드라이브 연결: {0}', [maskEmail(email)]));
+    await _save();
+  }
+
+  /// NAS 공유 폴더에 실제로 쓰고 지울 수 있는지 바로 확인한다(관리자 PC에서). 실패하면 사유를 던진다.
+  Future<void> testNasPath({String by = 'admin'}) async {
+    final p = '${company['nasPath'] ?? ''}';
+    if (p.isEmpty) throw StateError(T.s('NAS 공유 폴더 경로를 넣어 주세요'));
+    final dir = Directory(p);
+    try {
+      if (!await dir.exists()) throw StateError(T.s('폴더를 찾지 못했습니다: {0}', [p]));
+      final f = File('${dir.path}${Platform.pathSeparator}.royalboss-write-test-${randomToken(4)}');
+      await f.writeAsString('ok');
+      await f.delete();
+    } on StateError {
+      rethrow;
+    } catch (e) {
+      throw StateError(T.s('이 폴더에 쓸 수 없습니다: {0}', [e]));
+    }
+    company['nasOkAt'] = clock().toIso8601String();
+    _log(by, T.s('NAS 공유 폴더 쓰기 확인: {0}', [p]));
+    await _save();
+  }
+
+  /// 이 멤버가 회사 저장소를 쓰는가(회사 그룹 소속). 클라이언트에는 이름·종류만 알려 준다(접속 정보 없음).
+  Map<String, dynamic>? companyFor(Map? m) {
+    if (m == null || !companyReady || !companyGroups.contains('${m['groupId'] ?? ''}')) return null;
+    return {'name': companyName, 'storage': companyStorage};
+  }
+
   // ───── 상위·하위 규칙 ─────
   // upper = ROYALBOSS 전체 규칙(상위), lower = 유료 3사(Claude·ChatGPT·Gemini)에만 붙는 하위 규칙.
   // 원문은 추가한 그대로 모두 보관하고, 정리본은 버전마다 저장해 언제든 되돌린다.
@@ -1363,7 +1426,8 @@ class AdminServer {
           'policyVersion': db['policyVersion'], 'updatePolicy': updatePolicy,
           'updateReady': up.allowed && m?['status'] == 'allowed', 'updateReason': up.reason,
           'groupGate': groupGate, 'session': await memberSession(email),
-          if (m?['status'] == 'allowed' && '${body['rulesVersion'] ?? ''}' != '${db['rulesVersion'] ?? ''}') 'rules': rulesPayload});
+          if (m?['status'] == 'allowed' && '${body['rulesVersion'] ?? ''}' != '${db['rulesVersion'] ?? ''}') 'rules': rulesPayload,
+          'company': m?['status'] == 'allowed' ? companyFor(m) : null});
       }
       if (path.startsWith('/api/')) {
         final a = _accountByToken(auth);

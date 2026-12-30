@@ -125,6 +125,15 @@ class GroupAuth {
     if (j['maxDevices'] is num) pcLimitMax = (j['maxDevices'] as num).toInt();
     final up = j['updatePolicy'];
     if (up is Map && (up['sourceMode'] == 'public' || up['sourceMode'] == 'private')) settings.setString('sourceMode', '${up['sourceMode']}');
+    // 회사 저장소(회사 그룹이면 이름·종류만 온다). 바뀌면 동의를 다시 받는다.
+    if (j.containsKey('company')) {
+      final c = j['company'];
+      final key = c is Map ? '${c['name']}|${c['storage']}' : '';
+      if (key != (settings.getString('company.key') ?? '')) {
+        settings.setString('company.key', key);
+        settings.setString('company.consent', '');
+      }
+    }
     final rules = j['rules'];
     if (rules is Map) settings.setRules('${rules['version'] ?? ''}', [for (final r in (rules['upper'] as List? ?? const [])) '$r'], [for (final r in (rules['lower'] as List? ?? const [])) '$r']);
     if ('${j['memberKey'] ?? ''}'.isNotEmpty) settings.memberKey = '${j['memberKey']}';

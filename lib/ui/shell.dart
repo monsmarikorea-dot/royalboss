@@ -262,6 +262,12 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
     );
   }
 
+  String _companyText(String key) {
+    final p = key.split('|');
+    final where = p.length > 1 && p[1] == 'nas' ? T.s('회사 NAS 공유 폴더') : T.s('회사 구글 드라이브');
+    return T.s('이 계정은 {0} 소속입니다. 공유 자료(리서치·만든 툴 목록 등)는 개인 드라이브가 아니라 {1}에 저장됩니다. 비밀 값과 개인정보는 올리지 않습니다.', [p.first, where]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
@@ -275,6 +281,23 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
     final top = Column(mainAxisSize: MainAxisSize.min, children: [
       FrameBar(app, blink: blink, compact: mode == NavMode.phone, onUpdate: () => _update(context)),
       _topTabs(),
+      // 회사 저장소 안내·동의(회사 그룹 사용자, 처음 한 번 또는 회사 설정이 바뀌었을 때).
+      if ((app.settings.getString('company.key') ?? '').isNotEmpty && (app.settings.getString('company.consent') ?? '').isEmpty)
+        MaterialBanner(
+          key: const Key('company.banner'),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          content: Text(_companyText(app.settings.getString('company.key')!), maxLines: 3, overflow: TextOverflow.ellipsis),
+          actions: [
+            TextButton(
+              key: const Key('company.ok'),
+              onPressed: () async {
+                await app.settings.setString('company.consent', DateTime.now().toIso8601String());
+                setState(() {});
+              },
+              child: Text(T.s('확인했습니다')),
+            ),
+          ],
+        ),
       if (app.notice != null)
         MaterialBanner(
           padding: const EdgeInsets.symmetric(horizontal: 16),

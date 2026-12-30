@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'admin_server.dart';
+import 'company_card.dart';
 import 'frame_menus_card.dart';
 import '../core/i18n.dart';
 
@@ -126,6 +127,7 @@ class _GroupsPageState extends State<GroupsPage> {
             trailing: OutlinedButton(onPressed: _googleDialog, child: Text(s.googleConfigured ? T.s('변경') : T.s('설정'))),
           ),
         ),
+        CompanyCard(s),
         Card(
           child: ListTile(
             key: const Key('gp.pcDefault'),
