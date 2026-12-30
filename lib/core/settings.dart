@@ -51,6 +51,9 @@ class Settings extends ChangeNotifier {
   int maxOutputTokens = 0; // 요청당 출력 토큰 상한(0=없음). 한 호출이 과도하게 길어 비용 폭주하는 것 방지.
   // 작업 자가복구: 프로젝트 작업이 무한루프·반복실패에 걸리면 원인을 스스로 분석하고 접근을 바꿔 다시 진행.
   bool autoRecover = true; // 기본 켬. 끄면 실패해도 자동 재시도하지 않음.
+  bool verifyChecks = true; // v1.5.2 작업 뒤 검사 4단(문법·테스트·판정·실행)
+  bool useWorktree = true; // v1.5.2 작업마다 따로 떼어 둔 폴더(git worktree)에서 일하고 합격하면 합침
+  int paidEscalationsPerDay = 10; // v1.5.2 무료→유료 승격 하루 상한. 넘으면 관리자 승인
   int autoFixAttempts = 3; // 자가수리(접근 바꿔 재시도) 최대 횟수. 넘기면 멈추고 사후 보고.
   int loopRepeatLimit = 6; // 같은 출력이 이만큼 연속 반복되면 무한루프로 보고 중단·복구. 0=끔.
   int maxJobEvents = 800; // 한 번의 작업에서 이벤트가 이 수를 넘으면 진척 없는 폭주로 보고 중단·복구. 0=끔.
@@ -135,6 +138,13 @@ class Settings extends ChangeNotifier {
   // (폰 사양상 로컬 구동 불가 — 플래그 하나로만 뒤집음.)
   bool localAiOnAndroid = false;
 
+  // v1.5.3 로컬 AI 센터
+  bool localWithApp = true; // ROYALBOSS를 켜면 로컬 AI도 켜고, 끄면 함께 끈다
+  int localMaxRamPercent = 60; // 로컬 AI가 쓸 시스템 메모리 최대(전체 대비 %)
+  int localMaxVramPercent = 90; // 로컬 AI가 쓸 그래픽 메모리 최대(%)
+  List<String> localPriority = []; // 메모리를 먼저 받을 순서(모델 태그). 비면 요약 모델 하나만
+  String summaryModel = ''; // 요약 저장·정리·사용 모델(''= 자동: 설치된 추천 모델). 바꿔도 기존 요약·채팅 유지
+
   // 개인정보: 관리 서버가 허용한 업체 id 목록 (서버 승인으로만 바뀜)
   List<String> piiAllowed = [];
 
@@ -165,6 +175,7 @@ class Settings extends ChangeNotifier {
         'rpmLimit': rpmLimit, 'profiles': profiles, 'cooldownSec': cooldownSec,
         'requestTimeoutSec': requestTimeoutSec, 'maxFallbackHops': maxFallbackHops,
         'autoRecover': autoRecover, 'autoFixAttempts': autoFixAttempts,
+        'verifyChecks': verifyChecks, 'useWorktree': useWorktree, 'paidEscalationsPerDay': paidEscalationsPerDay,
         'loopRepeatLimit': loopRepeatLimit, 'maxJobEvents': maxJobEvents,
         'forceFreeFor': forceFreeFor.toList(),
         'maxOutputTokens': maxOutputTokens, 'circuitFailThreshold': circuitFailThreshold, 'circuitOpenSec': circuitOpenSec,
@@ -186,6 +197,8 @@ class Settings extends ChangeNotifier {
         'localAiOnAndroid': localAiOnAndroid, 'thinkingEffort': thinkingEffort, 'jsonMode': jsonMode,
         'frameMain': frameMain, 'frameCompanion': frameCompanion, 'freeLlmApiUrl': freeLlmApiUrl,
         'freeApiEnabled': freeApiEnabled,
+        'localWithApp': localWithApp, 'localMaxRamPercent': localMaxRamPercent, 'localMaxVramPercent': localMaxVramPercent,
+        'localPriority': localPriority, 'summaryModel': summaryModel,
       };
 
   void _apply(Map<String, dynamic> j) {
@@ -209,6 +222,9 @@ class Settings extends ChangeNotifier {
     requestTimeoutSec = j['requestTimeoutSec'] as int? ?? requestTimeoutSec;
     maxFallbackHops = j['maxFallbackHops'] as int? ?? maxFallbackHops;
     autoRecover = j['autoRecover'] as bool? ?? autoRecover;
+    verifyChecks = j['verifyChecks'] as bool? ?? verifyChecks;
+    useWorktree = j['useWorktree'] as bool? ?? useWorktree;
+    paidEscalationsPerDay = j['paidEscalationsPerDay'] as int? ?? paidEscalationsPerDay;
     autoFixAttempts = j['autoFixAttempts'] as int? ?? autoFixAttempts;
     loopRepeatLimit = j['loopRepeatLimit'] as int? ?? loopRepeatLimit;
     maxJobEvents = j['maxJobEvents'] as int? ?? maxJobEvents;
@@ -261,6 +277,11 @@ class Settings extends ChangeNotifier {
     piiAllowed = (j['piiAllowed'] as List?)?.cast<String>() ?? piiAllowed;
     frameMenus = j['frameMenus'] is Map ? FrameMenus.clean(j['frameMenus']) : frameMenus;
     localAiOnAndroid = j['localAiOnAndroid'] as bool? ?? localAiOnAndroid;
+    localWithApp = j['localWithApp'] as bool? ?? localWithApp;
+    localMaxRamPercent = j['localMaxRamPercent'] as int? ?? localMaxRamPercent;
+    localMaxVramPercent = j['localMaxVramPercent'] as int? ?? localMaxVramPercent;
+    localPriority = (j['localPriority'] as List?)?.cast<String>() ?? localPriority;
+    summaryModel = j['summaryModel'] as String? ?? summaryModel;
     thinkingEffort = j['thinkingEffort'] as String? ?? thinkingEffort;
     jsonMode = j['jsonMode'] as bool? ?? jsonMode;
     frameMain = j['frameMain'] as String? ?? frameMain;
@@ -315,6 +336,8 @@ class Settings extends ChangeNotifier {
     theme = theme.clamp(0, 19);
     switchAtPercent = switchAtPercent.clamp(50, 99);
     cpuLimitPercent = cpuLimitPercent.clamp(0, 100);
+    localMaxRamPercent = localMaxRamPercent.clamp(10, 90);
+    localMaxVramPercent = localMaxVramPercent.clamp(10, 100);
     maxConcurrentJobs = maxConcurrentJobs.clamp(1, 8);
     if (maxRequestsPerSession < 0) maxRequestsPerSession = 0;
     if (maxRequestsPerMinute < 0) maxRequestsPerMinute = 0;
@@ -347,4 +370,14 @@ class Settings extends ChangeNotifier {
 
   String? getString(String k) => _p.getString(k);
   Future<void> setString(String k, String v) => _p.setString(k, v);
+
+  // ───── 관리자가 내려 준 상위·하위 규칙(설정 저장소에 그대로, AI가 바꾸지 못하게 앱만 쓴다) ─────
+  String get rulesVersion => _p.getString('rules.version') ?? '';
+  List<String> get rulesUpper => _p.getStringList('rules.upper') ?? const [];
+  List<String> get rulesLower => _p.getStringList('rules.lower') ?? const [];
+  void setRules(String version, List<String> upper, List<String> lower) {
+    _p.setString('rules.version', version);
+    _p.setStringList('rules.upper', upper);
+    _p.setStringList('rules.lower', lower);
+  }
 }

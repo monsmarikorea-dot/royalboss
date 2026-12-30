@@ -13,6 +13,7 @@ import '../core/models.dart';
 import '../core/themes.dart';
 import '../hub/cli.dart';
 import 'app_state.dart';
+import 'local_commands.dart';
 
 /// 채팅 한 줄을 명령으로 해석한다. 수작업 없이 말로 연동·연결·실행.
 ///  - "클로드 연동해줘" / "제미나이 연결" / "코덱스 설치해줘"  → CLI 설치 + 로그인 창 + 사용량 감시
@@ -227,6 +228,13 @@ class Commands {
       out(T.s('Qwen 최신버전을 연결하는 중…'));
       out(await app.connectQwen());
       return true;
+    }
+
+    // 5-0. v1.5.3 로컬 AI 센터(사양·설치·메모리 배분·우선순위·요약 모델)
+    final lc = LocalCommands.match(low);
+    if (lc != null) {
+      if (app.remoteMode) return _remote(t);
+      return LocalCommands.run(app, lc, t, out);
     }
 
     // 5-1. 오프라인/로컬 AI 연결 — 추후 추가 예정(지금은 안내만)

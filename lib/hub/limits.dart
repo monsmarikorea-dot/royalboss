@@ -9,6 +9,9 @@ class JobLimits {
   JobLimits._();
   static final JobLimits instance = JobLimits._();
 
+  /// v1.5.3 로컬 AI 서버(Ollama 등) 전용: ROYALBOSS가 꺼지면 함께 끝나고, 메모리 하드 상한을 따로 건다.
+  static final JobLimits local = JobLimits._();
+
   DynamicLibrary? _k32;
   int _job = 0;
 

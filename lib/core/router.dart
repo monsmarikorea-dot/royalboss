@@ -258,6 +258,9 @@ class LlmRouter {
   /// 마지막 요청을 어느 역할 칸에 맡겼는지(상단 프레임 바에 표시).
   TaskPlan? lastPlan;
 
+  /// v1.5.6 세션별 AI 배정을 분류 결과에 덧씌운다(AppState가 채움).
+  TaskPlan Function(TaskPlan plan, String text)? planOverride;
+
   /// 테스트 주입점: 로컬 AI에 짧은 질문을 보내고 대답을 받는다.
   Future<String?> Function(String prompt)? askLocal;
 
@@ -502,6 +505,8 @@ class LlmRouter {
       final local = localTextProvider();
       var plan = RoleClassifier.classify(lastUser.content, hasLocal: local != null);
       plan = await RoleClassifier.refine(plan, lastUser.content, local == null ? null : (askLocal ?? (q) => _askLocal(local, q)));
+      // v1.5.6: 이 세션의 AI 배정(자동/수동). 위험한 일은 SessionAssign이 낮추지 않는다.
+      if (planOverride != null) plan = planOverride!(plan, lastUser.content);
       lastPlan = plan;
       strategy = 'frame:${plan.frameRole}';
     }

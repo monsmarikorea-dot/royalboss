@@ -189,3 +189,12 @@ flutter build linux --release     # 컨테이너에서 화면 확인용
 - **막아 둔 것**: 코드는 10분·한 번만, 5번 틀리면 폐기, 발송은 1분에 한 번·한 시간 5번, 같은 곳에서 5번 틀리면 10분 차단. 코드는 파일에 저장하지 않고 응답에도 없다(메일로만). 메일 주소는 가려서 표시. 암호화 안 되는 바깥 메일 서버로는 보내지 않는다. 모든 단계가 로그에 남는다.
 - **메일 발송**: `mailer` 패키지(`lib/admin/recovery_mail.dart` `sendSmtp`). 사용자가 넣은 메일 계정으로 보낸다. Gmail·네이버는 "앱 비밀번호"가 필요하다. **메일 서버 비밀번호는 관리자 PC의 설정 파일에 암호화 없이 저장된다**(구글 보안 비밀과 같은 방식). 개인정보(메일 주소)는 그 메일 서버로만 가고 AI로는 가지 않는다.
 - **미확인**: 실제 Gmail/네이버 서버로의 발송(가짜 메일 서버로 실제 SMTP 대화까지만 확인). 테스트 `test/admin_recovery_test.dart`.
+
+## 화면을 기획대로: 로컬 AI 최상위·가져온 세션·접는 상단 (v1.5.6, 12/30)
+- 목업: https://claude.ai/artifact/DbzvZjCmzR3T2rnM8dYCZG · 요구 전체 표: https://claude.ai/artifact/MHZAskDWhuuHXpUWL8GTLW
+- 상단 `lib/ui/command_bar.dart`: 최상위 줄(로컬 AI 총괄·둘째 로컬 AI·규칙 상위/하위·이 세션 아낀 토큰·지휘판·접기) 아래에 기존 프레임 바(유료·무료). 지휘판을 열면 로컬 AI → 유료·무료 연결 그림, AI마다 역할·상태·규칙 수, 누르면 그 자리에서 연결·유료 메인·규칙 보기·세션 배정. 첫 설정이 끝나면 위로 접어 한 줄(지금 AI·규칙·연결 수·아낀 토큰) + 5번 메뉴(토큰 표시·AI 배정·지휘판). 위로 밀면 접힘, 아래로 밀면 펼침. 휴대폰은 예전 프레임 바.
+- 지휘판 모델 `lib/core/ai_board.dart`(순수): 하위 규칙은 유료 3사에만 셈. `SessionAssign`: 세션별 자동/수동(기획·이미지·쉬운/어려운 코딩·리서치 → 로컬/무료/유료), 위험한 일은 절대 낮추지 않음. `LlmRouter.planOverride`로 분류 뒤에 적용.
+- 가져오기 `lib/core/session_import.dart`(읽기만): Claude Code `~/.claude/projects/*/*.jsonl`(프로젝트→세션, 요약 줄/첫 사용자 말), Codex `~/.codex/sessions/**.jsonl`(작업 폴더별), Gemini `~/.gemini/tmp/*/chats|logs.json`, 웹은 내보내기 conversations.json(claude.ai는 projects.json으로 프로젝트 이름). 10분마다 다시 읽음. 왼쪽 "쓰던 프로젝트·세션".
+- 첫 실행 `lib/ui/first_run.dart`: 구글 로그인(서버가 요구할 때만) → 사양·로컬 AI 몸체(설치된 것 먼저) → 둘째 로컬 AI·가져오기 → 무료 API(반자동). `setup.done`이 있으면 다시 안 나옴. 테스트에서는 `FirstRun.enabled=false`.
+- 채팅 위 세션 바: 세션 이름 · 이 세션 아낀 토큰(추정) · AI 배정 버튼.
+- 아직: 가져온 세션을 눌렀을 때 그 대화를 이어서(예: `claude --resume`) 실행하는 것은 다음 단계. 지금은 세션 선택·배정·절약 표시까지.

@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 
 import '../core/i18n.dart';
-import '../core/totp.dart';
 import 'admin_server.dart';
 import 'recovery_mail.dart';
 
@@ -55,7 +53,7 @@ class _RecoveryCardState extends State<RecoveryCard> {
 
   Future<void> _reset() async {
     final pw = TextEditingController(), pw2 = TextEditingController();
-    String? secret;
+    var done = false;
     var err = '';
     await showDialog<void>(
       context: context,
@@ -66,40 +64,37 @@ class _RecoveryCardState extends State<RecoveryCard> {
             width: 360,
             child: SingleChildScrollView(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                if (secret == null) ...[
-                  Text(T.s('비밀번호와 인증 앱 등록을 새로 합니다. 예전 것은 더 쓸 수 없습니다.')),
+                if (!done) ...[
+                  Text(T.s('비밀번호를 새로 정합니다. 예전 비밀번호는 더 쓸 수 없습니다.')),
                   const SizedBox(height: 8),
                   TextField(key: const Key('rc.newPw'), controller: pw, obscureText: true, decoration: InputDecoration(labelText: T.s('관리자 비밀번호 (12자 이상)'))),
                   const SizedBox(height: 8),
                   TextField(key: const Key('rc.newPw2'), controller: pw2, obscureText: true, decoration: InputDecoration(labelText: T.s('비밀번호 확인'))),
                 ] else ...[
-                  Text(T.s('휴대폰 인증 앱(Google Authenticator 등)으로 아래 QR을 찍고, 나온 6자리를 넣으세요.')),
-                  const SizedBox(height: 8),
-                  Container(color: Colors.white, padding: const EdgeInsets.all(8), child: QrImageView(data: Totp.uri(secret!, 'admin'), size: 180)),
-                  SelectableText(T.s('직접 입력용 키: {0}', [secret]), key: const Key('rc.secret'), textAlign: TextAlign.center),
+                  Text(T.s('새 비밀번호를 저장했습니다.'), key: const Key('rc.done')),
                 ],
                 if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(err, style: const TextStyle(color: Colors.redAccent))),
               ]),
             ),
           ),
           actions: [
-            if (secret == null) TextButton(onPressed: () => Navigator.pop(ctx), child: Text(T.s('취소'))),
+            if (!done) TextButton(onPressed: () => Navigator.pop(ctx), child: Text(T.s('취소'))),
             FilledButton(
               key: const Key('rc.resetOk'),
               onPressed: () async {
-                if (secret != null) return Navigator.pop(ctx);
+                if (done) return Navigator.pop(ctx);
                 if (pw.text != pw2.text) return set(() => err = T.s('두 비밀번호가 다릅니다'));
                 try {
-                  final sec = await s.resetAdmin(pw.text, by: 'admin(PC)');
+                  await s.resetAdmin(pw.text, by: 'admin(PC)');
                   set(() {
-                    secret = sec;
+                    done = true;
                     err = '';
                   });
                 } on StateError catch (e) {
                   set(() => err = e.message);
                 }
               },
-              child: Text(secret == null ? T.s('다시 정하기') : T.s('완료')),
+              child: Text(!done ? T.s('다시 정하기') : T.s('완료')),
             ),
           ],
         ),
@@ -124,7 +119,7 @@ class _RecoveryCardState extends State<RecoveryCard> {
           const SizedBox(height: 4),
           Text(
               s.recoveryReady
-                  ? T.s('비밀번호나 인증 앱을 잃어버리면 로그인 화면의 "잃어버렸어요"를 누르세요. 복구 메일로 8자리 숫자가 갑니다.')
+                  ? T.s('관리자 구글 계정이나 비밀번호를 잃어버리면 웹 콘솔에서 "메일로 코드 받기"를 누르세요. 복구 메일로 8자리 숫자가 갑니다.')
                   : T.s('복구 메일을 미리 등록해 두세요. 등록하지 않으면 비밀번호를 잃어버렸을 때 이 PC에서만 다시 정할 수 있습니다.'),
               style: small),
           const SizedBox(height: 10),

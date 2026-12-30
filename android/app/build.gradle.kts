@@ -29,11 +29,24 @@ android {
         versionName = flutter.versionName
     }
 
+    // 고정 서명 키: CI가 저장소 Secrets(ANDROID_KEYSTORE_B64·ANDROID_KEY_PASSWORD)로 임시 파일을 만들어 넘긴다.
+    // 키 파일·비밀번호는 저장소·로그·아티팩트에 남기지 않는다. 없으면(로컬 개발) debug 키로 서명.
+    val rbKeystore = System.getenv("RB_KEYSTORE_PATH")?.takeIf { it.isNotEmpty() && file(it).exists() }
+    val rbKeyPassword = System.getenv("RB_KEY_PASSWORD") ?: ""
+    signingConfigs {
+        if (rbKeystore != null) {
+            create("rbRelease") {
+                storeFile = file(rbKeystore)
+                storePassword = rbKeyPassword
+                keyAlias = System.getenv("RB_KEY_ALIAS")?.takeIf { it.isNotEmpty() } ?: "royalboss"
+                keyPassword = rbKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (rbKeystore != null) signingConfigs.getByName("rbRelease") else signingConfigs.getByName("debug")
         }
     }
 }

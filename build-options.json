@@ -1,0 +1,5 @@
+{
+  "_설명": "배포판 소스 공개 방식. private(기본) = GPL 계열 구성 요소가 있으면 빌드를 막음. public = 공개판(소스 공개 의무가 생길 수 있음). GitHub Actions의 수동 실행에서 source_mode로 바꿀 수도 있음.",
+  "sourceMode": "private",
+  "thirdParty": []
+}

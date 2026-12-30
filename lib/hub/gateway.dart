@@ -35,6 +35,10 @@ class Gateway {
   /// 허브의 AI 프레임 상태를 돌려준다. [set]이 있으면(main·companion) 먼저 바꾼다.
   Future<Map<String, dynamic>> Function(Map<String, dynamic>? set)? frameSync;
 
+  /// 휴대폰 리모트(v1.5.7): PC 상태 보내기 + 정해진 PC 기능 실행.
+  Map<String, dynamic> Function()? remoteState;
+  Future<Map<String, dynamic>> Function(String m, Map<String, dynamic> a)? remoteCall;
+
   String serverId = '';
   DiscoveryResponder? _responder;
 
@@ -245,6 +249,16 @@ class Gateway {
     // AI 프레임: 휴대폰이 PC(허브)의 프레임을 보고 바꾼다. POST에 main/companion이 있으면 바꾼 뒤 상태를 돌려준다.
     if (sub == 'frame') {
       return _json(res, 200, await frameSync?.call(req.method == 'POST' ? body : null) ?? {});
+    }
+    if (sub == 'state' && remoteState != null) {
+      final st = remoteState!();
+      final tag = jsonEncode(st).hashCode.toRadixString(36);
+      if (req.uri.queryParameters['since'] == tag) return _json(res, 200, {'same': true, 'tag': tag});
+      return _json(res, 200, {...st, 'tag': tag});
+    }
+    if (sub == 'call' && remoteCall != null) {
+      final a = body['a'];
+      return _json(res, 200, await remoteCall!('${body['m']}', a is Map ? a.cast<String, dynamic>() : <String, dynamic>{}));
     }
     if (sub == 'command') {
       final out = await runCommand?.call('${body['text']}') ?? [];

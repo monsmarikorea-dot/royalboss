@@ -2,7 +2,7 @@
 # 사용: powershell -ExecutionPolicy Bypass -File tools\publish.ps1 -Version 1.0.1 -Build 2
 # 결과: D:\TEMP\APP 에 APK, 윈도우 zip, Admin zip, 한글 매뉴얼, version.json, SHA256SUMS.txt
 # 보관 규칙: 앱 파일과 매뉴얼 모두 "현재 + 바로 이전 버전"만 남기고 나머지는 삭제
-param([string]$Version = "1.0.1", [int]$Build = 2, [string]$Out = "D:\TEMP\APP", [string]$Notes = "", [switch]$SkipApk)
+param([string]$Version = "1.0.1", [int]$Build = 2, [string]$Out = "D:\TEMP\APP", [string]$Notes = "", [switch]$SkipApk, [ValidateSet("private","public")][string]$SourceMode = "private")
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
@@ -36,7 +36,7 @@ Copy-Item "docs\ROYALBOSS-manual-ko.md" "$Out\ROYALBOSS-매뉴얼-$Version.md" -
 function Sha($f) { (Get-FileHash $f -Algorithm SHA256).Hash.ToLower() }
 $win = "ROYALBOSS-windows-$Version.zip"; $apk = "ROYALBOSS-$Version.apk"; $adm = "ROYALBOSS-Admin-windows-$Version.zip"
 $info = [ordered]@{
-  version = $Version; build = $Build; notes = $Notes; date = (Get-Date -Format "yyyy-MM-dd")
+  version = $Version; build = $Build; notes = $Notes; date = (Get-Date -Format "yyyy-MM-dd"); sourceMode = $SourceMode
   windows = @{ file = $win; sha256 = (Sha "$Out\$win") }
   android = @{ file = $apk; sha256 = (Sha "$Out\$apk") }
   admin   = @{ file = $adm; sha256 = (Sha "$Out\$adm") }
