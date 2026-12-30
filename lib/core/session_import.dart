@@ -142,17 +142,28 @@ class SessionImport {
     final dir = Directory(_sep(root, 'projects'));
     if (!await dir.exists()) return [];
     final out = <ImportedProject>[];
-    await for (final pd in dir.list()) {
-      if (pd is! Directory) continue;
+    // 폴더 하나·파일 하나가 못 읽혀도(권한·잠김·긴 경로) 나머지는 계속 읽는다.
+    // 하위 폴더(subagents·tool-results 등)는 세션이 아니라 건너뛴다.
+    final pds = <Directory>[];
+    try {
+      await for (final e in dir.list(followLinks: false)) {
+        if (e is Directory) pds.add(e);
+      }
+    } catch (_) {}
+    for (final pd in pds) {
       String cwd = '';
       final sessions = <ImportedSession>[];
-      await for (final f in pd.list()) {
-        if (f is! File || !f.path.endsWith('.jsonl')) continue;
-        final s = await readClaudeSession(f);
-        if (s == null) continue;
-        if (cwd.isEmpty) cwd = s.$2;
-        sessions.add(s.$1);
-      }
+      try {
+        await for (final f in pd.list(followLinks: false)) {
+          if (f is! File || !f.path.endsWith('.jsonl')) continue;
+          try {
+            final s = await readClaudeSession(f);
+            if (s == null) continue;
+            if (cwd.isEmpty) cwd = s.$2;
+            sessions.add(s.$1);
+          } catch (_) {}
+        }
+      } catch (_) {}
       final name = cwd.isNotEmpty ? baseName(cwd) : _decodeClaudeDir(baseName(pd.path));
       out.add(ImportedProject(source: 'claude', name: name, path: cwd, sessions: sessions));
     }

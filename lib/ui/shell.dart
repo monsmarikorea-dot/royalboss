@@ -235,6 +235,8 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
         ),
         Expanded(
           child: ListView(padding: EdgeInsets.zero, children: [
+            // 쓰던 프로젝트·세션을 맨 위에: 아래 기능 메뉴에 밀려 스크롤해야만 보이던 문제(v1.5.6) 수정.
+            ..._importedSection(sectionLabel),
             sectionLabel(T.s('고정됨')),
             if (projects.isEmpty)
               Padding(
@@ -256,7 +258,6 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
                 ),
             sectionLabel(T.s('폴더')),
             navTile(const Icon(Icons.history, size: 20), T.s('최근 항목'), '', onTap: () => _go('projects')),
-            ..._importedSection(sectionLabel),
           ]),
         ),
         const Divider(height: 1),

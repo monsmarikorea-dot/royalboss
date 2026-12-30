@@ -861,6 +861,8 @@ class AppState extends ChangeNotifier {
   /// 가져온 목록을 다시 읽는다(CLI 기록은 자동, 웹 내보내기는 저장된 것 유지).
   Future<void> refreshImported({String? homeDir}) async {
     if (!isHub) return;
+    // 테스트에서는 실행하는 컴퓨터의 진짜 기록을 읽지 않는다(경로를 준 경우만).
+    if (homeDir == null && Platform.environment.containsKey('FLUTTER_TEST')) return;
     try {
       final cliProjects = await SessionImport.scanAll(homeDir: homeDir);
       final web = SessionImport.decode(settings.getString('import.web'));

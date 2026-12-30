@@ -59,6 +59,7 @@ void main() {
     await pumpPc(t);
     expect(find.byKey(const Key('royalSidebar')), findsOneWidget);
     for (final s in ['새 세션', '만들기', '고정됨', '폴더']) {
+      await reveal(t, find.text(T.s(s)));
       expect(find.text(T.s(s)), findsWidgets, reason: '"$s" 섹션이 사이드바에 있어야 함');
     }
     // 하단 5개 대상이 모두 라벨로 존재
@@ -111,18 +112,29 @@ void main() {
       a = await AppState.create();
     });
     await pumpPc(t, state: a);
+    await reveal(t, find.text(T.s('고정된 프로젝트가 없습니다')));
     expect(find.text(T.s('고정된 프로젝트가 없습니다')), findsOneWidget);
 
     a.importProject('/tmp/MarikoApp');
     await t.pump(const Duration(milliseconds: 100));
+    await reveal(t, find.text('MarikoApp'));
     expect(find.text('MarikoApp'), findsWidgets, reason: '가져온 프로젝트가 고정됨 목록에 뜬다');
     expect(find.text(T.s('고정된 프로젝트가 없습니다')), findsNothing, reason: '이제 안내는 사라진다');
   });
 
   testWidgets('"최근 항목"을 누르면 프로젝트 화면으로 간다', (t) async {
     await pumpPc(t);
+    await reveal(t, find.text(T.s('최근 항목')));
     await t.tap(find.text(T.s('최근 항목')));
     await t.pump(const Duration(milliseconds: 100));
     expect(find.byType(ProjectsScreen), findsOneWidget);
   });
+}
+
+/// 사이드바 목록은 맨 위에 "쓰던 프로젝트·세션"이 있어 아래 항목은 스크롤해야 보일 수 있다.
+Future<void> reveal(WidgetTester t, Finder f) async {
+  if (f.evaluate().isNotEmpty) return;
+  final list = find.descendant(of: find.byKey(const Key('royalSidebar')), matching: find.byType(Scrollable)).first;
+  await t.dragUntilVisible(f, list, const Offset(0, -60), maxIteration: 30);
+  await t.pump();
 }

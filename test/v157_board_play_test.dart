@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:royalboss/app/app_state.dart';
 import 'package:royalboss/core/ai_board.dart';
+import 'package:royalboss/core/session_import.dart';
 import 'package:royalboss/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -42,6 +43,28 @@ void main() {
       // apply는 risky면 손대지 않는다(SessionAssign 규칙 재확인).
       expect(a.auto, isFalse);
     });
+  });
+
+  test('Claude 기록: 한글이 -로 바뀐 폴더, cwd가 7번째 줄, subagents 하위 폴더는 세션에서 뺀다', () async {
+    final h = await Directory.systemTemp.createTemp('rbhome');
+    addTearDown(() => h.delete(recursive: true));
+    final pd = Directory('${h.path}/.claude/projects/C--PROJECT-----');
+    await Directory('${pd.path}/subagents').create(recursive: true);
+    final head = [
+      '{"type":"tools-used","sessionId":"s1"}',
+      '{"type":"derived-from","sessionId":"s1"}',
+      '{"type":"api-request-route","sessionId":"s1"}',
+      '{"type":"queue-operation","sessionId":"s1"}',
+      '{"type":"queue-operation","sessionId":"s1"}',
+      '{"type":"system","sessionId":"s1"}',
+      '{"type":"user","sessionId":"s1","cwd":"C:/PROJECT/로얄보스","timestamp":"2026-12-30T01:00:00Z","message":{"role":"user","content":"지휘판 만들어줘"}}',
+    ];
+    await File('${pd.path}/s1.jsonl').writeAsString(head.join('\n'));
+    await File('${pd.path}/subagents/x.jsonl').writeAsString('{"type":"user","sessionId":"sub","message":{"content":"하위"}}');
+    final ps = await SessionImport.scanAll(homeDir: h.path);
+    expect(ps, hasLength(1));
+    expect(ps.first.name, '로얄보스', reason: '폴더 이름이 아니라 기록 안의 cwd로');
+    expect(ps.first.sessions.map((s) => s.title), ['지휘판 만들어줘']);
   });
 
   Future<AppState> pump(WidgetTester t) async {

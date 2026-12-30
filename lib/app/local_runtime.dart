@@ -217,17 +217,79 @@ class LocalRuntime {
     } catch (_) {}
   }
 
+  /// 이미 깔린 Ollama를 먼저 찾는다: 사용자가 지정한 경로 → PATH → 기본 설치 위치 → 드라이브마다 흔한 폴더.
   String? _ollamaExe() {
+    final exe = Platform.isWindows ? 'ollama.exe' : 'ollama';
+    final sep = Platform.pathSeparator;
     final cands = <String>[
+      settings.getString('local.ollamaExe') ?? '',
+      for (final d in (Platform.environment['PATH'] ?? '').split(Platform.isWindows ? ';' : ':'))
+        if (d.trim().isNotEmpty) '${d.trim()}$sep$exe',
       if (Platform.isWindows) '${Platform.environment['LOCALAPPDATA'] ?? ''}\\Programs\\Ollama\\ollama.exe',
       if (Platform.isWindows) r'C:\Program Files\Ollama\ollama.exe',
+      if (Platform.isWindows)
+        for (final dr in _drives())
+          for (final sub in const [r'Ollama', r'AI-Models\ollama', r'AI-Models\Ollama', r'AI\Ollama', r'Program Files\Ollama', r'Programs\Ollama'])
+            '$dr\\$sub\\ollama.exe',
       if (!Platform.isWindows) '/usr/local/bin/ollama',
       if (!Platform.isWindows) '/usr/bin/ollama',
     ];
     for (final c in cands) {
-      if (File(c).existsSync()) return c;
+      if (c.isEmpty) continue;
+      try {
+        if (File(c).existsSync()) return c;
+      } catch (_) {}
     }
     return null;
+  }
+
+  static List<String> _drives() => [
+        for (final l in 'CDEFGH'.split(''))
+          if (_exists('$l:\\')) '$l:'
+      ];
+
+  static bool _exists(String d) {
+    try {
+      return Directory(d).existsSync();
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// 이미 받아 둔 모델 폴더를 찾는다(OLLAMA_MODELS → 지정 경로 → 기본 → 드라이브마다 흔한 폴더).
+  /// 모델 수(manifests 아래 파일 수)가 가장 많은 곳을 고른다. 없으면 null(Ollama 기본값 사용).
+  String? findModelsDir() {
+    final sep = Platform.pathSeparator;
+    final home = Platform.environment['USERPROFILE'] ?? Platform.environment['HOME'] ?? '';
+    final cands = <String>{
+      Platform.environment['OLLAMA_MODELS'] ?? '',
+      settings.getString('local.modelsDir') ?? '',
+      if (home.isNotEmpty) '$home$sep.ollama${sep}models',
+      if (Platform.isWindows)
+        for (final dr in _drives())
+          for (final sub in const [r'AI-Models\ollama', r'AI-Models\ollama\models', r'AI-Models\Ollama\models', r'Ollama\models', r'ollama\models', r'AI\ollama\models', r'models\ollama'])
+            '$dr\\$sub',
+    }..remove('');
+    String? best;
+    var bestN = 0;
+    for (final d in cands) {
+      final n = _countManifests('$d${sep}manifests');
+      if (n > bestN) {
+        best = d;
+        bestN = n;
+      }
+    }
+    return best;
+  }
+
+  static int _countManifests(String dir) {
+    try {
+      final d = Directory(dir);
+      if (!d.existsSync()) return 0;
+      return d.listSync(recursive: true, followLinks: false).whereType<File>().length;
+    } catch (_) {
+      return 0;
+    }
   }
 
   bool get installedOllama => _ollamaExe() != null;
@@ -246,6 +308,8 @@ class LocalRuntime {
           'OLLAMA_NUM_PARALLEL': '1', // 동시 요청마다 문맥 메모리가 늘어나는 것 막기
           'OLLAMA_KEEP_ALIVE': '5m',
           'OLLAMA_HOST': '$host:$port',
+          // 이미 받아 둔 모델이 다른 폴더(예: D:\\AI-Models\\ollama)에 있으면 그곳을 쓴다(다시 받지 않게).
+          if (Platform.environment['OLLAMA_MODELS'] == null && findModelsDir() != null) 'OLLAMA_MODELS': findModelsDir()!,
         });
         // 출력은 버린다(쌓이면 메모리 누수)
         _server!.stdout.drain<void>();
