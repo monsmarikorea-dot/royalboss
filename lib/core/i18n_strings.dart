@@ -2,6 +2,198 @@
 // 아래 JSON 주석과 맵을 함께 맞춰야 한다. test/i18n_test.dart가 누락을 잡는다.
 /*JSON
 {
+"요약 모델을 {0}(으)로 바꿨습니다. 기존 요약본과 채팅은 그대로 남고, 다음 요약부터 새 모델이 씁니다.": [
+"Summary model changed to {0}. Existing summaries and chats stay as they are; the new model is used from the next summary.",
+"要約モデルを{0}に変更しました。既存の要約とチャットはそのまま残り、次の要約から新しいモデルを使います。",
+"已将摘要模型改为{0}。现有摘要和聊天保持不变，从下一次摘要开始使用新模型。",
+"Zusammenfassungsmodell auf {0} geändert. Bestehende Zusammenfassungen und Chats bleiben erhalten; das neue Modell gilt ab der nächsten Zusammenfassung."
+],
+"자동(설치된 추천 모델)": [
+"Auto (installed recommended model)",
+"自動（インストール済みの推奨モデル）",
+"自动（已安装的推荐模型）",
+"Automatisch (installiertes empfohlenes Modell)"
+],
+"요약 모델: {0} · 저장된 요약본 {1}개(마지막: {2})": [
+"Summary model: {0} · {1} saved summaries (last: {2})",
+"要約モデル: {0} · 保存済み要約 {1}件（最後: {2}）",
+"摘要模型：{0} · 已保存摘要 {1} 份（最近：{2}）",
+"Zusammenfassungsmodell: {0} · {1} gespeicherte Zusammenfassungen (zuletzt: {2})"
+],
+"로컬 AI 메모리 한도를 시스템 {0}% · 그래픽 {1}%로 바꾸고 다시 배분했습니다.": [
+"Local AI memory limit set to system {0}% · graphics {1}% and reallocated.",
+"ローカルAIのメモリ上限をシステム{0}%・グラフィック{1}%に変更し、再配分しました。",
+"已将本地 AI 内存上限改为系统 {0}% · 显存 {1}% 并重新分配。",
+"Speichergrenze der lokalen KI auf System {0}% · Grafik {1}% gesetzt und neu verteilt."
+],
+"로컬 AI 우선순위: {0}": [
+"Local AI priority: {0}",
+"ローカルAIの優先順位: {0}",
+"本地 AI 优先顺序：{0}",
+"Priorität der lokalen KI: {0}"
+],
+"Ollama를 설치하는 중…": [
+"Installing Ollama…",
+"Ollamaをインストール中…",
+"正在安装 Ollama…",
+"Ollama wird installiert…"
+],
+"Ollama 설치에 실패했습니다. 윈도우 앱 설치 관리자(winget)가 있는지 확인해 주세요.": [
+"Ollama installation failed. Please check that the Windows app installer (winget) is available.",
+"Ollamaのインストールに失敗しました。Windowsのアプリインストーラー（winget）があるか確認してください。",
+"Ollama 安装失败。请确认 Windows 应用安装程序（winget）可用。",
+"Installation von Ollama fehlgeschlagen. Bitte prüfen Sie, ob der Windows-App-Installer (winget) vorhanden ist."
+],
+"로컬 AI 준비 완료: {0}. ROYALBOSS를 켜고 끌 때 함께 켜지고 꺼집니다.": [
+"Local AI ready: {0}. It starts and stops together with ROYALBOSS.",
+"ローカルAIの準備完了: {0}。ROYALBOSSの起動・終了と一緒にオン・オフします。",
+"本地 AI 已就绪：{0}。它会随 ROYALBOSS 一起启动和关闭。",
+"Lokale KI bereit: {0}. Sie startet und stoppt zusammen mit ROYALBOSS."
+],
+"{0}이(가) 없어 받는 중… (내 PC에서 공식 저장소로 받습니다)": [
+"{0} is missing, downloading… (from the official registry to this PC)",
+"{0}がないためダウンロード中…（このPCに公式リポジトリから取得します）",
+"缺少 {0}，正在下载…（从官方仓库下载到本机）",
+"{0} fehlt, wird heruntergeladen… (aus der offiziellen Quelle auf diesen PC)"
+],
+"받는 중 {0}%": [
+"Downloading {0}%",
+"ダウンロード中 {0}%",
+"正在下载 {0}%",
+"Herunterladen {0}%"
+],
+"{0} 받기에 실패했습니다. 인터넷 연결과 남은 디스크를 확인해 주세요.": [
+"Failed to download {0}. Please check the internet connection and free disk space.",
+"{0}のダウンロードに失敗しました。インターネット接続と空きディスクを確認してください。",
+"下载 {0} 失败。请检查网络连接和剩余磁盘空间。",
+"Herunterladen von {0} fehlgeschlagen. Bitte Internetverbindung und freien Speicherplatz prüfen."
+],
+"대화를 요약했습니다. 다음부터 AI에게는 요약과 최근 대화만 보냅니다.": [
+"Chat summarized. From now on only the summary and recent messages are sent to the AI.",
+"会話を要約しました。今後AIには要約と最近の会話だけを送ります。",
+"已摘要对话。之后只会把摘要和最近的对话发送给 AI。",
+"Chat zusammengefasst. Ab jetzt werden nur die Zusammenfassung und die letzten Nachrichten an die KI gesendet."
+],
+"요약할 로컬 AI 모델이 없습니다. \"로컬 AI 설치해줘\"라고 말해 주세요.": [
+"There is no local AI model for summaries. Say \"install local AI\".",
+"要約に使うローカルAIモデルがありません。「ローカルAIをインストールして」と言ってください。",
+"没有可用于摘要的本地 AI 模型。请说\"安装本地 AI\"。",
+"Es gibt kein lokales KI-Modell für Zusammenfassungen. Sagen Sie \"lokale KI installieren\"."
+],
+"요약에 실패해 기존 요약본을 그대로 둡니다.": [
+"Summarizing failed; the existing summary is kept.",
+"要約に失敗したため、既存の要約をそのまま残します。",
+"摘要失败，保留现有摘要。",
+"Zusammenfassung fehlgeschlagen; die bestehende Zusammenfassung bleibt."
+],
+"아직 요약할 만큼 대화가 쌓이지 않았습니다.": [
+"Not enough conversation to summarize yet.",
+"まだ要約するほど会話がたまっていません。",
+"对话还不够多，暂不需要摘要。",
+"Noch nicht genug Gesprächsverlauf zum Zusammenfassen."
+],
+"고사양": [
+"High-end",
+"高スペック",
+"高配置",
+"Hohe Leistung"
+],
+"중사양": [
+"Mid-range",
+"中スペック",
+"中配置",
+"Mittlere Leistung"
+],
+"저사양": [
+"Low-end",
+"低スペック",
+"低配置",
+"Niedrige Leistung"
+],
+"내 PC: 시스템 메모리 {0}GB · 그래픽 메모리 {1}GB {2} → {3}": [
+"This PC: system memory {0}GB · graphics memory {1}GB {2} → {3}",
+"このPC: システムメモリ {0}GB · グラフィックメモリ {1}GB {2} → {3}",
+"本机：系统内存 {0}GB · 显存 {1}GB {2} → {3}",
+"Dieser PC: Arbeitsspeicher {0}GB · Grafikspeicher {1}GB {2} → {3}"
+],
+"추천 모델(상업 사용 가능): {0}": [
+"Recommended models (commercial use allowed): {0}",
+"推奨モデル（商用利用可）: {0}",
+"推荐模型（可商用）：{0}",
+"Empfohlene Modelle (kommerziell nutzbar): {0}"
+],
+"설치된 로컬 모델: {0}": [
+"Installed local models: {0}",
+"インストール済みローカルモデル: {0}",
+"已安装的本地模型：{0}",
+"Installierte lokale Modelle: {0}"
+],
+"로컬 AI 서버(Ollama)가 꺼져 있습니다. \"로컬 AI 설치해줘\"라고 하면 설치·실행까지 자동으로 합니다.": [
+"The local AI server (Ollama) is off. Say \"install local AI\" and it will be installed and started automatically.",
+"ローカルAIサーバー（Ollama）がオフです。「ローカルAIをインストールして」と言えば、インストールから起動まで自動で行います。",
+"本地 AI 服务器（Ollama）未运行。说\"安装本地 AI\"即可自动安装并启动。",
+"Der lokale KI-Server (Ollama) ist aus. Sagen Sie \"lokale KI installieren\", dann wird er automatisch installiert und gestartet."
+],
+"메모리 배분(최대 시스템 {0}% · 그래픽 {1}%):": [
+"Memory allocation (max system {0}% · graphics {1}%):",
+"メモリ配分（最大 システム{0}% · グラフィック{1}%）:",
+"内存分配（最多 系统 {0}% · 显存 {1}%）：",
+"Speicheraufteilung (max. System {0}% · Grafik {1}%):"
+],
+"메모리에 들어가지 않아 막음": [
+"Blocked: does not fit in memory",
+"メモリに収まらないためブロック",
+"内存放不下，已阻止",
+"Blockiert: passt nicht in den Speicher"
+],
+"{0}순위 {1}: 그래픽 {2}GB + 시스템 {3}GB · 문맥 {4}": [
+"Priority {0} {1}: graphics {2}GB + system {3}GB · context {4}",
+"優先{0} {1}: グラフィック {2}GB + システム {3}GB · コンテキスト {4}",
+"第 {0} 位 {1}：显存 {2}GB + 系统 {3}GB · 上下文 {4}",
+"Priorität {0} {1}: Grafik {2}GB + System {3}GB · Kontext {4}"
+],
+"쓸 때만 올림": [
+"loaded only when used",
+"使うときだけ読み込み",
+"仅在使用时加载",
+"nur bei Bedarf geladen"
+],
+"이 기능은 PC(허브)에서만 됩니다.": [
+"This feature works only on the PC (hub).",
+"この機能はPC（ハブ）でのみ使えます。",
+"此功能仅在电脑（中枢）上可用。",
+"Diese Funktion gibt es nur auf dem PC (Hub)."
+],
+"로컬 AI 시작 실패: {0}": [
+"Local AI failed to start: {0}",
+"ローカルAIの起動に失敗: {0}",
+"本地 AI 启动失败：{0}",
+"Start der lokalen KI fehlgeschlagen: {0}"
+],
+"대화 보관함 저장 실패: {0}": [
+"Failed to save the chat archive: {0}",
+"会話アーカイブの保存に失敗: {0}",
+"保存对话存档失败：{0}",
+"Speichern des Chat-Archivs fehlgeschlagen: {0}"
+],
+"로컬 AI 서버가 멈춰 다시 켰습니다.": [
+"The local AI server stopped, so it was restarted.",
+"ローカルAIサーバーが停止したため再起動しました。",
+"本地 AI 服务器停止了，已重新启动。",
+"Der lokale KI-Server war gestoppt und wurde neu gestartet."
+],
+"메모리가 계속 부족해 로컬 AI를 내렸습니다. 필요하면 다시 올립니다.": [
+"Memory stayed low, so the local AI was unloaded. It will be loaded again when needed.",
+"メモリ不足が続いたためローカルAIを解放しました。必要になれば再び読み込みます。",
+"内存持续不足，已卸载本地 AI。需要时会重新加载。",
+"Der Speicher blieb knapp, daher wurde die lokale KI entladen. Bei Bedarf wird sie wieder geladen."
+],
+"메모리가 부족해 뒤 순서 로컬 AI({0})를 내렸습니다.": [
+"Memory was low, so the lower-priority local AI ({0}) was unloaded.",
+"メモリ不足のため、優先順位の低いローカルAI（{0}）を解放しました。",
+"内存不足，已卸载优先级较低的本地 AI（{0}）。",
+"Speicher knapp, daher wurde die nachrangige lokale KI ({0}) entladen."
+],
 "자동": [
 "Auto",
 "自動",
@@ -7161,4 +7353,36 @@ const Map<String, List<String>> kStrings = {
   '저장하고 확인 메일 보내기': ['Save and send a test email', '保存して確認メールを送信', '保存并发送确认邮件', 'Speichern und Test-E-Mail senden'],
   '비밀번호를 잃어버렸을 때 8자리 코드를 받을 메일입니다': ['The email that receives the 8-digit code if you lose the password', 'パスワードをなくしたとき8桁コードを受け取るメールです', '丢失密码时接收8位验证码的邮箱', 'E-Mail, die den 8-stelligen Code erhält, wenn Sie das Passwort verlieren'],
   '복구 메일 주소를 넣어 주세요': ['Please enter a recovery email address', '復旧メールアドレスを入力してください', '请输入恢复邮箱地址', 'Bitte geben Sie eine Wiederherstellungs-E-Mail ein'],
+  '요약 모델을 {0}(으)로 바꿨습니다. 기존 요약본과 채팅은 그대로 남고, 다음 요약부터 새 모델이 씁니다.': ['Summary model changed to {0}. Existing summaries and chats stay as they are; the new model is used from the next summary.', '要約モデルを{0}に変更しました。既存の要約とチャットはそのまま残り、次の要約から新しいモデルを使います。', '已将摘要模型改为{0}。现有摘要和聊天保持不变，从下一次摘要开始使用新模型。', 'Zusammenfassungsmodell auf {0} geändert. Bestehende Zusammenfassungen und Chats bleiben erhalten; das neue Modell gilt ab der nächsten Zusammenfassung.'],
+  '자동(설치된 추천 모델)': ['Auto (installed recommended model)', '自動（インストール済みの推奨モデル）', '自动（已安装的推荐模型）', 'Automatisch (installiertes empfohlenes Modell)'],
+  '요약 모델: {0} · 저장된 요약본 {1}개(마지막: {2})': ['Summary model: {0} · {1} saved summaries (last: {2})', '要約モデル: {0} · 保存済み要約 {1}件（最後: {2}）', '摘要模型：{0} · 已保存摘要 {1} 份（最近：{2}）', 'Zusammenfassungsmodell: {0} · {1} gespeicherte Zusammenfassungen (zuletzt: {2})'],
+  '로컬 AI 메모리 한도를 시스템 {0}% · 그래픽 {1}%로 바꾸고 다시 배분했습니다.': ['Local AI memory limit set to system {0}% · graphics {1}% and reallocated.', 'ローカルAIのメモリ上限をシステム{0}%・グラフィック{1}%に変更し、再配分しました。', '已将本地 AI 内存上限改为系统 {0}% · 显存 {1}% 并重新分配。', 'Speichergrenze der lokalen KI auf System {0}% · Grafik {1}% gesetzt und neu verteilt.'],
+  '로컬 AI 우선순위: {0}': ['Local AI priority: {0}', 'ローカルAIの優先順位: {0}', '本地 AI 优先顺序：{0}', 'Priorität der lokalen KI: {0}'],
+  'Ollama를 설치하는 중…': ['Installing Ollama…', 'Ollamaをインストール中…', '正在安装 Ollama…', 'Ollama wird installiert…'],
+  'Ollama 설치에 실패했습니다. 윈도우 앱 설치 관리자(winget)가 있는지 확인해 주세요.': ['Ollama installation failed. Please check that the Windows app installer (winget) is available.', 'Ollamaのインストールに失敗しました。Windowsのアプリインストーラー（winget）があるか確認してください。', 'Ollama 安装失败。请确认 Windows 应用安装程序（winget）可用。', 'Installation von Ollama fehlgeschlagen. Bitte prüfen Sie, ob der Windows-App-Installer (winget) vorhanden ist.'],
+  '로컬 AI 준비 완료: {0}. ROYALBOSS를 켜고 끌 때 함께 켜지고 꺼집니다.': ['Local AI ready: {0}. It starts and stops together with ROYALBOSS.', 'ローカルAIの準備完了: {0}。ROYALBOSSの起動・終了と一緒にオン・オフします。', '本地 AI 已就绪：{0}。它会随 ROYALBOSS 一起启动和关闭。', 'Lokale KI bereit: {0}. Sie startet und stoppt zusammen mit ROYALBOSS.'],
+  '{0}이(가) 없어 받는 중… (내 PC에서 공식 저장소로 받습니다)': ['{0} is missing, downloading… (from the official registry to this PC)', '{0}がないためダウンロード中…（このPCに公式リポジトリから取得します）', '缺少 {0}，正在下载…（从官方仓库下载到本机）', '{0} fehlt, wird heruntergeladen… (aus der offiziellen Quelle auf diesen PC)'],
+  '받는 중 {0}%': ['Downloading {0}%', 'ダウンロード中 {0}%', '正在下载 {0}%', 'Herunterladen {0}%'],
+  '{0} 받기에 실패했습니다. 인터넷 연결과 남은 디스크를 확인해 주세요.': ['Failed to download {0}. Please check the internet connection and free disk space.', '{0}のダウンロードに失敗しました。インターネット接続と空きディスクを確認してください。', '下载 {0} 失败。请检查网络连接和剩余磁盘空间。', 'Herunterladen von {0} fehlgeschlagen. Bitte Internetverbindung und freien Speicherplatz prüfen.'],
+  '대화를 요약했습니다. 다음부터 AI에게는 요약과 최근 대화만 보냅니다.': ['Chat summarized. From now on only the summary and recent messages are sent to the AI.', '会話を要約しました。今後AIには要約と最近の会話だけを送ります。', '已摘要对话。之后只会把摘要和最近的对话发送给 AI。', 'Chat zusammengefasst. Ab jetzt werden nur die Zusammenfassung und die letzten Nachrichten an die KI gesendet.'],
+  '요약할 로컬 AI 모델이 없습니다. "로컬 AI 설치해줘"라고 말해 주세요.': ['There is no local AI model for summaries. Say "install local AI".', '要約に使うローカルAIモデルがありません。「ローカルAIをインストールして」と言ってください。', '没有可用于摘要的本地 AI 模型。请说"安装本地 AI"。', 'Es gibt kein lokales KI-Modell für Zusammenfassungen. Sagen Sie "lokale KI installieren".'],
+  '요약에 실패해 기존 요약본을 그대로 둡니다.': ['Summarizing failed; the existing summary is kept.', '要約に失敗したため、既存の要約をそのまま残します。', '摘要失败，保留现有摘要。', 'Zusammenfassung fehlgeschlagen; die bestehende Zusammenfassung bleibt.'],
+  '아직 요약할 만큼 대화가 쌓이지 않았습니다.': ['Not enough conversation to summarize yet.', 'まだ要約するほど会話がたまっていません。', '对话还不够多，暂不需要摘要。', 'Noch nicht genug Gesprächsverlauf zum Zusammenfassen.'],
+  '고사양': ['High-end', '高スペック', '高配置', 'Hohe Leistung'],
+  '중사양': ['Mid-range', '中スペック', '中配置', 'Mittlere Leistung'],
+  '저사양': ['Low-end', '低スペック', '低配置', 'Niedrige Leistung'],
+  '내 PC: 시스템 메모리 {0}GB · 그래픽 메모리 {1}GB {2} → {3}': ['This PC: system memory {0}GB · graphics memory {1}GB {2} → {3}', 'このPC: システムメモリ {0}GB · グラフィックメモリ {1}GB {2} → {3}', '本机：系统内存 {0}GB · 显存 {1}GB {2} → {3}', 'Dieser PC: Arbeitsspeicher {0}GB · Grafikspeicher {1}GB {2} → {3}'],
+  '추천 모델(상업 사용 가능): {0}': ['Recommended models (commercial use allowed): {0}', '推奨モデル（商用利用可）: {0}', '推荐模型（可商用）：{0}', 'Empfohlene Modelle (kommerziell nutzbar): {0}'],
+  '설치된 로컬 모델: {0}': ['Installed local models: {0}', 'インストール済みローカルモデル: {0}', '已安装的本地模型：{0}', 'Installierte lokale Modelle: {0}'],
+  '로컬 AI 서버(Ollama)가 꺼져 있습니다. "로컬 AI 설치해줘"라고 하면 설치·실행까지 자동으로 합니다.': ['The local AI server (Ollama) is off. Say "install local AI" and it will be installed and started automatically.', 'ローカルAIサーバー（Ollama）がオフです。「ローカルAIをインストールして」と言えば、インストールから起動まで自動で行います。', '本地 AI 服务器（Ollama）未运行。说"安装本地 AI"即可自动安装并启动。', 'Der lokale KI-Server (Ollama) ist aus. Sagen Sie "lokale KI installieren", dann wird er automatisch installiert und gestartet.'],
+  '메모리 배분(최대 시스템 {0}% · 그래픽 {1}%):': ['Memory allocation (max system {0}% · graphics {1}%):', 'メモリ配分（最大 システム{0}% · グラフィック{1}%）:', '内存分配（最多 系统 {0}% · 显存 {1}%）：', 'Speicheraufteilung (max. System {0}% · Grafik {1}%):'],
+  '메모리에 들어가지 않아 막음': ['Blocked: does not fit in memory', 'メモリに収まらないためブロック', '内存放不下，已阻止', 'Blockiert: passt nicht in den Speicher'],
+  '{0}순위 {1}: 그래픽 {2}GB + 시스템 {3}GB · 문맥 {4}': ['Priority {0} {1}: graphics {2}GB + system {3}GB · context {4}', '優先{0} {1}: グラフィック {2}GB + システム {3}GB · コンテキスト {4}', '第 {0} 位 {1}：显存 {2}GB + 系统 {3}GB · 上下文 {4}', 'Priorität {0} {1}: Grafik {2}GB + System {3}GB · Kontext {4}'],
+  '쓸 때만 올림': ['loaded only when used', '使うときだけ読み込み', '仅在使用时加载', 'nur bei Bedarf geladen'],
+  '이 기능은 PC(허브)에서만 됩니다.': ['This feature works only on the PC (hub).', 'この機能はPC（ハブ）でのみ使えます。', '此功能仅在电脑（中枢）上可用。', 'Diese Funktion gibt es nur auf dem PC (Hub).'],
+  '로컬 AI 시작 실패: {0}': ['Local AI failed to start: {0}', 'ローカルAIの起動に失敗: {0}', '本地 AI 启动失败：{0}', 'Start der lokalen KI fehlgeschlagen: {0}'],
+  '대화 보관함 저장 실패: {0}': ['Failed to save the chat archive: {0}', '会話アーカイブの保存に失敗: {0}', '保存对话存档失败：{0}', 'Speichern des Chat-Archivs fehlgeschlagen: {0}'],
+  '로컬 AI 서버가 멈춰 다시 켰습니다.': ['The local AI server stopped, so it was restarted.', 'ローカルAIサーバーが停止したため再起動しました。', '本地 AI 服务器停止了，已重新启动。', 'Der lokale KI-Server war gestoppt und wurde neu gestartet.'],
+  '메모리가 계속 부족해 로컬 AI를 내렸습니다. 필요하면 다시 올립니다.': ['Memory stayed low, so the local AI was unloaded. It will be loaded again when needed.', 'メモリ不足が続いたためローカルAIを解放しました。必要になれば再び読み込みます。', '内存持续不足，已卸载本地 AI。需要时会重新加载。', 'Der Speicher blieb knapp, daher wurde die lokale KI entladen. Bei Bedarf wird sie wieder geladen.'],
+  '메모리가 부족해 뒤 순서 로컬 AI({0})를 내렸습니다.': ['Memory was low, so the lower-priority local AI ({0}) was unloaded.', 'メモリ不足のため、優先順位の低いローカルAI（{0}）を解放しました。', '内存不足，已卸载优先级较低的本地 AI（{0}）。', 'Speicher knapp, daher wurde die nachrangige lokale KI ({0}) entladen.'],
 };
