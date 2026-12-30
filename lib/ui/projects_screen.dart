@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/app_state.dart';
 import '../core/i18n.dart';
+import '../core/project_templates.dart';
 import '../hub/cli.dart';
 import 'savings_view.dart';
 
@@ -63,6 +64,28 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     ]);
   }
 
+  /// 가져온 프로젝트 연결: 그 폴더에 새 파일을 만들기 전에 이름을 보여 주고 묻는다.
+  Future<void> _link(String path, String name) async {
+    final miss = ProjectTemplates.missing(path, name);
+    var make = false;
+    if (miss.isNotEmpty) {
+      make = await showDialog<bool>(
+            context: context,
+            builder: (c) => AlertDialog(
+              title: Text(T.s('프로젝트 틀 파일을 만들까요?')),
+              content: Text(T.s('{0} 폴더에 아래 파일이 없어요. 만들면 AI가 할 일·결정·버그를 이 파일에 적어 가며 일해요.\n\n{1}', [path, miss.join('\n')])),
+              actions: [
+                TextButton(key: const Key('projects.tpl.no'), onPressed: () => Navigator.pop(c, false), child: Text(T.s('만들지 않고 연결'))),
+                FilledButton(key: const Key('projects.tpl.yes'), onPressed: () => Navigator.pop(c, true), child: Text(T.s('만들고 연결'))),
+              ],
+            ),
+          ) ??
+          false;
+    }
+    if (!mounted) return;
+    setState(() => app.importProject(path, templates: make));
+  }
+
   /// 이 PC의 Claude Code·Codex·Gemini 기록에서 찾은 프로젝트. 누르면 위 목록에 연결된다.
   List<Widget> _imported(ThemeData th) {
     final linked = {for (final p in app.projects) p.path.toLowerCase().replaceAll('\\', '/')};
@@ -89,7 +112,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
               ? const Icon(Icons.check, size: 18, color: Color(0xFF3DDC84))
               : TextButton(
                   key: Key('projects.link.${p.name}'),
-                  onPressed: () => setState(() => app.importProject(p.path)),
+                  onPressed: () => _link(p.path, p.name),
                   child: Text(T.s('연결')),
                 ),
         ),

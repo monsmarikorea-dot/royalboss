@@ -14,6 +14,16 @@ class ProjectTemplates {
         'CLAUDE.md': '# $name\n\n- 작업 전 DECISIONS.md의 결정을 지킨다.\n- 할 일은 TASKS.md, 버그는 BUGS.md, 바뀐 내용은 CHANGELOG.md에 남긴다.\n- 비밀값(키·비밀번호)은 저장소에 넣지 않는다.\n',
       };
 
+  /// 그 폴더에 아직 없는 틀 파일 이름(만들기 전에 사용자에게 보여 주기용).
+  static List<String> missing(String path, String name) {
+    final dir = Directory(path);
+    if (!dir.existsSync()) return const [];
+    return [
+      for (final k in files(name).keys)
+        if (!File('${dir.path}${Platform.pathSeparator}$k').existsSync()) k
+    ];
+  }
+
   /// 없는 파일만 만들고, 만든 파일 이름을 돌려준다. 폴더가 없거나 쓰기 실패면 빈 목록.
   static List<String> ensure(String path, String name) {
     final dir = Directory(path);

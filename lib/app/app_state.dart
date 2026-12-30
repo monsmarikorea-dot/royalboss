@@ -1427,7 +1427,8 @@ class AppState extends ChangeNotifier {
     return note;
   }
 
-  Project addProject(String path) {
+  /// [templates]가 false면 틀 파일을 만들지 않는다(가져온 프로젝트 연결은 화면에서 먼저 묻는다).
+  Project addProject(String path, {bool templates = true}) {
     final norm = path.replaceAll(RegExp(r'[\\/]+$'), '');
     for (final p in projects) {
       if (p.path.toLowerCase() == norm.toLowerCase()) return p;
@@ -1440,7 +1441,7 @@ class AppState extends ChangeNotifier {
     final p = Project(name, norm, order: order.isEmpty ? ['claude', 'gemini', 'codex'] : order);
     projects.add(p);
     // v1.5.4: 프로젝트 틀(GDD·TASKS·DECISIONS·BUGS·CHANGELOG·CLAUDE.md) — 없는 것만 만든다
-    if (isHub && autoProjectTemplates) {
+    if (isHub && autoProjectTemplates && templates) {
       final made = ProjectTemplates.ensure(norm, name);
       if (made.isNotEmpty) say(T.s('프로젝트 틀을 만들었습니다: {0}', [made.join(', ')]));
     }
@@ -1460,7 +1461,7 @@ class AppState extends ChangeNotifier {
   // 채팅·버튼·프로젝트 메뉴·원격(관리자)에서 모두 이 하나의 표면을 쓴다.
 
   /// 프로젝트 가져오기(폴더 import). 이미 있으면 그 프로젝트를 돌려준다.
-  Project importProject(String path) => addProject(path);
+  Project importProject(String path, {bool templates = true}) => addProject(path, templates: templates);
 
   Project? projectByName(String name) {
     final n = name.trim().toLowerCase();

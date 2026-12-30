@@ -7945,6 +7945,30 @@
 "スマホのROYALBOSSアプリの最初の画面にこのコードを貼り付けると、このPC画面をスマホでそのまま見て同じように操作できます。",
 "在手机 ROYALBOSS 应用首屏粘贴此代码，即可在手机上原样查看并同样操作此 PC 画面。",
 "Füge diesen Code auf dem ersten Bildschirm der ROYALBOSS-Handy-App ein, um diesen PC-Bildschirm vom Handy aus genauso zu sehen und zu bedienen."
+],
+"프로젝트 틀 파일을 만들까요?": [
+"Create the project template files?",
+"プロジェクトのテンプレートファイルを作りますか?",
+"要创建项目模板文件吗?",
+"Projektvorlagen-Dateien anlegen?"
+],
+"{0} 폴더에 아래 파일이 없어요. 만들면 AI가 할 일·결정·버그를 이 파일에 적어 가며 일해요.\n\n{1}": [
+"These files are missing in {0}. If created, the AI keeps tasks, decisions and bugs in them as it works.\n\n{1}",
+"{0} フォルダに次のファイルがありません。作成すると、AIが作業・決定・バグをこれらに記録しながら作業します。\n\n{1}",
+"{0} 文件夹中没有以下文件。创建后AI会在其中记录任务、决定和缺陷。\n\n{1}",
+"In {0} fehlen diese Dateien. Wenn angelegt, notiert die KI darin Aufgaben, Entscheidungen und Fehler.\n\n{1}"
+],
+"만들지 않고 연결": [
+"Connect without creating",
+"作成せずに接続",
+"不创建直接连接",
+"Ohne Anlegen verbinden"
+],
+"만들고 연결": [
+"Create and connect",
+"作成して接続",
+"创建并连接",
+"Anlegen und verbinden"
 ]
 }
 JSON*/
@@ -9273,4 +9297,8 @@ const Map<String, List<String>> kStrings = {
   '지우기': ['Delete', '削除', '删除', 'Löschen'],
   '휴대폰에서 조작 중': ['Phone is controlling', 'スマホから操作中', '手机正在操作', 'Handy steuert'],
   '휴대폰 ROYALBOSS 앱 첫 화면에 이 코드를 붙여 넣으면 이 PC 화면을 휴대폰에서 그대로 보고 똑같이 조작할 수 있습니다.': ['Paste this code on the first screen of the ROYALBOSS phone app to see and operate this PC screen from your phone exactly as here.', 'スマホのROYALBOSSアプリの最初の画面にこのコードを貼り付けると、このPC画面をスマホでそのまま見て同じように操作できます。', '在手机 ROYALBOSS 应用首屏粘贴此代码，即可在手机上原样查看并同样操作此 PC 画面。', 'Füge diesen Code auf dem ersten Bildschirm der ROYALBOSS-Handy-App ein, um diesen PC-Bildschirm vom Handy aus genauso zu sehen und zu bedienen.'],
+  '프로젝트 틀 파일을 만들까요?': ['Create the project template files?', 'プロジェクトのテンプレートファイルを作りますか?', '要创建项目模板文件吗?', 'Projektvorlagen-Dateien anlegen?'],
+  '{0} 폴더에 아래 파일이 없어요. 만들면 AI가 할 일·결정·버그를 이 파일에 적어 가며 일해요.\n\n{1}': ['These files are missing in {0}. If created, the AI keeps tasks, decisions and bugs in them as it works.\n\n{1}', '{0} フォルダに次のファイルがありません。作成すると、AIが作業・決定・バグをこれらに記録しながら作業します。\n\n{1}', '{0} 文件夹中没有以下文件。创建后AI会在其中记录任务、决定和缺陷。\n\n{1}', 'In {0} fehlen diese Dateien. Wenn angelegt, notiert die KI darin Aufgaben, Entscheidungen und Fehler.\n\n{1}'],
+  '만들지 않고 연결': ['Connect without creating', '作成せずに接続', '不创建直接连接', 'Ohne Anlegen verbinden'],
+  '만들고 연결': ['Create and connect', '作成して接続', '创建并连接', 'Anlegen und verbinden'],
 };
