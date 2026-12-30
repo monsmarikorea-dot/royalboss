@@ -1251,14 +1251,14 @@ class AdminServer {
           return _json(res, 401, {'error': T.s('비밀번호 또는 2단계 코드가 틀렸습니다')});
         }
         final t = randomToken();
-        _adminSessions[t] = DateTime.now().add(const Duration(hours: 8));
+        _adminSessions[t] = clock().add(const Duration(hours: 8));
         _log('admin', T.s('관리자 로그인 ({0})', [ip]));
         await _save();
         return _json(res, 200, {'token': t});
       }
       if (path.startsWith('/admin/api/')) {
         final exp = auth == null ? null : _adminSessions[auth];
-        if (exp == null || DateTime.now().isAfter(exp)) return _json(res, 401, {'error': T.s('관리자 로그인이 필요합니다')});
+        if (exp == null || clock().isAfter(exp)) return _json(res, 401, {'error': T.s('관리자 로그인이 필요합니다')});
         final seg = path.substring('/admin/api/'.length).split('/');
         switch ((req.method, seg.first)) {
           case ('POST', 'reset_admin'):
