@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:royalboss/app/app_state.dart';
 import 'package:royalboss/app/local_commands.dart';
 import 'package:royalboss/app/local_runtime.dart';
 import 'package:royalboss/core/chat_memory.dart';
@@ -357,6 +358,38 @@ void main() {
       expect(rt.summaryModelFor(['qwen3.5:4b', 'gemma4:12b']), 'qwen3.5:4b');
       s.summaryModel = 'llama9:70b';
       expect(rt.summaryModelFor(['qwen3.5:4b', 'gemma4:12b']), 'gemma4:12b', reason: '없는 모델이면 자동으로');
+    });
+  });
+
+  group('앱 연결(요약 모델 명령·보관·누수)', () {
+    TestWidgetsFlutterBinding.ensureInitialized();
+
+    test('채팅으로 요약 모델 보기·자동으로 바꾸기, 기존 요약본 유지', () async {
+      SharedPreferences.setMockInitialValues({});
+      final a = await AppState.create();
+      a.memory.summaries.add(ChatSummary(text: '옛 요약', model: 'local:gemma4:12b', upTo: DateTime(2026, 12, 30), covered: 30));
+      a.settings.summaryModel = 'qwen3.5:9b';
+      await a.send('요약 모델');
+      expect(a.chat.last.content, contains('qwen3.5:9b'));
+      expect(a.chat.last.content, contains('local:gemma4:12b'));
+      await a.send('요약 모델 자동으로 바꿔');
+      expect(a.settings.summaryModel, '');
+      expect(a.memory.summaries.single.text, '옛 요약', reason: '모델을 바꿔도 요약본은 그대로');
+      final b = await AppState.create(); // 다시 켜도 남아 있다
+      expect(b.memory.summaries.single.model, 'local:gemma4:12b');
+      await a.shutdown();
+      await a.shutdown(); // 두 번 불러도 안전
+    });
+
+    test('대화가 600개를 넘으면 오래된 것은 파일 보관함으로 넘기고 앱 메모리를 비운다', () async {
+      SharedPreferences.setMockInitialValues({});
+      final a = await AppState.create();
+      for (var i = 0; i < 700; i++) {
+        a.chat.add(ChatMessage('user', '$i'));
+      }
+      await a.saveLocal();
+      expect(a.chat.length, 400);
+      expect(a.chat.first.content, '300');
     });
   });
 }
