@@ -917,7 +917,9 @@ class AppState extends ChangeNotifier {
     final slots = local.slots(localInstalled);
     bool inst(String id) => cli.installed[id] ?? false;
     return BoardInput(
-      localMain: slots.isEmpty ? (localInstalled.isEmpty ? null : localInstalled.first) : slots.first.model,
+      localMain: slots.isNotEmpty
+          ? slots.first.model
+          : (localInstalled.isNotEmpty ? localInstalled.first : (settings.localPriority.isNotEmpty ? settings.localPriority.first : null)),
       localSecond: slots.length > 1 ? slots[1].model : null,
       localUp: localUp,
       cli: {
@@ -937,7 +939,8 @@ class AppState extends ChangeNotifier {
   Future<void> refreshLocalBoard() async {
     if (!isHub || !LocalRuntime.supported()) return;
     final up = await local.up();
-    final inst = up ? await local.installed() : <String>[];
+    // 서버가 잠깐 꺼져도(다시 켜는 중) 마지막으로 본 모델 목록은 유지한다 → "설치 전"으로 잘못 보이지 않게.
+    final inst = up ? await local.installed() : localInstalled;
     if (up != localUp || inst.join(',') != localInstalled.join(',')) {
       localUp = up;
       localInstalled = inst;
