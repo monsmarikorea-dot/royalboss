@@ -93,6 +93,16 @@ class LocalCenter {
     return fit.isEmpty ? null : fit.first;
   }
 
+  /// 이미 받아 둔 모델이 하나라도 있으면 그중에서 고른다(새로 받지 않기). 없을 때만 null.
+  static String? pickExisting(List<String> installed, PcSpec s) {
+    final usable = installed.where((m) => !m.startsWith('rb-') && !_isEmbed(m)).toList();
+    if (usable.isEmpty) return null;
+    final p = pickInstalled(usable, s);
+    if (p != null) return p;
+    usable.sort((a, b) => info(a).sizeGb.compareTo(info(b).sizeGb));
+    return usable.first;
+  }
+
   static bool _isEmbed(String m) => RegExp('embed|bge|nomic|minilm', caseSensitive: false).hasMatch(m);
 }
 

@@ -100,6 +100,11 @@ class LocalCommands {
       case LocalCmd.install:
         if (!_gate(app, out)) return true;
         if (!rt.installedOllama && !await rt.up()) {
+          final others = rt.otherRuntimes();
+          if (others.isNotEmpty) {
+            out(T.s('이 PC에 이미 {0}이(가) 있어 새로 설치하지 않았어요. 그 프로그램 연결은 다음 버전에서 해요', [others.join(', ')]));
+            return true;
+          }
           out(T.s('Ollama를 설치하는 중…'));
           if (!await rt.installOllama()) {
             out(T.s('Ollama 설치에 실패했습니다. 윈도우 앱 설치 관리자(winget)가 있는지 확인해 주세요.'));
@@ -109,7 +114,7 @@ class LocalCommands {
         await rt.startAll();
         final spec = rt.spec ?? await rt.readSpec();
         final inst = await rt.installed();
-        var model = LocalCenter.pickInstalled(inst, spec);
+        var model = LocalCenter.pickExisting(inst, spec);
         if (model == null) {
           model = LocalCenter.recommend(spec).first.tag;
           if (!await _pull(app, model, out)) return true;

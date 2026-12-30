@@ -7789,6 +7789,12 @@
 "バランス(既定)",
 "均衡(默认)",
 "Ausgewogen (Standard)"
+],
+"이 PC에 이미 {0}이(가) 있어 새로 설치하지 않았어요. 그 프로그램 연결은 다음 버전에서 해요": [
+"{0} is already on this PC, so nothing new was installed. Connecting to it comes in the next version.",
+"このPCにはすでに{0}があるため、新たにインストールしませんでした。接続は次のバージョンで対応します。",
+"此电脑已有{0}，因此未新安装。连接该程序将在下个版本支持。",
+"{0} ist auf diesem PC bereits vorhanden, daher wurde nichts neu installiert. Die Anbindung folgt in der nächsten Version."
 ]
 }
 JSON*/
@@ -9091,4 +9097,5 @@ const Map<String, List<String>> kStrings = {
   '아껴 쓰기': ['Save', '節約', '节省', 'Sparen'],
   '품질 우선': ['Quality first', '品質優先', '质量优先', 'Qualität zuerst'],
   '균형(기본)': ['Balanced (default)', 'バランス(既定)', '均衡(默认)', 'Ausgewogen (Standard)'],
+  '이 PC에 이미 {0}이(가) 있어 새로 설치하지 않았어요. 그 프로그램 연결은 다음 버전에서 해요': ['{0} is already on this PC, so nothing new was installed. Connecting to it comes in the next version.', 'このPCにはすでに{0}があるため、新たにインストールしませんでした。接続は次のバージョンで対応します。', '此电脑已有{0}，因此未新安装。连接该程序将在下个版本支持。', '{0} ist auf diesem PC bereits vorhanden, daher wurde nichts neu installiert. Die Anbindung folgt in der nächsten Version.'],
 };

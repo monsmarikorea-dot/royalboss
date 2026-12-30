@@ -94,14 +94,20 @@ class _FirstRunState extends State<FirstRun> {
         _set(1, _St.run, T.s('PC 사양을 재는 중…'));
         final spec = await rt.readSpec();
         final tier = switch (spec.tier) { SpecTier.high => T.s('고사양'), SpecTier.mid => T.s('중사양'), SpecTier.low => T.s('저사양') };
+        // 이 PC에 이미 있는 것을 먼저 쓴다. 한 PC에 로컬 AI 프로그램·모델을 여러 개 새로 깔지 않는다.
+        final others = rt.otherRuntimes();
         if (!rt.installedOllama && !await rt.up()) {
+          if (others.isNotEmpty) {
+            throw T.s('이 PC에 이미 {0}이(가) 있어 새로 설치하지 않았어요. 그 프로그램 연결은 다음 버전에서 해요', [others.join(', ')]);
+          }
           _set(1, _St.run, T.s('{0} · 로컬 AI 런타임(Ollama) 설치 중…', [tier]));
           if (!await rt.installOllama()) throw T.s('Ollama 설치 실패');
         }
         await rt.startAll();
         final inst = await rt.installed();
-        main = LocalCenter.pickInstalled(inst, spec);
+        main = LocalCenter.pickExisting(inst, spec);
         if (main == null) {
+          // 받아 둔 모델이 하나도 없을 때만 추천 모델 하나를 받는다.
           main = LocalCenter.recommend(spec).first.tag;
           if (!await rt.pull(main, progress: (p) => _set(1, _St.run, T.s('{0} · 추천 {1} 받는 중 {2}%', [tier, main, p])))) {
             throw T.s('{0} 받기 실패', [main]);
@@ -118,13 +124,10 @@ class _FirstRunState extends State<FirstRun> {
     try {
       String? second;
       if (main != null && rt.spec != null) {
-        final picks = LocalCenter.recommend(rt.spec!).map((m) => m.tag).where((t) => t != main).toList();
-        final inst = await rt.installed();
-        second = inst.where((m) => m != main && picks.contains(m)).firstOrNull ?? picks.firstOrNull;
-        if (second != null && !inst.contains(second)) {
-          final s2 = second;
-          if (!await rt.pull(s2, progress: (p) => _set(2, _St.run, T.s('둘째 로컬 AI {0} 받는 중 {1}%', [s2, p])))) second = null;
-        }
+        // 둘째 로컬 AI는 이미 받아 둔 모델에서만 고른다(새로 받지 않음).
+        final picks = LocalCenter.recommend(rt.spec!).map((m) => m.tag).toList();
+        final inst = (await rt.installed()).where((m) => m != main && !m.startsWith('rb-')).toList();
+        second = inst.where(picks.contains).firstOrNull ?? LocalCenter.pickExisting(inst, rt.spec!);
         app.settings.localPriority = [main, ?second];
         await app.settings.save();
         await rt.applyPlan();

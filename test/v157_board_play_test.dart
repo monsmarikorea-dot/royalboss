@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:royalboss/app/app_state.dart';
 import 'package:royalboss/core/ai_board.dart';
 import 'package:royalboss/core/session_import.dart';
+import 'package:royalboss/core/local_center.dart';
 import 'package:royalboss/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -65,6 +66,14 @@ void main() {
     expect(ps, hasLength(1));
     expect(ps.first.name, '로얄보스', reason: '폴더 이름이 아니라 기록 안의 cwd로');
     expect(ps.first.sessions.map((s) => s.title), ['지휘판 만들어줘']);
+  });
+
+  test('로컬 AI: 받아 둔 모델이 하나라도 있으면 그중에서 고르고 새로 받지 않는다', () {
+    const s = PcSpec(ramGb: 32, vramGb: 0);
+    expect(LocalCenter.pickExisting(const [], s), isNull, reason: '없을 때만 새로 받음');
+    expect(LocalCenter.pickExisting(const ['nomic-embed-text', 'rb-gemma4:12b'], s), isNull);
+    expect(LocalCenter.pickExisting(const ['some-unknown:70b'], s), 'some-unknown:70b', reason: '사양에 안 맞아도 있는 것을 씀');
+    expect(LocalCenter.pickExisting(const ['qwen3.5:4b', 'gemma4:12b'], s), isNotNull);
   });
 
   Future<AppState> pump(WidgetTester t) async {

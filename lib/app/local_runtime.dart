@@ -256,6 +256,26 @@ class LocalRuntime {
     }
   }
 
+  /// Ollama 말고 이미 깔린 다른 로컬 AI 프로그램(있으면 새로 깔지 않는다). 이름만 돌려준다.
+  List<String> otherRuntimes() {
+    if (!Platform.isWindows) return const [];
+    final la = Platform.environment['LOCALAPPDATA'] ?? '', home = Platform.environment['USERPROFILE'] ?? '';
+    final pf = Platform.environment['ProgramFiles'] ?? r'C:\Program Files';
+    bool f(String p) {
+      try {
+        return File(p).existsSync() || Directory(p).existsSync();
+      } catch (_) {
+        return false;
+      }
+    }
+
+    return [
+      if (f('$la\\Programs\\LM Studio\\LM Studio.exe') || f('$pf\\LM Studio\\LM Studio.exe') || f('$home\\.lmstudio\\models')) 'LM Studio',
+      if (f('$la\\Programs\\Jan\\Jan.exe') || f('$la\\Programs\\jan\\Jan.exe')) 'Jan',
+      if (f('$la\\Programs\\GPT4All') || f('$home\\gpt4all')) 'GPT4All',
+    ];
+  }
+
   /// 이미 받아 둔 모델 폴더를 찾는다(OLLAMA_MODELS → 지정 경로 → 기본 → 드라이브마다 흔한 폴더).
   /// 모델 수(manifests 아래 파일 수)가 가장 많은 곳을 고른다. 없으면 null(Ollama 기본값 사용).
   String? findModelsDir() {
