@@ -108,6 +108,11 @@ void main() {
     await t.pump(const Duration(milliseconds: 300));
     expect(AssignPlay.effective(a.assignFor())['codeHard'], 'local');
     expect(find.textContaining('아끼는 비율 85%'), findsOneWidget);
+    expect(find.text('방금 +30%p'), findsOneWidget, reason: '바꾸면 얼마나 바뀌는지 바로');
+    await t.tap(find.byKey(const Key('play.saveMine')));
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(const Key('play.preset.mine')), findsOneWidget);
 
     await t.tap(find.byKey(const Key('play.undo')));
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));

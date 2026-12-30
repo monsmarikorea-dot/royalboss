@@ -125,7 +125,7 @@ void main() {
       expect(p.first.gpuFraction, 0);
       expect(p.first.resident, isTrue);
       expect(p.last.resident, isFalse);
-      expect(p.last.reason, contains('ondemand'));
+      expect(p.last.reason, anyOf(contains('ondemand'), contains('one_at_a_time')));
     });
 
     test('최대 사용량을 낮추면 문맥을 줄이고, 그래도 안 되면 막는다', () {
@@ -341,6 +341,10 @@ void main() {
       final o = FakeOllama();
       final rt = LocalRuntime(s, client: o.client(), run: (e, a) async => ProcessResult(0, 0, '', ''), memProbe: () => (32, 20));
       final pct = <int>[];
+      // 하드웨어 보호: 이 사양(그래픽 메모리 없음)은 모델 2개까지. 이미 2개면 셋째는 막는다.
+      expect(await rt.pull('qwen3.5:9b', progress: pct.add), isFalse);
+      expect(rt.lastBlocked, contains('2'));
+      o.installed.remove('qwen3.5:4b');
       expect(await rt.pull('qwen3.5:9b', progress: pct.add), isTrue);
       expect(pct, [50, 100]);
       final r = await rt.summarize('gemma4:12b', '안녕', ctx: 16384);

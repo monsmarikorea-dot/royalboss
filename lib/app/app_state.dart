@@ -565,7 +565,8 @@ class AppState extends ChangeNotifier {
     // v1.5.3 로컬 AI 센터: ROYALBOSS와 함께 켠다(서버 → 사양 → 메모리 배분 → 감시)
     if (isHub && LocalRuntime.supported() && settings.localWithApp) {
       unawaited(local.startAll().then((r) {
-        if (r == 'ok') notifyListeners();
+        if (r == 'other_running' && local.lastBlocked != null) notice = local.lastBlocked!;
+        if (r == 'ok' || r == 'other_running') notifyListeners();
       }).catchError((Object e) => ErrorLog.add(T.s('로컬 AI 시작 실패: {0}', [e]))));
     }
     if (isHub) {

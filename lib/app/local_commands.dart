@@ -132,6 +132,10 @@ class LocalCommands {
 
   static Future<bool> _pull(AppState app, String model, void Function(String) out) async {
     if (!await app.local.up()) await app.local.startAll();
+    if (!await app.local.canAddModel(model)) {
+      out(app.local.lastBlocked!);
+      return false;
+    }
     out(T.s('{0}이(가) 없어 받는 중… (내 PC에서 공식 저장소로 받습니다)', [model]));
     var shown = 0;
     final ok = await app.local.pull(model, progress: (p) {

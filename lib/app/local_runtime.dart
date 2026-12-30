@@ -16,6 +16,7 @@ import 'package:http/http.dart' as http;
 
 import '../core/chat_memory.dart';
 import '../core/errors.dart';
+import '../core/i18n.dart';
 import '../core/local_center.dart';
 import '../core/settings.dart';
 import '../hub/cli.dart' show procText;
@@ -319,10 +320,19 @@ class LocalRuntime {
     if (!supported() || !settings.localWithApp || _closed) return '';
     await readSpec();
     if (!await up()) {
+      // 다른 로컬 AI 프로그램이 이미 돌고 있으면 하나 더 켜지 않는다(하드웨어 보호).
+      final busy = await otherRunning();
+      if (busy.isNotEmpty) {
+        lastBlocked = T.s('{0}이(가) 이미 실행 중이라 로컬 AI를 하나 더 켜지 않았어요. 그 프로그램을 끄면 ROYALBOSS가 켭니다', [busy.join(', ')]);
+        ErrorLog.add(lastBlocked!);
+        return 'other_running';
+      }
       final exe = _ollamaExe();
       if (exe == null) return 'no_ollama';
       try {
-        final residentGuess = settings.localPriority.isEmpty ? 1 : settings.localPriority.length.clamp(1, 2);
+        // 한 번에 올려 둘 모델 수는 사양으로 제한(고사양만 2, 그 밖 1).
+        final residentGuess =
+            (settings.localPriority.isEmpty ? 1 : settings.localPriority.length).clamp(1, LocalCenter.maxResident(spec!));
         _server = await Process.start(exe, ['serve'], environment: {
           'OLLAMA_MAX_LOADED_MODELS': '$residentGuess',
           'OLLAMA_NUM_PARALLEL': '1', // 동시 요청마다 문맥 메모리가 늘어나는 것 막기
@@ -456,7 +466,42 @@ class LocalRuntime {
   }
 
   /// 모델 받기. 진행률(0~100)을 5% 단위로 알린다.
+  /// 막은 이유(사용자에게 그대로 보여 줌). 막지 않았으면 null.
+  String? lastBlocked;
+
+  /// 다른 로컬 AI 서버가 이미 응답하는지(LM Studio 1234, Jan 1337, GPT4All 4891).
+  Future<List<String>> otherRunning() async {
+    const ports = {'LM Studio': 1234, 'Jan': 1337, 'GPT4All': 4891};
+    final out = <String>[];
+    for (final e in ports.entries) {
+      if (e.value == port) continue;
+      try {
+        final r = await _client.get(Uri.parse('http://127.0.0.1:${e.value}/v1/models')).timeout(const Duration(milliseconds: 800));
+        if (r.statusCode == 200) out.add(e.key);
+      } catch (_) {}
+    }
+    return out;
+  }
+
+  /// 새 모델을 받아도 되는지: 사양별 상한(고사양 3, 그 밖 2)을 넘으면 막는다.
+  Future<bool> canAddModel(String model) async {
+    final s = spec ?? await readSpec();
+    final inst = (await installed()).where((m) => !m.startsWith('rb-') && !RegExp('embed|bge|nomic|minilm').hasMatch(m)).toList();
+    if (inst.contains(model)) return true;
+    final cap = LocalCenter.maxModels(s);
+    if (inst.length >= cap) {
+      lastBlocked = T.s('이 PC에는 로컬 AI 모델을 {0}개까지만 둬요(지금 {1}: {2}). 여러 개를 함께 돌리면 메모리·그래픽카드에 무리가 가서 막았어요. 쓰지 않는 모델을 지우면 받을 수 있어요', [cap, inst.length, inst.join(', ')]);
+      return false;
+    }
+    return true;
+  }
+
   Future<bool> pull(String model, {void Function(int pct)? progress}) async {
+    lastBlocked = null;
+    if (!await canAddModel(model)) {
+      ErrorLog.add(lastBlocked!);
+      return false;
+    }
     final req = http.Request('POST', Uri.parse('$_base/api/pull'))..body = jsonEncode({'model': model, 'stream': true});
     try {
       final res = await _client.send(req);

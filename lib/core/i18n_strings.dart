@@ -7795,6 +7795,36 @@
 "このPCにはすでに{0}があるため、新たにインストールしませんでした。接続は次のバージョンで対応します。",
 "此电脑已有{0}，因此未新安装。连接该程序将在下个版本支持。",
 "{0} ist auf diesem PC bereits vorhanden, daher wurde nichts neu installiert. Die Anbindung folgt in der nächsten Version."
+],
+"{0}이(가) 이미 실행 중이라 로컬 AI를 하나 더 켜지 않았어요. 그 프로그램을 끄면 ROYALBOSS가 켭니다": [
+"{0} is already running, so no second local AI was started. Close it and ROYALBOSS will start its own.",
+"{0}がすでに実行中のため、ローカルAIをもう1つ起動しませんでした。そのプログラムを閉じるとROYALBOSSが起動します。",
+"{0}已在运行，因此没有再启动一个本地AI。关闭该程序后ROYALBOSS会启动。",
+"{0} läuft bereits, daher wurde keine weitere lokale KI gestartet. Schließen Sie das Programm, dann startet ROYALBOSS."
+],
+"이 PC에는 로컬 AI 모델을 {0}개까지만 둬요(지금 {1}: {2}). 여러 개를 함께 돌리면 메모리·그래픽카드에 무리가 가서 막았어요. 쓰지 않는 모델을 지우면 받을 수 있어요": [
+"This PC keeps at most {0} local AI models (now {1}: {2}). Running many strains memory and the graphics card, so this was blocked. Delete an unused model to download another.",
+"このPCに置けるローカルAIモデルは{0}個までです(現在{1}: {2})。複数を動かすとメモリ・グラフィックカードに負担がかかるため止めました。使わないモデルを削除すると取得できます。",
+"此电脑最多保留{0}个本地AI模型(当前{1}: {2})。同时运行多个会加重内存和显卡负担，因此已阻止。删除不用的模型后即可下载。",
+"Auf diesem PC sind höchstens {0} lokale KI-Modelle erlaubt (jetzt {1}: {2}). Mehrere gleichzeitig belasten Speicher und Grafikkarte, daher blockiert. Löschen Sie ein ungenutztes Modell, um ein anderes zu laden."
+],
+"내 구성": [
+"My setup",
+"マイ構成",
+"我的配置",
+"Meine Einstellung"
+],
+"지금 구성을 \"내 구성\"으로 저장": [
+"Save the current setup as \"My setup\"",
+"現在の構成を「マイ構成」として保存",
+"将当前配置保存为\"我的配置\"",
+"Aktuelle Einstellung als „Meine Einstellung“ speichern"
+],
+"방금 {0}%p": [
+"just now {0}%p",
+"今 {0}%p",
+"刚才 {0}%p",
+"eben {0} %-Pkt."
 ]
 }
 JSON*/
@@ -9098,4 +9128,9 @@ const Map<String, List<String>> kStrings = {
   '품질 우선': ['Quality first', '品質優先', '质量优先', 'Qualität zuerst'],
   '균형(기본)': ['Balanced (default)', 'バランス(既定)', '均衡(默认)', 'Ausgewogen (Standard)'],
   '이 PC에 이미 {0}이(가) 있어 새로 설치하지 않았어요. 그 프로그램 연결은 다음 버전에서 해요': ['{0} is already on this PC, so nothing new was installed. Connecting to it comes in the next version.', 'このPCにはすでに{0}があるため、新たにインストールしませんでした。接続は次のバージョンで対応します。', '此电脑已有{0}，因此未新安装。连接该程序将在下个版本支持。', '{0} ist auf diesem PC bereits vorhanden, daher wurde nichts neu installiert. Die Anbindung folgt in der nächsten Version.'],
+  '{0}이(가) 이미 실행 중이라 로컬 AI를 하나 더 켜지 않았어요. 그 프로그램을 끄면 ROYALBOSS가 켭니다': ['{0} is already running, so no second local AI was started. Close it and ROYALBOSS will start its own.', '{0}がすでに実行中のため、ローカルAIをもう1つ起動しませんでした。そのプログラムを閉じるとROYALBOSSが起動します。', '{0}已在运行，因此没有再启动一个本地AI。关闭该程序后ROYALBOSS会启动。', '{0} läuft bereits, daher wurde keine weitere lokale KI gestartet. Schließen Sie das Programm, dann startet ROYALBOSS.'],
+  '이 PC에는 로컬 AI 모델을 {0}개까지만 둬요(지금 {1}: {2}). 여러 개를 함께 돌리면 메모리·그래픽카드에 무리가 가서 막았어요. 쓰지 않는 모델을 지우면 받을 수 있어요': ['This PC keeps at most {0} local AI models (now {1}: {2}). Running many strains memory and the graphics card, so this was blocked. Delete an unused model to download another.', 'このPCに置けるローカルAIモデルは{0}個までです(現在{1}: {2})。複数を動かすとメモリ・グラフィックカードに負担がかかるため止めました。使わないモデルを削除すると取得できます。', '此电脑最多保留{0}个本地AI模型(当前{1}: {2})。同时运行多个会加重内存和显卡负担，因此已阻止。删除不用的模型后即可下载。', 'Auf diesem PC sind höchstens {0} lokale KI-Modelle erlaubt (jetzt {1}: {2}). Mehrere gleichzeitig belasten Speicher und Grafikkarte, daher blockiert. Löschen Sie ein ungenutztes Modell, um ein anderes zu laden.'],
+  '내 구성': ['My setup', 'マイ構成', '我的配置', 'Meine Einstellung'],
+  '지금 구성을 "내 구성"으로 저장': ['Save the current setup as "My setup"', '現在の構成を「マイ構成」として保存', '将当前配置保存为"我的配置"', 'Aktuelle Einstellung als „Meine Einstellung“ speichern'],
+  '방금 {0}%p': ['just now {0}%p', '今 {0}%p', '刚才 {0}%p', 'eben {0} %-Pkt.'],
 };

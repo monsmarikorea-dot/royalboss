@@ -29,9 +29,13 @@ class _CommandBarState extends State<CommandBar> {
   final List<SessionAssign> _undo = [];
   static const _num = [FontFeature.tabularFigures()];
 
+  /// 직전 변경으로 아끼는 비율이 몇 %p 바뀌었는지(바꾸면 어떻게 되나).
+  int? _delta;
+
   Future<void> _setAssign(SessionAssign next) async {
     final cur = app.assignFor();
     if (cur.encode() == next.encode()) return;
+    _delta = AssignPlay.savedPercent(next) - AssignPlay.savedPercent(cur);
     _undo.add(cur);
     if (_undo.length > 20) _undo.removeAt(0);
     await app.setAssign(next);
@@ -40,7 +44,9 @@ class _CommandBarState extends State<CommandBar> {
 
   Future<void> _undoAssign() async {
     if (_undo.isEmpty) return;
-    await app.setAssign(_undo.removeLast());
+    final cur = app.assignFor(), prev = _undo.removeLast();
+    _delta = AssignPlay.savedPercent(prev) - AssignPlay.savedPercent(cur);
+    await app.setAssign(prev);
     if (mounted) setState(() {});
   }
 
@@ -291,6 +297,8 @@ class _CommandBarState extends State<CommandBar> {
     final saved = AssignPlay.savedPercent(a);
     final paid = 100 - saved;
     final cur = AssignPlay.presetOf(a);
+    final mineRaw = app.settings.getString('assign.mine');
+    final mine = mineRaw == null || mineRaw.isEmpty ? null : SessionAssign.decode(mineRaw);
     Widget tile(String k) {
       final face = Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -365,7 +373,26 @@ class _CommandBarState extends State<CommandBar> {
                   selected: cur == p,
                   onSelected: (_) => _setAssign(AssignPlay.preset(p)),
                 ),
+              if (mine != null)
+                ChoiceChip(
+                  key: const Key('play.preset.mine'),
+                  visualDensity: VisualDensity.compact,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  label: Text(T.s('내 구성'), style: const TextStyle(fontSize: 11.5)),
+                  selected: cur == null && mine.encode() == a.encode(),
+                  onSelected: (_) => _setAssign(mine),
+                ),
             ]),
+          ),
+          IconButton(
+            key: const Key('play.saveMine'),
+            tooltip: T.s('지금 구성을 "내 구성"으로 저장'),
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(Icons.bookmark_add_outlined, size: 18),
+            onPressed: () async {
+              await app.settings.setString('assign.mine', a.encode());
+              if (mounted) setState(() {});
+            },
           ),
           IconButton(
             key: const Key('play.undo'),
@@ -402,6 +429,23 @@ class _CommandBarState extends State<CommandBar> {
             const SizedBox(width: 8),
             Text(T.s('유료 {0}% · 아끼는 비율 {1}% (추정)', [paid, saved]),
                 key: const Key('play.saved'), style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, fontFeatures: _num)),
+            if (_delta != null && _delta != 0) ...[
+              const SizedBox(width: 6),
+              Container(
+                key: const Key('play.delta'),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(
+                  color: (_delta! > 0 ? const Color(0xFF2E7D32) : const Color(0xFFC62828)).withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(T.s('방금 {0}%p', ['${_delta! > 0 ? '+' : ''}$_delta']),
+                    style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: _num,
+                        color: _delta! > 0 ? const Color(0xFF2E7D32) : const Color(0xFFC62828))),
+              ),
+            ],
           ]),
         ),
       ]),

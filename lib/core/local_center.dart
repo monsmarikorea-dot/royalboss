@@ -93,6 +93,12 @@ class LocalCenter {
     return fit.isEmpty ? null : fit.first;
   }
 
+  /// 한 PC에 받아 둘 수 있는 로컬 모델 수(하드웨어·디스크 보호). 고사양 3, 그 밖 2(총괄+둘째).
+  static int maxModels(PcSpec s) => s.tier == SpecTier.high ? 3 : 2;
+
+  /// 한 번에 메모리에 올려 둘 로컬 AI 수. 고사양만 2, 그 밖은 1.
+  static int maxResident(PcSpec s) => s.tier == SpecTier.high ? 2 : 1;
+
   /// 이미 받아 둔 모델이 하나라도 있으면 그중에서 고른다(새로 받지 않기). 없을 때만 null.
   static String? pickExisting(List<String> installed, PcSpec s) {
     final usable = installed.where((m) => !m.startsWith('rb-') && !_isEmbed(m)).toList();
@@ -157,7 +163,14 @@ class MemoryPlanner {
       double fitGpu(double n) => math.min(n, math.max(0, vramLeft));
       var gpu = fitGpu(need());
       var ram = need() - gpu;
-      if (ram > ramLeft) {
+      // 하드웨어 보호: 고사양이 아니면 늘 올려 두는 로컬 AI는 하나뿐, 둘째부터는 쓸 때만 올린다.
+      if (out.isNotEmpty && spec.tier != SpecTier.high) {
+        resident = false;
+        gpu = math.min(need(), vramCap);
+        ram = need() - gpu;
+        reason = 'one_at_a_time';
+      }
+      if (ram > (resident ? ramLeft : ramCap)) {
         // 1) 첫째가 아니면 "쓸 때만 올림"으로: 이때는 전체 한도 안에서 단독으로 들어가는지만 본다.
         if (out.isNotEmpty) {
           resident = false;

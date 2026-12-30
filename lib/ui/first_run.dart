@@ -103,14 +103,14 @@ class _FirstRunState extends State<FirstRun> {
           _set(1, _St.run, T.s('{0} · 로컬 AI 런타임(Ollama) 설치 중…', [tier]));
           if (!await rt.installOllama()) throw T.s('Ollama 설치 실패');
         }
-        await rt.startAll();
+        if (await rt.startAll() == 'other_running') throw rt.lastBlocked ?? '';
         final inst = await rt.installed();
         main = LocalCenter.pickExisting(inst, spec);
         if (main == null) {
           // 받아 둔 모델이 하나도 없을 때만 추천 모델 하나를 받는다.
           main = LocalCenter.recommend(spec).first.tag;
           if (!await rt.pull(main, progress: (p) => _set(1, _St.run, T.s('{0} · 추천 {1} 받는 중 {2}%', [tier, main, p])))) {
-            throw T.s('{0} 받기 실패', [main]);
+            throw rt.lastBlocked ?? T.s('{0} 받기 실패', [main]);
           }
         }
         _set(1, _St.ok, T.s('{0} · 총괄 로컬 AI: {1}', [tier, main]));
