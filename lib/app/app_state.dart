@@ -48,7 +48,7 @@ import '../core/discovery.dart';
 import '../hub/cli.dart';
 import '../hub/gateway.dart';
 import '../hub/limits.dart';
-import '../hub/screen_share.dart';
+import 'remote_api.dart';
 import 'commands.dart';
 import 'verify.dart';
 import '../core/i18n.dart';
@@ -553,6 +553,12 @@ class AppState extends ChangeNotifier {
       final sec = hang.tick();
       if (sec != null) IncidentLog.record('hang', '화면 멈춤 ${sec}s');
     });
+    // 휴대폰은 PC 설치판의 리모컨: 자기 AI·키·로컬 AI·보고는 돌리지 않고 PC를 찾고 앱 업데이트만 확인한다.
+    if (!isHub) {
+      if (settings.hubUrl.isNotEmpty) unawaited(findHub());
+      if (await updates.check()) notifyListeners();
+      return;
+    }
     unawaited(refreshFrame());
     _every(const Duration(minutes: 1), (_) => unawaited(refreshFrame()));
     // v1.5.6: 쓰던 프로젝트·세션 가져오기 + 지휘판의 로컬 AI 상태
@@ -625,7 +631,8 @@ class AppState extends ChangeNotifier {
         ..runProject = ((p, prompt, sink) => runProject(p, prompt, sink: sink))
         ..runCommand = commands.handleCollect
         ..frameSync = _frameForPhone
-        ..onScreen = ScreenShare.I.attach;
+        ..remoteState = this.remoteState
+        ..remoteCall = this.remoteCall;
       // 기본 포트가 다른 프로그램에 잡혀 있으면 다음 포트로 옮겨 연다(휴대폰은 같은 망 탐색으로 새 포트를 찾는다).
       // 단, 그 포트의 주인이 이미 실행 중인 이 ROYALBOSS면 중복 실행이므로 열지 않는다.
       Object? last;
@@ -834,7 +841,6 @@ class AppState extends ChangeNotifier {
     }
     _timers.clear();
     _summaryTimer?.cancel();
-    await ScreenShare.I.closeAll();
     heartbeat?.stop();
     try {
       await local.close().timeout(const Duration(seconds: 8));

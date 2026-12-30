@@ -11,7 +11,7 @@ import 'trust.dart';
 import 'i18n.dart';
 
 const appVersion = '1.5.6'; // pubspec.yaml의 version과 반드시 같아야 한다(test/version_test.dart가 강제)
-const appBuild = 42;
+const appBuild = 43;
 
 /// 이 실행파일이 관리자(서버)툴 빌드인지. admin_main.dart 의 main()이 true로 세운다.
 /// 업데이트 설치 시 어느 아티팩트(클라이언트용 windows / 서버용 admin)를 받을지 가른다.

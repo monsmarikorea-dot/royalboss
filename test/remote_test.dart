@@ -1,148 +1,139 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:royalboss/app/app_state.dart';
-import 'package:royalboss/hub/screen_share.dart';
+import 'package:royalboss/hub/cli.dart' show Project;
+import 'package:royalboss/ui/remote_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/net.dart';
 
-/// v1.5.7 휴대폰 리모트: 휴대폰은 PC 화면을 그대로 받아 보고, 터치·글자를 PC 화면에 그대로 넣는다.
+/// v1.5.7 휴대폰 리모컨: 휴대폰은 PC 상태를 받아 같은 메뉴로 보여 주고, 조작은 PC에서 실행된다.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() => HttpOverrides.global = LoopbackOnly());
 
-  group('휴대폰 계산', () {
-    test('글자칸 바뀜 → PC에 보낼 동작(한글 조합 포함)', () {
-      expect(RemoteMath.diff('', '안'), [
-        {'t': 'text', 'v': '안'}
-      ]);
-      expect(RemoteMath.diff('가', '간'), [
-        {'t': 'key', 'k': 'backspace'},
-        {'t': 'text', 'v': '간'}
-      ]);
-      expect(RemoteMath.diff('abc', 'ab'), [
-        {'t': 'key', 'k': 'backspace'}
-      ]);
-      expect(RemoteMath.diff('abc', 'abc'), isEmpty);
-      expect(RemoteMath.diff('hi 😀', 'hi'), [
-        {'t': 'key', 'k': 'backspace'},
-        {'t': 'key', 'k': 'backspace'}
-      ], reason: '이모지는 한 글자로 지운다');
-    });
-
-    test('휴대폰 좌표 → PC 좌표, 두 손가락 확대는 손가락 사이 내용을 그대로 붙잡는다', () {
-      expect(RemoteMath.toPc(const Offset(100, 50), fit: 0.5), const Offset(200, 100));
-      expect(RemoteMath.toPc(const Offset(110, 60), fit: 0.5, scale: 2, offset: const Offset(10, 10)), const Offset(100, 50));
-      final (s, o) = RemoteMath.pinch(
-          scale0: 1, offset0: Offset.zero, focal0: const Offset(100, 100), dist0: 100, focal: const Offset(100, 100), dist: 200);
-      expect(s, 2);
-      // 손가락 사이 점(100,100)은 확대 전후 같은 PC 자리를 가리킨다.
-      expect(RemoteMath.toPc(const Offset(100, 100), fit: 1, scale: s, offset: o), const Offset(100, 100));
-      final (s2, _) = RemoteMath.pinch(
-          scale0: 1, offset0: Offset.zero, focal0: Offset.zero, dist0: 100, focal: Offset.zero, dist: 10);
-      expect(s2, 1, reason: '맞춤보다 작게는 줄이지 않는다');
-    });
-
-    test('보내는 해상도: 긴 변 1600 이하로 줄인다', () {
-      expect(ScreenShare.captureRatio(const Size(800, 600)), 1);
-      expect(ScreenShare.captureRatio(const Size(3200, 1800)), 0.5);
-    });
-  });
-
-  Widget pcApp({required void Function() onTap, required void Function(String) onSubmit, TextEditingController? ctl}) {
-    final nav = GlobalKey<NavigatorState>();
-    ScreenShare.I.navigator = nav;
-    return MaterialApp(
-      navigatorKey: nav,
-      builder: (c, child) => ScreenShare.I.wrap(child!),
-      home: Scaffold(
-        body: Column(children: [
-          SizedBox(width: 200, height: 60, child: ElevatedButton(onPressed: onTap, child: const Text('누르기'))),
-          TextField(key: const Key('f'), controller: ctl, textInputAction: TextInputAction.send, onSubmitted: onSubmit),
-        ]),
-      ),
-    );
-  }
-
-  testWidgets('휴대폰 터치·글자·엔터·지우기·뒤로가 PC 화면에 그대로 들어간다', (t) async {
-    var taps = 0;
-    String? submitted;
-    final ctl = TextEditingController();
-    await t.pumpWidget(pcApp(onTap: () => taps++, onSubmit: (v) => submitted = v, ctl: ctl));
-
-    // 버튼 누르기(휴대폰 터치)
-    final b = t.getCenter(find.byType(ElevatedButton));
-    ScreenShare.I.handle({'t': 'p', 'e': 'down', 'x': b.dx, 'y': b.dy});
-    ScreenShare.I.handle({'t': 'p', 'e': 'up', 'x': b.dx, 'y': b.dy});
-    await t.pumpAndSettle();
-    expect(taps, 1);
-
-    // 끌다가 취소되면 누르지 않은 것
-    ScreenShare.I.handle({'t': 'p', 'e': 'down', 'x': b.dx, 'y': b.dy});
-    ScreenShare.I.handle({'t': 'p', 'e': 'cancel', 'x': b.dx, 'y': b.dy});
-    await t.pumpAndSettle();
-    expect(taps, 1);
-
-    // 글자칸을 눌러 커서를 놓고 글자 넣기
-    expect(ScreenShare.I.insertText('x'), false, reason: '커서가 없으면 넣지 않는다');
-    final f = t.getCenter(find.byKey(const Key('f')));
-    ScreenShare.I.handle({'t': 'p', 'e': 'down', 'x': f.dx, 'y': f.dy});
-    ScreenShare.I.handle({'t': 'p', 'e': 'up', 'x': f.dx, 'y': f.dy});
-    await t.pumpAndSettle();
-    for (final m in [...RemoteMath.diff('', '안녕하세요'), ...RemoteMath.diff('안녕하세요', '안녕')]) {
-      ScreenShare.I.handle(m);
-    }
-    await t.pump();
-    expect(ctl.text, '안녕');
-    ScreenShare.I.handle({'t': 'key', 'k': 'enter'});
-    await t.pump();
-    expect(submitted, '안녕', reason: '엔터 = 그 칸의 보내기');
-
-    // 뒤로: 열린 대화상자를 닫는다
-    showDialog<void>(context: t.element(find.byType(ElevatedButton)), builder: (_) => const AlertDialog(content: Text('대화')));
-    await t.pumpAndSettle();
-    expect(find.text('대화'), findsOneWidget);
-    ScreenShare.I.handle({'t': 'key', 'k': 'back'});
-    await t.pumpAndSettle();
-    expect(find.text('대화'), findsNothing);
-  });
-
-  testWidgets('PC 허브: 통합 키가 맞는 휴대폰만 붙고, 붙으면 크기와 화면(PNG)을 받는다', (t) async {
+  test('PC(허브) ↔ 휴대폰: 상태 받기, 바뀐 때만 내용, 채팅·프레임·AI 배정·프로젝트 조작이 PC에서 실행', () async {
     SharedPreferences.setMockInitialValues({});
-    late AppState hub;
-    await t.runAsync(() async {
-      hub = await AppState.create();
-      await hub.startGateway();
-    });
+    final hub = await AppState.create();
+    await hub.startGateway();
     addTearDown(() async => hub.gateway?.stop());
-    await t.pumpWidget(pcApp(onTap: () {}, onSubmit: (_) {}));
-    final url = 'ws://127.0.0.1:${hub.gateway!.port}/api/remote/screen';
+    hub.projects.add(Project('demo', '/tmp/demo'));
 
-    await t.runAsync(() async {
-      await expectLater(WebSocket.connect(url, headers: {'authorization': 'Bearer wrong'}), throwsA(isA<WebSocketException>()));
-      final ws = await WebSocket.connect(url, headers: {'authorization': 'Bearer ${hub.unifiedKey}'});
-      final got = <Object>[];
-      final sub = ws.listen((m) => got.add(m as Object));
-      for (var i = 0; i < 50 && !got.any((m) => m is List<int>); i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 100));
+    final phone = await AppState.create();
+    phone.settings
+      ..hubUrl = 'http://127.0.0.1:${hub.gateway!.port}'
+      ..hubToken = hub.unifiedKey;
+    final link = RemoteLink(phone);
+    addTearDown(link.dispose);
+
+    await link.poll();
+    expect(link.online, true);
+    expect((link.state['projects'] as List).first['name'], 'demo');
+    expect(link.state.containsKey('unifiedKey'), false);
+    expect(jsonEncode(link.state).contains(hub.unifiedKey), false, reason: '키·토큰은 휴대폰에 보내지 않는다');
+
+    // 바뀌지 않았으면 내용 없이 표식만
+    final tag = link.tag;
+    final r = await http.get(Uri.parse('${phone.settings.hubUrl}/api/remote/state?since=$tag'),
+        headers: {'authorization': 'Bearer ${hub.unifiedKey}'});
+    expect(jsonDecode(r.body), {'same': true, 'tag': tag});
+
+    // 채팅: PC 채팅에 들어가고 PC가 처리
+    expect((await link.call('send', {'text': '도움말'}))['ok'], true);
+    for (var i = 0; i < 50 && hub.busy; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    expect(hub.chat.any((m) => m.role == 'user' && m.content == '도움말'), true);
+    await link.poll();
+    expect((link.state['chat'] as List).any((m) => m['text'] == '도움말'), true);
+
+    // 지휘판: 메인 AI·AI 배정을 휴대폰에서 바꾸면 PC 설정이 바뀐다
+    await link.call('frameMain', {'id': 'gemini'});
+    expect(hub.settings.frameMain, 'gemini');
+    await link.call('assign', {'auto': false});
+    await link.call('assign', {'kind': 'codeEasy', 'to': 'paid'});
+    expect(hub.assignFor().auto, false);
+    expect(hub.assignFor().targets['codeEasy'], 'paid');
+    await link.call('assign', {'kind': 'codeEasy', 'to': 'hacker'});
+    expect(hub.assignFor().targets['codeEasy'], 'paid', reason: '엉뚱한 값은 무시');
+
+    // 세션 열기·정해지지 않은 동작은 거절
+    await link.call('openSession', {'key': 'claude:abc', 'title': '쓰던 세션'});
+    expect(hub.sessionKey, 'claude:abc');
+    expect((await link.call('saveKey', {'id': 'x'}))['ok'], false);
+    expect((await link.call('stop'))['ok'], true);
+
+    // 키가 틀리면 붙지 않는다
+    phone.settings.hubToken = 'wrong';
+    link.tag = '';
+    await link.poll();
+    expect(link.online, false);
+  });
+
+  testWidgets('휴대폰 화면: PC와 같은 메뉴, 보낸 말은 PC로', (t) async {
+    final calls = <Map>[];
+    final state = {
+      'tag': 'a',
+      'busy': false,
+      'current': 'Gemini',
+      'frame': {'main': 'gemini', 'companion': '', 'label': 'Gemini', 'connected': {'gemini': true}},
+      'chat': [
+        {'role': 'assistant', 'text': 'PC에서 온 답', 'via': 'gemini', 'system': false}
+      ],
+      'projects': [
+        {'name': 'demo', 'running': false, 'log': []}
+      ],
+      'imported': [],
+      'session': {'key': '', 'title': ''},
+      'assign': {'auto': true, 'targets': {}},
+      'local': {'up': true, 'models': ['gemma4:12b']},
+      'savings': {'saved': 1234, 'local': 1000, 'free': 234, 'paid': 10, 'ratio': 0.99},
+      'rules': {'upper': 2, 'lower': 3},
+    };
+    final client = MockClient((req) async {
+      if (req.url.path.endsWith('/call')) {
+        calls.add(jsonDecode(req.body) as Map);
+        return http.Response(jsonEncode({'ok': true}), 200);
       }
-      expect(ScreenShare.I.viewers.value, 1);
-      final size = jsonDecode(got.whereType<String>().first) as Map;
-      expect(size['t'], 'size');
-      expect((size['w'] as num) > 0, true);
-      final png = got.whereType<List<int>>().first;
-      expect(png.sublist(1, 4), utf8.encode('PNG'));
-      await sub.cancel();
-      await ws.close();
-      for (var i = 0; i < 20 && ScreenShare.I.viewers.value > 0; i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 50));
-      }
+      return http.Response.bytes(utf8.encode(jsonEncode(state)), 200);
     });
-    expect(ScreenShare.I.viewers.value, 0, reason: '끊으면 PC 표시도 사라진다');
-    await ScreenShare.I.closeAll();
+    SharedPreferences.setMockInitialValues({});
+    late AppState phone;
+    await t.runAsync(() async => phone = await AppState.create());
+    phone.settings
+      ..hubUrl = 'http://127.0.0.1:1'
+      ..hubToken = 'k';
+    final link = RemoteLink(phone, client: client);
+    await t.pumpWidget(MaterialApp(home: RemoteApp(phone, link: link)));
+    await t.runAsync(() => link.poll());
+    await t.pump();
+    expect(find.text('PC에서 온 답'), findsOneWidget);
+    expect(find.textContaining('Gemini'), findsWidgets);
+
+    await t.enterText(find.byKey(const Key('remote-chat-input')), '프로젝트 상태 알려줘');
+    await t.runAsync(() async {
+      await t.tap(find.byIcon(Icons.send));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    expect(calls.last, {'m': 'send', 'a': {'text': '프로젝트 상태 알려줘'}});
+
+    for (final label in ['프로젝트', '지휘판', '토큰', '설정']) {
+      await t.tap(find.text(label).last);
+      await t.pump();
+    }
+    await t.tap(find.text('토큰').last);
+    await t.pump();
+    expect(find.text('1234'), findsOneWidget);
+    await t.tap(find.text('지휘판').last);
+    await t.pump();
+    expect(find.text('gemma4:12b'), findsOneWidget);
+
+    await t.pumpWidget(const SizedBox());
+    link.dispose();
   });
 }

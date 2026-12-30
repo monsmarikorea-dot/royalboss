@@ -406,7 +406,7 @@ class _HubPairingState extends State<_HubPairing> {
         if (a.settings.allowLan) ...[
           copyRow(T.s('휴대폰 {0}', [T.of('pairCode')]), a.pairCode),
           Center(child: Container(color: Colors.white, padding: const EdgeInsets.all(8), child: QrImageView(data: a.pairCode, size: 180))),
-          Text(T.s('휴대폰 ROYALBOSS 앱 첫 화면에 이 코드를 붙여 넣으면 이 PC 화면을 휴대폰에서 그대로 보고 똑같이 조작할 수 있습니다.'), textAlign: TextAlign.center),
+          Text(T.s('휴대폰 ROYALBOSS 앱 첫 화면에 이 코드를 붙여 넣으면 이 PC의 기능을 휴대폰에서 같은 메뉴로 쓸 수 있습니다. 실행은 이 PC가 합니다.'), textAlign: TextAlign.center),
         ],
         const Divider(),
         Text(T.s('다른 프로그램에서 쓰기 (OpenAI·Anthropic 호환)'), style: th.textTheme.labelLarge),

@@ -7969,6 +7969,66 @@
 "作成して接続",
 "创建并连接",
 "Anlegen und verbinden"
+],
+"휴대폰 ROYALBOSS 앱 첫 화면에 이 코드를 붙여 넣으면 이 PC의 기능을 휴대폰에서 같은 메뉴로 쓸 수 있습니다. 실행은 이 PC가 합니다.": [
+"Paste this code on the first screen of the ROYALBOSS phone app to use this PC's features from your phone with the same menus. This PC does the work.",
+"スマホのROYALBOSSアプリの最初の画面にこのコードを貼り付けると、このPCの機能をスマホから同じメニューで使えます。実行はこのPCが行います。",
+"在手机 ROYALBOSS 应用首屏粘贴此代码，即可在手机上用相同菜单使用此 PC 的功能。实际执行由此 PC 完成。",
+"Füge diesen Code auf dem ersten Bildschirm der ROYALBOSS-Handy-App ein, um die Funktionen dieses PCs mit denselben Menüs vom Handy aus zu nutzen. Die Arbeit erledigt dieser PC."
+],
+"PC ROYALBOSS → 설정 → 휴대폰 연결 허용을 켜고, 나오는 연결 코드를 여기에 붙여 넣으세요. 연결하면 PC의 기능을 휴대폰에서 그대로 쓸 수 있고, 실행은 PC가 합니다.": [
+"On the PC, open ROYALBOSS → Settings → turn on Allow phone connection, then paste the pairing code here. Once connected you can use the PC's features from your phone; the PC does the work.",
+"PCのROYALBOSS → 設定 → スマホ接続を許可をオンにし、表示される接続コードをここに貼り付けてください。接続するとPCの機能をスマホからそのまま使え、実行はPCが行います。",
+"在 PC 的 ROYALBOSS → 设置 → 打开允许手机连接，把显示的连接码粘贴到这里。连接后可在手机上直接使用 PC 的功能，实际执行由 PC 完成。",
+"Am PC in ROYALBOSS → Einstellungen → Handy-Verbindung erlauben einschalten und den angezeigten Verbindungscode hier einfügen. Danach nutzt du die Funktionen des PCs vom Handy aus; die Arbeit erledigt der PC."
+],
+"PC에 말하기 (명령·질문 모두 PC가 처리)": [
+"Talk to the PC (commands and questions are handled by the PC)",
+"PCに話す（命令も質問もPCが処理）",
+"对 PC 说（命令和问题都由 PC 处理）",
+"Mit dem PC sprechen (Befehle und Fragen erledigt der PC)"
+],
+"PC에 등록된 프로젝트가 없습니다": [
+"No projects registered on the PC",
+"PCに登録されたプロジェクトはありません",
+"PC 上没有已登记的项目",
+"Auf dem PC sind keine Projekte eingetragen"
+],
+"다시 읽기": [
+"Reload",
+"再読み込み",
+"重新读取",
+"Neu laden"
+],
+"메인 AI": [
+"Main AI",
+"メインAI",
+"主 AI",
+"Haupt-KI"
+],
+"PC에서 {0} 연결하기": [
+"Connect {0} on the PC",
+"PCで{0}を接続",
+"在 PC 上连接 {0}",
+"{0} am PC verbinden"
+],
+"이 세션의 AI 배정: 자동": [
+"AI assignment for this session: automatic",
+"このセッションのAI割り当て: 自動",
+"此会话的 AI 分配：自动",
+"KI-Zuweisung für diese Sitzung: automatisch"
+],
+"규칙 위 {0}개 · 아래 {1}개": [
+"Rules: {0} upper · {1} lower",
+"ルール 上位 {0}件 · 下位 {1}件",
+"规则 上层 {0} 条 · 下层 {1} 条",
+"Regeln: {0} oben · {1} unten"
+],
+"PC가 앞의 일을 처리하는 중입니다": [
+"The PC is still working on the previous request",
+"PCが前の作業を処理中です",
+"PC 正在处理上一个请求",
+"Der PC arbeitet noch an der vorigen Anfrage"
 ]
 }
 JSON*/
@@ -9301,4 +9361,14 @@ const Map<String, List<String>> kStrings = {
   '{0} 폴더에 아래 파일이 없어요. 만들면 AI가 할 일·결정·버그를 이 파일에 적어 가며 일해요.\n\n{1}': ['These files are missing in {0}. If created, the AI keeps tasks, decisions and bugs in them as it works.\n\n{1}', '{0} フォルダに次のファイルがありません。作成すると、AIが作業・決定・バグをこれらに記録しながら作業します。\n\n{1}', '{0} 文件夹中没有以下文件。创建后AI会在其中记录任务、决定和缺陷。\n\n{1}', 'In {0} fehlen diese Dateien. Wenn angelegt, notiert die KI darin Aufgaben, Entscheidungen und Fehler.\n\n{1}'],
   '만들지 않고 연결': ['Connect without creating', '作成せずに接続', '不创建直接连接', 'Ohne Anlegen verbinden'],
   '만들고 연결': ['Create and connect', '作成して接続', '创建并连接', 'Anlegen und verbinden'],
+  '휴대폰 ROYALBOSS 앱 첫 화면에 이 코드를 붙여 넣으면 이 PC의 기능을 휴대폰에서 같은 메뉴로 쓸 수 있습니다. 실행은 이 PC가 합니다.': ['Paste this code on the first screen of the ROYALBOSS phone app to use this PC\'s features from your phone with the same menus. This PC does the work.', 'スマホのROYALBOSSアプリの最初の画面にこのコードを貼り付けると、このPCの機能をスマホから同じメニューで使えます。実行はこのPCが行います。', '在手机 ROYALBOSS 应用首屏粘贴此代码，即可在手机上用相同菜单使用此 PC 的功能。实际执行由此 PC 完成。', 'Füge diesen Code auf dem ersten Bildschirm der ROYALBOSS-Handy-App ein, um die Funktionen dieses PCs mit denselben Menüs vom Handy aus zu nutzen. Die Arbeit erledigt dieser PC.'],
+  'PC ROYALBOSS → 설정 → 휴대폰 연결 허용을 켜고, 나오는 연결 코드를 여기에 붙여 넣으세요. 연결하면 PC의 기능을 휴대폰에서 그대로 쓸 수 있고, 실행은 PC가 합니다.': ['On the PC, open ROYALBOSS → Settings → turn on Allow phone connection, then paste the pairing code here. Once connected you can use the PC\'s features from your phone; the PC does the work.', 'PCのROYALBOSS → 設定 → スマホ接続を許可をオンにし、表示される接続コードをここに貼り付けてください。接続するとPCの機能をスマホからそのまま使え、実行はPCが行います。', '在 PC 的 ROYALBOSS → 设置 → 打开允许手机连接，把显示的连接码粘贴到这里。连接后可在手机上直接使用 PC 的功能，实际执行由 PC 完成。', 'Am PC in ROYALBOSS → Einstellungen → Handy-Verbindung erlauben einschalten und den angezeigten Verbindungscode hier einfügen. Danach nutzt du die Funktionen des PCs vom Handy aus; die Arbeit erledigt der PC.'],
+  'PC에 말하기 (명령·질문 모두 PC가 처리)': ['Talk to the PC (commands and questions are handled by the PC)', 'PCに話す（命令も質問もPCが処理）', '对 PC 说（命令和问题都由 PC 处理）', 'Mit dem PC sprechen (Befehle und Fragen erledigt der PC)'],
+  'PC에 등록된 프로젝트가 없습니다': ['No projects registered on the PC', 'PCに登録されたプロジェクトはありません', 'PC 上没有已登记的项目', 'Auf dem PC sind keine Projekte eingetragen'],
+  '다시 읽기': ['Reload', '再読み込み', '重新读取', 'Neu laden'],
+  '메인 AI': ['Main AI', 'メインAI', '主 AI', 'Haupt-KI'],
+  'PC에서 {0} 연결하기': ['Connect {0} on the PC', 'PCで{0}を接続', '在 PC 上连接 {0}', '{0} am PC verbinden'],
+  '이 세션의 AI 배정: 자동': ['AI assignment for this session: automatic', 'このセッションのAI割り当て: 自動', '此会话的 AI 分配：自动', 'KI-Zuweisung für diese Sitzung: automatisch'],
+  '규칙 위 {0}개 · 아래 {1}개': ['Rules: {0} upper · {1} lower', 'ルール 上位 {0}件 · 下位 {1}件', '规则 上层 {0} 条 · 下层 {1} 条', 'Regeln: {0} oben · {1} unten'],
+  'PC가 앞의 일을 처리하는 중입니다': ['The PC is still working on the previous request', 'PCが前の作業を処理中です', 'PC 正在处理上一个请求', 'Der PC arbeitet noch an der vorigen Anfrage'],
 };
