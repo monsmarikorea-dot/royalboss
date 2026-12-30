@@ -26,6 +26,7 @@ import 'core/settings.dart';
 import 'core/themes.dart';
 import 'core/google_loopback.dart';
 import 'admin/recovery_card.dart';
+import 'admin/rules_page.dart';
 import 'core/updates.dart' show appIsAdmin, Updates;
 
 /// ROYALBOSS Admin: 계정·권한·승인·원격 제어·새 업체 승인 + AI 비서.
@@ -276,12 +277,13 @@ class _AdminHomeState extends State<AdminHome> {
       (Icons.monitor_heart_outlined, T.s('시스템'), 0),
       (Icons.groups_outlined, T.s('그룹'), s.members.cast<Map>().where((m) => m['status'] == 'pending').length),
       (Icons.people_outline, T.s('계정'), 0),
+      (Icons.rule_folder_outlined, T.s('규칙'), 0),
       (Icons.smart_toy_outlined, T.s('AI 비서'), 0),
       (Icons.public, T.s('접속'), 0),
       (Icons.receipt_long_outlined, T.s('로그'), 0),
     ];
     // 맨 앞 탭 = 클라이언트 앱 전체(관리자는 클라 기능을 똑같이 쓰고, 같은 화면으로 업데이트 확인).
-    final pages = [Shell(c.app), _dashboard(), _feedback(), ClientLogsPage(s), _system(), GroupsPage(s), _accounts(), AdminChat(c), _access(), _log()];
+    final pages = [Shell(c.app), _dashboard(), _feedback(), ClientLogsPage(s), _system(), GroupsPage(s), _accounts(), RulesPage(s), AdminChat(c), _access(), _log()];
     final wide = MediaQuery.of(context).size.width >= 600;
     Widget icon((IconData, String, int) d) => d.$3 == 0 ? Icon(d.$1) : Badge(label: Text('${d.$3}'), child: Icon(d.$1));
     return Scaffold(

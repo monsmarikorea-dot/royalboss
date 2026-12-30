@@ -123,6 +123,8 @@ class GroupAuth {
     if (j['groupGate'] is bool) settings.groupGateEnabled = j['groupGate'] as bool;
     updateReady = j['updateReady'] == true;
     if (j['maxDevices'] is num) pcLimitMax = (j['maxDevices'] as num).toInt();
+    final rules = j['rules'];
+    if (rules is Map) settings.setRules('${rules['version'] ?? ''}', [for (final r in (rules['upper'] as List? ?? const [])) '$r'], [for (final r in (rules['lower'] as List? ?? const [])) '$r']);
     if ('${j['memberKey'] ?? ''}'.isNotEmpty) settings.memberKey = '${j['memberKey']}';
     final sess = j['session'];
     if (sess is Map && settings.memberStatus == 'allowed') {
@@ -219,6 +221,7 @@ class GroupAuth {
     if (settings.adminUrl.isEmpty) return settings.memberStatus;
     // 가입 때 받은 memberKey로 묻는다(구글 재로그인 없음). 키가 없을 때만 구글 토큰으로.
     final Map<String, dynamic> body = {'build': build, if (device.isNotEmpty) 'device': device, if (hw.isNotEmpty) 'hw': hw,
+      'rulesVersion': settings.rulesVersion,
       if (settings.deviceId.isNotEmpty) 'deviceId': settings.deviceId};
     if (settings.memberKey.isNotEmpty) {
       body['memberKey'] = settings.memberKey;

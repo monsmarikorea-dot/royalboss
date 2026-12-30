@@ -370,4 +370,14 @@ class Settings extends ChangeNotifier {
 
   String? getString(String k) => _p.getString(k);
   Future<void> setString(String k, String v) => _p.setString(k, v);
+
+  // ───── 관리자가 내려 준 상위·하위 규칙(설정 저장소에 그대로, AI가 바꾸지 못하게 앱만 쓴다) ─────
+  String get rulesVersion => _p.getString('rules.version') ?? '';
+  List<String> get rulesUpper => _p.getStringList('rules.upper') ?? const [];
+  List<String> get rulesLower => _p.getStringList('rules.lower') ?? const [];
+  void setRules(String version, List<String> upper, List<String> lower) {
+    _p.setString('rules.version', version);
+    _p.setStringList('rules.upper', upper);
+    _p.setStringList('rules.lower', lower);
+  }
 }

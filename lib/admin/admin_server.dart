@@ -9,6 +9,7 @@ import '../core/frame_menus.dart';
 import '../core/catalog.dart';
 import '../core/discovery.dart';
 import '../core/google_loopback.dart';
+import '../core/rules.dart';
 import '../core/totp.dart';
 import '../core/trust.dart';
 import 'recovery_mail.dart';
@@ -952,6 +953,76 @@ class AdminServer {
     return m != null && m['status'] == 'allowed';
   }
 
+  // ───── 상위·하위 규칙 ─────
+  // upper = ROYALBOSS 전체 규칙(상위), lower = 유료 3사(Claude·ChatGPT·Gemini)에만 붙는 하위 규칙.
+  // 원문은 추가한 그대로 모두 보관하고, 정리본은 버전마다 저장해 언제든 되돌린다.
+  static const ruleKinds = ['upper', 'lower'];
+  Map<String, dynamic> _ruleStore(String kind) {
+    if (!ruleKinds.contains(kind)) throw StateError(T.s('규칙 종류가 맞지 않습니다'));
+    final all = (db['rules'] as Map?) ?? (db['rules'] = <String, dynamic>{});
+    return ((all[kind] as Map?) ?? (all[kind] = <String, dynamic>{'originals': <dynamic>[], 'versions': <dynamic>[], 'current': -1}))
+        .cast<String, dynamic>();
+  }
+
+  List<String> rulesOf(String kind) {
+    final st = _ruleStore(kind);
+    final v = st['versions'] as List, i = (st['current'] as num).toInt();
+    return i < 0 || i >= v.length ? const [] : [for (final r in ((v[i] as Map)['rules'] as List)) '$r'];
+  }
+
+  List<Map> ruleVersions(String kind) => (_ruleStore(kind)['versions'] as List).cast<Map>();
+  int ruleCurrent(String kind) => (_ruleStore(kind)['current'] as num).toInt();
+  List<String> ruleOriginals(String kind) => [for (final r in _ruleStore(kind)['originals'] as List) '${(r as Map)['text']}'];
+
+  /// 지금 정리본의 부딪힘(상위·하위 함께 확인).
+  List<(String, String, String)> ruleConflicts(String kind) =>
+      RuleBook.tidy(rulesOf(kind), higher: kind == 'lower' ? rulesOf('upper') : const []).conflicts;
+
+  Future<RuleTidy> _saveRules(String kind, List<String> next, String why, String by) async {
+    final t = RuleBook.tidy(next, higher: kind == 'lower' ? rulesOf('upper') : const []);
+    final st = _ruleStore(kind);
+    final v = st['versions'] as List;
+    final cur = ruleCurrent(kind);
+    // 되돌린 뒤 새로 고치면 그 뒤의 버전은 그대로 두고 맨 뒤에 새 버전을 붙인다(기록은 지우지 않는다).
+    v.add({'at': clock().toIso8601String(), 'by': by, 'why': why, 'rules': t.rules,
+      'removed': [for (final r in t.removed) {'rule': r.$1, 'reason': r.$2, 'kept': r.$3}], 'safe': t.safe, 'from': cur});
+    if (v.length > 200) v.removeAt(0);
+    st['current'] = v.length - 1;
+    db['rulesVersion'] = RuleBook.version(rulesOf('upper'), rulesOf('lower'));
+    _log(by, T.s('규칙 정리({0}): {1}줄, 지운 줄 {2}', [kind == 'upper' ? T.s('상위') : T.s('하위'), t.rules.length, t.removed.length]));
+    await _save();
+    return t;
+  }
+
+  /// 규칙을 추가한다(여러 줄 가능). 추가할 때마다 중복 제거·정리가 자동으로 된다.
+  Future<RuleTidy> addRules(String kind, String text, {String by = 'admin'}) async {
+    final lines = RuleBook.split(text);
+    if (lines.isEmpty) throw StateError(T.s('추가할 규칙을 입력하세요'));
+    final o = _ruleStore(kind)['originals'] as List;
+    for (final l in lines) {
+      o.add({'text': l, 'at': clock().toIso8601String(), 'by': by});
+    }
+    return _saveRules(kind, [...rulesOf(kind), ...lines], T.s('추가'), by);
+  }
+
+  /// 정리본에서 한 줄을 뺀다(부딪힘을 고를 때도 씀). 원문 기록은 그대로.
+  Future<RuleTidy> removeRule(String kind, String rule, {String by = 'admin'}) =>
+      _saveRules(kind, [for (final r in rulesOf(kind)) if (r != rule) r], T.s('빼기'), by);
+
+  /// 예전 정리본으로 되돌린다(그 버전을 지금 버전으로).
+  Future<void> revertRules(String kind, int version, {String by = 'admin'}) async {
+    final v = ruleVersions(kind);
+    if (version < 0 || version >= v.length) throw StateError(T.s('없는 버전입니다'));
+    _ruleStore(kind)['current'] = version;
+    db['rulesVersion'] = RuleBook.version(rulesOf('upper'), rulesOf('lower'));
+    _log(by, T.s('규칙 되돌리기({0}): {1}번 버전', [kind == 'upper' ? T.s('상위') : T.s('하위'), version + 1]));
+    await _save();
+  }
+
+  /// 클라이언트에 내려 주는 규칙(버전 값으로 바뀐 것만 받게).
+  Map<String, dynamic> get rulesPayload =>
+      {'version': '${db['rulesVersion'] ?? ''}', 'upper': rulesOf('upper'), 'lower': rulesOf('lower')};
+
   // ───── 설치 PC 대수 제한(구글 계정 기준) ─────
   // 계정마다 쓸 수 있는 PC 수를 센다. 기본 1대, 관리자가 계정별로 늘린다.
   // PC는 하드웨어 코드(HW-…, 같은 PC면 재설치해도 같음)로 구분하고, 없으면 앱이 만든 기기 ID로 구분한다.
@@ -1281,14 +1352,17 @@ class AdminServer {
           'groupName': m?['groupName'] ?? '',
           'policyVersion': db['policyVersion'], 'updatePolicy': updatePolicy,
           'updateReady': up.allowed && m?['status'] == 'allowed', 'updateReason': up.reason,
-          'groupGate': groupGate, 'session': await memberSession(email)});
+          'groupGate': groupGate, 'session': await memberSession(email),
+          if (m?['status'] == 'allowed' && '${body['rulesVersion'] ?? ''}' != '${db['rulesVersion'] ?? ''}') 'rules': rulesPayload});
       }
       if (path.startsWith('/api/')) {
         final a = _accountByToken(auth);
         if (a == null) return _json(res, 401, {'error': T.s('로그인이 필요합니다')});
+        // 상위·하위 규칙(로그인한 계정 누구나). 클라이언트는 버전이 바뀌었을 때만 받는다.
+        if (path == '/api/rules') return _json(res, 200, rulesPayload);
         if (path == '/api/me') {
           return _json(res, 200, {'perms': a['perms'], 'name': a['name'], 'policyVersion': db['policyVersion'],
-            'updatePolicy': updatePolicy, 'reauthDue': reauthDue(a),
+            'updatePolicy': updatePolicy, 'reauthDue': reauthDue(a), 'rulesVersion': '${db['rulesVersion'] ?? ''}',
             'publicUrl': db['publicUrl'], 'rendezvous': (db['rendezvous'] as Map)['readUrl']});
         }
         if (path == '/api/heartbeat' && req.method == 'POST') {

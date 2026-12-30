@@ -19,6 +19,7 @@ import '../core/guard.dart';
 import '../core/heartbeat.dart';
 import '../core/key_expiry.dart';
 import '../core/keys.dart';
+import '../core/rules.dart';
 import '../core/links.dart';
 import '../core/localai.dart';
 import '../core/chat_memory.dart';
@@ -266,7 +267,8 @@ class AppState extends ChangeNotifier {
   /// 구독 CLI로 답 한 번 받기. 로그인 문제면 기억해 두고 화면에 알린다.
   Future<String> askCli(String cliId, String prompt) async {
     try {
-      final text = await (cliAsker ?? cli.ask)(cliId, prompt);
+      // 유료 3사(구독 CLI)에는 관리자가 정한 상위·하위 규칙을 앞에 붙인다(규칙이 없으면 아무것도 붙이지 않음).
+      final text = await (cliAsker ?? cli.ask)(cliId, RuleBook.preamble(settings.rulesUpper, settings.rulesLower) + prompt);
       // 답이 왔으면 그 CLI는 지금 쓸 수 있다 → 앞선 실패로 걸린 대기를 풀어 바로 다시 쓴다(로그인 직후 등).
       router.usageOf('cli-$cliId')
         ..cooldownUntil = null
