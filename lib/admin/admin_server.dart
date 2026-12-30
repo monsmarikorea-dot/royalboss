@@ -822,6 +822,12 @@ class AdminServer {
 
   static String memberAccountId(String email) => 'g:${email.toLowerCase()}';
 
+  /// 설치 PC 대수를 넘은 PC에 돌려주는 답(토큰 없음). 사용자는 "이 PC로 옮기기"를 고를 수 있다.
+  Map<String, dynamic> _pcLimitReply(Map m, String email) => {
+        'email': email, 'status': 'pc_limit', 'allowed': false, 'groupGate': groupGate,
+        'maxDevices': maxDevicesOf(m), 'pcs': [for (final p in pcsOf(m)) '${p['name'] ?? ''}'],
+      };
+
   /// 허용된 구글 멤버의 접속 세션(토큰). 허용이 아니면 null.
   /// 멤버마다 전용 계정을 두어 heartbeat·권한·원격 명령·업데이트가 기존 계정과 같은 길로 흐른다.
   Future<Map<String, dynamic>?> memberSession(String email) async {
@@ -910,9 +916,78 @@ class AdminServer {
     return m != null && m['status'] == 'allowed';
   }
 
+  // ───── 설치 PC 대수 제한(구글 계정 기준) ─────
+  // 계정마다 쓸 수 있는 PC 수를 센다. 기본 1대, 관리자가 계정별로 늘린다.
+  // PC는 하드웨어 코드(HW-…, 같은 PC면 재설치해도 같음)로 구분하고, 없으면 앱이 만든 기기 ID로 구분한다.
+  // 대수를 넘으면 이용할 수 없고, 사용자가 "이 PC로 옮기기"를 고르면 가장 오래 안 쓴 PC를 해제한다.
+  static const maxDevicesLimit = 99;
+  int get defaultMaxDevices => ((db['defaultMaxDevices'] as num?)?.toInt() ?? 1).clamp(1, maxDevicesLimit);
+  Future<void> setDefaultMaxDevices(int n, {String by = 'admin'}) async {
+    db['defaultMaxDevices'] = n.clamp(1, maxDevicesLimit);
+    _log(by, T.s('계정당 기본 설치 PC 대수: {0}', [db['defaultMaxDevices']]));
+    await _save();
+  }
+
+  int maxDevicesOf(Map m) => ((m['maxDevices'] as num?)?.toInt() ?? defaultMaxDevices).clamp(1, maxDevicesLimit);
+  List<Map> pcsOf(Map m) => ((m['pcs'] as List?) ?? const []).cast<Map>();
+
+  Future<void> setMemberMaxDevices(String email, int n, {String by = 'admin'}) async {
+    final m = memberByEmail(email);
+    if (m == null) return;
+    m['maxDevices'] = n.clamp(1, maxDevicesLimit);
+    _log(by, T.s('설치 PC 대수 {0}대: {1}', [m['maxDevices'], email]));
+    await _save();
+  }
+
+  /// 관리자가 어떤 PC의 사용을 해제한다(그 PC는 다음 확인 때 잠긴다).
+  Future<void> releasePc(String email, String pcId, {String by = 'admin'}) async {
+    final m = memberByEmail(email);
+    if (m == null) return;
+    (m['pcs'] as List?)?.removeWhere((p) => (p as Map)['id'] == pcId);
+    _log(by, T.s('설치 PC 해제: {0} ({1})', [email, pcId]));
+    await _save();
+  }
+
+  /// 요청에서 PC 식별값을 고른다: 하드웨어 코드가 있으면 그것, 없으면 기기 ID(16~64자 16진수).
+  static String pcIdOf(Map body) {
+    final hw = _hw(body['hw']);
+    if (hw.isNotEmpty) return hw;
+    final d = '${body['deviceId'] ?? ''}'.trim().toLowerCase();
+    return RegExp(r'^[0-9a-f]{16,64}$').hasMatch(d) ? 'ID-$d' : '';
+  }
+
+  /// 이 PC가 계정의 등록 PC인가. 식별값이 없거나(옛 앱) 아직 등록 PC가 없으면 막지 않는다.
+  bool pcAllowed(Map m, String pc) => pc.isEmpty || pcsOf(m).isEmpty || pcsOf(m).any((p) => p['id'] == pc);
+
+  /// PC를 계정에 등록한다. 대수를 넘으면 false. moveHere면 오래 안 쓴 PC부터 해제하고 등록한다.
+  bool _claimPc(Map m, String pc, String name, {bool moveHere = false, String by = ''}) {
+    if (pc.isEmpty) return true;
+    final now = clock().toIso8601String();
+    final list = (m['pcs'] as List?) ?? (m['pcs'] = <dynamic>[]);
+    for (final p in list.cast<Map>()) {
+      if (p['id'] == pc) {
+        p['last'] = now;
+        if (name.isNotEmpty) p['name'] = name;
+        return true;
+      }
+    }
+    final max = maxDevicesOf(m);
+    if (list.length >= max) {
+      if (!moveHere) return false;
+      list.sort((a, b) => '${(a as Map)['last'] ?? ''}'.compareTo('${(b as Map)['last'] ?? ''}'));
+      while (list.length >= max && list.isNotEmpty) {
+        final old = list.removeAt(0) as Map;
+        _log(by.isEmpty ? '${m['email']}' : by, T.s('이 PC로 옮기기: {0} 해제', ['${old['name'] ?? old['id']}']));
+      }
+    }
+    list.add({'id': pc, 'name': name, 'first': now, 'last': now});
+    return true;
+  }
+
   /// 클라이언트 자가 가입(이용 신청). 차단된 계정은 거부. 이미 허용이면 유지.
+  /// [pc]는 설치 PC 식별값. 대수를 넘으면 돌려주는 맵의 'pcLimited'가 true(이 PC는 쓸 수 없음).
   Future<Map<String, dynamic>> enroll(String email, String groupName,
-      {String device = '', String ip = '', String location = '', String deviceId = '', String hw = ''}) async {
+      {String device = '', String ip = '', String location = '', String deviceId = '', String hw = '', String pc = '', bool moveHere = false}) async {
     final e = email.toLowerCase().trim();
     if (e.isEmpty) throw T.s('로그인이 필요합니다');
     // 목록에 아주 긴 글자가 들어가지 않게 자른다.
@@ -961,8 +1036,9 @@ class AdminServer {
       // 허용 상태는 그대로 유지, 그 외는 pending.
       if (m['status'] != 'allowed') m['status'] = 'pending';
     }
+    final ok = _claimPc(m, pc, device, moveHere: moveHere);
     await _save();
-    return m.cast<String, dynamic>();
+    return Map<String, dynamic>.of(m.cast<String, dynamic>())..['pcLimited'] = !ok;
   }
 
   Future<void> setMemberAllowed(String email, bool allow, {String by = 'admin'}) async {
@@ -1117,7 +1193,10 @@ class AdminServer {
           }
         }
         final m = await enroll(email, '${body['groupName'] ?? ''}',
-            device: '${body['device'] ?? ''}', ip: ip, location: '${body['location'] ?? ''}', deviceId: deviceId, hw: _hw(body['hw']));
+            device: '${body['device'] ?? ''}', ip: ip, location: '${body['location'] ?? ''}', deviceId: deviceId, hw: _hw(body['hw']),
+            pc: pcIdOf(body), moveHere: body['moveHere'] == true);
+        // 설치 PC 대수를 넘었으면 이 PC에는 접속 토큰을 주지 않는다.
+        if (m['pcLimited'] == true) return _json(res, 200, _pcLimitReply(m, email));
         // memberKey: 이후 상태 확인은 구글 재로그인 없이 이 키로 한다(구글 토큰은 1시간이면 만료).
         return _json(res, 200, {'email': email, 'status': m['status'], 'groupId': m['groupId'],
           'allowed': m['status'] == 'allowed', 'groupGate': groupGate, 'memberKey': m['key'],
@@ -1147,6 +1226,14 @@ class AdminServer {
           if (dev.isNotEmpty) m['device'] = dev.length > 80 ? dev.substring(0, 80) : dev;
           if (hw.isNotEmpty) m['hw'] = hw;
           if (changed) await _save();
+        }
+        // 등록되지 않은 PC(대수 초과로 해제됐거나 키를 옮겨 온 PC)는 잠근다.
+        // 자리가 남아 있으면 이 PC를 등록하고(옛 버전에서 올라온 PC 포함), 넘으면 잠근다.
+        if (m != null && m['status'] != 'blocked') {
+          final pc = pcIdOf(body);
+          final known = pcAllowed(m, pc) && pcsOf(m).isNotEmpty;
+          if (!_claimPc(m, pc, '${body['device'] ?? ''}'.trim())) return _json(res, 200, _pcLimitReply(m, email));
+          if (!known && pc.isNotEmpty) await _save();
         }
         final myGroup = '${m?['groupId'] ?? ''}';
         final build = (body['build'] as num?)?.toInt() ?? 0;

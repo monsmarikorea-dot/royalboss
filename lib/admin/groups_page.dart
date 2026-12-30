@@ -128,6 +128,18 @@ class _GroupsPageState extends State<GroupsPage> {
         ),
         Card(
           child: ListTile(
+            key: const Key('gp.pcDefault'),
+            leading: const Icon(Icons.computer_outlined),
+            title: Text(T.s('계정당 기본 설치 PC 대수: {0}대', [s.defaultMaxDevices])),
+            subtitle: Text(T.s('구글 계정 하나로 쓸 수 있는 PC 수입니다. 사람마다 다르게 하려면 아래 계정에서 바꾸세요.')),
+            trailing: Wrap(children: [
+              IconButton(icon: const Icon(Icons.remove), onPressed: s.defaultMaxDevices <= 1 ? null : () => _try(() => s.setDefaultMaxDevices(s.defaultMaxDevices - 1), T.s('저장했습니다'))),
+              IconButton(icon: const Icon(Icons.add), onPressed: () => _try(() => s.setDefaultMaxDevices(s.defaultMaxDevices + 1), T.s('저장했습니다'))),
+            ]),
+          ),
+        ),
+        Card(
+          child: ListTile(
             leading: const Icon(Icons.auto_awesome),
             title: Text(T.s('Qwen 새 버전 알림')),
             subtitle: Text(
@@ -267,6 +279,28 @@ class _GroupsPageState extends State<GroupsPage> {
                 ),
               ],
             ),
+          ),
+          // 설치 PC: 쓰는 PC 목록과 대수(구글 계정 기준). 해제하면 그 PC는 다음 확인 때 잠긴다.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+            child: Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              Text(T.s('설치 PC {0}/{1}대', [s.pcsOf(m).length, s.maxDevicesOf(m)]), key: Key('gp.pcs.$email')),
+              IconButton(
+                  tooltip: T.s('대수 줄이기'),
+                  icon: const Icon(Icons.remove, size: 18),
+                  onPressed: s.maxDevicesOf(m) <= 1 ? null : () => _try(() => s.setMemberMaxDevices(email, s.maxDevicesOf(m) - 1), T.s('저장했습니다'))),
+              IconButton(
+                  key: Key('gp.pcAdd.$email'),
+                  tooltip: T.s('대수 늘리기'),
+                  icon: const Icon(Icons.add, size: 18),
+                  onPressed: () => _try(() => s.setMemberMaxDevices(email, s.maxDevicesOf(m) + 1), T.s('저장했습니다'))),
+              for (final p in s.pcsOf(m))
+                InputChip(
+                  label: Text('${p['name'] ?? ''}'.isEmpty ? '${p['id']}' : '${p['name']}'),
+                  tooltip: T.s('마지막 사용 {0}', ['${p['last'] ?? '-'}']),
+                  onDeleted: () => _try(() => s.releasePc(email, '${p['id']}'), T.s('이 PC를 해제했습니다')),
+                ),
+            ]),
           ),
           // 허용된 사람은 여기서 바로 프레임별 메뉴를 정한다(계정 화면과 같은 설정).
           if (m['status'] == 'allowed' && s.accounts.containsKey(accId))

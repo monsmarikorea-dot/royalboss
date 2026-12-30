@@ -107,6 +107,8 @@ class GroupAuth {
         return T.of('gatePending');
       case 'blocked':
         return T.of('gateBlocked');
+      case 'pc_limit':
+        return T.s('이 계정은 설치 PC {0}대를 모두 쓰고 있습니다. "이 PC로 옮기기"를 누르면 가장 오래 안 쓴 PC를 해제하고 이 PC에서 씁니다. 대수를 늘리려면 관리자에게 문의하세요.', [pcLimitMax]);
       default:
         return T.of(settings.googleRequired ? 'gateApplyGoogle' : 'gateApply');
     }
@@ -120,6 +122,7 @@ class GroupAuth {
     if ('${j['groupId'] ?? ''}'.isNotEmpty) settings.groupId = '${j['groupId']}';
     if (j['groupGate'] is bool) settings.groupGateEnabled = j['groupGate'] as bool;
     updateReady = j['updateReady'] == true;
+    if (j['maxDevices'] is num) pcLimitMax = (j['maxDevices'] as num).toInt();
     if ('${j['memberKey'] ?? ''}'.isNotEmpty) settings.memberKey = '${j['memberKey']}';
     final sess = j['session'];
     if (sess is Map && settings.memberStatus == 'allowed') {
@@ -143,6 +146,19 @@ class GroupAuth {
 
   /// 내 그룹이 업데이트 배포 대상인가(마지막 상태 확인 기준).
   bool updateReady = false;
+
+  /// 계정의 설치 PC 대수(대수 초과 안내용).
+  int pcLimitMax = 1;
+
+  /// 이 PC를 가리키는 고정 ID(구글 로그인 때도 PC 대수를 세는 데 쓴다). 없으면 한 번 만든다.
+  Future<String> _ensureDeviceId() async {
+    if (settings.deviceId.isEmpty) {
+      final r = Random.secure();
+      settings.deviceId = List.generate(32, (_) => r.nextInt(16).toRadixString(16)).join();
+      await settings.save();
+    }
+    return settings.deviceId;
+  }
 
   /// 이 서버가 그룹 인증을 요구하는지 확인(로그인 전에도 잠글 수 있게). 실패하면 기존 값 유지.
   Future<bool> refreshGate() async {
@@ -168,7 +184,7 @@ class GroupAuth {
   Uri _u(String p) => Uri.parse('${settings.adminUrl.replaceAll(RegExp(r'/$'), '')}$p');
 
   /// 구글 로그인 → 그룹 이름으로 이용 신청. 반환: 현재 상태 문자열.
-  Future<String> signInAndEnroll(String groupName, {String device = '', String hw = ''}) async {
+  Future<String> signInAndEnroll(String groupName, {String device = '', String hw = '', bool moveHere = false}) async {
     // 구글 확인을 요구하는 서버는 그룹 이름 없이도 받는다(기본 그룹에 넣는다).
     if (groupName.trim().isEmpty && !(settings.adminUrl.isNotEmpty && settings.googleRequired)) throw T.s('그룹 이름을 입력해 주세요');
     if (settings.adminUrl.isEmpty && !await locateServer(groupName)) {
@@ -180,16 +196,14 @@ class GroupAuth {
       token = await google.signIn();
       if (token == null) throw google.lastError.isNotEmpty ? google.lastError : T.s('구글 로그인이 취소되었거나 실패했습니다');
       _lastIdToken = token;
-    } else if (settings.deviceId.isEmpty) {
-      // 구글 없이 신청: 이 기기를 가리키는 고정 ID를 한 번 만든다.
-      final r = Random.secure();
-      settings.deviceId = List.generate(32, (_) => r.nextInt(16).toRadixString(16)).join();
-      await settings.save();
     }
+    // 이 기기를 가리키는 고정 ID(구글 없이 신청할 때는 신청자 ID, 구글일 때는 설치 PC 대수 세기용).
+    final devId = await _ensureDeviceId();
     final r = await _c
         .post(_u('/api/enroll'),
             headers: {'content-type': 'application/json'},
-            body: jsonEncode({if (token != null) 'idToken': token else 'deviceId': settings.deviceId, 'groupName': groupName, 'device': device, if (hw.isNotEmpty) 'hw': hw}))
+            body: jsonEncode({if (token != null) 'idToken': token, 'deviceId': devId, 'groupName': groupName, 'device': device,
+              if (hw.isNotEmpty) 'hw': hw, if (moveHere) 'moveHere': true}))
         .timeout(const Duration(seconds: 15));
     final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map;
     if (r.statusCode != 200) throw '${j['error'] ?? '가입 신청 실패'}';
@@ -204,7 +218,8 @@ class GroupAuth {
   Future<String> refreshStatus({int build = 0, String device = '', String hw = ''}) async {
     if (settings.adminUrl.isEmpty) return settings.memberStatus;
     // 가입 때 받은 memberKey로 묻는다(구글 재로그인 없음). 키가 없을 때만 구글 토큰으로.
-    final Map<String, dynamic> body = {'build': build, if (device.isNotEmpty) 'device': device, if (hw.isNotEmpty) 'hw': hw};
+    final Map<String, dynamic> body = {'build': build, if (device.isNotEmpty) 'device': device, if (hw.isNotEmpty) 'hw': hw,
+      if (settings.deviceId.isNotEmpty) 'deviceId': settings.deviceId};
     if (settings.memberKey.isNotEmpty) {
       body['memberKey'] = settings.memberKey;
     } else {

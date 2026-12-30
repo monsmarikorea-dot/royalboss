@@ -77,8 +77,8 @@ class AppState extends ChangeNotifier {
   String get chatLockReason => groupAuth.lockReason;
 
   /// 구글 로그인 → 그룹 이용 신청. 허용 상태면 받은 토큰으로 바로 관리 서버에 붙는다.
-  Future<String> groupEnroll(String groupName) async {
-    final st = await groupAuth.signInAndEnroll(groupName, device: Platform.localHostname, hw: await hardwareCode());
+  Future<String> groupEnroll(String groupName, {bool moveHere = false}) async {
+    final st = await groupAuth.signInAndEnroll(groupName, device: Platform.localHostname, hw: await hardwareCode(), moveHere: moveHere);
     await _afterGroupStatus();
     return st;
   }
