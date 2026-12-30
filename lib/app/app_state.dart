@@ -31,6 +31,7 @@ import '../core/policy.dart';
 import '../core/unreal.dart';
 import 'unreal_session.dart';
 import '../core/router.dart';
+import '../core/roles.dart';
 import '../core/settings.dart';
 import '../core/totp.dart';
 import '../core/updates.dart';
@@ -39,6 +40,7 @@ import '../hub/cli.dart';
 import '../hub/gateway.dart';
 import '../hub/limits.dart';
 import 'commands.dart';
+import 'verify.dart';
 import '../core/i18n.dart';
 
 /// 앱 전체 상태. 화면은 이것만 보고 그린다.
@@ -911,11 +913,42 @@ class AppState extends ChangeNotifier {
     }
     final log = jobLog.putIfAbsent(p.name, () => []);
     final maxFix = settings.autoRecover ? settings.autoFixAttempts : 0;
+    // v1.5.2: 작업마다 따로 떼어 둔 폴더(git worktree)에서 일한다. 새 폴더라 새 대화로 시작한다(긴 대화 다시 읽기 없음).
+    final id = 't${DateTime.now().millisecondsSinceEpoch}';
+    final wt = settings.useWorktree ? await Worktree.create(p.path, id, cmd: verifyCmd) : null;
+    final work = wt == null ? p : (Project(p.name, wt.path, order: p.order));
+    if (wt != null) sink?.call(JobEvent(T.s('따로 떼어 둔 작업 폴더에서 진행합니다(합격하면 원래 폴더에 합침)'), kind: 'info'));
+    // 무료 먼저, 처음부터 어렵거나 위험한 일은 유료 코딩 AI로(v1.5.1 분류).
+    final (frameOrder, _) = frameJobPlan();
+    final freeOrder = [...?frameOrder?.where((c) => c.endsWith('@free'))];
+    final paidOrder = frameOrder?.where((c) => !c.endsWith('@free')).toList();
+    final plan = RoleClassifier.classify(prompt);
+    final hard = plan.risky || plan.difficulty >= 3;
+    final hasFree = freeOrder.isNotEmpty && paidOrder != null && paidOrder.isNotEmpty && maxFix > 0;
     var attempt = 0;
     var curPrompt = prompt;
+    var ok = false;
+    var escalated = false;
     while (true) {
-      final v = await _consumeRun(p, curPrompt, sink, log);
-      if (v.kind == 'ok' || !v.retryable) break;
+      final free = Escalation.useFree(attempt: attempt, hasFree: hasFree, hardFromStart: hard);
+      if (hasFree && !free && !escalated && attempt > 0) {
+        // 무료로 2번 막힘 → 유료로 승격(하루 상한 넘으면 관리자 승인)
+        if (!await _allowPaidEscalation(p, sink)) break;
+        escalated = true;
+        final (stat, _) = wt == null ? ('', '') : await wt.changes(cmd: verifyCmd);
+        final lastErr = log.where((e) => e.kind == 'error' || e.kind == 'out').map((e) => e.text).toList();
+        curPrompt = Escalation.brief(task: prompt, changed: stat, error: lastErr.skip(lastErr.length > 30 ? lastErr.length - 30 : 0).join('\n'));
+        sink?.call(JobEvent(T.s('무료 AI로 {0}번 막혀 유료 코딩 AI로 넘깁니다(짧은 지시서만 보냄)', [Escalation.freeTries]), kind: 'switch'));
+      }
+      final order = !hasFree ? null : (free ? freeOrder : paidOrder);
+      Checkpoint.save(p.path, id, {'task': prompt, 'attempt': attempt, 'stage': 'run', 'free': free, 'worktree': wt?.path});
+      var v = await _consumeRun(work, curPrompt, sink, log, order: order);
+      if (v.kind == 'ok' && settings.verifyChecks) v = await _verify(work, wt, prompt, sink, id);
+      if (v.kind == 'ok') {
+        ok = true;
+        break;
+      }
+      if (!v.retryable) break;
       if (attempt >= maxFix) {
         // 자가수리 상한 초과: 묻지 않고, 멈춘 뒤 '무엇이·왜 막혔는지' 사후 보고.
         if (attempt > 0) {
@@ -927,25 +960,108 @@ class AppState extends ChangeNotifier {
       }
       attempt++;
       sink?.call(JobEvent(T.s('문제 감지({0}: {1}) → 원인 분석 후 접근을 바꿔 자동 재시도 {2}/{3}', [v.kind == 'looped' ? T.s('무한루프') : T.s('반복 실패'), v.reason, attempt, maxFix]), kind: 'info'));
-      final fix = await _autoDiagnoseFix(p, log, v);
+      if (escalated) {
+        curPrompt = '$curPrompt\n\n[다시 시도 $attempt/$maxFix] 직전 시도가 "${v.reason}"(으)로 막혔습니다. 원인을 고쳐 다시 검사하세요.';
+        continue;
+      }
+      // 같은 지시를 되풀이하지 않는다: 원인 한 줄을 붙여 지시를 고친다.
+      final fix = await _autoDiagnoseFix(p, log, v, rotate: !hasFree);
       curPrompt = '$prompt\n\n[자동 복구 $attempt/$maxFix] 직전 시도가 "${v.reason}"(으)로 막혔습니다. '
           '같은 방식을 반복하지 말고 접근을 바꿔 이어가세요: $fix';
     }
+    if (wt != null) {
+      if (ok && await wt.mergeBack('ROYALBOSS: ${prompt.length > 60 ? prompt.substring(0, 60) : prompt}', cmd: verifyCmd)) {
+        sink?.call(JobEvent(T.s('검사를 통과해 원래 폴더에 합쳤습니다'), kind: 'info'));
+      } else if (ok) {
+        sink?.call(JobEvent(T.s('원래 폴더와 겹치는 변경이 있어 합치지 못했습니다. 결과는 {0} 에 남겨 두었습니다', [wt.path]), kind: 'error'));
+      } else {
+        await wt.discard(cmd: verifyCmd); // 실패하면 원래 폴더는 처음 그대로
+        sink?.call(JobEvent(T.s('작업이 통과하지 못해 바뀐 내용을 버렸습니다. 원래 폴더는 그대로입니다'), kind: 'info'));
+      }
+    }
+    if (ok || wt != null) Checkpoint.clear(p.path, id);
     await saveLocal();
+  }
+
+  /// 테스트 주입점: 검사·git 명령 실행기.
+  CmdRunner verifyCmd = runCmd;
+
+  /// 테스트 확인용: 각 시도에서 쓴 AI 순서(null = 프레임 기본).
+  @visibleForTesting
+  final runOrders = <List<String>?>[];
+
+  /// 검사 4단. 실패하면 다시 시도할 수 있는 실패로 돌려준다.
+  Future<_JobVerdict> _verify(Project work, Worktree? wt, String task, void Function(JobEvent)? sink, String id) async {
+    final checks = Checks.detect(work.path);
+    final res = await Checks.run(work.path, checks,
+        cmd: verifyCmd,
+        judge: wt == null ? null : () => _judge(task, wt),
+        onStage: (s) => Checkpoint.save(work.path == wt?.path ? wt!.repo : work.path, id, {'task': task, 'stage': s}));
+    final bad = res.where((r) => !r.ok).toList();
+    final done = res.where((r) => !r.skipped).map((r) => r.stage).join(', ');
+    if (bad.isEmpty) {
+      if (done.isNotEmpty) sink?.call(JobEvent(T.s('검사 통과: {0}', [done]), kind: 'info'));
+      return _JobVerdict('ok', '', retryable: false);
+    }
+    final b = bad.first;
+    sink?.call(JobEvent(T.s('검사 실패({0}): {1}', [b.stage, b.detail]), kind: 'error'));
+    return _JobVerdict('failed', '${b.stage}: ${b.detail}', retryable: true);
+  }
+
+  /// 다른 계열 판정: 무료 쪽(다른 계열) AI가 요청과 바뀐 내용이 맞는지 PASS/FAIL. 판정할 AI가 없으면 null(건너뜀).
+  Future<bool?> _judge(String task, Worktree wt) async {
+    try {
+      final (stat, diff) = await wt.changes(cmd: verifyCmd);
+      if (stat.trim().isEmpty) return null;
+      final q = 'You are a strict reviewer. Does this change do what the request asks? Answer PASS or FAIL on the first line.\n\n'
+          'Request:\n${task.length > 1500 ? task.substring(0, 1500) : task}\n\nChanged files:\n$stat\n\nDiff (partial):\n${diff.length > 6000 ? diff.substring(0, 6000) : diff}';
+      final r = await router.chat([ChatMessage('user', q)], strategy: frame.active ? 'frame:light' : 'auto:free');
+      final first = r.text.trim().toUpperCase();
+      if (first.startsWith('PASS')) return true;
+      if (first.startsWith('FAIL')) return false;
+      return null;
+    } catch (_) {
+      return null; // 코드 보호·AI 없음: 판정은 건너뛰고 다른 검사로 판단
+    }
+  }
+
+  /// 무료→유료 승격 하루 상한. 넘으면 관리자 승인을 받는다.
+  Future<bool> _allowPaidEscalation(Project p, void Function(JobEvent)? sink) async {
+    final day = DateTime.now().toIso8601String().substring(0, 10);
+    final raw = settings.getString('paidEscalations') ?? '';
+    var n = raw.startsWith('$day:') ? int.tryParse(raw.substring(11)) ?? 0 : 0;
+    if (settings.paidEscalationsPerDay > 0 && n >= settings.paidEscalationsPerDay) {
+      sink?.call(JobEvent(T.s('오늘 유료 승격 상한({0}번)에 닿아 관리자 승인을 요청했습니다', [settings.paidEscalationsPerDay]), kind: 'info'));
+      var approved = false;
+      try {
+        approved = await policy.requestAndWait('paid_escalation', p.name, onStatus: (s) => sink?.call(JobEvent(s, kind: 'info')));
+      } catch (e) {
+        sink?.call(JobEvent(ErrorLog.redact('$e'), kind: 'info')); // 관리 서버 없음 → 승인 못 받음
+      }
+      if (!approved) {
+        sink?.call(JobEvent(T.s('유료 승격이 승인되지 않아 멈췄습니다'), kind: 'error'));
+        return false;
+      }
+    }
+    n++;
+    await settings.setString('paidEscalations', '$day:$n');
+    return true;
   }
 
   /// 테스트·확장용 주입점: 한 번의 프로젝트 실행 스트림(기본은 CLI 실행).
   Stream<JobEvent> Function(Project p, String prompt)? projectRunner;
-  Stream<JobEvent> _runOnceStream(Project p, String prompt) =>
-      (projectRunner ??
-          (pp, s) {
-            final (order, env) = frameJobPlan();
-            return cli.run(pp, s, permission: settings.permissionMode, switchAt: settings.switchAtPercent, order: order, env: env);
-          })(p, prompt);
+  Stream<JobEvent> _runOnceStream(Project p, String prompt, {List<String>? order}) {
+    runOrders.add(order);
+    return (projectRunner ??
+        (pp, s) {
+          final (frameOrder, env) = frameJobPlan();
+          return cli.run(pp, s, permission: settings.permissionMode, switchAt: settings.switchAtPercent, order: order ?? frameOrder, env: env);
+        })(p, prompt);
+  }
 
   /// 한 번 실행하며 무한루프·반복실패를 감지한다. done으로 끝나면 ok, 에러로 끝나면 failed,
   /// 같은 출력이 계속 반복되거나 이벤트가 폭주하면 looped(둘 다 자동 복구 대상).
-  Future<_JobVerdict> _consumeRun(Project p, String prompt, void Function(JobEvent)? sink, List<JobEvent> log) async {
+  Future<_JobVerdict> _consumeRun(Project p, String prompt, void Function(JobEvent)? sink, List<JobEvent> log, {List<String>? order}) async {
     String? lastLine;
     var repeat = 0;
     var n = 0;
@@ -953,7 +1069,7 @@ class AppState extends ChangeNotifier {
     var sawError = false;
     var errText = '';
     var looped = false;
-    await for (final e in _runOnceStream(p, prompt)) {
+    await for (final e in _runOnceStream(p, prompt, order: order)) {
       log.add(e);
       if (log.length > 2000) log.removeAt(0);
       sink?.call(e);
@@ -992,8 +1108,8 @@ class AppState extends ChangeNotifier {
   }
 
   /// 묻지 않고 스스로: 접근을 바꾼다(다음 AI가 먼저 오게 순서 회전) + 가능하면 원인 한 줄 분석.
-  Future<String> _autoDiagnoseFix(Project p, List<JobEvent> log, _JobVerdict v) async {
-    if (p.order.length > 1) p.order.add(p.order.removeAt(0)); // 다른 AI로 바꿔 접근 전환
+  Future<String> _autoDiagnoseFix(Project p, List<JobEvent> log, _JobVerdict v, {bool rotate = true}) async {
+    if (rotate && p.order.length > 1) p.order.add(p.order.removeAt(0)); // 다른 AI로 바꿔 접근 전환
     var note = T.s('다른 AI({0})로 바꾸고, 막혔던 단계를 건너뛰거나 더 작게 쪼개 진행합니다.', [p.order.first]);
     try {
       final recent = log.where((e) => e.kind == 'out' || e.kind == 'error').map((e) => e.text).toList();

@@ -51,6 +51,9 @@ class Settings extends ChangeNotifier {
   int maxOutputTokens = 0; // 요청당 출력 토큰 상한(0=없음). 한 호출이 과도하게 길어 비용 폭주하는 것 방지.
   // 작업 자가복구: 프로젝트 작업이 무한루프·반복실패에 걸리면 원인을 스스로 분석하고 접근을 바꿔 다시 진행.
   bool autoRecover = true; // 기본 켬. 끄면 실패해도 자동 재시도하지 않음.
+  bool verifyChecks = true; // v1.5.2 작업 뒤 검사 4단(문법·테스트·판정·실행)
+  bool useWorktree = true; // v1.5.2 작업마다 따로 떼어 둔 폴더(git worktree)에서 일하고 합격하면 합침
+  int paidEscalationsPerDay = 10; // v1.5.2 무료→유료 승격 하루 상한. 넘으면 관리자 승인
   int autoFixAttempts = 3; // 자가수리(접근 바꿔 재시도) 최대 횟수. 넘기면 멈추고 사후 보고.
   int loopRepeatLimit = 6; // 같은 출력이 이만큼 연속 반복되면 무한루프로 보고 중단·복구. 0=끔.
   int maxJobEvents = 800; // 한 번의 작업에서 이벤트가 이 수를 넘으면 진척 없는 폭주로 보고 중단·복구. 0=끔.
@@ -165,6 +168,7 @@ class Settings extends ChangeNotifier {
         'rpmLimit': rpmLimit, 'profiles': profiles, 'cooldownSec': cooldownSec,
         'requestTimeoutSec': requestTimeoutSec, 'maxFallbackHops': maxFallbackHops,
         'autoRecover': autoRecover, 'autoFixAttempts': autoFixAttempts,
+        'verifyChecks': verifyChecks, 'useWorktree': useWorktree, 'paidEscalationsPerDay': paidEscalationsPerDay,
         'loopRepeatLimit': loopRepeatLimit, 'maxJobEvents': maxJobEvents,
         'forceFreeFor': forceFreeFor.toList(),
         'maxOutputTokens': maxOutputTokens, 'circuitFailThreshold': circuitFailThreshold, 'circuitOpenSec': circuitOpenSec,
@@ -209,6 +213,9 @@ class Settings extends ChangeNotifier {
     requestTimeoutSec = j['requestTimeoutSec'] as int? ?? requestTimeoutSec;
     maxFallbackHops = j['maxFallbackHops'] as int? ?? maxFallbackHops;
     autoRecover = j['autoRecover'] as bool? ?? autoRecover;
+    verifyChecks = j['verifyChecks'] as bool? ?? verifyChecks;
+    useWorktree = j['useWorktree'] as bool? ?? useWorktree;
+    paidEscalationsPerDay = j['paidEscalationsPerDay'] as int? ?? paidEscalationsPerDay;
     autoFixAttempts = j['autoFixAttempts'] as int? ?? autoFixAttempts;
     loopRepeatLimit = j['loopRepeatLimit'] as int? ?? loopRepeatLimit;
     maxJobEvents = j['maxJobEvents'] as int? ?? maxJobEvents;
