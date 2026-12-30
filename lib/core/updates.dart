@@ -10,8 +10,8 @@ import 'settings.dart';
 import 'trust.dart';
 import 'i18n.dart';
 
-const appVersion = '1.4.10'; // pubspec.yaml의 version과 반드시 같아야 한다(test/version_test.dart가 강제)
-const appBuild = 29;
+const appVersion = '1.5.0'; // pubspec.yaml의 version과 반드시 같아야 한다(test/version_test.dart가 강제)
+const appBuild = 30;
 
 /// 이 실행파일이 관리자(서버)툴 빌드인지. admin_main.dart 의 main()이 true로 세운다.
 /// 업데이트 설치 시 어느 아티팩트(클라이언트용 windows / 서버용 admin)를 받을지 가른다.
@@ -33,7 +33,33 @@ class Updates {
   final Policy policy;
   Map<String, dynamic>? latest;
   String state = ''; // 화면에 보일 진행 상태
-  bool get available => latest != null && ((latest!['build'] as num?)?.toInt() ?? 0) > appBuild;
+  int get latestBuild => ((latest?['build'] as num?)?.toInt() ?? 0);
+
+  /// 자동 롤백으로 되돌아간 빌드(다시 설치하지 않음). 앱 폴더의 `.rbbad`에서 읽는다.
+  late Set<int> badBuilds = readBad();
+
+  /// 나보다 새 버전이고, 예전에 망가져 되돌린 빌드가 아니다(관리자 승인 설치는 이것만 본다).
+  bool get newer => latest != null && latestBuild > appBuild && !badBuilds.contains(latestBuild);
+
+  /// 단계 배포까지 따진 "이 기기가 지금 받을 수 있는 업데이트".
+  bool get available => newer && inRollout(latest!, rolloutId);
+
+  /// 단계 배포 버킷에 쓰는 이 기기의 고정 ID.
+  String get rolloutId => settings.deviceId.isNotEmpty ? settings.deviceId : (settings.getString('hubId') ?? '');
+
+  /// 이 기기·버전의 버킷(0~99). 같은 기기·같은 버전은 늘 같은 값이고, 버전마다 섞인다.
+  static int rolloutBucket(String deviceId, String version) {
+    final d = sha256.convert(utf8.encode('$deviceId|$version')).bytes;
+    return ((d[0] << 24 | d[1] << 16 | d[2] << 8 | d[3]) & 0x7fffffff) % 100;
+  }
+
+  /// 매니페스트 "rollout"(0~100, 없으면 100) 안에 이 기기가 드는지.
+  static bool inRollout(Map<String, dynamic> m, String deviceId) {
+    final r = (m['rollout'] as num?)?.toDouble() ?? 100;
+    if (r >= 100) return true;
+    if (r <= 0) return false;
+    return rolloutBucket(deviceId, '${m['version'] ?? ''}+${m['build'] ?? ''}') < r;
+  }
   String get latestVersion => '${latest?['version'] ?? ''}';
 
   /// 업데이트 매니페스트(version.json)가 인증된 관리자 PC의 서명을 받았는지 확인한다.
@@ -100,6 +126,24 @@ class Updates {
   }
 
   static const oldSuffix = '.rbold';
+  /// 롤백 때 치운 새 버전 파일. 실행 중인 파일은 지울 수 없어 이름만 바꿔 두고, 다음 시작 때 지운다.
+  static const dropSuffix = '.rbdrop';
+
+  /// 실행 중일 수도 있는 파일을 치운다: 지우지 말고 `*.rbdrop`으로 이름만 바꾼다.
+  static void _drop(File f) {
+    if (!f.existsSync()) return;
+    final d = File('${f.path}$dropSuffix');
+    try {
+      if (d.existsSync()) d.deleteSync();
+    } catch (_) {}
+    try {
+      f.renameSync(d.path);
+    } catch (_) {
+      try {
+        f.deleteSync();
+      } catch (_) {}
+    }
+  }
 
   /// 압축 풀기(기본): 윈도우에 들어 있는 tar(서명된 시스템 프로그램)로 zip을 푼다. 스크립트를 쓰지 않는다.
   static Future<bool> _untar(String zip, String dest) async {
@@ -115,7 +159,7 @@ class Updates {
   /// 옛 파일을 `*.rbold`로 비켜 두고 새 파일을 그 자리에 놓는다. 하나라도 실패하면 전부 되돌린다.
   /// 성공하면 null, 실패하면 까닭(되돌린 뒤)을 돌려준다.
   static Future<String?> swapInPlace(String appDir, String zipPath,
-      {Future<bool> Function(String zip, String dest)? extract, String? exeName}) async {
+      {Future<bool> Function(String zip, String dest)? extract, String? exeName, List<String>? added}) async {
     final sep = Platform.pathSeparator;
     final stage = Directory('$appDir$sep.rbnew');
     final moved = <(String target, bool hadOld)>[];
@@ -143,6 +187,7 @@ class Updates {
         f.renameSync(target.path);
       }
       stage.deleteSync(recursive: true);
+      added?.addAll([for (final (t, had) in moved) if (!had) t.substring(appDir.length + 1)]);
       return null;
     } catch (e) {
       // 되돌리기: 새로 놓은 파일을 치우고 비켜 둔 옛 파일을 제자리로.
@@ -165,13 +210,122 @@ class Updates {
     try {
       final dir = Directory(appDir ?? File(Platform.resolvedExecutable).parent.path);
       for (final f in dir.listSync(recursive: true).whereType<File>()) {
-        if (f.path.endsWith(oldSuffix)) {
+        if (f.path.endsWith(oldSuffix) || f.path.endsWith(dropSuffix)) {
           try {
             f.deleteSync();
           } catch (_) {}
         }
       }
     } catch (_) {}
+  }
+
+  static const pendingName = '.rbpending';
+  static const badName = '.rbbad';
+  /// 새 버전이 정상 표시(20초 버팀) 전에 이만큼 켜지다 죽으면 이전 버전으로 되돌린다.
+  static const maxTries = 3;
+
+  static String _dir(String? appDir) => appDir ?? File(Platform.resolvedExecutable).parent.path;
+  static File _f(String? appDir, String name) => File('${_dir(appDir)}${Platform.pathSeparator}$name');
+
+  /// 되돌린 적 있는 빌드 목록.
+  static Set<int> readBad([String? appDir]) {
+    try {
+      final f = _f(appDir, badName);
+      if (!f.existsSync()) return {};
+      return (jsonDecode(f.readAsStringSync()) as List).map((e) => (e as num).toInt()).toSet();
+    } catch (_) {
+      return {};
+    }
+  }
+
+  /// 교체 직후: "아직 정상 확인 전"이라고 적어 둔다(다음 시작 때 가드가 본다).
+  static void writePending(int fromBuild, int toBuild, List<String> added, [String? appDir]) {
+    try {
+      _f(appDir, pendingName).writeAsStringSync(jsonEncode({'from': fromBuild, 'to': toBuild, 'tries': 0, 'added': added}));
+    } catch (_) {}
+  }
+
+  /// 앱을 켤 때 한 번(cleanupOld 대신). 업데이트 직후가 아니면 옛 파일만 치운다.
+  /// 업데이트 직후면 시작 횟수를 세고, [maxTries]번 넘게 정상 표시 없이 다시 켜지면
+  /// 옛 파일(`*.rbold`)을 되살리고 새로 생긴 파일을 지운 뒤, 그 빌드를 `.rbbad`에 적는다.
+  /// 되돌렸으면 true(호출한 쪽이 옛 버전을 다시 실행하고 끝낸다).
+  static bool startGuard([String? appDir]) {
+    final pf = _f(appDir, pendingName);
+    Map<String, dynamic>? p;
+    try {
+      if (pf.existsSync()) p = (jsonDecode(pf.readAsStringSync()) as Map).cast<String, dynamic>();
+    } catch (_) {
+      try {
+        pf.deleteSync();
+      } catch (_) {}
+    }
+    if (p == null) {
+      cleanupOld(appDir);
+      return false;
+    }
+    final tries = ((p['tries'] as num?)?.toInt() ?? 0) + 1;
+    if (tries <= maxTries) {
+      try {
+        pf.writeAsStringSync(jsonEncode({...p, 'tries': tries}));
+      } catch (_) {}
+      return false;
+    }
+    rollback(appDir, p);
+    return true;
+  }
+
+  /// 이전 버전으로 되돌리기.
+  static void rollback(String? appDir, Map<String, dynamic> p) {
+    final dir = _dir(appDir);
+    final sep = Platform.pathSeparator;
+    for (final rel in ((p['added'] as List?) ?? const []).map((e) => '$e')) {
+      _drop(File('$dir$sep$rel'));
+    }
+    try {
+      for (final old in Directory(dir).listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith(oldSuffix))) {
+        final target = old.path.substring(0, old.path.length - oldSuffix.length);
+        _drop(File(target));
+        try {
+          old.renameSync(target);
+        } catch (_) {}
+      }
+    } catch (_) {}
+    final to = (p['to'] as num?)?.toInt();
+    if (to != null) {
+      try {
+        _f(appDir, badName).writeAsStringSync(jsonEncode(({...readBad(appDir), to}).toList()..sort()));
+      } catch (_) {}
+    }
+    try {
+      _f(appDir, pendingName).deleteSync();
+    } catch (_) {}
+  }
+
+  /// 정상 시작(20초 버팀) 때: 업데이트 확인 표시를 지우고 옛 파일을 치운다.
+  static void markHealthy([String? appDir]) {
+    try {
+      final pf = _f(appDir, pendingName);
+      if (pf.existsSync()) pf.deleteSync();
+    } catch (_) {}
+    cleanupOld(appDir);
+  }
+
+  bool _autoBusy = false;
+
+  /// 자동 설치: 관리자가 자동 업데이트를 한 번 허락했고(policy.autoAppUpdate),
+  /// 단계 배포 대상이며, 돌고 있는 작업이 없을 때만 조용히 설치한다. 설치를 시작했으면 true.
+  Future<bool> autoInstallIfIdle({required int runningJobs, void Function(String)? onStatus}) async {
+    if (_autoBusy || Platform.isAndroid || !policy.autoAppUpdate || runningJobs > 0) return false;
+    _autoBusy = true;
+    try {
+      if (!await check() || !available) return false;
+      if (runningJobs > 0) return false;
+      onStatus?.call(T.s('새 버전 {0}을(를) 자동으로 설치합니다', [latestVersion]));
+      await install(onStatus: onStatus);
+      return true;
+    } finally {
+      _autoBusy = false;
+    }
   }
 
   /// 업데이트 버튼을 눌렀을 때. 관리자 승인 → 내려받기·검증 → 설치.
@@ -196,7 +350,7 @@ class Updates {
   /// 관리자가 원격으로 "업데이트 시작"을 보냈을 때 (승인된 것으로 보고 바로 설치).
   Future<String> install({void Function(String)? onStatus}) async {
     await check();
-    if (!available) return T.s('설치할 새 버전이 없습니다');
+    if (!newer) return T.s('설치할 새 버전이 없습니다');
     if (!await verifyManifest(latest!)) {
       return T.s('업데이트 서명 확인 실패: 인증된 관리자 PC의 서명이 아니어서 설치를 멈췄습니다');
     }
@@ -220,8 +374,11 @@ class Updates {
     final exe = Platform.resolvedExecutable;
     // 1순위: 스크립트 없이 앱이 직접 교체한다. 윈도우 보안(스마트 앱 컨트롤 등)은 서명 없는 스크립트를 막기 때문.
     onStatus?.call(T.s('새 버전으로 바꾸는 중…'));
-    final swapError = await swapInPlace(appDir, path);
+    final added = <String>[];
+    final swapError = await swapInPlace(appDir, path, added: added);
     if (swapError == null) {
+      writePending(appBuild, latestBuild, added, appDir); // 새 버전이 정상으로 켜지지 않으면 자동 롤백
+
       await Process.start(exe, [], mode: ProcessStartMode.detached);
       exit(0);
     }

@@ -20,7 +20,11 @@ final rbNavKey = GlobalKey<NavigatorState>();
 Future<void> main() async {
   runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
-    if (!Platform.isAndroid) Updates.cleanupOld(); // 지난 업데이트가 비켜 둔 옛 파일 정리
+    // 업데이트 직후 새 버전이 거듭 죽으면 이전 버전으로 자동 롤백, 아니면 옛 파일 정리
+    if (!Platform.isAndroid && Updates.startGuard()) {
+      await Process.start(Platform.resolvedExecutable, [], mode: ProcessStartMode.detached);
+      exit(0);
+    }
     // 앱 오류 방지: 어떤 오류도 앱을 끄지 않고 기록만 한다
     FlutterError.onError = (d) {
       ErrorLog.add(d.exception, d.stack);

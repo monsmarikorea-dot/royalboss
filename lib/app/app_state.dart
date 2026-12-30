@@ -527,7 +527,22 @@ class AppState extends ChangeNotifier {
     // 주기적 키 상태 점검 (시작 1분 뒤 + 6시간마다)
     Timer(const Duration(minutes: 1), () => router.healthCheck().then((_) => notifyListeners()));
     Timer.periodic(const Duration(hours: 6), (_) => router.healthCheck().then((_) => notifyListeners()));
-    Timer(const Duration(seconds: 20), settings.markStarted); // 20초 버티면 정상 시작으로 봄
+    Timer(const Duration(seconds: 20), () {
+      settings.markStarted(); // 20초 버티면 정상 시작으로 봄
+      if (!Platform.isAndroid) Updates.markHealthy(); // 업데이트 직후였다면 롤백 대기 해제
+    });
+    // 자동 설치: 관리자가 자동 업데이트를 허락했으면 작업이 없을 때 조용히 설치(시작 2분 뒤 + 1시간마다)
+    void autoUpdate() => unawaited(updates
+        .autoInstallIfIdle(runningJobs: cli.running, onStatus: (s) {
+          notice = s;
+          notifyListeners();
+        })
+        .catchError((e) {
+      ErrorLog.add(T.s('자동 업데이트 실패: {0}', [e]));
+      return false;
+    }));
+    Timer(const Duration(minutes: 2), autoUpdate);
+    Timer.periodic(const Duration(hours: 1), (_) => autoUpdate());
   }
 
   Future<void> startGateway() async {

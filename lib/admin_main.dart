@@ -33,7 +33,11 @@ import 'core/updates.dart' show appIsAdmin, Updates;
 Future<void> main() async {
   runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
-    Updates.cleanupOld(); // 지난 업데이트가 비켜 둔 옛 파일 정리
+    // 업데이트 직후 새 버전이 거듭 죽으면 이전 버전으로 자동 롤백, 아니면 옛 파일 정리
+    if (Updates.startGuard()) {
+      await Process.start(Platform.resolvedExecutable, [], mode: ProcessStartMode.detached);
+      exit(0);
+    }
     appIsAdmin = true; // 이 빌드는 서버/관리자툴 → 업데이트 시 admin 아티팩트를 받는다.
     FlutterError.onError = (d) => ErrorLog.add(d.exception, d.stack);
     PlatformDispatcher.instance.onError = (e, st) {
@@ -60,6 +64,7 @@ Future<void> main() async {
     final ctl = AdminController(server, settings, AdminAssistant(server, LlmRouter(catalog, settings)), clientApp);
     ctl.startCare();
     runApp(AdminApp(ctl));
+    Timer(const Duration(seconds: 20), Updates.markHealthy); // 20초 버티면 정상: 롤백 대기 해제
     if (server.isSetUp) unawaited(ctl.startTunnel());
   }, (e, st) => ErrorLog.add(e, st));
 }

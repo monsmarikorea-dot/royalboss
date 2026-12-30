@@ -6650,6 +6650,8 @@ const Map<String, List<String>> kStrings = {
   '관리자가 업데이트를 승인하지 않았습니다': ['The admin did not approve the update', '管理者が更新を承認しませんでした', '管理员未批准更新', 'Der Administrator hat das Update nicht freigegeben'],
   '설치할 새 버전이 없습니다': ['There is no new version to install', 'インストールする新しいバージョンがありません', '没有可安装的新版本', 'Keine neue Version zum Installieren'],
   'APK를 내려받습니다. 설치 화면에서 "설치"를 눌러 주세요': ['Downloading the APK. Tap "Install" on the installation screen', 'APKをダウンロードします。インストール画面で「インストール」を押してください', '正在下载 APK。请在安装界面点击“安装”', 'Die APK wird geladen. Im Installationsdialog auf „Installieren“ tippen'],
+  '새 버전 {0}을(를) 자동으로 설치합니다': ['Installing new version {0} automatically', '新しいバージョン {0} を自動でインストールします', '正在自动安装新版本 {0}', 'Neue Version {0} wird automatisch installiert'],
+  '자동 업데이트 실패: {0}': ['Automatic update failed: {0}', '自動アップデートに失敗しました: {0}', '自动更新失败：{0}', 'Automatisches Update fehlgeschlagen: {0}'],
   '업데이트 파일이 없습니다: {0}': ['Update file not found: {0}', '更新ファイルがありません: {0}', '找不到更新文件：{0}', 'Update-Datei nicht gefunden: {0}'],
   '파일 확인 중 (SHA-256)…': ['Verifying the file (SHA-256)…', 'ファイルを確認中（SHA-256）…', '正在校验文件（SHA-256）…', 'Datei wird geprüft (SHA-256)…'],
   '업데이트 파일이 손상되었거나 바뀌었습니다. 설치를 멈췄습니다': ['The update file is damaged or was altered. Installation stopped', '更新ファイルが破損しているか改変されています。インストールを中止しました', '更新文件已损坏或被篡改，已停止安装', 'Die Update-Datei ist beschädigt oder wurde verändert. Installation gestoppt'],
