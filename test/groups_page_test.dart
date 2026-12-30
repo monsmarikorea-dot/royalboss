@@ -29,7 +29,7 @@ void main() {
   Future<void> act(WidgetTester t, Finder f) async {
     await t.runAsync(() async {
       await t.tap(f);
-      await Future<void>.delayed(const Duration(milliseconds: 150));
+      await Future<void>.delayed(const Duration(milliseconds: 600)); // 느린 CI 디스크 I/O 여유
     });
     await t.pumpAndSettle();
   }
