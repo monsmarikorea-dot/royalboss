@@ -29,7 +29,7 @@ void main() {
 
     final rs = await Future.wait([
       for (var i = 0; i < 40; i++)
-        post('/api/enroll', {'idToken': 'user${i % 20}@gmail.com', 'groupName': '', 'device': 'PC-$i', 'hw': 'HW-0000-0000-0000-${i.toRadixString(16).padLeft(4, '0').toUpperCase()}'}),
+        post('/api/enroll', {'idToken': 'user${i % 20}@gmail.com', 'groupName': '', 'device': 'PC-$i', 'hw': 'HW-0000-0000-0000-${(i % 20).toRadixString(16).padLeft(4, '0').toUpperCase()}'}),
     ]);
     expect(rs.map((r) => r.statusCode).toSet(), {200}, reason: rs.where((r) => r.statusCode != 200).map((r) => r.body).take(3).join('\n'));
     expect(s.groups.values.cast<Map>().where((g) => g['name'] == AdminServer.defaultGroupName).length, 1);

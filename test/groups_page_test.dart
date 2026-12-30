@@ -40,7 +40,7 @@ void main() {
     await act(t, find.text('설정'));
     await t.enterText(find.widgetWithText(TextField, '클라이언트 ID'), 'abc.apps.googleusercontent.com');
     await t.enterText(find.widgetWithText(TextField, '클라이언트 보안 비밀'), 'sec');
-    await act(t, find.text('저장'));
+    await act(t, find.descendant(of: find.byType(AlertDialog), matching: find.text('저장')));
     expect(s.googleClientId, 'abc.apps.googleusercontent.com');
     expect(find.text('구글 로그인 사용 중'), findsOneWidget);
   });
@@ -70,7 +70,8 @@ void main() {
     await t.enterText(find.widgetWithText(TextField, '새 그룹 이름'), '영업팀');
     await act(t, find.text('그룹 만들기'));
     expect(s.groups.values.any((g) => (g as Map)['name'] == '영업팀'), isTrue);
-    expect(find.text('영업팀'), findsOneWidget, reason: '입력칸은 비워지고 목록에만 남는다');
+    expect(find.descendant(of: find.byType(ListTile), matching: find.text('영업팀')), findsOneWidget, reason: '입력칸은 비워지고 목록에만 남는다');
+    expect(find.descendant(of: find.byType(TextField), matching: find.text('영업팀')), findsNothing);
   });
 
   // 클라우드 빌드에서 저장이 늦게 끝나 닫힌 화면에 알림을 띄우다 오류가 난 일이 있었다.

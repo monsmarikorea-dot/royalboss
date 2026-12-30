@@ -96,7 +96,7 @@ class _CompanyCardState extends State<CompanyCard> {
             TextField(
                 key: const Key('company.nas'),
                 controller: nas,
-                decoration: InputDecoration(labelText: T.s('NAS 공유 폴더 경로 (예: \\\\nas\\share\\ROYALBOSS)'), isDense: true)),
+                decoration: InputDecoration(labelText: T.s('NAS 공유 폴더 경로 (예: {0})', [r'\\nas\share\ROYALBOSS']), isDense: true)),
             const SizedBox(height: 6),
             Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
               OutlinedButton(

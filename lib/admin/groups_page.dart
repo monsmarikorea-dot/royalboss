@@ -127,19 +127,6 @@ class _GroupsPageState extends State<GroupsPage> {
             trailing: OutlinedButton(onPressed: _googleDialog, child: Text(s.googleConfigured ? T.s('변경') : T.s('설정'))),
           ),
         ),
-        CompanyCard(s),
-        Card(
-          child: ListTile(
-            key: const Key('gp.pcDefault'),
-            leading: const Icon(Icons.computer_outlined),
-            title: Text(T.s('계정당 기본 설치 PC 대수: {0}대', [s.defaultMaxDevices])),
-            subtitle: Text(T.s('구글 계정 하나로 쓸 수 있는 PC 수입니다. 사람마다 다르게 하려면 아래 계정에서 바꾸세요.')),
-            trailing: Wrap(children: [
-              IconButton(icon: const Icon(Icons.remove), onPressed: s.defaultMaxDevices <= 1 ? null : () => _try(() => s.setDefaultMaxDevices(s.defaultMaxDevices - 1), T.s('저장했습니다'))),
-              IconButton(icon: const Icon(Icons.add), onPressed: () => _try(() => s.setDefaultMaxDevices(s.defaultMaxDevices + 1), T.s('저장했습니다'))),
-            ]),
-          ),
-        ),
         Card(
           child: ListTile(
             leading: const Icon(Icons.auto_awesome),
@@ -215,6 +202,21 @@ class _GroupsPageState extends State<GroupsPage> {
         Text(T.s('신청 계정 ({0})', [members.length]), style: th.textTheme.titleMedium),
         if (members.isEmpty) Padding(padding: EdgeInsets.only(top: 8), child: Text(T.s('아직 이용 신청한 계정이 없습니다.'))),
         for (final m in members) _member(m),
+        const SizedBox(height: 16),
+        CompanyCard(s),
+        Card(
+          child: ListTile(
+            key: const Key('gp.pcDefault'),
+            leading: const Icon(Icons.computer_outlined),
+            title: Text(T.s('계정당 기본 설치 PC 대수: {0}대', [s.defaultMaxDevices])),
+            subtitle: Text(T.s('구글 계정 하나로 쓸 수 있는 PC 수입니다. 사람마다 다르게 하려면 아래 계정에서 바꾸세요.')),
+            trailing: Wrap(children: [
+              IconButton(icon: const Icon(Icons.remove), onPressed: s.defaultMaxDevices <= 1 ? null : () => _try(() => s.setDefaultMaxDevices(s.defaultMaxDevices - 1), T.s('저장했습니다'))),
+              IconButton(icon: const Icon(Icons.add), onPressed: () => _try(() => s.setDefaultMaxDevices(s.defaultMaxDevices + 1), T.s('저장했습니다'))),
+            ]),
+          ),
+        ),
+
       ],
     );
   }
