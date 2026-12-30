@@ -456,6 +456,8 @@ class _Board extends StatelessWidget {
     final assign = (s['assign'] as Map?) ?? const {};
     final targets = ((assign['targets'] as Map?) ?? const {}).cast<String, dynamic>();
     final rules = (s['rules'] as Map?) ?? const {};
+    List<String> list(Object? v) => v is List ? [for (final x in v) '$x'] : const [];
+    final up = list(rules['upper']), low = list(rules['lower']);
     Widget dot(bool on) => Icon(Icons.circle, size: 9, color: on ? Colors.green : Colors.grey);
     return ListView(padding: const EdgeInsets.all(12), children: [
       Text(T.s('로컬 AI'), style: th.textTheme.titleSmall),
@@ -518,7 +520,25 @@ class _Board extends StatelessWidget {
           ]),
         ),
       const Divider(),
-      Text(T.s('규칙 위 {0}개 · 아래 {1}개', [rules['upper'] ?? 0, rules['lower'] ?? 0]), style: th.textTheme.bodySmall),
+      // 규칙: PC와 같이 지금 적용 중인 규칙을 본다(추가·수정은 PC처럼 관리자 툴의 "규칙" 메뉴에서).
+      ExpansionTile(
+        key: const Key('remote-rules'),
+        tilePadding: EdgeInsets.zero,
+        title: Text(T.s('지금 적용 중인 규칙')),
+        subtitle: Text(T.s('규칙 위 {0}개 · 아래 {1}개', [up.length, low.length]), style: th.textTheme.bodySmall),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(T.s('상위 규칙 (모든 AI)'), style: const TextStyle(fontWeight: FontWeight.w700)),
+          if (up.isEmpty) Text(T.s('없음')),
+          for (final r in up) Text('• $r'),
+          const SizedBox(height: 10),
+          Text(T.s('하위 규칙 (유료 3사에만)'), style: const TextStyle(fontWeight: FontWeight.w700)),
+          if (low.isEmpty) Text(T.s('없음')),
+          for (final r in low) Text('• $r'),
+          const SizedBox(height: 10),
+          Text(T.s('규칙은 관리자 툴의 "규칙" 메뉴에서 추가하고, 중복은 자동으로 정리돼요.'), style: th.textTheme.bodySmall),
+        ],
+      ),
     ]);
   }
 }

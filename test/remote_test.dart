@@ -23,6 +23,7 @@ void main() {
     await hub.startGateway();
     addTearDown(() async => hub.gateway?.stop());
     hub.projects.add(Project('demo', '/tmp/demo'));
+    hub.settings.setRules('1', ['상위 규칙 하나'], ['하위 규칙 하나']);
 
     final phone = await AppState.create();
     phone.settings
@@ -35,6 +36,7 @@ void main() {
     expect(link.online, true);
     expect((link.state['projects'] as List).first['name'], 'demo');
     expect(link.state.containsKey('unifiedKey'), false);
+    expect(link.state['rules'], {'upper': ['상위 규칙 하나'], 'lower': ['하위 규칙 하나']}, reason: '규칙 전문을 휴대폰에서 본다');
     expect(jsonEncode(link.state).contains(hub.unifiedKey), false, reason: '키·토큰은 휴대폰에 보내지 않는다');
 
     // 바뀌지 않았으면 내용 없이 표식만
@@ -93,7 +95,7 @@ void main() {
       'assign': {'auto': true, 'targets': {}},
       'local': {'up': true, 'models': ['gemma4:12b']},
       'savings': {'saved': 1234, 'local': 1000, 'free': 234, 'paid': 10, 'ratio': 0.99},
-      'rules': {'upper': 2, 'lower': 3},
+      'rules': {'upper': ['개인정보는 무료 AI로 보내지 않는다'], 'lower': []},
     };
     final client = MockClient((req) async {
       if (req.url.path.endsWith('/call')) {
@@ -132,6 +134,10 @@ void main() {
     await t.tap(find.text('지휘판').last);
     await t.pump();
     expect(find.text('gemma4:12b'), findsOneWidget);
+    await t.scrollUntilVisible(find.byKey(const Key('remote-rules')), 200);
+    await t.tap(find.byKey(const Key('remote-rules')));
+    await t.pumpAndSettle();
+    expect(find.text('• 개인정보는 무료 AI로 보내지 않는다'), findsOneWidget);
 
     await t.pumpWidget(const SizedBox());
     link.dispose();

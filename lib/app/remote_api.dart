@@ -54,7 +54,7 @@ extension RemoteApi on AppState {
       'session': {'key': sessionKey, 'title': sessionTitle},
       'assign': {'auto': assignFor().auto, 'targets': assignFor().targets},
       'savings': {'saved': s.saved, 'local': s.localTokens, 'free': s.freeTokens, 'paid': s.paidTokens, 'ratio': s.ratio},
-      'rules': {'upper': settings.rulesUpper.length, 'lower': settings.rulesLower.length},
+      'rules': {'upper': settings.rulesUpper, 'lower': settings.rulesLower},
     };
   }
 
