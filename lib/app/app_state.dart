@@ -39,6 +39,8 @@ import '../core/unreal.dart';
 import 'unreal_session.dart';
 import '../core/router.dart';
 import '../core/roles.dart';
+import '../core/ai_board.dart';
+import '../core/session_import.dart';
 import '../core/settings.dart';
 import '../core/totp.dart';
 import '../core/updates.dart';
@@ -56,6 +58,7 @@ class AppState extends ChangeNotifier {
       : catalog = Catalog(settings),
         policy = Policy(settings) {
     router = LlmRouter(catalog, settings);
+    router.planOverride = (p, text) => assignFor().apply(p, text);
     links = LinkResolver(catalog);
     updates = Updates(settings, policy);
     commands = Commands(this);
@@ -551,6 +554,11 @@ class AppState extends ChangeNotifier {
     });
     unawaited(refreshFrame());
     _every(const Duration(minutes: 1), (_) => unawaited(refreshFrame()));
+    // v1.5.6: 쓰던 프로젝트·세션 가져오기 + 지휘판의 로컬 AI 상태
+    unawaited(refreshImported());
+    unawaited(refreshLocalBoard());
+    _every(const Duration(minutes: 1), (_) => unawaited(refreshLocalBoard()));
+    _every(const Duration(minutes: 10), (_) => unawaited(refreshImported()));
     await Guard.I.rememberSelf();
     if (Guard.I.debuggerPresent) notice = T.s('보안: 디버거가 감지되었습니다. 키·프로젝트 실행이 잠깁니다.');
     catalog.startAutoRefresh(notifyListeners); // 최초 실행 1분 안 + 하루 1회
@@ -834,6 +842,108 @@ class AppState extends ChangeNotifier {
 
   void say(String text) {
     chat.add(ChatMessage('assistant', text, system: true));
+    notifyListeners();
+  }
+
+  // ───── v1.5.6: 가져온 프로젝트·세션, 세션별 AI 배정, 상단 AI 지휘판 ─────
+  /// 이 PC에서 쓰던 Claude Code·Codex·Gemini 프로젝트·세션(+ 넣어 준 웹 내보내기 파일).
+  List<ImportedProject> imported = [];
+
+  /// 지금 고른 세션 키: '' = ROYALBOSS 새 세션, '<출처>:<세션 id>' = 가져온 세션.
+  String sessionKey = '';
+  String sessionTitle = '';
+  int _sessionSavedStart = 0;
+
+  /// 로컬 AI(Ollama)에 설치된 모델(지휘판 표시용, 1분마다 갱신).
+  List<String> localInstalled = [];
+  bool localUp = false;
+
+  /// 가져온 목록을 다시 읽는다(CLI 기록은 자동, 웹 내보내기는 저장된 것 유지).
+  Future<void> refreshImported({String? homeDir}) async {
+    if (!isHub) return;
+    try {
+      final cliProjects = await SessionImport.scanAll(homeDir: homeDir);
+      final web = SessionImport.decode(settings.getString('import.web'));
+      imported = [...cliProjects, ...web];
+      notifyListeners();
+    } catch (e) {
+      ErrorLog.add(T.s('세션 가져오기 실패: {0}', [e]));
+    }
+  }
+
+  /// claude.ai·ChatGPT "데이터 내보내기"의 conversations.json(+ claude.ai의 projects.json)을 넣는다.
+  Future<int> importExport(String conversationsJson, {String? projectsJson}) async {
+    final ps = SessionImport.parseExport(conversationsJson,
+        claudeProjects: projectsJson == null ? const {} : SessionImport.parseClaudeProjects(projectsJson));
+    if (ps.isEmpty) return 0;
+    final src = ps.first.source;
+    final keep = SessionImport.decode(settings.getString('import.web')).where((p) => p.source != src);
+    final web = [...keep, ...ps];
+    await settings.setString('import.web', SessionImport.encode(web));
+    imported = [...imported.where((p) => p.source != src), ...ps];
+    notifyListeners();
+    return ps.fold<int>(0, (a, p) => a + p.sessions.length);
+  }
+
+  /// 왼쪽 메뉴에서 세션을 고른다(빈 키 = 새 세션).
+  void openSession(String key, String title) {
+    sessionKey = key;
+    sessionTitle = title;
+    _sessionSavedStart = savings().saved;
+    notifyListeners();
+  }
+
+  /// 이 세션을 연 뒤로 아낀 토큰(추정).
+  int get sessionSaved {
+    final n = savings().saved - _sessionSavedStart;
+    return n < 0 ? 0 : n;
+  }
+
+  SessionAssign assignFor([String? key]) => SessionAssign.decode(settings.getString('assign.${key ?? sessionKey}'));
+
+  Future<void> setAssign(SessionAssign a, [String? key]) async {
+    await settings.setString('assign.${key ?? sessionKey}', a.encode());
+    notifyListeners();
+  }
+
+  /// 상단 지휘판 입력.
+  BoardInput boardInput() {
+    final slots = local.slots(localInstalled);
+    bool inst(String id) => cli.installed[id] ?? false;
+    return BoardInput(
+      localMain: slots.isEmpty ? (localInstalled.isEmpty ? null : localInstalled.first) : slots.first.model,
+      localSecond: slots.length > 1 ? slots[1].model : null,
+      localUp: localUp,
+      cli: {
+        'claude': (inst('claude'), frameConnected('claude')),
+        'codex': (inst('codex'), frameConnected('openai')),
+        'gemini': (inst('gemini'), frameConnected('gemini')),
+      },
+      freeLlmApi: frameConnected('freellmapi'),
+      directKeys: frame.freeApiActive ? catalog.providers.where((p) => p.needsKey && KeyStore.has(p.id)).length : 0,
+      upperRules: settings.rulesUpper.length,
+      lowerRules: settings.rulesLower.length,
+      lastRole: router.lastPlan?.role,
+      lastProvider: router.records.isEmpty ? '' : router.records.last.provider,
+    );
+  }
+
+  Future<void> refreshLocalBoard() async {
+    if (!isHub || !LocalRuntime.supported()) return;
+    final up = await local.up();
+    final inst = up ? await local.installed() : <String>[];
+    if (up != localUp || inst.join(',') != localInstalled.join(',')) {
+      localUp = up;
+      localInstalled = inst;
+      notifyListeners();
+    }
+  }
+
+  /// 첫 실행 설정을 마쳤는가(마친 뒤에만 상단을 접을 수 있다).
+  bool get setupDone => (settings.getString('setup.done') ?? '').isNotEmpty;
+
+  Future<void> finishSetup() async {
+    await settings.setString('setup.done', DateTime.now().toIso8601String());
     notifyListeners();
   }
 
