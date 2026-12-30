@@ -415,7 +415,8 @@ class LocalRuntime {
   }
 
   // ───── 설치 ─────
-  /// Ollama 설치(윈도우: winget 조용히). 모델 파일은 번들하지 않고 사용자 PC에서 공식 저장소로 받는다.
+  /// Ollama 설치(윈도우). winget이 있으면 winget으로 조용히, 없으면(winget 없는 PC가 있음)
+  /// 공식 설치 파일(ollama.com)을 임시 폴더에 받아 조용히 실행한다. 모델 파일은 번들하지 않는다.
   Future<bool> installOllama() async {
     if (installedOllama) return true;
     if (!Platform.isWindows) return false;
@@ -423,10 +424,34 @@ class LocalRuntime {
       final r = await _run('winget', [
         'install', '-e', '--id', 'Ollama.Ollama', '--silent', '--accept-package-agreements', '--accept-source-agreements'
       ]);
+      if (r.exitCode == 0 || installedOllama) return true;
+    } catch (e) {
+      ErrorLog.add('Ollama winget 설치 안 됨(다른 방법으로): $e');
+    }
+    return _installOllamaDirect();
+  }
+
+  static const ollamaSetupUrl = 'https://ollama.com/download/OllamaSetup.exe';
+
+  Future<bool> _installOllamaDirect() async {
+    File? f;
+    try {
+      final dir = await Directory.systemTemp.createTemp('rb-ollama');
+      f = File('${dir.path}${Platform.pathSeparator}OllamaSetup.exe');
+      final req = http.Request('GET', Uri.parse(ollamaSetupUrl));
+      final res = await _client.send(req).timeout(const Duration(minutes: 2));
+      if (res.statusCode != 200) throw 'HTTP ${res.statusCode}';
+      final sink = f.openWrite();
+      await res.stream.pipe(sink);
+      final r = await _run(f.path, ['/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-']);
       return r.exitCode == 0 || installedOllama;
     } catch (e) {
       ErrorLog.add('Ollama 설치 실패: $e');
       return false;
+    } finally {
+      try {
+        await f?.parent.delete(recursive: true);
+      } catch (_) {}
     }
   }
 

@@ -35,7 +35,8 @@ class ErrorLog {
     try {
       final f = _file;
       if (f != null) {
-        if (f.existsSync() && f.lengthSync() > 2 * 1024 * 1024) f.writeAsStringSync('');
+        // 메모장·PowerShell에서 한글이 깨지지 않게 UTF-8 BOM으로 시작한다.
+        if (!f.existsSync() || f.lengthSync() == 0 || f.lengthSync() > 2 * 1024 * 1024) f.writeAsStringSync('\uFEFF');
         f.writeAsStringSync('$line\n', mode: FileMode.append);
       }
     } catch (_) {}

@@ -57,3 +57,7 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "지금 관리자 서버 실행 (처음 실행 때 구글 로그인)"; Flags: nowait postinstall skipifsilent
 Filename: "http://localhost:31600"; Description: "관리 콘솔 열기"; Flags: shellexec nowait postinstall skipifsilent
+
+#define OldKind "admin"
+#define RunValue "ROYALBOSS Admin"
+#include "remove_old.iss"

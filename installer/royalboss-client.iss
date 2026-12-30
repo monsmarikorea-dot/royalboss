@@ -76,3 +76,7 @@ Filename: "{app}\{#AppExe}"; Description: "{cm:RunNow}"; Flags: nowait postinsta
 [UninstallDelete]
 ; 자동 업데이트가 남긴 예전 파일(.rbold 등)까지 지운다. 사용자 설정·대화 기록(문서·AppData)은 남긴다.
 Type: filesandordirs; Name: "{app}"
+
+#define OldKind "client"
+#define RunValue "ROYALBOSS"
+#include "remove_old.iss"
