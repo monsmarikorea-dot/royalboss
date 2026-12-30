@@ -8,6 +8,7 @@ import '../app/app_state.dart';
 import '../core/ai_board.dart';
 import '../core/frame.dart';
 import '../core/i18n.dart';
+import '../core/updates.dart' show appVersion;
 
 /// 휴대폰 앱(v1.5.7) = PC 설치판의 가벼운 리모컨.
 /// PC와 같은 메뉴(채팅·프로젝트·지휘판·토큰·설정)로 PC 기능을 불러 쓰고, 실행·저장은 모두 PC가 한다.
@@ -218,6 +219,20 @@ class _RemoteAppState extends State<RemoteApp> {
           body: Column(children: [
             if (link.error != null && link.error!.isNotEmpty)
               MaterialBanner(content: Text(link.error!), actions: [TextButton(onPressed: () => setState(() => link.error = null), child: const Text('OK'))]),
+            // 오래 못 붙으면 흔한 원인을 알려 준다(PC 꺼짐·절전, 다른 와이파이, 윈도우 방화벽).
+            if (!link.online && link.fails >= 3)
+              Container(
+                  width: double.infinity,
+                  color: Theme.of(context).colorScheme.errorContainer,
+                  padding: const EdgeInsets.all(8),
+                  child: Text(T.s('PC에 닿지 않습니다. PC가 켜져 있고 절전 상태가 아닌지, 같은 와이파이인지, 윈도우 방화벽에서 ROYALBOSS가 허용됐는지 확인하세요.'))),
+            // PC와 휴대폰 버전이 다르면 알린다(PC에서 받은 업데이트로 맞추면 된다).
+            if (link.online && s['version'] != null && s['version'] != appVersion)
+              Container(
+                  width: double.infinity,
+                  color: Theme.of(context).colorScheme.tertiaryContainer,
+                  padding: const EdgeInsets.all(8),
+                  child: Text(T.s('PC는 v{0}, 휴대폰은 v{1}입니다. 설정에서 업데이트해 버전을 맞추세요.', [s['version'], appVersion]))),
             if (s['notice'] != null && '${s['notice']}'.isNotEmpty)
               Container(
                   width: double.infinity,
