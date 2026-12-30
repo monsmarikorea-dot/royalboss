@@ -23,8 +23,8 @@ class AiFrame {
   static const mains = [...majors, 'free'];
   static const companions = ['freellmapi', 'direct'];
 
-  /// 이 PC에서 도는 로컬 AI 모델 메뉴·자동 연결. 추후 추가 예정이라 지금은 꺼 둔다.
-  static const localModelsReady = false;
+  /// 이 PC에서 도는 로컬 AI 모델 메뉴·자동 연결. v1.5.3 로컬 AI 센터로 켬.
+  static const localModelsReady = true;
 
   /// 프레임 선택지 → 화면 이름(브랜드명이라 번역하지 않는다).
   static const names = {

@@ -21,6 +21,9 @@ import '../core/key_expiry.dart';
 import '../core/keys.dart';
 import '../core/links.dart';
 import '../core/localai.dart';
+import '../core/chat_memory.dart';
+import '../core/local_center.dart';
+import 'local_runtime.dart';
 import '../core/qwen.dart';
 import '../core/media.dart';
 import '../core/models.dart';
@@ -459,6 +462,14 @@ class AppState extends ChangeNotifier {
 
   final List<ChatMessage> chat = [];
   final List<Project> projects = [];
+
+  // v1.5.3 로컬 AI 센터·대화 요약 보관함
+  late final LocalRuntime local = LocalRuntime(settings)..onNotice = _localNotice;
+  final ChatMemory memory = ChatMemory();
+  bool _summarizing = false;
+  Timer? _summaryTimer;
+  final List<Timer> _timers = []; // start()가 건 타이머(종료 때 모두 해제)
+  bool _shutDown = false;
   final Map<String, List<JobEvent>> jobLog = {};
   bool busy = false;
   bool locked = false;
@@ -490,20 +501,38 @@ class AppState extends ChangeNotifier {
   }
 
   // ───── 시작 ─────
+  Timer _every(Duration d, void Function(Timer) f) {
+    final t = Timer.periodic(d, f);
+    _timers.add(t);
+    return t;
+  }
+
+  Timer _after(Duration d, void Function() f) {
+    final t = Timer(d, f);
+    _timers.add(t);
+    return t;
+  }
+
   Future<void> start() async {
     // 지난 실행이 시작 20초를 못 버티고 꺼졌으면 비정상 종료로 기록(관리자 보고).
     if (settings.crashCount >= 1) IncidentLog.record('crash', T.s('지난 실행이 시작 직후 비정상 종료됨'));
     await settings.markStarting();
     final hang = HangWatch();
-    Timer.periodic(hang.period, (_) {
+    _every(hang.period, (_) {
       final sec = hang.tick();
       if (sec != null) IncidentLog.record('hang', '화면 멈춤 ${sec}s');
     });
     unawaited(refreshFrame());
-    Timer.periodic(const Duration(minutes: 1), (_) => unawaited(refreshFrame()));
+    _every(const Duration(minutes: 1), (_) => unawaited(refreshFrame()));
     await Guard.I.rememberSelf();
     if (Guard.I.debuggerPresent) notice = T.s('보안: 디버거가 감지되었습니다. 키·프로젝트 실행이 잠깁니다.');
     catalog.startAutoRefresh(notifyListeners); // 최초 실행 1분 안 + 하루 1회
+    // v1.5.3 로컬 AI 센터: ROYALBOSS와 함께 켠다(서버 → 사양 → 메모리 배분 → 감시)
+    if (isHub && LocalRuntime.supported() && settings.localWithApp) {
+      unawaited(local.startAll().then((r) {
+        if (r == 'ok') notifyListeners();
+      }).catchError((Object e) => ErrorLog.add(T.s('로컬 AI 시작 실패: {0}', [e]))));
+    }
     if (isHub) {
       JobLimits.instance.registerRestart();
       JobLimits.instance.configure(cpuPercent: settings.cpuLimitPercent, memGb: settings.memLimitGb);
@@ -522,14 +551,14 @@ class AppState extends ChangeNotifier {
     // 그룹 인증: 시작할 때와 1분마다 허용 여부·그룹 업데이트 신호를 확인(실패는 조용히 다음 주기에).
     if (settings.adminUrl.isNotEmpty) unawaited(groupRefresh().catchError((_) => ''));
     if (autoFindVerifyServer) unawaited(findVerifyServer().catchError((_) {}));
-    Timer.periodic(const Duration(minutes: 1), (_) {
+    _every(const Duration(minutes: 1), (_) {
       if (settings.adminUrl.isNotEmpty) unawaited(groupRefresh().catchError((_) => ''));
     });
     if (await updates.check()) notifyListeners();
     // 주기적 키 상태 점검 (시작 1분 뒤 + 6시간마다)
-    Timer(const Duration(minutes: 1), () => router.healthCheck().then((_) => notifyListeners()));
-    Timer.periodic(const Duration(hours: 6), (_) => router.healthCheck().then((_) => notifyListeners()));
-    Timer(const Duration(seconds: 20), () {
+    _after(const Duration(minutes: 1), () => router.healthCheck().then((_) => notifyListeners()));
+    _every(const Duration(hours: 6), (_) => router.healthCheck().then((_) => notifyListeners()));
+    _after(const Duration(seconds: 20), () {
       settings.markStarted(); // 20초 버티면 정상 시작으로 봄
       if (!Platform.isAndroid) Updates.markHealthy(); // 업데이트 직후였다면 롤백 대기 해제
     });
@@ -543,8 +572,8 @@ class AppState extends ChangeNotifier {
       ErrorLog.add(T.s('자동 업데이트 실패: {0}', [e]));
       return false;
     }));
-    Timer(const Duration(minutes: 2), autoUpdate);
-    Timer.periodic(const Duration(hours: 1), (_) => autoUpdate());
+    _after(const Duration(minutes: 2), autoUpdate);
+    _every(const Duration(hours: 1), (_) => autoUpdate());
   }
 
   Future<void> startGateway() async {
@@ -670,6 +699,7 @@ class AppState extends ChangeNotifier {
       chat
         ..clear()
         ..addAll(cj.map((e) => ChatMessage.fromJson((e as Map).cast<String, dynamic>())));
+      memory.decode(settings.getString('summaries'));
     } catch (e) {
       ErrorLog.add(T.s('저장된 대화·프로젝트 복구 실패: {0}', [e]));
     }
@@ -677,8 +707,96 @@ class AppState extends ChangeNotifier {
 
   Future<void> saveLocal() async {
     await settings.setString('projects', jsonEncode(projects.map((p) => p.toJson()).toList()));
+    // 앱 메모리도 무한히 늘지 않게: 600개를 넘으면 오래된 것을 파일 보관함으로 넘기고 비운다.
+    if (chat.length > 600) {
+      final old = chat.sublist(0, chat.length - 400);
+      chat.removeRange(0, chat.length - 400);
+      await _archive('chat-archive.jsonl', old.map((m) => m.toJson()));
+    }
     final keep = chat.length > 400 ? chat.sublist(chat.length - 400) : chat;
     await settings.setString('chat', jsonEncode(keep.map((m) => m.toJson()).toList()));
+    final over = memory.archiveOverflow();
+    if (over.isNotEmpty) await _archive('summary-archive.jsonl', over.map((x) => x.toJson()));
+    await settings.setString('summaries', memory.encode());
+  }
+
+  /// 원문 보관함(앱 폴더): 지우지 않고 덧붙이기만 한다. 모델과 상관없는 JSON 한 줄씩.
+  Future<void> _archive(String name, Iterable<Map<String, dynamic>> rows) async {
+    try {
+      final dir = Directory('${Platform.environment['APPDATA'] ?? Directory.systemTemp.path}${Platform.pathSeparator}ROYALBOSS');
+      await dir.create(recursive: true);
+      await File('${dir.path}${Platform.pathSeparator}$name')
+          .writeAsString(rows.map((r) => '${jsonEncode(r)}\n').join(), mode: FileMode.append, flush: true);
+    } catch (e) {
+      ErrorLog.add(T.s('대화 보관함 저장 실패: {0}', [e]));
+    }
+  }
+
+  // ───── v1.5.3 대화 요약(로컬 AI) ─────
+  /// 요약할 때가 됐으면 한가할 때(답이 끝나고 20초 동안 새 요청이 없을 때) 요약한다.
+  void _summarizeWhenIdle() {
+    if (!memory.due(chat)) return;
+    _summaryTimer?.cancel();
+    _summaryTimer = Timer(const Duration(seconds: 20), () {
+      if (!busy) unawaited(summarizeNow());
+    });
+  }
+
+  /// 지금 요약. 요약 모델은 로컬 AI만 쓴다(대화에 개인정보가 있을 수 있어 무료 AI로 보내지 않음).
+  /// 결과: 'ok' | 'none'(로컬 모델 없음) | 'nothing'(요약할 것 없음) | 'fail'
+  Future<String> summarizeNow() async {
+    if (_summarizing || remoteMode) return 'nothing';
+    _summarizing = true;
+    try {
+      if (local.spec == null) await local.readSpec();
+      final model = local.summaryModelFor(await local.installed());
+      if (model == null) return 'none';
+      final alloc = local.plan.where((a) => a.model == model).firstOrNull;
+      final ctx = alloc?.ctx ?? LocalCenter.info(model).ctx;
+      final lowSpec = (local.spec?.tier ?? SpecTier.low) == SpecTier.low;
+      final s = await ChatMemory.build(
+        all: chat,
+        previous: memory.latest,
+        model: 'local:$model',
+        ctx: ctx,
+        run: (p, {required int ctx}) => local.summarize(model, p, ctx: ctx),
+        localCheck: lowSpec ? null : (src, sum) => local.crossCheck(model, src, sum, ctx: ctx),
+      );
+      if (s == null) return memory.due(chat) ? 'fail' : 'nothing';
+      memory.summaries.add(s);
+      await saveLocal();
+      return 'ok';
+    } finally {
+      _summarizing = false;
+    }
+  }
+
+  void _localNotice(String code) {
+    if (code == 'local_restart') {
+      notice = T.s('로컬 AI 서버가 멈춰 다시 켰습니다.');
+    } else if (code == 'local_stop') {
+      notice = T.s('메모리가 계속 부족해 로컬 AI를 내렸습니다. 필요하면 다시 올립니다.');
+    } else if (code.startsWith('local_unload:')) {
+      notice = T.s('메모리가 부족해 뒤 순서 로컬 AI({0})를 내렸습니다.', [code.substring(13)]);
+    }
+    IncidentLog.record('local_ai', code);
+    notifyListeners();
+  }
+
+  /// ROYALBOSS 종료: 로컬 AI 모두 끄기 + 타이머·연결 정리 + 저장.
+  Future<void> shutdown() async {
+    if (_shutDown) return;
+    _shutDown = true;
+    for (final t in _timers) {
+      t.cancel();
+    }
+    _timers.clear();
+    _summaryTimer?.cancel();
+    heartbeat?.stop();
+    try {
+      await local.close().timeout(const Duration(seconds: 8));
+    } catch (_) {}
+    await saveLocal();
   }
 
   void refresh() => notifyListeners();
@@ -729,12 +847,14 @@ class AppState extends ChangeNotifier {
       chat.add(ChatMessage('assistant', '${j['text']}', via: '${j['via']}'));
       return;
     }
-    final hist = chat.where((m) => !m.system).toList();
+    // 요약본이 있으면 [요약 + 원문 고정 구역 + 그 뒤 대화]만 보낸다(이전 대화 다시 읽는 토큰 절약).
+    final hist = memory.context(chat.where((m) => !m.system).toList());
     final r = strategy == 'fusion' ? await router.fusion(hist) : await router.chat(hist, strategy: strategy);
     if (r.masked.isNotEmpty) {
       say(T.s('개인정보 {0}건({1})을 가리고 {2}에 보냈습니다.', [r.masked.length, r.masked.map((f) => f.kind).toSet().join(', '), r.provider.name]));
     }
     chat.add(ChatMessage('assistant', r.text, via: T.s('{0} · {1} · {2}초', [r.provider.name, r.model, (r.ms / 1000).toStringAsFixed(1)])));
+    _summarizeWhenIdle();
   }
 
   /// 코딩 도구가 ROYALBOSS를 쓰도록 설정하는 방법 (FreeLLMAPI의 setup 명령 대응).

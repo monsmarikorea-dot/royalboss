@@ -138,6 +138,13 @@ class Settings extends ChangeNotifier {
   // (폰 사양상 로컬 구동 불가 — 플래그 하나로만 뒤집음.)
   bool localAiOnAndroid = false;
 
+  // v1.5.3 로컬 AI 센터
+  bool localWithApp = true; // ROYALBOSS를 켜면 로컬 AI도 켜고, 끄면 함께 끈다
+  int localMaxRamPercent = 60; // 로컬 AI가 쓸 시스템 메모리 최대(전체 대비 %)
+  int localMaxVramPercent = 90; // 로컬 AI가 쓸 그래픽 메모리 최대(%)
+  List<String> localPriority = []; // 메모리를 먼저 받을 순서(모델 태그). 비면 요약 모델 하나만
+  String summaryModel = ''; // 요약 저장·정리·사용 모델(''= 자동: 설치된 추천 모델). 바꿔도 기존 요약·채팅 유지
+
   // 개인정보: 관리 서버가 허용한 업체 id 목록 (서버 승인으로만 바뀜)
   List<String> piiAllowed = [];
 
@@ -190,6 +197,8 @@ class Settings extends ChangeNotifier {
         'localAiOnAndroid': localAiOnAndroid, 'thinkingEffort': thinkingEffort, 'jsonMode': jsonMode,
         'frameMain': frameMain, 'frameCompanion': frameCompanion, 'freeLlmApiUrl': freeLlmApiUrl,
         'freeApiEnabled': freeApiEnabled,
+        'localWithApp': localWithApp, 'localMaxRamPercent': localMaxRamPercent, 'localMaxVramPercent': localMaxVramPercent,
+        'localPriority': localPriority, 'summaryModel': summaryModel,
       };
 
   void _apply(Map<String, dynamic> j) {
@@ -268,6 +277,11 @@ class Settings extends ChangeNotifier {
     piiAllowed = (j['piiAllowed'] as List?)?.cast<String>() ?? piiAllowed;
     frameMenus = j['frameMenus'] is Map ? FrameMenus.clean(j['frameMenus']) : frameMenus;
     localAiOnAndroid = j['localAiOnAndroid'] as bool? ?? localAiOnAndroid;
+    localWithApp = j['localWithApp'] as bool? ?? localWithApp;
+    localMaxRamPercent = j['localMaxRamPercent'] as int? ?? localMaxRamPercent;
+    localMaxVramPercent = j['localMaxVramPercent'] as int? ?? localMaxVramPercent;
+    localPriority = (j['localPriority'] as List?)?.cast<String>() ?? localPriority;
+    summaryModel = j['summaryModel'] as String? ?? summaryModel;
     thinkingEffort = j['thinkingEffort'] as String? ?? thinkingEffort;
     jsonMode = j['jsonMode'] as bool? ?? jsonMode;
     frameMain = j['frameMain'] as String? ?? frameMain;
@@ -322,6 +336,8 @@ class Settings extends ChangeNotifier {
     theme = theme.clamp(0, 19);
     switchAtPercent = switchAtPercent.clamp(50, 99);
     cpuLimitPercent = cpuLimitPercent.clamp(0, 100);
+    localMaxRamPercent = localMaxRamPercent.clamp(10, 90);
+    localMaxVramPercent = localMaxVramPercent.clamp(10, 100);
     maxConcurrentJobs = maxConcurrentJobs.clamp(1, 8);
     if (maxRequestsPerSession < 0) maxRequestsPerSession = 0;
     if (maxRequestsPerMinute < 0) maxRequestsPerMinute = 0;
