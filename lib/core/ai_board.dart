@@ -194,3 +194,56 @@ class SessionAssign {
     }
   }
 }
+
+/// v1.5.7 지휘판 "가지고 놀기": 일 종류 패를 끌어 로컬·무료·유료 칸에 놓으면
+/// 바로 이 세션 배정이 바뀌고, 유료 AI 몫과 아끼는 비율(추정)이 바로 보인다.
+class AssignPlay {
+  /// 보통 개발 세션에서 종류별 일의 비중(추정). 합 1.0.
+  static const weights = {'plan': 0.15, 'image': 0.10, 'codeEasy': 0.25, 'codeHard': 0.30, 'research': 0.20};
+
+  /// 유료 토큰 1에 대한 상대 비용(추정): 로컬 0, 무료 0, 유료 1.
+  static double _cost(String choice) => choice == 'paid' ? 1.0 : 0.0;
+
+  /// 자동 배정에서 실제로 쓰이는 칸(자동이면 기획만 고른 곳, 나머지는 기본 분류).
+  static Map<String, String> effective(SessionAssign a) =>
+      {for (final k in SessionAssign.kinds) k: (a.auto && k != 'plan') ? SessionAssign.defaults[k]! : a.targets[k]!};
+
+  /// 모두 유료 AI로 했을 때 대비 유료 몫(0~1).
+  static double paidShare(SessionAssign a) {
+    final e = effective(a);
+    return weights.entries.fold<double>(0, (s, w) => s + w.value * _cost(e[w.key]!));
+  }
+
+  /// 모두 유료 AI로 했을 때 대비 아끼는 비율(%) — 추정.
+  static int savedPercent(SessionAssign a) => ((1 - paidShare(a)) * 100).round();
+
+  /// 패 하나를 다른 칸으로 옮긴 결과. 옮기면 수동 배정이 된다(기획만 옮기면 자동 유지).
+  static SessionAssign move(SessionAssign a, String kind, String to) {
+    if (!SessionAssign.kinds.contains(kind) || !SessionAssign.choices.contains(to)) return a;
+    final base = effective(a);
+    return SessionAssign(auto: a.auto && kind == 'plan', targets: {...(a.auto ? base : a.targets), kind: to});
+  }
+
+  /// 미리 만든 묶음.
+  static const presets = {
+    'save': {'plan': 'paid', 'image': 'free', 'codeEasy': 'local', 'codeHard': 'free', 'research': 'free'},
+    'balance': SessionAssign.defaults,
+    'quality': {'plan': 'paid', 'image': 'free', 'codeEasy': 'paid', 'codeHard': 'paid', 'research': 'paid'},
+  };
+
+  static String presetName(String p) => switch (p) { 'save' => T.s('아껴 쓰기'), 'quality' => T.s('품질 우선'), _ => T.s('균형(기본)') };
+
+  static SessionAssign preset(String p) => p == 'balance'
+      ? SessionAssign()
+      : SessionAssign(auto: false, targets: Map<String, String>.from(presets[p] ?? SessionAssign.defaults));
+
+  /// 지금 배정이 어느 묶음과 같은지(없으면 null).
+  static String? presetOf(SessionAssign a) {
+    final e = effective(a);
+    for (final p in presets.keys) {
+      final m = effective(preset(p));
+      if (SessionAssign.kinds.every((k) => m[k] == e[k])) return p;
+    }
+    return null;
+  }
+}

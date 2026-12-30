@@ -26,6 +26,23 @@ class CommandBar extends StatefulWidget {
 class _CommandBarState extends State<CommandBar> {
   AppState get app => widget.app;
   bool showBoard = false;
+  final List<SessionAssign> _undo = [];
+  static const _num = [FontFeature.tabularFigures()];
+
+  Future<void> _setAssign(SessionAssign next) async {
+    final cur = app.assignFor();
+    if (cur.encode() == next.encode()) return;
+    _undo.add(cur);
+    if (_undo.length > 20) _undo.removeAt(0);
+    await app.setAssign(next);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _undoAssign() async {
+    if (_undo.isEmpty) return;
+    await app.setAssign(_undo.removeLast());
+    if (mounted) setState(() {});
+  }
 
   static const top = Color(0xFF17388F); // 최상위 줄: 프레임 바(로열 블루)보다 한 단계 짙게
   static const onBand = Colors.white;
@@ -187,13 +204,15 @@ class _CommandBarState extends State<CommandBar> {
           ),
           const SizedBox(width: 12),
           if (showSavings)
-            Container(
+            Tooltip(
+              message: T.s('추정치예요. 같은 일을 모두 유료 AI로 했을 때와 비교한 값이에요.'),
+              child: Container(
               key: const Key('cmd.foldedSavings'),
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(6)),
               child: Text(T.s('아낀 토큰(추정) 이번 달 {0} · 이 세션 {1}', [Savings.short(r.saved), Savings.short(app.sessionSaved)]),
-                  style: TextStyle(color: onBand, fontSize: 12 * fs, fontWeight: FontWeight.w700)),
-            ),
+                  style: TextStyle(color: onBand, fontSize: 12 * fs, fontWeight: FontWeight.w700, fontFeatures: _num)),
+            )),
           const Spacer(),
           PopupMenuButton<String>(
             key: const Key('cmd.menu5'),
@@ -261,6 +280,131 @@ class _CommandBarState extends State<CommandBar> {
           ),
         ]),
       ),
+    ).withPlay(_play(), MediaQuery.sizeOf(context));
+  }
+
+  // ───── 가지고 놀기: 일 종류 패를 끌어 칸에 놓으면 바로 배정이 바뀜 ─────
+  Widget _play() {
+    final cs = Theme.of(context).colorScheme;
+    final a = app.assignFor();
+    final eff = AssignPlay.effective(a);
+    final saved = AssignPlay.savedPercent(a);
+    final paid = 100 - saved;
+    final cur = AssignPlay.presetOf(a);
+    Widget tile(String k) {
+      final face = Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: cs.primaryContainer,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: cs.primary.withValues(alpha: 0.4)),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.drag_indicator, size: 14, color: cs.onPrimaryContainer),
+          const SizedBox(width: 2),
+          Text(SessionAssign.kindName(k), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: cs.onPrimaryContainer)),
+        ]),
+      );
+      return Draggable<String>(
+        key: Key('play.kind.$k'),
+        data: k,
+        feedback: Material(color: Colors.transparent, child: Opacity(opacity: 0.9, child: face)),
+        childWhenDragging: Opacity(opacity: 0.3, child: face),
+        child: Tooltip(message: T.s('끌어서 다른 칸에 놓으면 이 세션에서 그 AI가 맡아요'), child: face),
+      );
+    }
+
+    Widget lane(String choice, IconData icon) {
+      final ks = [for (final k in SessionAssign.kinds) if (eff[k] == choice) k];
+      return Expanded(
+        child: DragTarget<String>(
+          key: Key('play.lane.$choice'),
+          onWillAcceptWithDetails: (d) => eff[d.data] != choice,
+          onAcceptWithDetails: (d) => _setAssign(AssignPlay.move(a, d.data, choice)),
+          builder: (c, cand, _) => AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            constraints: const BoxConstraints(minHeight: 60),
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: cand.isNotEmpty ? cs.secondaryContainer : cs.surface,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: cand.isNotEmpty ? cs.primary : cs.outlineVariant, width: cand.isNotEmpty ? 2 : 1),
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Icon(icon, size: 14, color: cs.onSurfaceVariant),
+                const SizedBox(width: 4),
+                Text(SessionAssign.choiceName(choice), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: cs.onSurfaceVariant)),
+              ]),
+              const SizedBox(height: 6),
+              Wrap(spacing: 6, runSpacing: 6, children: [for (final k in ks) tile(k)]),
+            ]),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      key: const Key('play.panel'),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerLow,
+        border: Border(bottom: BorderSide(color: cs.outlineVariant), left: BorderSide(color: cs.outlineVariant)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(
+            child: Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              Text(T.s('이 세션 일 나누기 — 끌어서 바꿔 보세요'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: cs.onSurface)),
+              for (final p in AssignPlay.presets.keys)
+                ChoiceChip(
+                  key: Key('play.preset.$p'),
+                  visualDensity: VisualDensity.compact,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  label: Text(AssignPlay.presetName(p), style: const TextStyle(fontSize: 11.5)),
+                  selected: cur == p,
+                  onSelected: (_) => _setAssign(AssignPlay.preset(p)),
+                ),
+            ]),
+          ),
+          IconButton(
+            key: const Key('play.undo'),
+            tooltip: T.s('되돌리기'),
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(Icons.undo, size: 18),
+            onPressed: _undo.isEmpty ? null : _undoAssign,
+          ),
+        ]),
+        const SizedBox(height: 6),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          lane('local', Icons.memory),
+          const SizedBox(width: 8),
+          lane('free', Icons.volunteer_activism_outlined),
+          const SizedBox(width: 8),
+          lane('paid', Icons.workspace_premium_outlined),
+        ]),
+        const SizedBox(height: 8),
+        Tooltip(
+          message: T.s('추정치예요. 보통 개발 세션의 일 비중으로 셌고, 같은 일을 모두 유료 AI로 했을 때와 비교해요. 위험한 일은 언제나 유료 AI가 해요.'),
+          child: Row(key: const Key('play.meter'), children: [
+            Text(T.s('유료 AI 몫'), style: const TextStyle(fontSize: 11.5)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(end: paid / 100),
+                  duration: const Duration(milliseconds: 250),
+                  builder: (c, v, _) => LinearProgressIndicator(value: v, minHeight: 8),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(T.s('유료 {0}% · 아끼는 비율 {1}% (추정)', [paid, saved]),
+                key: const Key('play.saved'), style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, fontFeatures: _num)),
+          ]),
+        ),
+      ]),
     );
   }
 
@@ -456,4 +600,25 @@ Future<void> showAssignDialog(BuildContext context, AppState app) async {
       ),
     ),
   );
+}
+
+extension on Widget {
+  /// 지휘판은 화면 높이의 30%까지만 차지하고, 넘치면 그 안에서 스크롤한다(아래 채팅이 눌리지 않게).
+  /// 넓은 창은 구조(왼쪽)와 일 나누기(오른쪽)를 나란히, 좁으면 위아래로 놓고 그 안에서 스크롤한다.
+  Widget withPlay(Widget play, Size screen) {
+    final wide = screen.width >= 1200;
+    return Material(
+      color: Colors.transparent,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: (screen.height * 0.3).clamp(150.0, 300.0)),
+        child: SingleChildScrollView(
+          child: wide
+              ? IntrinsicHeight(
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Expanded(flex: 11, child: this), Expanded(flex: 9, child: play)]),
+                )
+              : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [this, play]),
+        ),
+      ),
+    );
+  }
 }

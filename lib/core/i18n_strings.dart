@@ -7735,6 +7735,60 @@
 "ROYALBOSS の会話",
 "ROYALBOSS 对话",
 "ROYALBOSS-Chat"
+],
+"추정치예요. 같은 일을 모두 유료 AI로 했을 때와 비교한 값이에요.": [
+"Estimate: compared with doing the same work entirely on paid AI.",
+"推定値です。同じ作業をすべて有料AIで行った場合との比較です。",
+"估算值：与全部用付费AI完成同样工作相比。",
+"Schätzung: verglichen damit, dieselbe Arbeit komplett mit bezahlter KI zu erledigen."
+],
+"끌어서 다른 칸에 놓으면 이 세션에서 그 AI가 맡아요": [
+"Drag it to another column and that AI takes it in this session",
+"別の列にドラッグすると、このセッションではそのAIが担当します",
+"拖到另一栏，本会话中就由那个AI负责",
+"In eine andere Spalte ziehen – dann übernimmt diese KI in dieser Sitzung"
+],
+"이 세션 일 나누기 — 끌어서 바꿔 보세요": [
+"Split this session's work — drag to try it",
+"このセッションの作業分担 — ドラッグで試してみましょう",
+"本会话的分工 — 拖动试试看",
+"Arbeit dieser Sitzung aufteilen – zum Ausprobieren ziehen"
+],
+"추정치예요. 보통 개발 세션의 일 비중으로 셌고, 같은 일을 모두 유료 AI로 했을 때와 비교해요. 위험한 일은 언제나 유료 AI가 해요.": [
+"Estimate based on a typical development session's mix of work, compared with doing it all on paid AI. Risky tasks always go to paid AI.",
+"一般的な開発セッションの作業比率による推定で、すべて有料AIで行った場合と比較します。危険な作業は常に有料AIが行います。",
+"按一般开发会话的工作比例估算，与全部用付费AI相比。危险操作始终由付费AI执行。",
+"Schätzung anhand der üblichen Arbeitsverteilung einer Entwicklungssitzung, verglichen mit ausschließlich bezahlter KI. Riskante Aufgaben übernimmt immer bezahlte KI."
+],
+"유료 AI 몫": [
+"Paid AI share",
+"有料AIの割合",
+"付费AI占比",
+"Anteil bezahlte KI"
+],
+"유료 {0}% · 아끼는 비율 {1}% (추정)": [
+"Paid {0}% · saving {1}% (est.)",
+"有料 {0}% · 節約 {1}%(推定)",
+"付费 {0}% · 节省 {1}%(估算)",
+"Bezahlt {0}% · Ersparnis {1}% (geschätzt)"
+],
+"아껴 쓰기": [
+"Save",
+"節約",
+"节省",
+"Sparen"
+],
+"품질 우선": [
+"Quality first",
+"品質優先",
+"质量优先",
+"Qualität zuerst"
+],
+"균형(기본)": [
+"Balanced (default)",
+"バランス(既定)",
+"均衡(默认)",
+"Ausgewogen (Standard)"
 ]
 }
 JSON*/
@@ -9028,4 +9082,13 @@ const Map<String, List<String>> kStrings = {
   '유료 AI': ['Paid AI', '有料AI', '付费 AI', 'Bezahlte KI'],
   '세션 가져오기 실패: {0}': ['Session import failed: {0}', 'セッションの取り込みに失敗: {0}', '会话导入失败: {0}', 'Sitzungsimport fehlgeschlagen: {0}'],
   'ROYALBOSS 대화': ['ROYALBOSS chat', 'ROYALBOSS の会話', 'ROYALBOSS 对话', 'ROYALBOSS-Chat'],
+  '추정치예요. 같은 일을 모두 유료 AI로 했을 때와 비교한 값이에요.': ['Estimate: compared with doing the same work entirely on paid AI.', '推定値です。同じ作業をすべて有料AIで行った場合との比較です。', '估算值：与全部用付费AI完成同样工作相比。', 'Schätzung: verglichen damit, dieselbe Arbeit komplett mit bezahlter KI zu erledigen.'],
+  '끌어서 다른 칸에 놓으면 이 세션에서 그 AI가 맡아요': ['Drag it to another column and that AI takes it in this session', '別の列にドラッグすると、このセッションではそのAIが担当します', '拖到另一栏，本会话中就由那个AI负责', 'In eine andere Spalte ziehen – dann übernimmt diese KI in dieser Sitzung'],
+  '이 세션 일 나누기 — 끌어서 바꿔 보세요': ['Split this session\'s work — drag to try it', 'このセッションの作業分担 — ドラッグで試してみましょう', '本会话的分工 — 拖动试试看', 'Arbeit dieser Sitzung aufteilen – zum Ausprobieren ziehen'],
+  '추정치예요. 보통 개발 세션의 일 비중으로 셌고, 같은 일을 모두 유료 AI로 했을 때와 비교해요. 위험한 일은 언제나 유료 AI가 해요.': ['Estimate based on a typical development session\'s mix of work, compared with doing it all on paid AI. Risky tasks always go to paid AI.', '一般的な開発セッションの作業比率による推定で、すべて有料AIで行った場合と比較します。危険な作業は常に有料AIが行います。', '按一般开发会话的工作比例估算，与全部用付费AI相比。危险操作始终由付费AI执行。', 'Schätzung anhand der üblichen Arbeitsverteilung einer Entwicklungssitzung, verglichen mit ausschließlich bezahlter KI. Riskante Aufgaben übernimmt immer bezahlte KI.'],
+  '유료 AI 몫': ['Paid AI share', '有料AIの割合', '付费AI占比', 'Anteil bezahlte KI'],
+  '유료 {0}% · 아끼는 비율 {1}% (추정)': ['Paid {0}% · saving {1}% (est.)', '有料 {0}% · 節約 {1}%(推定)', '付费 {0}% · 节省 {1}%(估算)', 'Bezahlt {0}% · Ersparnis {1}% (geschätzt)'],
+  '아껴 쓰기': ['Save', '節約', '节省', 'Sparen'],
+  '품질 우선': ['Quality first', '品質優先', '质量优先', 'Qualität zuerst'],
+  '균형(기본)': ['Balanced (default)', 'バランス(既定)', '均衡(默认)', 'Ausgewogen (Standard)'],
 };
