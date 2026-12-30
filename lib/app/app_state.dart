@@ -48,6 +48,7 @@ import '../core/discovery.dart';
 import '../hub/cli.dart';
 import '../hub/gateway.dart';
 import '../hub/limits.dart';
+import '../hub/screen_share.dart';
 import 'commands.dart';
 import 'verify.dart';
 import '../core/i18n.dart';
@@ -623,7 +624,8 @@ class AppState extends ChangeNotifier {
       gateway = Gateway(router, cli, () => projects, () => unifiedKey, updateInfo: updates.infoForHub)
         ..runProject = ((p, prompt, sink) => runProject(p, prompt, sink: sink))
         ..runCommand = commands.handleCollect
-        ..frameSync = _frameForPhone;
+        ..frameSync = _frameForPhone
+        ..onScreen = ScreenShare.I.attach;
       // 기본 포트가 다른 프로그램에 잡혀 있으면 다음 포트로 옮겨 연다(휴대폰은 같은 망 탐색으로 새 포트를 찾는다).
       // 단, 그 포트의 주인이 이미 실행 중인 이 ROYALBOSS면 중복 실행이므로 열지 않는다.
       Object? last;
@@ -832,6 +834,7 @@ class AppState extends ChangeNotifier {
     }
     _timers.clear();
     _summaryTimer?.cancel();
+    await ScreenShare.I.closeAll();
     heartbeat?.stop();
     try {
       await local.close().timeout(const Duration(seconds: 8));

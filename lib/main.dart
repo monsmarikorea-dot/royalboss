@@ -11,6 +11,8 @@ import 'core/errors.dart';
 import 'core/i18n.dart';
 import 'core/themes.dart';
 import 'core/updates.dart';
+import 'hub/screen_share.dart';
+import 'ui/remote_screen.dart';
 import 'ui/shell.dart';
 
 /// 개인정보 전송 동의 다이얼로그를 띄우기 위한 전역 내비게이터 키.
@@ -41,6 +43,7 @@ Future<void> main() async {
           child: Center(child: Padding(padding: const EdgeInsets.all(16), child: Text(T.s('이 부분을 그리다 문제가 생겼습니다.\n{0}', [ErrorLog.redact('${d.exception}')])))),
         );
     final app = await AppState.create();
+    ScreenShare.I.navigator = rbNavKey;
     runApp(RoyalBossApp(app));
     // v1.5.3: 창을 닫아 ROYALBOSS를 끄면 연결된 로컬 AI도 함께 끈다(모델 내리기 → 서버 끄기 → 저장).
     // 갑자기 죽는 경우는 로컬 AI 전용 JobObject가 윈도우 쪽에서 함께 끝낸다.
@@ -93,7 +96,10 @@ class RoyalBossApp extends StatelessWidget {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          home: Shell(app),
+          // 휴대폰은 PC ROYALBOSS의 리모트: PC 화면을 그대로 보고 똑같이 조작한다(v1.5.7).
+          // PC는 화면을 휴대폰에 보낼 수 있게 맨 바깥을 감싼다(대화상자·메뉴까지 함께).
+          builder: app.isHub ? (context, child) => ScreenShare.I.wrap(child ?? const SizedBox.shrink(), label: T.s('휴대폰에서 조작 중')) : null,
+          home: Platform.isAndroid || Platform.isIOS ? RemoteHome(app) : Shell(app),
         );
       },
     );

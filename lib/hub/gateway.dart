@@ -35,6 +35,9 @@ class Gateway {
   /// 허브의 AI 프레임 상태를 돌려준다. [set]이 있으면(main·companion) 먼저 바꾼다.
   Future<Map<String, dynamic>> Function(Map<String, dynamic>? set)? frameSync;
 
+  /// 휴대폰 리모트: 인증된 화면 공유 소켓을 넘겨받는다(PC 화면 그대로 보기·조작).
+  void Function(WebSocket ws)? onScreen;
+
   String serverId = '';
   DiscoveryResponder? _responder;
 
@@ -65,6 +68,19 @@ class Gateway {
     res.headers.set('access-control-allow-headers', 'authorization, content-type, x-api-key, anthropic-version');
     if (req.method == 'OPTIONS') {
       await res.close();
+      return;
+    }
+    // 휴대폰 리모트 화면: WebSocket으로 올린 뒤에는 이 응답을 닫지 않는다(소켓이 가져감).
+    if (req.uri.path == '/api/remote/screen' && WebSocketTransformer.isUpgradeRequest(req)) {
+      final key = req.headers.value('authorization')?.replaceFirst('Bearer ', '') ?? req.uri.queryParameters['key'];
+      if (key != unifiedKey() || onScreen == null) {
+        res.statusCode = key != unifiedKey() ? 401 : 404;
+        await res.close();
+        return;
+      }
+      try {
+        onScreen!(await WebSocketTransformer.upgrade(req));
+      } catch (_) {}
       return;
     }
     try {

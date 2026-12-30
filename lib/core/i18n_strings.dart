@@ -7849,6 +7849,102 @@
 "FreeLLMapiを見つけました。キーを入れるだけです。下の「無料AI接続」を押すとキーの入力まで案内します。",
 "已找到FreeLLMapi，只差密钥。点下方\"连接免费AI\"会引导填入密钥。",
 "FreeLLMapi gefunden, nur der Schlüssel fehlt. Unten „Kostenlose KI verbinden“ drücken – die Schlüsseleingabe wird erklärt."
+],
+"PC ROYALBOSS 리모트": [
+"PC ROYALBOSS remote",
+"PC ROYALBOSS リモート",
+"PC ROYALBOSS 遥控",
+"PC-ROYALBOSS-Fernbedienung"
+],
+"PC ROYALBOSS → 설정 → 휴대폰 연결 허용을 켜고, 나오는 연결 코드를 여기에 붙여 넣으세요. 연결하면 PC 화면이 그대로 보이고 똑같이 조작할 수 있습니다.": [
+"On the PC, open ROYALBOSS → Settings → turn on Allow phone connection, then paste the pairing code here. Once connected you see the PC screen as is and can operate it the same way.",
+"PCのROYALBOSS → 設定 → スマホ接続を許可をオンにし、表示される接続コードをここに貼り付けてください。接続するとPC画面がそのまま表示され、同じように操作できます。",
+"在 PC 的 ROYALBOSS → 设置 → 打开允许手机连接，把显示的连接码粘贴到这里。连接后会原样显示 PC 画面，并可同样操作。",
+"Am PC in ROYALBOSS → Einstellungen → Handy-Verbindung erlauben einschalten und den angezeigten Verbindungscode hier einfügen. Danach siehst du den PC-Bildschirm unverändert und bedienst ihn genauso."
+],
+"PC {0} 조작 중": [
+"Controlling PC {0}",
+"PC {0} を操作中",
+"正在操作 PC {0}",
+"PC {0} wird bedient"
+],
+"PC에 연결하는 중…": [
+"Connecting to the PC…",
+"PCに接続中…",
+"正在连接 PC…",
+"Verbinde mit dem PC…"
+],
+"PC와 연결이 끊겼습니다. 다시 연결합니다…": [
+"Lost connection to the PC. Reconnecting…",
+"PCとの接続が切れました。再接続します…",
+"与 PC 的连接已断开，正在重新连接…",
+"Verbindung zum PC getrennt. Verbinde neu…"
+],
+"글자 입력": [
+"Type text",
+"文字入力",
+"输入文字",
+"Text eingeben"
+],
+"화면 맞춤": [
+"Fit screen",
+"画面に合わせる",
+"适应屏幕",
+"Bildschirm einpassen"
+],
+"뒤로": [
+"Back",
+"戻る",
+"返回",
+"Zurück"
+],
+"다시 연결": [
+"Reconnect",
+"再接続",
+"重新连接",
+"Neu verbinden"
+],
+"다른 PC에 연결": [
+"Connect to another PC",
+"別のPCに接続",
+"连接其他 PC",
+"Mit anderem PC verbinden"
+],
+"PC 화면을 받는 중…": [
+"Receiving the PC screen…",
+"PC画面を受信中…",
+"正在接收 PC 画面…",
+"PC-Bildschirm wird empfangen…"
+],
+"PC ROYALBOSS가 켜져 있고 같은 와이파이인지 확인하세요": [
+"Check that ROYALBOSS is running on the PC and you are on the same Wi-Fi",
+"PCでROYALBOSSが起動していて同じWi-Fiか確認してください",
+"请确认 PC 上的 ROYALBOSS 已打开且在同一 Wi-Fi",
+"Prüfe, ob ROYALBOSS am PC läuft und du im selben WLAN bist"
+],
+"PC 화면의 글자칸에 그대로 입력됩니다": [
+"Typed straight into the text field on the PC screen",
+"PC画面の入力欄にそのまま入力されます",
+"将直接输入到 PC 画面的文本框",
+"Wird direkt in das Textfeld auf dem PC-Bildschirm getippt"
+],
+"지우기": [
+"Delete",
+"削除",
+"删除",
+"Löschen"
+],
+"휴대폰에서 조작 중": [
+"Phone is controlling",
+"スマホから操作中",
+"手机正在操作",
+"Handy steuert"
+],
+"휴대폰 ROYALBOSS 앱 첫 화면에 이 코드를 붙여 넣으면 이 PC 화면을 휴대폰에서 그대로 보고 똑같이 조작할 수 있습니다.": [
+"Paste this code on the first screen of the ROYALBOSS phone app to see and operate this PC screen from your phone exactly as here.",
+"スマホのROYALBOSSアプリの最初の画面にこのコードを貼り付けると、このPC画面をスマホでそのまま見て同じように操作できます。",
+"在手机 ROYALBOSS 应用首屏粘贴此代码，即可在手机上原样查看并同样操作此 PC 画面。",
+"Füge diesen Code auf dem ersten Bildschirm der ROYALBOSS-Handy-App ein, um diesen PC-Bildschirm vom Handy aus genauso zu sehen und zu bedienen."
 ]
 }
 JSON*/
@@ -9161,4 +9257,20 @@ const Map<String, List<String>> kStrings = {
   'Claude Code·Codex·Gemini 기록에서 찾았어요. "연결"을 누르면 위 목록에 들어가 여기서 일을 시킬 수 있어요.': ['Found in Claude Code, Codex and Gemini history. Press "Connect" to add it above and give it work here.', 'Claude Code・Codex・Geminiの履歴から見つけました。「接続」を押すと上の一覧に入り、ここから作業を指示できます。', '从Claude Code、Codex、Gemini记录中找到。点"连接"即可加入上方列表并在此派活。', 'Aus dem Verlauf von Claude Code, Codex und Gemini gefunden. „Verbinden“ fügt es oben hinzu, dann können Sie hier Aufgaben geben.'],
   '세션 {0}개': ['{0} sessions', 'セッション{0}件', '{0}个会话', '{0} Sitzungen'],
   'FreeLLMapi를 찾았어요. 키만 넣으면 돼요. 아래 "무료 AI 연결"을 누르면 키 넣기까지 안내해요': ['FreeLLMapi was found; only the key is missing. Press "Connect free AI" below and it guides you through adding the key.', 'FreeLLMapiを見つけました。キーを入れるだけです。下の「無料AI接続」を押すとキーの入力まで案内します。', '已找到FreeLLMapi，只差密钥。点下方"连接免费AI"会引导填入密钥。', 'FreeLLMapi gefunden, nur der Schlüssel fehlt. Unten „Kostenlose KI verbinden“ drücken – die Schlüsseleingabe wird erklärt.'],
+  'PC ROYALBOSS 리모트': ['PC ROYALBOSS remote', 'PC ROYALBOSS リモート', 'PC ROYALBOSS 遥控', 'PC-ROYALBOSS-Fernbedienung'],
+  'PC ROYALBOSS → 설정 → 휴대폰 연결 허용을 켜고, 나오는 연결 코드를 여기에 붙여 넣으세요. 연결하면 PC 화면이 그대로 보이고 똑같이 조작할 수 있습니다.': ['On the PC, open ROYALBOSS → Settings → turn on Allow phone connection, then paste the pairing code here. Once connected you see the PC screen as is and can operate it the same way.', 'PCのROYALBOSS → 設定 → スマホ接続を許可をオンにし、表示される接続コードをここに貼り付けてください。接続するとPC画面がそのまま表示され、同じように操作できます。', '在 PC 的 ROYALBOSS → 设置 → 打开允许手机连接，把显示的连接码粘贴到这里。连接后会原样显示 PC 画面，并可同样操作。', 'Am PC in ROYALBOSS → Einstellungen → Handy-Verbindung erlauben einschalten und den angezeigten Verbindungscode hier einfügen. Danach siehst du den PC-Bildschirm unverändert und bedienst ihn genauso.'],
+  'PC {0} 조작 중': ['Controlling PC {0}', 'PC {0} を操作中', '正在操作 PC {0}', 'PC {0} wird bedient'],
+  'PC에 연결하는 중…': ['Connecting to the PC…', 'PCに接続中…', '正在连接 PC…', 'Verbinde mit dem PC…'],
+  'PC와 연결이 끊겼습니다. 다시 연결합니다…': ['Lost connection to the PC. Reconnecting…', 'PCとの接続が切れました。再接続します…', '与 PC 的连接已断开，正在重新连接…', 'Verbindung zum PC getrennt. Verbinde neu…'],
+  '글자 입력': ['Type text', '文字入力', '输入文字', 'Text eingeben'],
+  '화면 맞춤': ['Fit screen', '画面に合わせる', '适应屏幕', 'Bildschirm einpassen'],
+  '뒤로': ['Back', '戻る', '返回', 'Zurück'],
+  '다시 연결': ['Reconnect', '再接続', '重新连接', 'Neu verbinden'],
+  '다른 PC에 연결': ['Connect to another PC', '別のPCに接続', '连接其他 PC', 'Mit anderem PC verbinden'],
+  'PC 화면을 받는 중…': ['Receiving the PC screen…', 'PC画面を受信中…', '正在接收 PC 画面…', 'PC-Bildschirm wird empfangen…'],
+  'PC ROYALBOSS가 켜져 있고 같은 와이파이인지 확인하세요': ['Check that ROYALBOSS is running on the PC and you are on the same Wi-Fi', 'PCでROYALBOSSが起動していて同じWi-Fiか確認してください', '请确认 PC 上的 ROYALBOSS 已打开且在同一 Wi-Fi', 'Prüfe, ob ROYALBOSS am PC läuft und du im selben WLAN bist'],
+  'PC 화면의 글자칸에 그대로 입력됩니다': ['Typed straight into the text field on the PC screen', 'PC画面の入力欄にそのまま入力されます', '将直接输入到 PC 画面的文本框', 'Wird direkt in das Textfeld auf dem PC-Bildschirm getippt'],
+  '지우기': ['Delete', '削除', '删除', 'Löschen'],
+  '휴대폰에서 조작 중': ['Phone is controlling', 'スマホから操作中', '手机正在操作', 'Handy steuert'],
+  '휴대폰 ROYALBOSS 앱 첫 화면에 이 코드를 붙여 넣으면 이 PC 화면을 휴대폰에서 그대로 보고 똑같이 조작할 수 있습니다.': ['Paste this code on the first screen of the ROYALBOSS phone app to see and operate this PC screen from your phone exactly as here.', 'スマホのROYALBOSSアプリの最初の画面にこのコードを貼り付けると、このPC画面をスマホでそのまま見て同じように操作できます。', '在手机 ROYALBOSS 应用首屏粘贴此代码，即可在手机上原样查看并同样操作此 PC 画面。', 'Füge diesen Code auf dem ersten Bildschirm der ROYALBOSS-Handy-App ein, um diesen PC-Bildschirm vom Handy aus genauso zu sehen und zu bedienen.'],
 };
