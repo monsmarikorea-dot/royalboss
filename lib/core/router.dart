@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'catalog.dart';
 import 'keys.dart';
 import 'frame.dart';
+import 'roles.dart';
 import 'models.dart';
 import 'pii.dart';
 import 'settings.dart';
@@ -254,10 +255,37 @@ class LlmRouter {
 
   /// 프레임 전략의 시도 순서: 프레임이 정한 풀(업체 id · '@direct') 순서 그대로.
   /// '@direct' = 내장 무료 키·모델(프리미엄·프레임 관리 업체·로컬 제외) 전체.
+  /// 마지막 요청을 어느 역할 칸에 맡겼는지(상단 프레임 바에 표시).
+  TaskPlan? lastPlan;
+
+  /// 테스트 주입점: 로컬 AI에 짧은 질문을 보내고 대답을 받는다.
+  Future<String?> Function(String prompt)? askLocal;
+
+  /// 지금 쓸 수 있는 로컬 AI(텍스트) 하나. 없으면 null.
+  Provider? localTextProvider() {
+    for (final p in candidates()) {
+      if (p.modality == 'text' && p.id.startsWith('local-') && skipReason(p) == null) return p;
+    }
+    return null;
+  }
+
+  Future<String?> _askLocal(Provider p, String prompt) async {
+    final r = await chat([ChatMessage('user', prompt)], strategy: 'auto:${p.id}').timeout(const Duration(seconds: 8));
+    return r.text;
+  }
+
   List<Provider> _frameOrdered(String role) {
     final all = candidates(frame: true).where((p) => p.modality == 'text').toList();
     final out = <Provider>[];
-    for (final sel in frame.pool(role == 'light' ? 'light' : 'heavy')) {
+    // 로컬 칸: PC의 로컬 AI 먼저(토큰 0), 안 되면 무료 쪽으로 이어 간다.
+    if (role == 'local') out.addAll(all.where((p) => p.id.startsWith('local-')));
+    // 검수 칸: 작업한 메인과 다른 계열의 메이저 AI가 먼저 본다(연결된 것만).
+    if (role == 'review' && frame.isMajor) {
+      for (final e in AiFrame.providersOf.entries) {
+        if (e.key != frame.main) out.addAll(all.where((p) => e.value.contains(p.id) && !out.contains(p)));
+      }
+    }
+    for (final sel in frame.pool(role == 'light' || role == 'local' ? 'light' : 'heavy')) {
       if (sel == '@direct') {
         out.addAll(all.where((p) => p.tier != Tier.premium && !AiFrame.managed(p.id) && !p.id.startsWith('local-') && !out.contains(p)));
       } else {
@@ -470,7 +498,12 @@ class LlmRouter {
     // AI 프레임: 기본 전략이면 마지막 사용자 말이 개발(heavy)인지 가벼운 일(light)인지에 따라 풀을 고른다.
     if (frame.active && strategy == 'auto') {
       final lastUser = history.lastWhere((m) => m.role == 'user' && !m.system, orElse: () => ChatMessage('user', ''));
-      strategy = 'frame:${AiFrame.classify(lastUser.content)}';
+      // v1.5.1: 처음부터 난이도·위험도로 나눠 맡긴다(규칙 먼저, 애매한 것만 로컬 AI).
+      final local = localTextProvider();
+      var plan = RoleClassifier.classify(lastUser.content, hasLocal: local != null);
+      plan = await RoleClassifier.refine(plan, lastUser.content, local == null ? null : (askLocal ?? (q) => _askLocal(local, q)));
+      lastPlan = plan;
+      strategy = 'frame:${plan.frameRole}';
     }
     if (strategy == 'fusion' && extra == null) return fusion(history);
     final cacheKey = jsonEncode([strategy, extra, for (final m in history) if (!m.system) [m.role, m.content]]);

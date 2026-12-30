@@ -111,16 +111,34 @@ class FrameBar extends StatelessWidget {
     // 한 줄에 다 안 들어가는 너비(선택지 6개 + 지금 표시)면 두 줄로: 윗줄 로고·지금, 아랫줄 선택지.
     final twoRows = compact || width < 1560;
 
+    // v1.5.1 역할 5칸: 이번 요청을 어느 칸에 맡겼는지 보이고, 툴팁에 다섯 칸 설명.
+    final plan = app.router.lastPlan;
+    final roleHelp = [
+      T.s('총괄: ROYALBOSS가 나누고 배정'),
+      T.s('로컬 AI: 분류·요약·1차 오류 분석 (토큰 0)'),
+      T.s('무료 실무: 리서치·문서·간단한 일'),
+      T.s('코딩 AI: 코드 수정과 위험한 일 (처음부터)'),
+      T.s('검수: 다른 계열 AI가 결과 확인'),
+      if (plan != null) T.s('이번 일: {0} · 난이도 {1}{2}', [plan.label, plan.difficulty, plan.risky ? T.s(' · 위험') : '']),
+    ].join('\n');
     final current = Container(
       key: const Key('frame.current'),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(8)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(frame.active ? Icons.bolt : Icons.touch_app_outlined, size: 14, color: const Color(0xFFFFD166)),
+        Tooltip(
+          key: const Key('frame.roles'),
+          message: roleHelp,
+          child: Icon(frame.active ? Icons.bolt : Icons.touch_app_outlined, size: 14, color: plan?.risky == true ? const Color(0xFFFF8A80) : const Color(0xFFFFD166)),
+        ),
         const SizedBox(width: 6),
         Flexible(
           child: Text(
-            frame.active ? T.s('지금: {0}', [frame.label]) : T.s('AI 프레임을 선택하세요'),
+            !frame.active
+                ? T.s('AI 프레임을 선택하세요')
+                : plan == null
+                    ? T.s('지금: {0}', [frame.label])
+                    : T.s('지금: {0} · {1}', [frame.label, plan.label]),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(color: on, fontSize: 12 * fs, fontWeight: FontWeight.w700),
