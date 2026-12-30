@@ -45,7 +45,9 @@ void main() {
   Future<(Settings, GroupAuth)> pc() async {
     SharedPreferences.setMockInitialValues({});
     final st = await Settings.load();
-    st.adminUrl = base;
+    st
+      ..adminUrl = base
+      ..googleRequired = true;
     return (st, GroupAuth(st, google: _G('kim@gmail.com')));
   }
 

@@ -7,7 +7,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalization
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:qr_flutter/qr_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'admin/frame_menus_card.dart';
 import 'admin/admin_ai.dart';
@@ -24,7 +24,7 @@ import 'core/i18n.dart';
 import 'core/router.dart';
 import 'core/settings.dart';
 import 'core/themes.dart';
-import 'core/totp.dart';
+import 'core/google_loopback.dart';
 import 'admin/recovery_card.dart';
 import 'core/updates.dart' show appIsAdmin, Updates;
 
@@ -125,10 +125,14 @@ class AdminApp extends StatelessWidget {
       );
 }
 
-/// 처음 실행: 관리자 비밀번호 + 2단계 인증 등록.
+/// 처음 실행: 구글 계정으로 로그인하면 그 계정이 관리자가 된다(OTP 없음).
+/// 계정을 잃어버렸을 때를 위해 복구 메일(8자리 코드)을 함께 등록한다.
+/// 구글 클라이언트가 아직 없으면 그 자리에서 넣거나, 비밀번호로 임시 시작할 수 있다.
 class SetupPage extends StatefulWidget {
-  const SetupPage(this.c, {super.key});
+  const SetupPage(this.c, {super.key, this.openBrowser});
   final AdminController c;
+  /// 테스트에서 브라우저 대신 쓰는 함수.
+  final Future<void> Function(Uri url)? openBrowser;
   @override
   State<SetupPage> createState() => _SetupPageState();
 }
@@ -137,61 +141,111 @@ class _SetupPageState extends State<SetupPage> {
   final pw = TextEditingController();
   final pw2 = TextEditingController();
   final rmail = TextEditingController();
-  String? secret;
-  final code = TextEditingController();
+  final cid = TextEditingController();
+  final csec = TextEditingController();
+  bool usePassword = false;
+  bool busy = false;
   String msg = '';
+
+  AdminServer get s => widget.c.server;
+
+  Future<void> _finish() async {
+    try {
+      await s.setRecovery(email: rmail.text);
+    } on StateError catch (_) {}
+    unawaited(widget.c.startTunnel());
+    widget.c.refresh();
+  }
+
+  Future<void> _google() async {
+    if (!rmail.text.contains('@')) return setState(() => msg = T.s('복구 메일 주소를 넣어 주세요'));
+    if (cid.text.trim().isNotEmpty) await s.setGoogleOAuth(cid.text, csec.text, by: 'admin(PC)');
+    if (!s.googleConfigured) return setState(() => msg = T.s('구글 클라이언트 ID를 먼저 넣어 주세요'));
+    setState(() {
+      busy = true;
+      msg = T.s('브라우저에서 구글 계정을 고르세요…');
+    });
+    var why = '';
+    final r = await googleDesktopLogin(
+      clientId: s.googleClientId,
+      openBrowser: widget.openBrowser ?? (u) => launchUrl(u, mode: LaunchMode.externalApplication),
+      exchange: s.exchangeGoogleCodeFull,
+      onError: (w) => why = w,
+    );
+    final email = r == null ? null : await s.verifyGoogle('${r['idToken']}');
+    if (email == null) {
+      if (mounted) setState(() {
+        busy = false;
+        msg = why.isNotEmpty ? why : T.s('구글 로그인 확인에 실패했습니다');
+      });
+      return;
+    }
+    try {
+      await s.setupAdminGoogle(email);
+      if ('${r!['refreshToken'] ?? ''}'.isNotEmpty) await s.setAdminDriveToken('${r['refreshToken']}');
+      await _finish();
+    } on StateError catch (e) {
+      if (mounted) setState(() => msg = e.message);
+    }
+    if (mounted) setState(() => busy = false);
+  }
+
+  Future<void> _password() async {
+    if (!rmail.text.contains('@')) return setState(() => msg = T.s('복구 메일 주소를 넣어 주세요'));
+    if (pw.text.length < 12) return setState(() => msg = T.s('12자 이상으로 정해 주세요'));
+    if (pw.text != pw2.text) return setState(() => msg = T.s('두 비밀번호가 다릅니다'));
+    await s.setupAdmin(pw.text);
+    await _finish();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final small = Theme.of(context).textTheme.bodySmall;
     return Scaffold(
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 440),
+          constraints: const BoxConstraints(maxWidth: 460),
           child: ListView(shrinkWrap: true, padding: const EdgeInsets.all(24), children: [
-            Text(T.s('ROYALBOSS Admin 처음 설정'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+            Text(T.s('ROYALBOSS Admin 처음 설정'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            Text(T.s('구글 계정으로 로그인하면 그 계정이 이 관리자 서버의 관리자가 됩니다. 관리자 구글 계정에는 2단계 인증을 꼭 켜 두세요.'), style: small),
             const SizedBox(height: 16),
-            if (secret == null) ...[
-              TextField(controller: pw, obscureText: true, decoration: InputDecoration(labelText: T.s('관리자 비밀번호 (12자 이상)'))),
-              const SizedBox(height: 8),
-              TextField(controller: pw2, obscureText: true, decoration: InputDecoration(labelText: T.s('비밀번호 확인'))),
-              const SizedBox(height: 8),
-              TextField(
-                  key: const Key('setup.recoveryEmail'),
-                  controller: rmail,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: InputDecoration(labelText: T.s('복구 메일 주소'), helperText: T.s('비밀번호를 잃어버렸을 때 8자리 코드를 받을 메일입니다'), helperMaxLines: 2)),
-              const SizedBox(height: 12),
-              FilledButton(
-                onPressed: () {
-                  if (!rmail.text.contains('@')) return setState(() => msg = T.s('복구 메일 주소를 넣어 주세요'));
-                  if (pw.text.length < 12) return setState(() => msg = T.s('12자 이상으로 정해 주세요'));
-                  if (pw.text != pw2.text) return setState(() => msg = T.s('두 비밀번호가 다릅니다'));
-                  setState(() => secret = Totp.newSecret());
-                },
-                child: Text(T.s('다음')),
-              ),
-            ] else ...[
-              Text(T.s('휴대폰 인증 앱(Google Authenticator 등)으로 아래 QR을 찍고, 나온 6자리를 넣으세요.')),
-              const SizedBox(height: 12),
-              Center(child: Container(color: Colors.white, padding: const EdgeInsets.all(8), child: QrImageView(data: Totp.uri(secret!, 'admin'), size: 200))),
-              SelectableText(T.s('직접 입력용 키: {0}', [secret]), textAlign: TextAlign.center),
-              const SizedBox(height: 12),
-              TextField(controller: code, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: T.s('6자리 코드'))),
-              const SizedBox(height: 12),
-              FilledButton(
-                onPressed: () async {
-                  if (!Totp.verify(secret!, code.text)) return setState(() => msg = T.s('코드가 맞지 않습니다. 휴대폰 시간이 자동인지 확인하세요'));
-                  await widget.c.server.setupAdmin(pw.text, secret: secret);
-                  try {
-                    await widget.c.server.setRecovery(email: rmail.text);
-                  } on StateError catch (_) {}
-                  unawaited(widget.c.startTunnel());
-                  widget.c.refresh();
-                },
-                child: Text(T.s('완료')),
-              ),
+            TextField(
+                key: const Key('setup.recoveryEmail'),
+                controller: rmail,
+                keyboardType: TextInputType.emailAddress,
+                decoration: InputDecoration(labelText: T.s('복구 메일 주소'), helperText: T.s('관리자 계정을 잃어버렸을 때 8자리 코드를 받을 메일입니다'), helperMaxLines: 2)),
+            const SizedBox(height: 12),
+            if (!s.googleConfigured) ...[
+              Text(T.s('이 설치 파일에는 구글 로그인 정보가 들어 있지 않습니다. 구글 클라우드 콘솔에서 만든 "데스크톱 앱" 클라이언트를 넣어 주세요.'), style: small),
+              const SizedBox(height: 6),
+              TextField(key: const Key('setup.clientId'), controller: cid, decoration: InputDecoration(labelText: T.s('클라이언트 ID'), isDense: true)),
+              const SizedBox(height: 6),
+              TextField(key: const Key('setup.clientSecret'), controller: csec, obscureText: true, decoration: InputDecoration(labelText: T.s('클라이언트 보안 비밀'), isDense: true)),
+              const SizedBox(height: 10),
             ],
-            if (msg.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(msg, style: const TextStyle(color: Colors.redAccent))),
+            FilledButton.icon(
+              key: const Key('setup.google'),
+              onPressed: busy ? null : _google,
+              icon: const Icon(Icons.login),
+              label: Text(T.s('구글 계정으로 시작')),
+            ),
+            const SizedBox(height: 8),
+            TextButton(
+              key: const Key('setup.usePassword'),
+              onPressed: () => setState(() => usePassword = !usePassword),
+              child: Text(T.s('구글 로그인 준비 전: 비밀번호로 임시 시작')),
+            ),
+            if (usePassword) ...[
+              TextField(key: const Key('setup.pw'), controller: pw, obscureText: true, decoration: InputDecoration(labelText: T.s('관리자 비밀번호 (12자 이상)'))),
+              const SizedBox(height: 8),
+              TextField(key: const Key('setup.pw2'), controller: pw2, obscureText: true, decoration: InputDecoration(labelText: T.s('비밀번호 확인'))),
+              const SizedBox(height: 8),
+              OutlinedButton(key: const Key('setup.pwStart'), onPressed: busy ? null : _password, child: Text(T.s('비밀번호로 시작'))),
+              Text(T.s('나중에 관리자 툴의 그룹 화면에서 구글 로그인을 켜면 구글 계정으로 바꿀 수 있습니다.'), style: small),
+            ],
+            if (busy) const Padding(padding: EdgeInsets.only(top: 8), child: LinearProgressIndicator()),
+            if (msg.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(msg, key: const Key('setup.msg'), style: const TextStyle(color: Colors.redAccent))),
           ]),
         ),
       ),

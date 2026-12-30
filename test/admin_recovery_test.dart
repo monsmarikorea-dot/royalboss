@@ -11,7 +11,6 @@ import 'package:royalboss/admin/admin_server.dart';
 import 'package:royalboss/admin/recovery_card.dart';
 import 'package:royalboss/admin/recovery_mail.dart';
 import 'package:royalboss/core/i18n.dart';
-import 'package:royalboss/core/totp.dart';
 
 import 'support/net.dart';
 
@@ -123,7 +122,6 @@ void main() {
 
   test('전체 흐름: 메일로 8자리 → 로그인 → 새 비밀번호·새 인증 앱 → 예전 비밀번호는 안 됨', () async {
     await s.setRecovery(email: 'owner@example.com', host: 'smtp.example.com', port: 587, user: 'owner@example.com', pass: 'app-pass');
-    final oldTotp = s.admin['totp'] as String;
     final r = await post('/admin/api/recover_send');
     expect(r.statusCode, 200);
     expect(jsonDecode(r.body)['sentTo'], 'o****@example.com', reason: '메일 주소는 가려서 보여 준다');
@@ -141,10 +139,9 @@ void main() {
     expect((await post('/admin/api/reset_admin', {'password': 'short'}, token)).statusCode, 400);
     final rs = await post('/admin/api/reset_admin', {'password': 'brand new password 1'}, token);
     expect(rs.statusCode, 200);
-    final newTotp = jsonDecode(rs.body)['totp'] as String;
-    expect(newTotp, isNot(oldTotp));
-    expect(s.checkAdmin('correct horse battery', Totp.code(oldTotp)), false);
-    expect(s.checkAdmin('brand new password 1', Totp.code(newTotp)), true);
+    expect(jsonDecode(rs.body).containsKey('totp'), false, reason: 'OTP(인증 앱)는 더 쓰지 않는다');
+    expect(s.checkAdmin('correct horse battery', ''), false);
+    expect(s.checkAdmin('brand new password 1', ''), true, reason: '새 비밀번호만으로 로그인');
     expect(s.recoveryEmail, 'owner@example.com', reason: '복구 메일 설정은 그대로');
     expect(s.audit.map((a) => '${a['what']}').join('\n'), allOf(contains('복구 코드 발송'), contains('복구 코드로 로그인'), contains('다시 정함')));
     // 로그인하지 않은 사람은 비밀번호를 못 바꾼다.
@@ -270,8 +267,8 @@ void main() {
           await Future<void>.delayed(const Duration(milliseconds: 200));
         });
         await t.pump(const Duration(milliseconds: 300));
-        expect(find.byKey(const Key('rc.secret')), findsOneWidget, reason: '새 인증 앱 등록용 QR·키를 보여 준다');
-        expect(sv.checkAdmin('brand new password 1', Totp.code(sv.admin['totp'] as String)), true);
+        expect(find.byKey(const Key('rc.done')), findsOneWidget, reason: '저장 안내만, 인증 앱 등록은 없음');
+        expect(sv.checkAdmin('brand new password 1', ''), true);
         expect(t.takeException(), isNull);
       });
     }

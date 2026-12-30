@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import '../core/frame_menus.dart';
 import '../core/catalog.dart';
 import '../core/discovery.dart';
+import '../core/google_loopback.dart';
 import '../core/totp.dart';
 import '../core/trust.dart';
 import 'recovery_mail.dart';
@@ -449,28 +450,57 @@ class AdminServer {
   List<dynamic> get requests => db['requests'] as List;
   List<dynamic> get audit => db['audit'] as List;
   Map<String, dynamic> get admin => (db['admin'] as Map).cast<String, dynamic>();
-  bool get isSetUp => admin['hash'] != null;
+  /// 처음 설정을 마쳤는가: 구글 계정으로 시작했거나(기본) 비밀번호로 임시 시작했으면 true.
+  bool get isSetUp => admin['hash'] != null || '${admin['googleEmail'] ?? ''}'.isNotEmpty;
+
+  /// 관리자 구글 계정(설치 때 구글로 로그인한 계정). 비어 있으면 비밀번호로 시작한 옛 방식.
+  String get adminGoogleEmail => '${admin['googleEmail'] ?? ''}';
+  bool get hasAdminPassword => admin['hash'] != null;
 
   void _log(String who, String what) {
     audit.insert(0, {'at': DateTime.now().toIso8601String(), 'who': who, 'what': what});
     if (audit.length > 2000) audit.removeLast();
   }
 
-  /// 처음 설치할 때 관리자 비밀번호와 2단계 비밀키를 만든다.
+  /// (구글 로그인 준비 전 임시) 관리자 비밀번호로 시작한다. OTP(인증 앱)는 쓰지 않는다.
+  /// [secret]을 주면 옛 방식처럼 2단계 코드도 요구한다(이전 설치·시험용).
   Future<String> setupAdmin(String password, {String? secret}) async {
     final salt = randomToken(16);
-    secret ??= Totp.newSecret();
     admin
       ..['salt'] = salt
-      ..['hash'] = hashPassword(password, salt)
-      ..['totp'] = secret;
+      ..['hash'] = hashPassword(password, salt);
+    if (secret != null) {
+      admin['totp'] = secret;
+    } else {
+      admin.remove('totp');
+    }
     _log('admin', T.s('관리자 설정'));
     await _save();
-    return secret;
+    return secret ?? '';
   }
 
-  bool checkAdmin(String password, String code) =>
-      isSetUp && hashPassword(password, admin['salt'] as String) == admin['hash'] && Totp.verify(admin['totp'] as String, code);
+  /// 처음 설정: 구글로 로그인한 계정이 관리자가 된다(OTP 없음). 이미 관리자가 있으면 같은 계정만 받는다.
+  Future<void> setupAdminGoogle(String email, {String by = 'admin'}) async {
+    final e = email.trim().toLowerCase();
+    if (!e.contains('@')) throw StateError(T.s('구글 계정을 확인하지 못했습니다'));
+    if (adminGoogleEmail.isNotEmpty && adminGoogleEmail != e) throw StateError(T.s('이 관리자 서버는 다른 구글 계정({0})으로 설치되었습니다', [maskEmail(adminGoogleEmail)]));
+    admin['googleEmail'] = e;
+    _log(by, T.s('관리자 구글 계정 지정: {0}', [maskEmail(e)]));
+    await _save();
+  }
+
+  /// 관리자 구글 계정의 드라이브 앱 폴더 갱신 토큰(회사 드라이브·PC 간 공유용, 이 서버 파일에만 둔다).
+  Future<void> setAdminDriveToken(String token) async {
+    admin['driveRefresh'] = token;
+    await _save();
+  }
+
+  /// 웹 콘솔 로그인(비밀번호로 시작한 관리자). 2단계는 옛 설치에 인증 앱이 등록된 경우에만 확인한다.
+  bool checkAdmin(String password, String code) {
+    if (!hasAdminPassword || hashPassword(password, '${admin['salt']}') != admin['hash']) return false;
+    final t = '${admin['totp'] ?? ''}';
+    return t.isEmpty || Totp.verify(t, code);
+  }
 
   // ───── 관리자 로그인 복구(복구 메일) ─────
   /// 메일을 실제로 보내는 함수(테스트에서 바꾼다).
@@ -555,7 +585,8 @@ class AdminServer {
     _recCode = null;
     final t = randomToken();
     _adminSessions[t] = clock().add(const Duration(hours: 8));
-    admin['mustReset'] = true; // 복구로 들어오면 비밀번호·인증 앱을 새로 정하라고 안내
+    // 비밀번호로 시작한 관리자는 복구로 들어오면 새 비밀번호를 정하게 한다. 구글 계정 관리자는 메일 코드가 곧 로그인.
+    if (hasAdminPassword) admin['mustReset'] = true;
     _log('admin', T.s('관리자 복구 코드로 로그인 ({0})', [ip]));
     await _save();
     return t;
@@ -565,17 +596,16 @@ class AdminServer {
   Future<String> resetAdmin(String password, {String? keepSession, String by = 'admin'}) async {
     if (password.length < 12) throw StateError(T.s('12자 이상으로 정해 주세요'));
     final salt = randomToken(16);
-    final secret = Totp.newSecret();
     admin
       ..['salt'] = salt
       ..['hash'] = hashPassword(password, salt)
-      ..['totp'] = secret
+      ..remove('totp') // OTP(인증 앱)는 더 쓰지 않는다
       ..remove('mustReset');
     _adminSessions.removeWhere((k, _) => k != keepSession);
     _failures.clear();
-    _log(by, T.s('관리자 비밀번호·2단계 다시 정함'));
+    _log(by, T.s('관리자 비밀번호 다시 정함'));
     await _save();
-    return secret;
+    return '';
   }
 
   // ───── 계정·권한 ─────
@@ -724,7 +754,9 @@ class AdminServer {
   Future<String?> Function(String idToken)? googleVerify;
 
   // 구글 OAuth 설정(관리자 툴에서 입력). 클라이언트 ID는 공개값, 시크릿은 서버에만 둔다.
-  String get googleClientId => '${db['googleClientId'] ?? ''}';
+  /// 관리자 툴에서 넣은 값이 우선, 없으면 빌드 때 넣은 기본 클라이언트(kGoogleClientId).
+  String get googleClientId => db.containsKey('googleClientId') ? '${db['googleClientId'] ?? ''}' : kGoogleClientId;
+  String get _googleSecret => db.containsKey('googleClientId') ? '${db['googleClientSecret'] ?? ''}' : kGoogleClientSecret;
   bool get googleConfigured => googleClientId.isNotEmpty;
   Future<void> setGoogleOAuth(String clientId, String clientSecret, {String by = 'admin'}) async {
     db['googleClientId'] = clientId.trim();
@@ -768,7 +800,11 @@ class AdminServer {
   }
 
   /// 브라우저 로그인으로 받은 인가 코드를 구글 토큰으로 바꾼다(PKCE). 시크릿은 서버 밖으로 안 나간다.
-  Future<String> exchangeGoogleCode(String code, String codeVerifier, String redirectUri) async {
+  Future<String> exchangeGoogleCode(String code, String codeVerifier, String redirectUri) async =>
+      '${(await exchangeGoogleCodeFull(code, codeVerifier, redirectUri))['idToken']}';
+
+  /// 위와 같고, 드라이브 앱 폴더용 갱신 토큰(refreshToken)도 함께 돌려준다(받은 경우).
+  Future<Map<String, dynamic>> exchangeGoogleCodeFull(String code, String codeVerifier, String redirectUri) async {
     if (!googleConfigured) throw T.s('관리자 툴에서 구글 로그인(클라이언트 ID)을 먼저 설정해야 합니다');
     final u = Uri.tryParse(redirectUri);
     if (u == null || u.scheme != 'http' || (u.host != '127.0.0.1' && u.host != 'localhost')) {
@@ -776,13 +812,13 @@ class AdminServer {
     }
     final r = await http.post(Uri.parse(googleTokenUrl), body: {
       'grant_type': 'authorization_code', 'code': code, 'code_verifier': codeVerifier,
-      'client_id': googleClientId, 'client_secret': '${db['googleClientSecret'] ?? ''}', 'redirect_uri': redirectUri,
+      'client_id': googleClientId, 'client_secret': _googleSecret, 'redirect_uri': redirectUri,
     }).timeout(const Duration(seconds: 12));
     final j = jsonDecode(utf8.decode(r.bodyBytes));
     if (r.statusCode != 200 || j is! Map || '${j['id_token'] ?? ''}'.isEmpty) {
       throw T.s('구글 로그인 확인에 실패했습니다');
     }
-    return '${j['id_token']}';
+    return {'idToken': '${j['id_token']}', if ('${j['refresh_token'] ?? ''}'.isNotEmpty) 'refreshToken': '${j['refresh_token']}'};
   }
 
   /// 그룹 인증이 필요한 서버인가(그룹이 하나라도 있으면 필요). 클라이언트가 이 값으로 채팅을 잠근다.
@@ -1167,8 +1203,8 @@ class AdminServer {
       }
       if (path == '/api/google_exchange' && req.method == 'POST') {
         try {
-          final t = await exchangeGoogleCode('${body['code'] ?? ''}', '${body['codeVerifier'] ?? ''}', '${body['redirectUri'] ?? ''}');
-          return _json(res, 200, {'idToken': t});
+          final t = await exchangeGoogleCodeFull('${body['code'] ?? ''}', '${body['codeVerifier'] ?? ''}', '${body['redirectUri'] ?? ''}');
+          return _json(res, 200, t);
         } catch (e) {
           return _json(res, 400, {'error': '$e'});
         }
@@ -1326,7 +1362,7 @@ class AdminServer {
           Timer(const Duration(minutes: 10), () => _failures.remove(ip));
           return _json(res, 401, {'error': T.s('복구 코드가 틀렸거나 시간이 지났습니다')});
         }
-        return _json(res, 200, {'token': t, 'mustReset': true});
+        return _json(res, 200, {'token': t, 'mustReset': admin['mustReset'] == true});
       }
       if (path == '/admin/api/login' && req.method == 'POST') {
         if ((_failures[ip] ?? 0) >= 5) return _json(res, 429, {'error': T.s('잠시 후 다시 시도하세요')});
@@ -1350,8 +1386,8 @@ class AdminServer {
         switch ((req.method, seg.first)) {
           case ('POST', 'reset_admin'):
             try {
-              final secret = await resetAdmin('${body['password']}', keepSession: auth);
-              return _json(res, 200, {'totp': secret, 'uri': Totp.uri(secret, 'admin')});
+              await resetAdmin('${body['password']}', keepSession: auth);
+              return _json(res, 200, {'ok': true});
             } on StateError catch (e) {
               return _json(res, 400, {'error': e.message});
             }

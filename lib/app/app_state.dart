@@ -79,6 +79,12 @@ class AppState extends ChangeNotifier {
   /// 구글 로그인 → 그룹 이용 신청. 허용 상태면 받은 토큰으로 바로 관리 서버에 붙는다.
   Future<String> groupEnroll(String groupName, {bool moveHere = false}) async {
     final st = await groupAuth.signInAndEnroll(groupName, device: Platform.localHostname, hw: await hardwareCode(), moveHere: moveHere);
+    // 드라이브 앱 폴더(PC 간 공유) 갱신 토큰은 기기 보안 저장소에만 둔다(다음 단계 공유 기능이 쓴다).
+    final g = groupAuth.google;
+    if (g is LoopbackGoogleSignIn && g.refreshToken.isNotEmpty) {
+      await KeyStore.put('google.drive', g.refreshToken);
+      g.refreshToken = '';
+    }
     await _afterGroupStatus();
     return st;
   }
