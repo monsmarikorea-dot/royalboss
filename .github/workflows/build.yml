@@ -52,8 +52,29 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      # 고정 서명 키: Secrets가 있으면 러너 임시 폴더에만 풀어 쓰고 바로 지운다(저장소·아티팩트에 안 들어감).
+      # 없으면 debug 키로 서명하고 경고만 남긴다(그 경우 빌드마다 키가 달라 휴대폰 업데이트 설치가 막힌다).
+      - name: 서명 키 준비
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/rb.jks"
+            echo "RB_KEYSTORE_PATH=$RUNNER_TEMP/rb.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::ANDROID_KEYSTORE_B64 Secret이 없어 debug 키로 서명합니다(업데이트 설치 불가)."
+          fi
       - name: APK 빌드 (난독화)
+        env:
+          RB_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: flutter build apk --release --obfuscate --split-debug-info=build/symbols --dart-define=SOURCE_MODE=${{ env.SOURCE_MODE }}
+      - name: 서명 확인·키 파일 지우기
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/rb.jks"
+          f=build/app/outputs/flutter-apk/app-release.apk
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/*/ 2>/dev/null | sort -V | tail -1)
+          if [ -f "$f" ] && [ -n "$bt" ]; then "${bt}apksigner" verify --print-certs "$f" 2>/dev/null | grep -i "SHA-256" | head -1 || true; fi
       - run: cp build/app/outputs/flutter-apk/app-release.apk ROYALBOSS.apk
       - uses: actions/upload-artifact@v4
         with:

@@ -37,7 +37,7 @@ extension RemoteApi on AppState {
       'projects': [
         for (final p in projects)
           {
-            ...projectStatus(p),
+            ...(Map.of(projectStatus(p))..remove('path')), // 폴더 경로는 휴대폰에 필요 없어 보내지 않는다
             'log': [for (final e in (jobLog[p.name] ?? const []).reversed.take(40).toList().reversed) {'text': e.text, 'kind': e.kind}],
           }
       ],
@@ -47,7 +47,6 @@ extension RemoteApi on AppState {
             'source': p.source,
             'sourceName': SessionImport.sourceNames[p.source] ?? p.source,
             'name': p.name,
-            'path': p.path,
             'sessions': [for (final x in p.sessions.take(15)) {'key': '${p.source}:${x.id}', 'title': x.title}],
           }
       ],

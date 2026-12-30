@@ -8029,6 +8029,12 @@
 "PCが前の作業を処理中です",
 "PC 正在处理上一个请求",
 "Der PC arbeitet noch an der vorigen Anfrage"
+],
+"연결 코드를 가진 휴대폰은 이 PC의 채팅·프로젝트·세션 제목을 보고 조작할 수 있어요. 믿을 수 있는 와이파이에서만 켜고, 코드를 다른 사람에게 주지 마세요.": [
+"A phone with the pairing code can see and operate this PC's chat, projects and session titles. Turn this on only on a Wi-Fi you trust and don't share the code.",
+"接続コードを持つスマホは、このPCのチャット・プロジェクト・セッション名を見て操作できます。信頼できるWi-Fiでのみオンにし、コードを他人に渡さないでください。",
+"持有连接码的手机可以查看并操作此 PC 的聊天、项目和会话标题。请只在可信的 Wi-Fi 上开启，不要把代码交给他人。",
+"Ein Handy mit dem Verbindungscode kann Chat, Projekte und Sitzungstitel dieses PCs sehen und bedienen. Nur in einem vertrauenswürdigen WLAN einschalten und den Code nicht weitergeben."
 ]
 }
 JSON*/
@@ -9371,4 +9377,5 @@ const Map<String, List<String>> kStrings = {
   '이 세션의 AI 배정: 자동': ['AI assignment for this session: automatic', 'このセッションのAI割り当て: 自動', '此会话的 AI 分配：自动', 'KI-Zuweisung für diese Sitzung: automatisch'],
   '규칙 위 {0}개 · 아래 {1}개': ['Rules: {0} upper · {1} lower', 'ルール 上位 {0}件 · 下位 {1}件', '规则 上层 {0} 条 · 下层 {1} 条', 'Regeln: {0} oben · {1} unten'],
   'PC가 앞의 일을 처리하는 중입니다': ['The PC is still working on the previous request', 'PCが前の作業を処理中です', 'PC 正在处理上一个请求', 'Der PC arbeitet noch an der vorigen Anfrage'],
+  '연결 코드를 가진 휴대폰은 이 PC의 채팅·프로젝트·세션 제목을 보고 조작할 수 있어요. 믿을 수 있는 와이파이에서만 켜고, 코드를 다른 사람에게 주지 마세요.': ['A phone with the pairing code can see and operate this PC\'s chat, projects and session titles. Turn this on only on a Wi-Fi you trust and don\'t share the code.', '接続コードを持つスマホは、このPCのチャット・プロジェクト・セッション名を見て操作できます。信頼できるWi-Fiでのみオンにし、コードを他人に渡さないでください。', '持有连接码的手机可以查看并操作此 PC 的聊天、项目和会话标题。请只在可信的 Wi-Fi 上开启，不要把代码交给他人。', 'Ein Handy mit dem Verbindungscode kann Chat, Projekte und Sitzungstitel dieses PCs sehen und bedienen. Nur in einem vertrauenswürdigen WLAN einschalten und den Code nicht weitergeben.'],
 };

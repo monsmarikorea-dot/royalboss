@@ -404,6 +404,8 @@ class _HubPairingState extends State<_HubPairing> {
           },
         ),
         if (a.settings.allowLan) ...[
+          Text(T.s('연결 코드를 가진 휴대폰은 이 PC의 채팅·프로젝트·세션 제목을 보고 조작할 수 있어요. 믿을 수 있는 와이파이에서만 켜고, 코드를 다른 사람에게 주지 마세요.'),
+              style: th.textTheme.bodySmall?.copyWith(color: th.colorScheme.error)),
           copyRow(T.s('휴대폰 {0}', [T.of('pairCode')]), a.pairCode),
           Center(child: Container(color: Colors.white, padding: const EdgeInsets.all(8), child: QrImageView(data: a.pairCode, size: 180))),
           Text(T.s('휴대폰 ROYALBOSS 앱 첫 화면에 이 코드를 붙여 넣으면 이 PC의 기능을 휴대폰에서 같은 메뉴로 쓸 수 있습니다. 실행은 이 PC가 합니다.'), textAlign: TextAlign.center),

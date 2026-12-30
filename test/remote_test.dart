@@ -36,6 +36,7 @@ void main() {
     expect(link.online, true);
     expect((link.state['projects'] as List).first['name'], 'demo');
     expect(link.state.containsKey('unifiedKey'), false);
+    expect(jsonEncode(link.state).contains('/tmp/demo'), false, reason: '폴더 경로는 보내지 않는다');
     expect(link.state['rules'], {'upper': ['상위 규칙 하나'], 'lower': ['하위 규칙 하나']}, reason: '규칙 전문을 휴대폰에서 본다');
     expect(jsonEncode(link.state).contains(hub.unifiedKey), false, reason: '키·토큰은 휴대폰에 보내지 않는다');
 
