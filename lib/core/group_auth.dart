@@ -123,6 +123,8 @@ class GroupAuth {
     if (j['groupGate'] is bool) settings.groupGateEnabled = j['groupGate'] as bool;
     updateReady = j['updateReady'] == true;
     if (j['maxDevices'] is num) pcLimitMax = (j['maxDevices'] as num).toInt();
+    final up = j['updatePolicy'];
+    if (up is Map && (up['sourceMode'] == 'public' || up['sourceMode'] == 'private')) settings.setString('sourceMode', '${up['sourceMode']}');
     final rules = j['rules'];
     if (rules is Map) settings.setRules('${rules['version'] ?? ''}', [for (final r in (rules['upper'] as List? ?? const [])) '$r'], [for (final r in (rules['lower'] as List? ?? const [])) '$r']);
     if ('${j['memberKey'] ?? ''}'.isNotEmpty) settings.memberKey = '${j['memberKey']}';

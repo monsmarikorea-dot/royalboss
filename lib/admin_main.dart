@@ -27,6 +27,7 @@ import 'core/themes.dart';
 import 'core/google_loopback.dart';
 import 'admin/recovery_card.dart';
 import 'admin/rules_page.dart';
+import 'admin/source_mode_card.dart';
 import 'core/updates.dart' show appIsAdmin, Updates;
 
 /// ROYALBOSS Admin: 계정·권한·승인·원격 제어·새 업체 승인 + AI 비서.
@@ -595,6 +596,7 @@ class _AdminHomeState extends State<AdminHome> {
         );
     return ListView(padding: const EdgeInsets.all(16), children: [
       RecoveryCard(s),
+      SourceModeCard(s),
       const SizedBox(height: 12),
       Text(T.s('터널: {0}', [c.tunnel.state])),
       copy(T.s('어디서든 접속 (공개 주소)'), pub),

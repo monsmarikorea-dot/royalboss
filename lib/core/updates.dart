@@ -17,6 +17,9 @@ const appBuild = 34;
 /// 업데이트 설치 시 어느 아티팩트(클라이언트용 windows / 서버용 admin)를 받을지 가른다.
 bool appIsAdmin = false;
 
+/// 이 실행파일의 소스 공개 방식(빌드 때 --dart-define=SOURCE_MODE=public|private, 기본 private).
+const kSourceMode = String.fromEnvironment('SOURCE_MODE', defaultValue: 'private');
+
 /// 앱 업데이트.
 /// 실행할 때 version.json을 확인 → 새 버전이면 업데이트 버튼 + 깜빡이는 알림 + 알림 아이콘.
 /// 관리 서버가 "업데이트 시작"을 승인해야(또는 자동 업데이트 권한이 있어야) 실제 설치가 시작된다.
@@ -39,7 +42,12 @@ class Updates {
   late Set<int> badBuilds = readBad();
 
   /// 나보다 새 버전이고, 예전에 망가져 되돌린 빌드가 아니다(관리자 승인 설치는 이것만 본다).
-  bool get newer => latest != null && latestBuild > appBuild && !badBuilds.contains(latestBuild);
+  bool get newer => latest != null && latestBuild > appBuild && !badBuilds.contains(latestBuild) && sourceModeOk(latest!);
+
+  /// 소스 공개 설정: 관리자가 "비공개"로 두면(기본) 공개판(GPL 구성 포함 가능) 업데이트는 받지 않는다.
+  /// 관리자 값이 없으면 이 실행파일이 만들어진 방식(kSourceMode)을 따른다.
+  bool sourceModeOk(Map<String, dynamic> m) =>
+      '${m['sourceMode'] ?? 'private'}' != 'public' || (settings.getString('sourceMode') ?? kSourceMode) == 'public';
 
   /// 단계 배포까지 따진 "이 기기가 지금 받을 수 있는 업데이트".
   bool get available => newer && inRollout(latest!, rolloutId);

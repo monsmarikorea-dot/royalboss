@@ -6,10 +6,18 @@ on:
   push:
     branches: [main]
     tags: ['v*']
-  workflow_dispatch: {}   # 버튼으로 수동 실행 가능
+  workflow_dispatch:      # 버튼으로 수동 실행 가능
+    inputs:
+      source_mode:
+        description: '배포판 소스: private(비공개, GPL 계열이 있으면 빌드 중단) / public(공개판)'
+        type: choice
+        options: [private, public]
+        default: private
 
 env:
   FLUTTER_VERSION: '3.50.3'
+  # 소스 공개 방식: 수동 실행에서 고른 값, 없으면 build-options.json 기본(private).
+  SOURCE_MODE: ${{ inputs.source_mode || 'private' }}
 
 jobs:
   test:
@@ -23,6 +31,8 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - name: 라이선스 검사 (비공개판이면 GPL 계열이 있을 때 중단)
+        run: dart run tool/license_check.dart --mode=$SOURCE_MODE
       - run: flutter analyze lib test || true   # info 린트는 빌드를 막지 않음
       - run: flutter test
 
@@ -43,7 +53,7 @@ jobs:
           cache: true
       - run: flutter pub get
       - name: APK 빌드 (난독화)
-        run: flutter build apk --release --obfuscate --split-debug-info=build/symbols
+        run: flutter build apk --release --obfuscate --split-debug-info=build/symbols --dart-define=SOURCE_MODE=${{ env.SOURCE_MODE }}
       - run: cp build/app/outputs/flutter-apk/app-release.apk ROYALBOSS.apk
       - uses: actions/upload-artifact@v4
         with:
@@ -52,9 +62,13 @@ jobs:
           if-no-files-found: error
 
   windows:
-    name: 윈도우 EXE + Admin EXE
+    name: 윈도우 설치 파일 (사용자용 + 관리자 서버용)
     needs: test
     runs-on: windows-latest
+    env:
+      # 구글 로그인 기본 클라이언트(데스크톱 앱 유형). 저장소 Secrets에 넣으면 설치 파일에 들어간다. 없으면 관리자 툴에서 입력.
+      GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+      GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -64,20 +78,55 @@ jobs:
           cache: true
       - run: flutter config --enable-windows-desktop
       - run: flutter pub get
+      - name: 라이선스 검사 + 고지 목록
+        run: dart run tool/license_check.dart --mode=${{ env.SOURCE_MODE }} --out=build/THIRD_PARTY_LICENSES.txt
+      - name: 버전·설치 도구 준비
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9.]+)').Matches[0].Groups[1].Value
+          "APP_VERSION=$v" >> $env:GITHUB_ENV
+          $sfx = if ($env:SOURCE_MODE -eq 'public') { '-public' } else { '' }
+          "SFX=$sfx" >> $env:GITHUB_ENV
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          if (-not (Test-Path $iscc)) { throw 'Inno Setup 설치 실패' }
+          "ISCC=$iscc" >> $env:GITHUB_ENV
+          # 한국어·일본어·독일어 설치 화면 파일이 없으면 Inno Setup 공식 저장소에서 받는다.
+          $lang = "${env:ProgramFiles(x86)}\Inno Setup 6\Languages"
+          foreach ($n in 'Korean','Japanese','German') {
+            if (-not (Test-Path "$lang\$n.isl")) {
+              foreach ($u in "https://raw.githubusercontent.com/jrsoftware/issrc/main/Files/Languages/$n.isl","https://raw.githubusercontent.com/jrsoftware/issrc/main/Files/Languages/Unofficial/$n.isl") {
+                try { Invoke-WebRequest $u -OutFile "$lang\$n.isl"; break } catch {}
+              }
+            }
+          }
       - name: 앱(윈도우) 빌드 (난독화)
-        run: flutter build windows --release --obfuscate --split-debug-info=build/symbols
-      - name: 앱 압축
-        run: Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath ROYALBOSS-windows.zip -Force
+        run: flutter build windows --release --obfuscate --split-debug-info=build/symbols --dart-define=SOURCE_MODE=${{ env.SOURCE_MODE }} --dart-define=GOOGLE_CLIENT_ID=${{ env.GOOGLE_CLIENT_ID }} --dart-define=GOOGLE_CLIENT_SECRET=${{ env.GOOGLE_CLIENT_SECRET }}
+      - name: 앱 압축 + 사용자용 설치 파일
+        shell: pwsh
+        run: |
+          Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath "ROYALBOSS-windows$env:SFX.zip" -Force
+          & $env:ISCC /Qp "/DAppVersion=$env:APP_VERSION" installer\royalboss-client.iss
+          if ($LASTEXITCODE -ne 0) { throw '사용자용 설치 파일 만들기 실패' }
+          Move-Item dist\ROYALBOSS-Setup.exe "ROYALBOSS-Setup-$env:APP_VERSION$env:SFX.exe"
       - name: 관리자(Admin) 빌드 (난독화)
-        run: flutter build windows --release -t lib/admin_main.dart --obfuscate --split-debug-info=build/symbols-admin
-      - name: 관리자 압축
-        run: Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath ROYALBOSS-Admin-windows.zip -Force
+        run: flutter build windows --release -t lib/admin_main.dart --obfuscate --split-debug-info=build/symbols-admin --dart-define=SOURCE_MODE=${{ env.SOURCE_MODE }} --dart-define=GOOGLE_CLIENT_ID=${{ env.GOOGLE_CLIENT_ID }} --dart-define=GOOGLE_CLIENT_SECRET=${{ env.GOOGLE_CLIENT_SECRET }}
+      - name: 관리자 압축 + 관리자 서버 설치 파일
+        shell: pwsh
+        run: |
+          Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath "ROYALBOSS-Admin-windows$env:SFX.zip" -Force
+          & $env:ISCC /Qp "/DAppVersion=$env:APP_VERSION" installer\royalboss-admin.iss
+          if ($LASTEXITCODE -ne 0) { throw '관리자 서버 설치 파일 만들기 실패' }
+          Move-Item dist\ROYALBOSS-Admin-Setup.exe "ROYALBOSS-Admin-Setup-$env:APP_VERSION$env:SFX.exe"
       - uses: actions/upload-artifact@v4
         with:
           name: ROYALBOSS-Windows
           path: |
-            ROYALBOSS-windows.zip
-            ROYALBOSS-Admin-windows.zip
+            ROYALBOSS-windows*.zip
+            ROYALBOSS-Admin-windows*.zip
+            ROYALBOSS-Setup-*.exe
+            ROYALBOSS-Admin-Setup-*.exe
+            build/THIRD_PARTY_LICENSES.txt
           if-no-files-found: error
 
   release:
@@ -93,7 +142,7 @@ jobs:
       - name: 파일 모으기
         run: |
           mkdir -p out
-          find dist -type f \( -name '*.apk' -o -name '*.zip' \) -exec cp {} out/ \;
+          find dist -type f \( -name '*.apk' -o -name '*.zip' -o -name '*.exe' \) -exec cp {} out/ \;
           ls -l out
       - uses: softprops/action-gh-release@v2
         with:

@@ -128,6 +128,16 @@ class AdminServer {
         'windowStartHour': 0, 'windowEndHour': 24, 'autoApply': false, 'requireApproval': true,
       }) as Map).cast<String, dynamic>();
 
+  /// 배포판 소스 공개 방식(관리자 옵션). private(기본) = GPL 계열 구성 요소를 막은 비공개판만 배포,
+  /// public = 공개판 허용(소스를 공개해야 할 수 있음). 클라이언트는 이 값으로 받을 업데이트를 고른다.
+  String get sourceMode => '${updatePolicy['sourceMode'] ?? 'private'}' == 'public' ? 'public' : 'private';
+  Future<void> setSourceMode(String mode, {String by = 'admin'}) async {
+    updatePolicy['sourceMode'] = mode == 'public' ? 'public' : 'private';
+    db['policyVersion'] = (db['policyVersion'] as int? ?? 1) + 1;
+    _log(by, T.s('배포판 소스: {0}', [sourceMode == 'public' ? T.s('공개') : T.s('비공개')]));
+    await _save();
+  }
+
   Future<void> setUpdatePolicy(Map<String, dynamic> patch, {String by = 'admin'}) async {
     final p = updatePolicy;
     for (final k in const ['enabled', 'autoApply', 'requireApproval']) {
