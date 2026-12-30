@@ -77,6 +77,22 @@ class _GroupGateState extends State<GroupGate> {
                   icon: Icon(a.settings.googleRequired ? Icons.login : Icons.how_to_reg_outlined),
                   label: Text(T.of(a.settings.googleRequired ? 'applyGoogle' : 'apply')),
                 ),
+                // 설치 PC 대수를 넘었을 때: 가장 오래 안 쓴 PC를 해제하고 이 PC로 옮긴다(구글 로그인 한 번).
+                if (a.settings.memberStatus == 'pc_limit') ...[
+                  const SizedBox(height: 8),
+                  FilledButton.tonalIcon(
+                    key: const Key('gate.moveHere'),
+                    onPressed: _busy
+                        ? null
+                        : () => _run(() async {
+                            final st = await a.groupEnroll(_group.text, moveHere: true);
+                            _msg = T.of(st == 'allowed' ? 'gateApproved' : 'gateSent');
+                            a.refresh();
+                          }),
+                    icon: const Icon(Icons.move_down),
+                    label: Text(T.s('이 PC로 옮기기')),
+                  ),
+                ],
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
                   onPressed: _busy

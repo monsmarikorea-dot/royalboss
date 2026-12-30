@@ -1,10 +1,16 @@
 import 'unreal_test_screen.dart';
+import 'dart:io';
 import 'dart:ui' show DisplayFeatureType;
+
+import 'package:file_selector/file_selector.dart';
 
 import 'package:material_ui/material_ui.dart';
 
 import '../app/app_state.dart';
 import '../core/frame.dart';
+import '../core/session_import.dart';
+import 'command_bar.dart';
+import 'first_run.dart';
 import '../core/i18n.dart';
 import 'background.dart';
 import 'chat_screen.dart';
@@ -94,6 +100,8 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   Widget page() {
     final t = _tab;
     // 그룹 게이트: 허용되기 전엔 프로젝트 채팅·프로젝트 화면을 잠근다(설정/키 화면은 열어 둠).
+    // v1.5.6 첫 실행: 구글 로그인 → 로컬 AI → 둘째 로컬 AI·가져오기 → 무료 API. 끝나면 다시 나오지 않는다.
+    if (FirstRun.enabled && app.isHub && !app.setupDone) return FirstRun(app);
     if (!app.chatUnlocked && t != 'settings') return GroupGate(app);
     return switch (t) {
       'chat' => ChatScreen(app),
@@ -193,6 +201,7 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
         );
     void newSession() => setState(() {
           app.clearChat();
+          app.openSession('', '');
           tab = 'chat';
         });
     final projects = app.projects;
@@ -226,6 +235,8 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
         ),
         Expanded(
           child: ListView(padding: EdgeInsets.zero, children: [
+            // 쓰던 프로젝트·세션을 맨 위에: 아래 기능 메뉴에 밀려 스크롤해야만 보이던 문제(v1.5.6) 수정.
+            ..._importedSection(sectionLabel),
             sectionLabel(T.s('고정됨')),
             if (projects.isEmpty)
               Padding(
@@ -262,6 +273,90 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
     );
   }
 
+  /// v1.5.6: 이 PC에서 쓰던 Claude Code·Codex·Gemini 프로젝트·세션(Claude는 프로젝트 → 세션 구성 그대로, 최근 순).
+  List<Widget> _importedSection(Widget Function(String) sectionLabel) {
+    final cs = Theme.of(context).colorScheme;
+    final fs = app.settings.fontScale;
+    final groups = SessionImport.bySource(app.imported);
+    return [
+      sectionLabel(T.s('쓰던 프로젝트·세션')),
+      if (groups.isEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
+          child: Text(T.s('이 PC에서 찾은 Claude Code·Codex·Gemini 기록이 아직 없어요'), style: TextStyle(fontSize: 12 * fs, color: cs.onSurfaceVariant)),
+        ),
+      for (final e in groups.entries) ...[
+        Padding(
+          key: Key('import.src.${e.key}'),
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 2),
+          child: Text(SessionImport.sourceNames[e.key]!, style: TextStyle(fontSize: 11.5 * fs, fontWeight: FontWeight.w700, color: cs.primary)),
+        ),
+        for (final (i, p) in e.value.indexed)
+          Theme(
+            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+            child: ExpansionTile(
+              key: Key('import.proj.${e.key}.${p.name}'),
+              dense: true,
+              initiallyExpanded: i == 0 && e.key == 'claude',
+              tilePadding: const EdgeInsets.only(left: 12, right: 8),
+              childrenPadding: const EdgeInsets.only(left: 16),
+              leading: const Icon(Icons.folder_outlined, size: 18),
+              title: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13 * fs, fontWeight: FontWeight.w600)),
+              trailing: Text('${p.sessions.length}', style: TextStyle(fontSize: 11 * fs, color: cs.onSurfaceVariant)),
+              children: [
+                for (final ss in p.sessions.take(40))
+                  ListTile(
+                    key: Key('import.sess.${ss.id}'),
+                    dense: true,
+                    visualDensity: VisualDensity.compact,
+                    selected: app.sessionKey == '${e.key}:${ss.id}',
+                    title: Text(ss.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5 * fs)),
+                    onTap: () {
+                      app.openSession('${e.key}:${ss.id}', ss.title);
+                      _go('chat');
+                    },
+                  ),
+                if (p.sessions.length > 40)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 2, 8, 6),
+                    child: Text(T.s('세션 {0}개 더 있어요', [p.sessions.length - 40]), style: TextStyle(fontSize: 11.5 * fs, color: cs.onSurfaceVariant)),
+                  ),
+              ],
+            ),
+          ),
+      ],
+      ListTile(
+        key: const Key('import.web'),
+        dense: true,
+        leading: const Icon(Icons.upload_file, size: 18),
+        title: Text(T.s('웹 대화 내보내기 파일 넣기'), style: TextStyle(fontSize: 12.5 * fs)),
+        subtitle: Text(T.s('claude.ai·ChatGPT의 conversations.json'), style: TextStyle(fontSize: 11 * fs)),
+        onTap: _importWeb,
+      ),
+    ];
+  }
+
+  Future<void> _importWeb() async {
+    final f = await openFile(acceptedTypeGroups: const [XTypeGroup(label: 'JSON', extensions: ['json'])]);
+    if (f == null) return;
+    String? projects;
+    try {
+      final pj = File('${File(f.path).parent.path}${Platform.pathSeparator}projects.json');
+      if (await pj.exists()) projects = await pj.readAsString();
+    } catch (_) {}
+    final n = await app.importExport(await f.readAsString(), projectsJson: projects);
+    if (!mounted) return;
+    setState(() => app.notice = n == 0
+        ? T.s('이 파일에서 대화 목록을 찾지 못했어요. 내보내기 안의 conversations.json을 골라 주세요.')
+        : T.s('웹 대화 {0}개를 왼쪽 메뉴에 넣었어요', [n]));
+  }
+
+  String _companyText(String key) {
+    final p = key.split('|');
+    final where = p.length > 1 && p[1] == 'nas' ? T.s('회사 NAS 공유 폴더') : T.s('회사 구글 드라이브');
+    return T.s('이 계정은 {0} 소속입니다. 공유 자료(리서치·만든 툴 목록 등)는 개인 드라이브가 아니라 {1}에 저장됩니다. 비밀 값과 개인정보는 올리지 않습니다.', [p.first, where]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
@@ -273,8 +368,28 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
     final body = RbBackground(kind: app.settings.background, child: SafeArea(top: false, child: page()));
 
     final top = Column(mainAxisSize: MainAxisSize.min, children: [
-      FrameBar(app, blink: blink, compact: mode == NavMode.phone, onUpdate: () => _update(context)),
+      if (mode == NavMode.phone)
+        FrameBar(app, blink: blink, compact: true, onUpdate: () => _update(context))
+      else
+        CommandBar(app, blink: blink, onUpdate: () => _update(context)),
       _topTabs(),
+      // 회사 저장소 안내·동의(회사 그룹 사용자, 처음 한 번 또는 회사 설정이 바뀌었을 때).
+      if ((app.settings.getString('company.key') ?? '').isNotEmpty && (app.settings.getString('company.consent') ?? '').isEmpty)
+        MaterialBanner(
+          key: const Key('company.banner'),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          content: Text(_companyText(app.settings.getString('company.key')!), maxLines: 3, overflow: TextOverflow.ellipsis),
+          actions: [
+            TextButton(
+              key: const Key('company.ok'),
+              onPressed: () async {
+                await app.settings.setString('company.consent', DateTime.now().toIso8601String());
+                setState(() {});
+              },
+              child: Text(T.s('확인했습니다')),
+            ),
+          ],
+        ),
       if (app.notice != null)
         MaterialBanner(
           padding: const EdgeInsets.symmetric(horizontal: 16),

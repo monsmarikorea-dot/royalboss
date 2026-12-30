@@ -6,6 +6,7 @@ import '../core/i18n.dart';
 import '../core/updates.dart';
 import 'connect_wizard.dart';
 import 'royal_logo.dart';
+import 'savings_view.dart';
 
 /// 상단 AI 프레임 바: 지금 어떤 AI 구성으로 일하는지 항상 보이고, 언제든 바꿀 수 있다.
 ///  [ROYAL 로고 · 버전 · 업데이트]  메인 [Claude Code][Gemini][OpenAI][Free AI]  +  함께 [FreeLLMapi]  …  지금: …
@@ -173,6 +174,8 @@ class FrameBar extends StatelessWidget {
     ]);
 
     final flags = Row(mainAxisSize: MainAxisSize.min, children: [
+      // v1.5.4 아낀 토큰: 휴대폰은 아랫줄(옆으로 밀어 보는 줄) 맨 앞에 둔다
+      if (!compact) SavingsChip(app, color: on),
       if (app.settings.safeMode)
         Padding(
           padding: const EdgeInsets.only(left: 8),
@@ -205,7 +208,9 @@ class FrameBar extends StatelessWidget {
                     const SizedBox(height: 8),
                     // PC·태블릿은 좁아지면 다음 줄로 넘겨 선택지가 가려지지 않게, 휴대폰은 옆으로 밀어서 본다.
                     compact
-                        ? SingleChildScrollView(scrollDirection: Axis.horizontal, child: slots)
+                        ? SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(mainAxisSize: MainAxisSize.min, children: [SavingsChip(app, color: on), const SizedBox(width: 8), slots]))
                         : Wrap(crossAxisAlignment: WrapCrossAlignment.center, runSpacing: 6, children: slotItems),
                   ]),
                 )

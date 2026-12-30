@@ -151,7 +151,7 @@ void main() {
       expect(f.pool('light'), ['freellmapi', 'cli-gemini', 'gemini']);
     });
 
-    test('Ollama는 프레임 어디에도 없다 (로컬 AI 모델은 추후 추가)', () async {
+    test('Ollama는 프레임 칸에 없다 (로컬 AI는 로컬 AI 센터가 관리)', () async {
       final s = await freshSettings();
       final f = AiFrame(s)..selectMain('openai');
       expect(AiFrame.companions, ['freellmapi', 'direct']);
@@ -161,7 +161,7 @@ void main() {
       s.frameCompanion = 'ollama'; // 예전 버전이 남긴 저장값
       expect(f.companion, '');
       expect(f.pool('light'), ['cli-codex', 'chatgpt']);
-      expect(AiFrame.localModelsReady, false);
+      expect(AiFrame.localModelsReady, true, reason: 'v1.5.3 로컬 AI 센터(채팅 명령)로 켬. 프레임 칸은 그대로');
     });
 
     test('키·모델 목록에도 Ollama 이름의 업체는 나오지 않는다', () async {

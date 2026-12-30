@@ -8,6 +8,9 @@ import 'package:speech_to_text/speech_to_text.dart';
 import '../app/app_state.dart';
 import '../core/i18n.dart';
 import '../core/models.dart';
+import '../core/ai_board.dart';
+import '../core/savings.dart';
+import 'command_bar.dart';
 
 /// 메인 채팅. 명령("클로드 연동해줘")과 대화를 한 입력창에서. 음성 입력 지원.
 /// 위쪽 고르기: 자동(최고 품질) / 빠른 것 / 무료만 / 특정 업체 / 여러 AI 합치기(Fusion) → FreeLLMAPI의 Playground 역할도 함.
@@ -110,7 +113,33 @@ class _ChatScreenState extends State<ChatScreen> {
       'fusion': T.s('여러 AI 합치기'),
       for (final p in app.router.candidates()) 'auto:${p.id}': p.name,
     };
+    final assign = app.assignFor();
     return Column(children: [
+      // v1.5.6 채팅 위: 이 세션 이름 · 이 세션에서 아낀 토큰(추정) · 이 세션 AI 배정 (휴대폰은 상단 바로 충분해 숨김)
+      if (MediaQuery.sizeOf(context).width >= 600)
+        Container(
+          key: const Key('chat.sessionBar'),
+          padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: th.colorScheme.outlineVariant))),
+          child: Wrap(spacing: 10, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            Text(app.sessionTitle.isEmpty ? T.s('ROYALBOSS 대화') : app.sessionTitle,
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(color: const Color(0xFFE7F7EE), borderRadius: BorderRadius.circular(6)),
+              child: Text(T.s('이 세션 아낀 토큰(추정) {0}', [Savings.short(app.sessionSaved)]),
+                  key: const Key('chat.sessionSaved'), style: const TextStyle(fontSize: 12, color: Color(0xFF065F46), fontWeight: FontWeight.w700)),
+            ),
+            ActionChip(
+              key: const Key('chat.assign'),
+              avatar: const Icon(Icons.alt_route, size: 16),
+              label: Text(assign.auto
+                  ? T.s('AI 배정: 자동 · 기획 {0}', [SessionAssign.choiceName(assign.targets['plan']!)])
+                  : T.s('AI 배정: 수동')),
+              onPressed: () => showAssignDialog(context, app),
+            ),
+          ]),
+        ),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
         child: Row(children: [

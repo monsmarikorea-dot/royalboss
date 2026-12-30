@@ -4,6 +4,7 @@ import '../app/app_state.dart';
 import '../core/frame.dart';
 import '../core/i18n.dart';
 import '../core/major_usage.dart';
+import 'savings_view.dart';
 
 /// 메이저 토큰 화면: 상단에서 고른 메이저 AI의 남은 한도·리셋 시각·예상 사용 가능 시간.
 /// 숫자는 그 브랜드의 CLI가 알려준 값 그대로이고, 없는 값은 ROYALBOSS가 센 사용량으로 채운다.
@@ -46,8 +47,9 @@ class UsageScreen extends StatelessWidget {
     final f = app.frame;
     final t = now ?? DateTime.now();
     if (!f.isMajor) {
-      return Center(
-        child: Padding(
+      return ListView(padding: const EdgeInsets.all(16), children: [
+        SavingsCard(app),
+        Padding(
           padding: const EdgeInsets.all(32),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.data_usage, size: 44, color: th.colorScheme.outline),
@@ -56,7 +58,7 @@ class UsageScreen extends StatelessWidget {
                 textAlign: TextAlign.center),
           ]),
         ),
-      );
+      ]);
     }
     final name = AiFrame.names[f.main]!;
     final windows = windowsFor(app);
@@ -66,6 +68,8 @@ class UsageScreen extends StatelessWidget {
     final api = app.catalog.byId(ids[1]);
     final remainApi = api == null ? null : app.router.remainingTokensToday(api);
     return ListView(padding: const EdgeInsets.all(16), children: [
+      SavingsCard(app),
+      const SizedBox(height: 12),
       Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, runSpacing: 4, children: [
         Row(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Icons.data_usage),

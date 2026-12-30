@@ -8,6 +8,8 @@ import 'package:http/http.dart' as http;
 import '../core/frame_menus.dart';
 import '../core/catalog.dart';
 import '../core/discovery.dart';
+import '../core/google_loopback.dart';
+import '../core/rules.dart';
 import '../core/totp.dart';
 import '../core/trust.dart';
 import 'recovery_mail.dart';
@@ -125,6 +127,16 @@ class AdminServer {
         'enabled': false, 'target': 'both', 'minBuild': 0, 'groupId': '',
         'windowStartHour': 0, 'windowEndHour': 24, 'autoApply': false, 'requireApproval': true,
       }) as Map).cast<String, dynamic>();
+
+  /// 배포판 소스 공개 방식(관리자 옵션). private(기본) = GPL 계열 구성 요소를 막은 비공개판만 배포,
+  /// public = 공개판 허용(소스를 공개해야 할 수 있음). 클라이언트는 이 값으로 받을 업데이트를 고른다.
+  String get sourceMode => '${updatePolicy['sourceMode'] ?? 'private'}' == 'public' ? 'public' : 'private';
+  Future<void> setSourceMode(String mode, {String by = 'admin'}) async {
+    updatePolicy['sourceMode'] = mode == 'public' ? 'public' : 'private';
+    db['policyVersion'] = (db['policyVersion'] as int? ?? 1) + 1;
+    _log(by, T.s('배포판 소스: {0}', [sourceMode == 'public' ? T.s('공개') : T.s('비공개')]));
+    await _save();
+  }
 
   Future<void> setUpdatePolicy(Map<String, dynamic> patch, {String by = 'admin'}) async {
     final p = updatePolicy;
@@ -449,28 +461,57 @@ class AdminServer {
   List<dynamic> get requests => db['requests'] as List;
   List<dynamic> get audit => db['audit'] as List;
   Map<String, dynamic> get admin => (db['admin'] as Map).cast<String, dynamic>();
-  bool get isSetUp => admin['hash'] != null;
+  /// 처음 설정을 마쳤는가: 구글 계정으로 시작했거나(기본) 비밀번호로 임시 시작했으면 true.
+  bool get isSetUp => admin['hash'] != null || '${admin['googleEmail'] ?? ''}'.isNotEmpty;
+
+  /// 관리자 구글 계정(설치 때 구글로 로그인한 계정). 비어 있으면 비밀번호로 시작한 옛 방식.
+  String get adminGoogleEmail => '${admin['googleEmail'] ?? ''}';
+  bool get hasAdminPassword => admin['hash'] != null;
 
   void _log(String who, String what) {
     audit.insert(0, {'at': DateTime.now().toIso8601String(), 'who': who, 'what': what});
     if (audit.length > 2000) audit.removeLast();
   }
 
-  /// 처음 설치할 때 관리자 비밀번호와 2단계 비밀키를 만든다.
+  /// (구글 로그인 준비 전 임시) 관리자 비밀번호로 시작한다. OTP(인증 앱)는 쓰지 않는다.
+  /// [secret]을 주면 옛 방식처럼 2단계 코드도 요구한다(이전 설치·시험용).
   Future<String> setupAdmin(String password, {String? secret}) async {
     final salt = randomToken(16);
-    secret ??= Totp.newSecret();
     admin
       ..['salt'] = salt
-      ..['hash'] = hashPassword(password, salt)
-      ..['totp'] = secret;
+      ..['hash'] = hashPassword(password, salt);
+    if (secret != null) {
+      admin['totp'] = secret;
+    } else {
+      admin.remove('totp');
+    }
     _log('admin', T.s('관리자 설정'));
     await _save();
-    return secret;
+    return secret ?? '';
   }
 
-  bool checkAdmin(String password, String code) =>
-      isSetUp && hashPassword(password, admin['salt'] as String) == admin['hash'] && Totp.verify(admin['totp'] as String, code);
+  /// 처음 설정: 구글로 로그인한 계정이 관리자가 된다(OTP 없음). 이미 관리자가 있으면 같은 계정만 받는다.
+  Future<void> setupAdminGoogle(String email, {String by = 'admin'}) async {
+    final e = email.trim().toLowerCase();
+    if (!e.contains('@')) throw StateError(T.s('구글 계정을 확인하지 못했습니다'));
+    if (adminGoogleEmail.isNotEmpty && adminGoogleEmail != e) throw StateError(T.s('이 관리자 서버는 다른 구글 계정({0})으로 설치되었습니다', [maskEmail(adminGoogleEmail)]));
+    admin['googleEmail'] = e;
+    _log(by, T.s('관리자 구글 계정 지정: {0}', [maskEmail(e)]));
+    await _save();
+  }
+
+  /// 관리자 구글 계정의 드라이브 앱 폴더 갱신 토큰(회사 드라이브·PC 간 공유용, 이 서버 파일에만 둔다).
+  Future<void> setAdminDriveToken(String token) async {
+    admin['driveRefresh'] = token;
+    await _save();
+  }
+
+  /// 웹 콘솔 로그인(비밀번호로 시작한 관리자). 2단계는 옛 설치에 인증 앱이 등록된 경우에만 확인한다.
+  bool checkAdmin(String password, String code) {
+    if (!hasAdminPassword || hashPassword(password, '${admin['salt']}') != admin['hash']) return false;
+    final t = '${admin['totp'] ?? ''}';
+    return t.isEmpty || Totp.verify(t, code);
+  }
 
   // ───── 관리자 로그인 복구(복구 메일) ─────
   /// 메일을 실제로 보내는 함수(테스트에서 바꾼다).
@@ -555,7 +596,8 @@ class AdminServer {
     _recCode = null;
     final t = randomToken();
     _adminSessions[t] = clock().add(const Duration(hours: 8));
-    admin['mustReset'] = true; // 복구로 들어오면 비밀번호·인증 앱을 새로 정하라고 안내
+    // 비밀번호로 시작한 관리자는 복구로 들어오면 새 비밀번호를 정하게 한다. 구글 계정 관리자는 메일 코드가 곧 로그인.
+    if (hasAdminPassword) admin['mustReset'] = true;
     _log('admin', T.s('관리자 복구 코드로 로그인 ({0})', [ip]));
     await _save();
     return t;
@@ -565,17 +607,16 @@ class AdminServer {
   Future<String> resetAdmin(String password, {String? keepSession, String by = 'admin'}) async {
     if (password.length < 12) throw StateError(T.s('12자 이상으로 정해 주세요'));
     final salt = randomToken(16);
-    final secret = Totp.newSecret();
     admin
       ..['salt'] = salt
       ..['hash'] = hashPassword(password, salt)
-      ..['totp'] = secret
+      ..remove('totp') // OTP(인증 앱)는 더 쓰지 않는다
       ..remove('mustReset');
     _adminSessions.removeWhere((k, _) => k != keepSession);
     _failures.clear();
-    _log(by, T.s('관리자 비밀번호·2단계 다시 정함'));
+    _log(by, T.s('관리자 비밀번호 다시 정함'));
     await _save();
-    return secret;
+    return '';
   }
 
   // ───── 계정·권한 ─────
@@ -724,7 +765,9 @@ class AdminServer {
   Future<String?> Function(String idToken)? googleVerify;
 
   // 구글 OAuth 설정(관리자 툴에서 입력). 클라이언트 ID는 공개값, 시크릿은 서버에만 둔다.
-  String get googleClientId => '${db['googleClientId'] ?? ''}';
+  /// 관리자 툴에서 넣은 값이 우선, 없으면 빌드 때 넣은 기본 클라이언트(kGoogleClientId).
+  String get googleClientId => db.containsKey('googleClientId') ? '${db['googleClientId'] ?? ''}' : kGoogleClientId;
+  String get _googleSecret => db.containsKey('googleClientId') ? '${db['googleClientSecret'] ?? ''}' : kGoogleClientSecret;
   bool get googleConfigured => googleClientId.isNotEmpty;
   Future<void> setGoogleOAuth(String clientId, String clientSecret, {String by = 'admin'}) async {
     db['googleClientId'] = clientId.trim();
@@ -768,7 +811,11 @@ class AdminServer {
   }
 
   /// 브라우저 로그인으로 받은 인가 코드를 구글 토큰으로 바꾼다(PKCE). 시크릿은 서버 밖으로 안 나간다.
-  Future<String> exchangeGoogleCode(String code, String codeVerifier, String redirectUri) async {
+  Future<String> exchangeGoogleCode(String code, String codeVerifier, String redirectUri) async =>
+      '${(await exchangeGoogleCodeFull(code, codeVerifier, redirectUri))['idToken']}';
+
+  /// 위와 같고, 드라이브 앱 폴더용 갱신 토큰(refreshToken)도 함께 돌려준다(받은 경우).
+  Future<Map<String, dynamic>> exchangeGoogleCodeFull(String code, String codeVerifier, String redirectUri) async {
     if (!googleConfigured) throw T.s('관리자 툴에서 구글 로그인(클라이언트 ID)을 먼저 설정해야 합니다');
     final u = Uri.tryParse(redirectUri);
     if (u == null || u.scheme != 'http' || (u.host != '127.0.0.1' && u.host != 'localhost')) {
@@ -776,13 +823,13 @@ class AdminServer {
     }
     final r = await http.post(Uri.parse(googleTokenUrl), body: {
       'grant_type': 'authorization_code', 'code': code, 'code_verifier': codeVerifier,
-      'client_id': googleClientId, 'client_secret': '${db['googleClientSecret'] ?? ''}', 'redirect_uri': redirectUri,
+      'client_id': googleClientId, 'client_secret': _googleSecret, 'redirect_uri': redirectUri,
     }).timeout(const Duration(seconds: 12));
     final j = jsonDecode(utf8.decode(r.bodyBytes));
     if (r.statusCode != 200 || j is! Map || '${j['id_token'] ?? ''}'.isEmpty) {
       throw T.s('구글 로그인 확인에 실패했습니다');
     }
-    return '${j['id_token']}';
+    return {'idToken': '${j['id_token']}', if ('${j['refresh_token'] ?? ''}'.isNotEmpty) 'refreshToken': '${j['refresh_token']}'};
   }
 
   /// 그룹 인증이 필요한 서버인가(그룹이 하나라도 있으면 필요). 클라이언트가 이 값으로 채팅을 잠근다.
@@ -821,6 +868,12 @@ class AdminServer {
   }
 
   static String memberAccountId(String email) => 'g:${email.toLowerCase()}';
+
+  /// 설치 PC 대수를 넘은 PC에 돌려주는 답(토큰 없음). 사용자는 "이 PC로 옮기기"를 고를 수 있다.
+  Map<String, dynamic> _pcLimitReply(Map m, String email) => {
+        'email': email, 'status': 'pc_limit', 'allowed': false, 'groupGate': groupGate,
+        'maxDevices': maxDevicesOf(m), 'pcs': [for (final p in pcsOf(m)) '${p['name'] ?? ''}'],
+      };
 
   /// 허용된 구글 멤버의 접속 세션(토큰). 허용이 아니면 null.
   /// 멤버마다 전용 계정을 두어 heartbeat·권한·원격 명령·업데이트가 기존 계정과 같은 길로 흐른다.
@@ -910,9 +963,211 @@ class AdminServer {
     return m != null && m['status'] == 'allowed';
   }
 
+  // ───── 회사 저장 위치(회사 구글 드라이브 또는 NAS 공유 폴더) ─────
+  // 관리자가 회사 이름과 저장 위치를 정하고 그룹을 지정하면, 그 그룹 사용자의 공유 자료(리서치·툴 목록 등)는
+  // 개인 드라이브가 아니라 회사 저장소에 모인다. 회사 계정 로그인 정보·NAS 접속 정보는 이 서버에만 두고
+  // 사용자 PC에는 주지 않는다(자료는 관리자 서버를 거쳐 저장). 실제 올리기·받기는 다음 단계(PC 간 공유).
+  Map<String, dynamic> get company => ((db['company'] as Map?) ?? (db['company'] = <String, dynamic>{
+        'name': '', 'storage': 'none', 'driveEmail': '', 'nasPath': '', 'groups': <dynamic>[],
+      })).cast<String, dynamic>();
+  String get companyName => '${company['name'] ?? ''}';
+  String get companyStorage => '${company['storage'] ?? 'none'}';
+  List<String> get companyGroups => [for (final g in (company['groups'] as List? ?? const [])) '$g'];
+  bool get companyReady =>
+      companyName.isNotEmpty &&
+      ((companyStorage == 'drive' && '${company['driveEmail'] ?? ''}'.isNotEmpty) ||
+          (companyStorage == 'nas' && '${company['nasOkAt'] ?? ''}'.isNotEmpty));
+
+  Future<void> setCompany({String? name, String? storage, String? nasPath, List<String>? groups, String by = 'admin'}) async {
+    final c = company;
+    if (name != null) c['name'] = name.trim().length > 60 ? name.trim().substring(0, 60) : name.trim();
+    if (storage != null) c['storage'] = const ['none', 'drive', 'nas'].contains(storage) ? storage : 'none';
+    if (nasPath != null && nasPath.trim() != c['nasPath']) {
+      c['nasPath'] = nasPath.trim();
+      c.remove('nasOkAt'); // 경로가 바뀌면 다시 확인해야 쓴다
+    }
+    if (groups != null) c['groups'] = [for (final g in groups) if (this.groups.containsKey(g)) g];
+    _log(by, T.s('회사 저장 위치 설정: {0} ({1})', [companyName, companyStorage]));
+    await _save();
+  }
+
+  /// 회사 구글 계정 연결(관리자가 회사 계정으로 구글 로그인). 갱신 토큰은 이 서버 파일에만.
+  Future<void> setCompanyDrive(String email, String refreshToken, {String by = 'admin'}) async {
+    company
+      ..['driveEmail'] = email.trim().toLowerCase()
+      ..['driveRefresh'] = refreshToken;
+    _log(by, T.s('회사 구글 드라이브 연결: {0}', [maskEmail(email)]));
+    await _save();
+  }
+
+  /// NAS 공유 폴더에 실제로 쓰고 지울 수 있는지 바로 확인한다(관리자 PC에서). 실패하면 사유를 던진다.
+  Future<void> testNasPath({String by = 'admin'}) async {
+    final p = '${company['nasPath'] ?? ''}';
+    if (p.isEmpty) throw StateError(T.s('NAS 공유 폴더 경로를 넣어 주세요'));
+    final dir = Directory(p);
+    try {
+      if (!await dir.exists()) throw StateError(T.s('폴더를 찾지 못했습니다: {0}', [p]));
+      final f = File('${dir.path}${Platform.pathSeparator}.royalboss-write-test-${randomToken(4)}');
+      await f.writeAsString('ok');
+      await f.delete();
+    } on StateError {
+      rethrow;
+    } catch (e) {
+      throw StateError(T.s('이 폴더에 쓸 수 없습니다: {0}', [e]));
+    }
+    company['nasOkAt'] = clock().toIso8601String();
+    _log(by, T.s('NAS 공유 폴더 쓰기 확인: {0}', [p]));
+    await _save();
+  }
+
+  /// 이 멤버가 회사 저장소를 쓰는가(회사 그룹 소속). 클라이언트에는 이름·종류만 알려 준다(접속 정보 없음).
+  Map<String, dynamic>? companyFor(Map? m) {
+    if (m == null || !companyReady || !companyGroups.contains('${m['groupId'] ?? ''}')) return null;
+    return {'name': companyName, 'storage': companyStorage};
+  }
+
+  // ───── 상위·하위 규칙 ─────
+  // upper = ROYALBOSS 전체 규칙(상위), lower = 유료 3사(Claude·ChatGPT·Gemini)에만 붙는 하위 규칙.
+  // 원문은 추가한 그대로 모두 보관하고, 정리본은 버전마다 저장해 언제든 되돌린다.
+  static const ruleKinds = ['upper', 'lower'];
+  Map<String, dynamic> _ruleStore(String kind) {
+    if (!ruleKinds.contains(kind)) throw StateError(T.s('규칙 종류가 맞지 않습니다'));
+    final all = (db['rules'] as Map?) ?? (db['rules'] = <String, dynamic>{});
+    return ((all[kind] as Map?) ?? (all[kind] = <String, dynamic>{'originals': <dynamic>[], 'versions': <dynamic>[], 'current': -1}))
+        .cast<String, dynamic>();
+  }
+
+  List<String> rulesOf(String kind) {
+    final st = _ruleStore(kind);
+    final v = st['versions'] as List, i = (st['current'] as num).toInt();
+    return i < 0 || i >= v.length ? const [] : [for (final r in ((v[i] as Map)['rules'] as List)) '$r'];
+  }
+
+  List<Map> ruleVersions(String kind) => (_ruleStore(kind)['versions'] as List).cast<Map>();
+  int ruleCurrent(String kind) => (_ruleStore(kind)['current'] as num).toInt();
+  List<String> ruleOriginals(String kind) => [for (final r in _ruleStore(kind)['originals'] as List) '${(r as Map)['text']}'];
+
+  /// 지금 정리본의 부딪힘(상위·하위 함께 확인).
+  List<(String, String, String)> ruleConflicts(String kind) =>
+      RuleBook.tidy(rulesOf(kind), higher: kind == 'lower' ? rulesOf('upper') : const []).conflicts;
+
+  Future<RuleTidy> _saveRules(String kind, List<String> next, String why, String by) async {
+    final t = RuleBook.tidy(next, higher: kind == 'lower' ? rulesOf('upper') : const []);
+    final st = _ruleStore(kind);
+    final v = st['versions'] as List;
+    final cur = ruleCurrent(kind);
+    // 되돌린 뒤 새로 고치면 그 뒤의 버전은 그대로 두고 맨 뒤에 새 버전을 붙인다(기록은 지우지 않는다).
+    v.add({'at': clock().toIso8601String(), 'by': by, 'why': why, 'rules': t.rules,
+      'removed': [for (final r in t.removed) {'rule': r.$1, 'reason': r.$2, 'kept': r.$3}], 'safe': t.safe, 'from': cur});
+    if (v.length > 200) v.removeAt(0);
+    st['current'] = v.length - 1;
+    db['rulesVersion'] = RuleBook.version(rulesOf('upper'), rulesOf('lower'));
+    _log(by, T.s('규칙 정리({0}): {1}줄, 지운 줄 {2}', [kind == 'upper' ? T.s('상위') : T.s('하위'), t.rules.length, t.removed.length]));
+    await _save();
+    return t;
+  }
+
+  /// 규칙을 추가한다(여러 줄 가능). 추가할 때마다 중복 제거·정리가 자동으로 된다.
+  Future<RuleTidy> addRules(String kind, String text, {String by = 'admin'}) async {
+    final lines = RuleBook.split(text);
+    if (lines.isEmpty) throw StateError(T.s('추가할 규칙을 입력하세요'));
+    final o = _ruleStore(kind)['originals'] as List;
+    for (final l in lines) {
+      o.add({'text': l, 'at': clock().toIso8601String(), 'by': by});
+    }
+    return _saveRules(kind, [...rulesOf(kind), ...lines], T.s('추가'), by);
+  }
+
+  /// 정리본에서 한 줄을 뺀다(부딪힘을 고를 때도 씀). 원문 기록은 그대로.
+  Future<RuleTidy> removeRule(String kind, String rule, {String by = 'admin'}) =>
+      _saveRules(kind, [for (final r in rulesOf(kind)) if (r != rule) r], T.s('빼기'), by);
+
+  /// 예전 정리본으로 되돌린다(그 버전을 지금 버전으로).
+  Future<void> revertRules(String kind, int version, {String by = 'admin'}) async {
+    final v = ruleVersions(kind);
+    if (version < 0 || version >= v.length) throw StateError(T.s('없는 버전입니다'));
+    _ruleStore(kind)['current'] = version;
+    db['rulesVersion'] = RuleBook.version(rulesOf('upper'), rulesOf('lower'));
+    _log(by, T.s('규칙 되돌리기({0}): {1}번 버전', [kind == 'upper' ? T.s('상위') : T.s('하위'), version + 1]));
+    await _save();
+  }
+
+  /// 클라이언트에 내려 주는 규칙(버전 값으로 바뀐 것만 받게).
+  Map<String, dynamic> get rulesPayload =>
+      {'version': '${db['rulesVersion'] ?? ''}', 'upper': rulesOf('upper'), 'lower': rulesOf('lower')};
+
+  // ───── 설치 PC 대수 제한(구글 계정 기준) ─────
+  // 계정마다 쓸 수 있는 PC 수를 센다. 기본 1대, 관리자가 계정별로 늘린다.
+  // PC는 하드웨어 코드(HW-…, 같은 PC면 재설치해도 같음)로 구분하고, 없으면 앱이 만든 기기 ID로 구분한다.
+  // 대수를 넘으면 이용할 수 없고, 사용자가 "이 PC로 옮기기"를 고르면 가장 오래 안 쓴 PC를 해제한다.
+  static const maxDevicesLimit = 99;
+  int get defaultMaxDevices => ((db['defaultMaxDevices'] as num?)?.toInt() ?? 1).clamp(1, maxDevicesLimit);
+  Future<void> setDefaultMaxDevices(int n, {String by = 'admin'}) async {
+    db['defaultMaxDevices'] = n.clamp(1, maxDevicesLimit);
+    _log(by, T.s('계정당 기본 설치 PC 대수: {0}', [db['defaultMaxDevices']]));
+    await _save();
+  }
+
+  int maxDevicesOf(Map m) => ((m['maxDevices'] as num?)?.toInt() ?? defaultMaxDevices).clamp(1, maxDevicesLimit);
+  List<Map> pcsOf(Map m) => ((m['pcs'] as List?) ?? const []).cast<Map>();
+
+  Future<void> setMemberMaxDevices(String email, int n, {String by = 'admin'}) async {
+    final m = memberByEmail(email);
+    if (m == null) return;
+    m['maxDevices'] = n.clamp(1, maxDevicesLimit);
+    _log(by, T.s('설치 PC 대수 {0}대: {1}', [m['maxDevices'], email]));
+    await _save();
+  }
+
+  /// 관리자가 어떤 PC의 사용을 해제한다(그 PC는 다음 확인 때 잠긴다).
+  Future<void> releasePc(String email, String pcId, {String by = 'admin'}) async {
+    final m = memberByEmail(email);
+    if (m == null) return;
+    (m['pcs'] as List?)?.removeWhere((p) => (p as Map)['id'] == pcId);
+    _log(by, T.s('설치 PC 해제: {0} ({1})', [email, pcId]));
+    await _save();
+  }
+
+  /// 요청에서 PC 식별값을 고른다: 하드웨어 코드가 있으면 그것, 없으면 기기 ID(16~64자 16진수).
+  static String pcIdOf(Map body) {
+    final hw = _hw(body['hw']);
+    if (hw.isNotEmpty) return hw;
+    final d = '${body['deviceId'] ?? ''}'.trim().toLowerCase();
+    return RegExp(r'^[0-9a-f]{16,64}$').hasMatch(d) ? 'ID-$d' : '';
+  }
+
+  /// 이 PC가 계정의 등록 PC인가. 식별값이 없거나(옛 앱) 아직 등록 PC가 없으면 막지 않는다.
+  bool pcAllowed(Map m, String pc) => pc.isEmpty || pcsOf(m).isEmpty || pcsOf(m).any((p) => p['id'] == pc);
+
+  /// PC를 계정에 등록한다. 대수를 넘으면 false. moveHere면 오래 안 쓴 PC부터 해제하고 등록한다.
+  bool _claimPc(Map m, String pc, String name, {bool moveHere = false, String by = ''}) {
+    if (pc.isEmpty) return true;
+    final now = clock().toIso8601String();
+    final list = (m['pcs'] as List?) ?? (m['pcs'] = <dynamic>[]);
+    for (final p in list.cast<Map>()) {
+      if (p['id'] == pc) {
+        p['last'] = now;
+        if (name.isNotEmpty) p['name'] = name;
+        return true;
+      }
+    }
+    final max = maxDevicesOf(m);
+    if (list.length >= max) {
+      if (!moveHere) return false;
+      list.sort((a, b) => '${(a as Map)['last'] ?? ''}'.compareTo('${(b as Map)['last'] ?? ''}'));
+      while (list.length >= max && list.isNotEmpty) {
+        final old = list.removeAt(0) as Map;
+        _log(by.isEmpty ? '${m['email']}' : by, T.s('이 PC로 옮기기: {0} 해제', ['${old['name'] ?? old['id']}']));
+      }
+    }
+    list.add({'id': pc, 'name': name, 'first': now, 'last': now});
+    return true;
+  }
+
   /// 클라이언트 자가 가입(이용 신청). 차단된 계정은 거부. 이미 허용이면 유지.
+  /// [pc]는 설치 PC 식별값. 대수를 넘으면 돌려주는 맵의 'pcLimited'가 true(이 PC는 쓸 수 없음).
   Future<Map<String, dynamic>> enroll(String email, String groupName,
-      {String device = '', String ip = '', String location = '', String deviceId = '', String hw = ''}) async {
+      {String device = '', String ip = '', String location = '', String deviceId = '', String hw = '', String pc = '', bool moveHere = false}) async {
     final e = email.toLowerCase().trim();
     if (e.isEmpty) throw T.s('로그인이 필요합니다');
     // 목록에 아주 긴 글자가 들어가지 않게 자른다.
@@ -961,8 +1216,9 @@ class AdminServer {
       // 허용 상태는 그대로 유지, 그 외는 pending.
       if (m['status'] != 'allowed') m['status'] = 'pending';
     }
+    final ok = _claimPc(m, pc, device, moveHere: moveHere);
     await _save();
-    return m.cast<String, dynamic>();
+    return Map<String, dynamic>.of(m.cast<String, dynamic>())..['pcLimited'] = !ok;
   }
 
   Future<void> setMemberAllowed(String email, bool allow, {String by = 'admin'}) async {
@@ -1091,8 +1347,8 @@ class AdminServer {
       }
       if (path == '/api/google_exchange' && req.method == 'POST') {
         try {
-          final t = await exchangeGoogleCode('${body['code'] ?? ''}', '${body['codeVerifier'] ?? ''}', '${body['redirectUri'] ?? ''}');
-          return _json(res, 200, {'idToken': t});
+          final t = await exchangeGoogleCodeFull('${body['code'] ?? ''}', '${body['codeVerifier'] ?? ''}', '${body['redirectUri'] ?? ''}');
+          return _json(res, 200, t);
         } catch (e) {
           return _json(res, 400, {'error': '$e'});
         }
@@ -1117,7 +1373,10 @@ class AdminServer {
           }
         }
         final m = await enroll(email, '${body['groupName'] ?? ''}',
-            device: '${body['device'] ?? ''}', ip: ip, location: '${body['location'] ?? ''}', deviceId: deviceId, hw: _hw(body['hw']));
+            device: '${body['device'] ?? ''}', ip: ip, location: '${body['location'] ?? ''}', deviceId: deviceId, hw: _hw(body['hw']),
+            pc: pcIdOf(body), moveHere: body['moveHere'] == true);
+        // 설치 PC 대수를 넘었으면 이 PC에는 접속 토큰을 주지 않는다.
+        if (m['pcLimited'] == true) return _json(res, 200, _pcLimitReply(m, email));
         // memberKey: 이후 상태 확인은 구글 재로그인 없이 이 키로 한다(구글 토큰은 1시간이면 만료).
         return _json(res, 200, {'email': email, 'status': m['status'], 'groupId': m['groupId'],
           'allowed': m['status'] == 'allowed', 'groupGate': groupGate, 'memberKey': m['key'],
@@ -1148,6 +1407,14 @@ class AdminServer {
           if (hw.isNotEmpty) m['hw'] = hw;
           if (changed) await _save();
         }
+        // 등록되지 않은 PC(대수 초과로 해제됐거나 키를 옮겨 온 PC)는 잠근다.
+        // 자리가 남아 있으면 이 PC를 등록하고(옛 버전에서 올라온 PC 포함), 넘으면 잠근다.
+        if (m != null && m['status'] != 'blocked') {
+          final pc = pcIdOf(body);
+          final known = pcAllowed(m, pc) && pcsOf(m).isNotEmpty;
+          if (!_claimPc(m, pc, '${body['device'] ?? ''}'.trim())) return _json(res, 200, _pcLimitReply(m, email));
+          if (!known && pc.isNotEmpty) await _save();
+        }
         final myGroup = '${m?['groupId'] ?? ''}';
         final build = (body['build'] as num?)?.toInt() ?? 0;
         // 내 그룹 기준 업데이트 롤아웃 신호(그룹 단위 '업데이트 시작'이면 자기 그룹만 참).
@@ -1158,14 +1425,18 @@ class AdminServer {
           'groupName': m?['groupName'] ?? '',
           'policyVersion': db['policyVersion'], 'updatePolicy': updatePolicy,
           'updateReady': up.allowed && m?['status'] == 'allowed', 'updateReason': up.reason,
-          'groupGate': groupGate, 'session': await memberSession(email)});
+          'groupGate': groupGate, 'session': await memberSession(email),
+          if (m?['status'] == 'allowed' && '${body['rulesVersion'] ?? ''}' != '${db['rulesVersion'] ?? ''}') 'rules': rulesPayload,
+          'company': m?['status'] == 'allowed' ? companyFor(m) : null});
       }
       if (path.startsWith('/api/')) {
         final a = _accountByToken(auth);
         if (a == null) return _json(res, 401, {'error': T.s('로그인이 필요합니다')});
+        // 상위·하위 규칙(로그인한 계정 누구나). 클라이언트는 버전이 바뀌었을 때만 받는다.
+        if (path == '/api/rules') return _json(res, 200, rulesPayload);
         if (path == '/api/me') {
           return _json(res, 200, {'perms': a['perms'], 'name': a['name'], 'policyVersion': db['policyVersion'],
-            'updatePolicy': updatePolicy, 'reauthDue': reauthDue(a),
+            'updatePolicy': updatePolicy, 'reauthDue': reauthDue(a), 'rulesVersion': '${db['rulesVersion'] ?? ''}',
             'publicUrl': db['publicUrl'], 'rendezvous': (db['rendezvous'] as Map)['readUrl']});
         }
         if (path == '/api/heartbeat' && req.method == 'POST') {
@@ -1239,7 +1510,7 @@ class AdminServer {
           Timer(const Duration(minutes: 10), () => _failures.remove(ip));
           return _json(res, 401, {'error': T.s('복구 코드가 틀렸거나 시간이 지났습니다')});
         }
-        return _json(res, 200, {'token': t, 'mustReset': true});
+        return _json(res, 200, {'token': t, 'mustReset': admin['mustReset'] == true});
       }
       if (path == '/admin/api/login' && req.method == 'POST') {
         if ((_failures[ip] ?? 0) >= 5) return _json(res, 429, {'error': T.s('잠시 후 다시 시도하세요')});
@@ -1263,8 +1534,8 @@ class AdminServer {
         switch ((req.method, seg.first)) {
           case ('POST', 'reset_admin'):
             try {
-              final secret = await resetAdmin('${body['password']}', keepSession: auth);
-              return _json(res, 200, {'totp': secret, 'uri': Totp.uri(secret, 'admin')});
+              await resetAdmin('${body['password']}', keepSession: auth);
+              return _json(res, 200, {'ok': true});
             } on StateError catch (e) {
               return _json(res, 400, {'error': e.message});
             }

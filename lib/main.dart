@@ -11,10 +11,14 @@ import 'core/errors.dart';
 import 'core/i18n.dart';
 import 'core/themes.dart';
 import 'core/updates.dart';
+import 'ui/remote_screen.dart';
 import 'ui/shell.dart';
 
 /// 개인정보 전송 동의 다이얼로그를 띄우기 위한 전역 내비게이터 키.
 final rbNavKey = GlobalKey<NavigatorState>();
+
+// ignore: unused_element
+AppLifecycleListener? _exitHook;
 
 /// ROYALBOSS: 무료·유료 AI를 한 채팅으로 묶고, 코딩 AI 프로젝트를 말로 부리는 앱.
 Future<void> main() async {
@@ -39,6 +43,12 @@ Future<void> main() async {
         );
     final app = await AppState.create();
     runApp(RoyalBossApp(app));
+    // v1.5.3: 창을 닫아 ROYALBOSS를 끄면 연결된 로컬 AI도 함께 끈다(모델 내리기 → 서버 끄기 → 저장).
+    // 갑자기 죽는 경우는 로컬 AI 전용 JobObject가 윈도우 쪽에서 함께 끝낸다.
+    _exitHook = AppLifecycleListener(onExitRequested: () async {
+      await app.shutdown();
+      return AppExitResponse.exit;
+    });
     unawaited(app.start());
   }, (e, st) => ErrorLog.add(e, st));
 }
@@ -84,7 +94,8 @@ class RoyalBossApp extends StatelessWidget {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          home: Shell(app),
+          // 휴대폰은 PC 설치판의 가벼운 리모컨: PC 기능을 같은 메뉴로 불러 쓰고 실행은 PC가 한다(v1.5.7).
+          home: Platform.isAndroid || Platform.isIOS ? RemoteHome(app) : Shell(app),
         );
       },
     );

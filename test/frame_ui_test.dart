@@ -119,7 +119,7 @@ void main() {
     final logoRight = t.getTopRight(find.byKey(const Key('royalLogo'))).dx;
     expect(ver.dx >= logoRight && ver.dx - logoRight < 16, true, reason: '로고 바로 옆에 버전 (로고 끝 $logoRight, 버전 ${ver.dx})');
     expect(logo.dy <= first.dy && logo.dx <= first.dx + 1, true, reason: '로고가 맨 앞(왼쪽 위)');
-    expect(logo.dy, lessThan(60), reason: '화면 맨 위 띠');
+    expect(logo.dy, lessThan(100), reason: '화면 맨 위 띠(v1.5.6: 로컬 AI 최상위 줄 바로 아래)');
     for (final id in ['claude', 'gemini', 'openai', 'free', 'freellmapi']) {
       expect(find.byKey(Key('frame.$id')), findsOneWidget, reason: id);
     }

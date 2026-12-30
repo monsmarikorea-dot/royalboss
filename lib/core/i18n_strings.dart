@@ -2,6 +2,300 @@
 // 아래 JSON 주석과 맵을 함께 맞춰야 한다. test/i18n_test.dart가 누락을 잡는다.
 /*JSON
 {
+"이번 달 아낀 토큰(추정) {0} · 로컬·무료가 처리한 비율 {1}%": [
+"Tokens saved this month (est.) {0} · handled by local/free {1}%",
+"今月節約したトークン（推定）{0} · ローカル・無料が処理した割合 {1}%",
+"本月节省的 token（估算）{0} · 本地/免费处理比例 {1}%",
+"Diesen Monat gesparte Tokens (geschätzt) {0} · lokal/kostenlos erledigt {1}%"
+],
+"이번 달 아낀 토큰 (추정)": [
+"Tokens saved this month (estimate)",
+"今月節約したトークン（推定）",
+"本月节省的 token（估算）",
+"Diesen Monat gesparte Tokens (Schätzung)"
+],
+"로컬·무료가 처리한 비율 {0}%": [
+"Handled by local/free: {0}%",
+"ローカル・無料が処理した割合 {0}%",
+"本地/免费处理比例 {0}%",
+"Lokal/kostenlos erledigt: {0}%"
+],
+"로컬 AI가 처리": [
+"Handled by local AI",
+"ローカルAIが処理",
+"本地 AI 处理",
+"Von lokaler KI erledigt"
+],
+"무료 AI가 처리": [
+"Handled by free AI",
+"無料AIが処理",
+"免费 AI 处理",
+"Von kostenloser KI erledigt"
+],
+"요약 덕분에 덜 보낸 이전 대화": [
+"Earlier chat not resent thanks to summaries",
+"要約のおかげで送らずに済んだ過去の会話",
+"因摘要而少发送的历史对话",
+"Dank Zusammenfassung nicht erneut gesendeter Verlauf"
+],
+"유료 AI가 처리": [
+"Handled by paid AI",
+"有料AIが処理",
+"付费 AI 处理",
+"Von kostenpflichtiger KI erledigt"
+],
+"추정치: 로컬·무료가 처리한 토큰을 유료 AI가 했을 때로 세고, 요약으로 덜 보낸 대화 길이를 더합니다.": [
+"Estimate: tokens handled by local/free AI are counted as if a paid AI had done them, plus the chat length not resent thanks to summaries.",
+"推定値: ローカル・無料が処理したトークンを有料AIが行った場合として数え、要約で送らずに済んだ会話の長さを足します。",
+"估算：把本地/免费处理的 token 按付费 AI 处理计算，再加上因摘要少发送的对话长度。",
+"Schätzung: Von lokaler/kostenloser KI erledigte Tokens werden so gezählt, als hätte eine kostenpflichtige KI sie bearbeitet, plus die dank Zusammenfassung nicht erneut gesendete Chatlänge."
+],
+"분류": [
+"Classify",
+"分類",
+"分类",
+"Einordnen"
+],
+"배정": [
+"Assign",
+"割り当て",
+"分配",
+"Zuweisen"
+],
+"처리": [
+"Do",
+"処理",
+"处理",
+"Ausführen"
+],
+"검사": [
+"Check",
+"検査",
+"检查",
+"Prüfen"
+],
+"작업 흐름판": [
+"Task flow board",
+"作業フローボード",
+"任务流程板",
+"Aufgaben-Ablauftafel"
+],
+"난이도 {0}{1}": [
+"Difficulty {0}{1}",
+"難易度 {0}{1}",
+"难度 {0}{1}",
+"Schwierigkeit {0}{1}"
+],
+"프레임 기본": [
+"Frame default",
+"フレーム既定",
+"框架默认",
+"Rahmen-Standard"
+],
+"유료": [
+"Paid",
+"有料",
+"付费",
+"Kostenpflichtig"
+],
+"프로젝트 틀을 만들었습니다: {0}": [
+"Created project templates: {0}",
+"プロジェクトのひな形を作成しました: {0}",
+"已创建项目模板：{0}",
+"Projektvorlagen erstellt: {0}"
+],
+"요약 모델을 {0}(으)로 바꿨습니다. 기존 요약본과 채팅은 그대로 남고, 다음 요약부터 새 모델이 씁니다.": [
+"Summary model changed to {0}. Existing summaries and chats stay as they are; the new model is used from the next summary.",
+"要約モデルを{0}に変更しました。既存の要約とチャットはそのまま残り、次の要約から新しいモデルを使います。",
+"已将摘要模型改为{0}。现有摘要和聊天保持不变，从下一次摘要开始使用新模型。",
+"Zusammenfassungsmodell auf {0} geändert. Bestehende Zusammenfassungen und Chats bleiben erhalten; das neue Modell gilt ab der nächsten Zusammenfassung."
+],
+"자동(설치된 추천 모델)": [
+"Auto (installed recommended model)",
+"自動（インストール済みの推奨モデル）",
+"自动（已安装的推荐模型）",
+"Automatisch (installiertes empfohlenes Modell)"
+],
+"요약 모델: {0} · 저장된 요약본 {1}개(마지막: {2})": [
+"Summary model: {0} · {1} saved summaries (last: {2})",
+"要約モデル: {0} · 保存済み要約 {1}件（最後: {2}）",
+"摘要模型：{0} · 已保存摘要 {1} 份（最近：{2}）",
+"Zusammenfassungsmodell: {0} · {1} gespeicherte Zusammenfassungen (zuletzt: {2})"
+],
+"로컬 AI 메모리 한도를 시스템 {0}% · 그래픽 {1}%로 바꾸고 다시 배분했습니다.": [
+"Local AI memory limit set to system {0}% · graphics {1}% and reallocated.",
+"ローカルAIのメモリ上限をシステム{0}%・グラフィック{1}%に変更し、再配分しました。",
+"已将本地 AI 内存上限改为系统 {0}% · 显存 {1}% 并重新分配。",
+"Speichergrenze der lokalen KI auf System {0}% · Grafik {1}% gesetzt und neu verteilt."
+],
+"로컬 AI 우선순위: {0}": [
+"Local AI priority: {0}",
+"ローカルAIの優先順位: {0}",
+"本地 AI 优先顺序：{0}",
+"Priorität der lokalen KI: {0}"
+],
+"Ollama를 설치하는 중…": [
+"Installing Ollama…",
+"Ollamaをインストール中…",
+"正在安装 Ollama…",
+"Ollama wird installiert…"
+],
+"Ollama 설치에 실패했습니다. 윈도우 앱 설치 관리자(winget)가 있는지 확인해 주세요.": [
+"Ollama installation failed. Please check that the Windows app installer (winget) is available.",
+"Ollamaのインストールに失敗しました。Windowsのアプリインストーラー（winget）があるか確認してください。",
+"Ollama 安装失败。请确认 Windows 应用安装程序（winget）可用。",
+"Installation von Ollama fehlgeschlagen. Bitte prüfen Sie, ob der Windows-App-Installer (winget) vorhanden ist."
+],
+"로컬 AI 준비 완료: {0}. ROYALBOSS를 켜고 끌 때 함께 켜지고 꺼집니다.": [
+"Local AI ready: {0}. It starts and stops together with ROYALBOSS.",
+"ローカルAIの準備完了: {0}。ROYALBOSSの起動・終了と一緒にオン・オフします。",
+"本地 AI 已就绪：{0}。它会随 ROYALBOSS 一起启动和关闭。",
+"Lokale KI bereit: {0}. Sie startet und stoppt zusammen mit ROYALBOSS."
+],
+"{0}이(가) 없어 받는 중… (내 PC에서 공식 저장소로 받습니다)": [
+"{0} is missing, downloading… (from the official registry to this PC)",
+"{0}がないためダウンロード中…（このPCに公式リポジトリから取得します）",
+"缺少 {0}，正在下载…（从官方仓库下载到本机）",
+"{0} fehlt, wird heruntergeladen… (aus der offiziellen Quelle auf diesen PC)"
+],
+"받는 중 {0}%": [
+"Downloading {0}%",
+"ダウンロード中 {0}%",
+"正在下载 {0}%",
+"Herunterladen {0}%"
+],
+"{0} 받기에 실패했습니다. 인터넷 연결과 남은 디스크를 확인해 주세요.": [
+"Failed to download {0}. Please check the internet connection and free disk space.",
+"{0}のダウンロードに失敗しました。インターネット接続と空きディスクを確認してください。",
+"下载 {0} 失败。请检查网络连接和剩余磁盘空间。",
+"Herunterladen von {0} fehlgeschlagen. Bitte Internetverbindung und freien Speicherplatz prüfen."
+],
+"대화를 요약했습니다. 다음부터 AI에게는 요약과 최근 대화만 보냅니다.": [
+"Chat summarized. From now on only the summary and recent messages are sent to the AI.",
+"会話を要約しました。今後AIには要約と最近の会話だけを送ります。",
+"已摘要对话。之后只会把摘要和最近的对话发送给 AI。",
+"Chat zusammengefasst. Ab jetzt werden nur die Zusammenfassung und die letzten Nachrichten an die KI gesendet."
+],
+"요약할 로컬 AI 모델이 없습니다. \"로컬 AI 설치해줘\"라고 말해 주세요.": [
+"There is no local AI model for summaries. Say \"install local AI\".",
+"要約に使うローカルAIモデルがありません。「ローカルAIをインストールして」と言ってください。",
+"没有可用于摘要的本地 AI 模型。请说\"安装本地 AI\"。",
+"Es gibt kein lokales KI-Modell für Zusammenfassungen. Sagen Sie \"lokale KI installieren\"."
+],
+"요약에 실패해 기존 요약본을 그대로 둡니다.": [
+"Summarizing failed; the existing summary is kept.",
+"要約に失敗したため、既存の要約をそのまま残します。",
+"摘要失败，保留现有摘要。",
+"Zusammenfassung fehlgeschlagen; die bestehende Zusammenfassung bleibt."
+],
+"아직 요약할 만큼 대화가 쌓이지 않았습니다.": [
+"Not enough conversation to summarize yet.",
+"まだ要約するほど会話がたまっていません。",
+"对话还不够多，暂不需要摘要。",
+"Noch nicht genug Gesprächsverlauf zum Zusammenfassen."
+],
+"고사양": [
+"High-end",
+"高スペック",
+"高配置",
+"Hohe Leistung"
+],
+"중사양": [
+"Mid-range",
+"中スペック",
+"中配置",
+"Mittlere Leistung"
+],
+"저사양": [
+"Low-end",
+"低スペック",
+"低配置",
+"Niedrige Leistung"
+],
+"내 PC: 시스템 메모리 {0}GB · 그래픽 메모리 {1}GB {2} → {3}": [
+"This PC: system memory {0}GB · graphics memory {1}GB {2} → {3}",
+"このPC: システムメモリ {0}GB · グラフィックメモリ {1}GB {2} → {3}",
+"本机：系统内存 {0}GB · 显存 {1}GB {2} → {3}",
+"Dieser PC: Arbeitsspeicher {0}GB · Grafikspeicher {1}GB {2} → {3}"
+],
+"추천 모델(상업 사용 가능): {0}": [
+"Recommended models (commercial use allowed): {0}",
+"推奨モデル（商用利用可）: {0}",
+"推荐模型（可商用）：{0}",
+"Empfohlene Modelle (kommerziell nutzbar): {0}"
+],
+"설치된 로컬 모델: {0}": [
+"Installed local models: {0}",
+"インストール済みローカルモデル: {0}",
+"已安装的本地模型：{0}",
+"Installierte lokale Modelle: {0}"
+],
+"로컬 AI 서버(Ollama)가 꺼져 있습니다. \"로컬 AI 설치해줘\"라고 하면 설치·실행까지 자동으로 합니다.": [
+"The local AI server (Ollama) is off. Say \"install local AI\" and it will be installed and started automatically.",
+"ローカルAIサーバー（Ollama）がオフです。「ローカルAIをインストールして」と言えば、インストールから起動まで自動で行います。",
+"本地 AI 服务器（Ollama）未运行。说\"安装本地 AI\"即可自动安装并启动。",
+"Der lokale KI-Server (Ollama) ist aus. Sagen Sie \"lokale KI installieren\", dann wird er automatisch installiert und gestartet."
+],
+"메모리 배분(최대 시스템 {0}% · 그래픽 {1}%):": [
+"Memory allocation (max system {0}% · graphics {1}%):",
+"メモリ配分（最大 システム{0}% · グラフィック{1}%）:",
+"内存分配（最多 系统 {0}% · 显存 {1}%）：",
+"Speicheraufteilung (max. System {0}% · Grafik {1}%):"
+],
+"메모리에 들어가지 않아 막음": [
+"Blocked: does not fit in memory",
+"メモリに収まらないためブロック",
+"内存放不下，已阻止",
+"Blockiert: passt nicht in den Speicher"
+],
+"{0}순위 {1}: 그래픽 {2}GB + 시스템 {3}GB · 문맥 {4}": [
+"Priority {0} {1}: graphics {2}GB + system {3}GB · context {4}",
+"優先{0} {1}: グラフィック {2}GB + システム {3}GB · コンテキスト {4}",
+"第 {0} 位 {1}：显存 {2}GB + 系统 {3}GB · 上下文 {4}",
+"Priorität {0} {1}: Grafik {2}GB + System {3}GB · Kontext {4}"
+],
+"쓸 때만 올림": [
+"loaded only when used",
+"使うときだけ読み込み",
+"仅在使用时加载",
+"nur bei Bedarf geladen"
+],
+"이 기능은 PC(허브)에서만 됩니다.": [
+"This feature works only on the PC (hub).",
+"この機能はPC（ハブ）でのみ使えます。",
+"此功能仅在电脑（中枢）上可用。",
+"Diese Funktion gibt es nur auf dem PC (Hub)."
+],
+"로컬 AI 시작 실패: {0}": [
+"Local AI failed to start: {0}",
+"ローカルAIの起動に失敗: {0}",
+"本地 AI 启动失败：{0}",
+"Start der lokalen KI fehlgeschlagen: {0}"
+],
+"대화 보관함 저장 실패: {0}": [
+"Failed to save the chat archive: {0}",
+"会話アーカイブの保存に失敗: {0}",
+"保存对话存档失败：{0}",
+"Speichern des Chat-Archivs fehlgeschlagen: {0}"
+],
+"로컬 AI 서버가 멈춰 다시 켰습니다.": [
+"The local AI server stopped, so it was restarted.",
+"ローカルAIサーバーが停止したため再起動しました。",
+"本地 AI 服务器停止了，已重新启动。",
+"Der lokale KI-Server war gestoppt und wurde neu gestartet."
+],
+"메모리가 계속 부족해 로컬 AI를 내렸습니다. 필요하면 다시 올립니다.": [
+"Memory stayed low, so the local AI was unloaded. It will be loaded again when needed.",
+"メモリ不足が続いたためローカルAIを解放しました。必要になれば再び読み込みます。",
+"内存持续不足，已卸载本地 AI。需要时会重新加载。",
+"Der Speicher blieb knapp, daher wurde die lokale KI entladen. Bei Bedarf wird sie wieder geladen."
+],
+"메모리가 부족해 뒤 순서 로컬 AI({0})를 내렸습니다.": [
+"Memory was low, so the lower-priority local AI ({0}) was unloaded.",
+"メモリ不足のため、優先順位の低いローカルAI（{0}）を解放しました。",
+"内存不足，已卸载优先级较低的本地 AI（{0}）。",
+"Speicher knapp, daher wurde die nachrangige lokale KI ({0}) entladen."
+],
 "자동": [
 "Auto",
 "自動",
@@ -6115,10 +6409,1697 @@
 "復旧メールアドレスを入力してください",
 "请输入恢复邮箱地址",
 "Bitte geben Sie eine Wiederherstellungs-E-Mail ein"
+],
+"구글 클라이언트 ID를 먼저 넣어 주세요": [
+"Enter the Google client ID first",
+"先に Google クライアント ID を入力してください",
+"请先输入 Google 客户端 ID",
+"Bitte zuerst die Google-Client-ID eingeben"
+],
+"브라우저에서 구글 계정을 고르세요…": [
+"Choose your Google account in the browser…",
+"ブラウザで Google アカウントを選んでください…",
+"请在浏览器中选择 Google 账号…",
+"Wählen Sie im Browser Ihr Google-Konto…"
+],
+"구글 계정으로 로그인하면 그 계정이 이 관리자 서버의 관리자가 됩니다. 관리자 구글 계정에는 2단계 인증을 꼭 켜 두세요.": [
+"The Google account you sign in with becomes the admin of this server. Be sure to turn on 2-Step Verification for that Google account.",
+"ログインした Google アカウントがこの管理サーバーの管理者になります。管理者の Google アカウントでは必ず 2 段階認証を有効にしてください。",
+"用 Google 账号登录后，该账号即成为此管理服务器的管理员。请务必为管理员 Google 账号开启两步验证。",
+"Das Google-Konto, mit dem Sie sich anmelden, wird Administrator dieses Servers. Aktivieren Sie für dieses Konto unbedingt die Bestätigung in zwei Schritten."
+],
+"관리자 계정을 잃어버렸을 때 8자리 코드를 받을 메일입니다": [
+"Email that receives an 8-digit code if you lose the admin account",
+"管理者アカウントを失ったときに 8 桁のコードを受け取るメールです",
+"丢失管理员账号时接收 8 位验证码的邮箱",
+"E-Mail, die bei Verlust des Admin-Kontos einen 8-stelligen Code erhält"
+],
+"이 설치 파일에는 구글 로그인 정보가 들어 있지 않습니다. 구글 클라우드 콘솔에서 만든 \"데스크톱 앱\" 클라이언트를 넣어 주세요.": [
+"This installer has no Google sign-in client built in. Enter a \"Desktop app\" client created in Google Cloud Console.",
+"このインストーラーには Google ログイン情報が入っていません。Google Cloud Console で作成した「デスクトップ アプリ」クライアントを入力してください。",
+"此安装文件未内置 Google 登录信息。请填写在 Google Cloud 控制台创建的“桌面应用”客户端。",
+"Dieses Installationsprogramm enthält keinen Google-Anmeldeclient. Geben Sie einen in der Google Cloud Console erstellten Client vom Typ \"Desktop-App\" ein."
+],
+"구글 계정으로 시작": [
+"Start with Google account",
+"Google アカウントで開始",
+"使用 Google 账号开始",
+"Mit Google-Konto starten"
+],
+"구글 로그인 준비 전: 비밀번호로 임시 시작": [
+"Before Google sign-in is ready: start with a temporary password",
+"Google ログインの準備前: パスワードで仮に開始",
+"Google 登录准备好之前：先用密码临时开始",
+"Vor der Google-Anmeldung: vorübergehend mit Passwort starten"
+],
+"비밀번호로 시작": [
+"Start with password",
+"パスワードで開始",
+"使用密码开始",
+"Mit Passwort starten"
+],
+"나중에 관리자 툴의 그룹 화면에서 구글 로그인을 켜면 구글 계정으로 바꿀 수 있습니다.": [
+"You can switch to a Google account later by turning on Google sign-in in the admin tool's Groups screen.",
+"後で管理ツールのグループ画面で Google ログインを有効にすると Google アカウントに切り替えられます。",
+"之后在管理工具的群组页面开启 Google 登录，即可改用 Google 账号。",
+"Später können Sie im Gruppen-Bildschirm des Admin-Tools die Google-Anmeldung aktivieren und zum Google-Konto wechseln."
+],
+"규칙": [
+"Rules",
+"ルール",
+"规则",
+"Regeln"
+],
+"소스 공개로 바꿀까요?": [
+"Switch to open source?",
+"ソース公開に切り替えますか?",
+"要切换为公开源代码吗？",
+"Auf Quellcode-Veröffentlichung umstellen?"
+],
+"공개판에는 GPL 계열 구성 요소가 들어갈 수 있어, 이 배포판의 소스를 공개해야 할 수 있습니다. 사용자 PC도 공개판 업데이트를 받게 됩니다.": [
+"The public build may include GPL-family components, so you may have to publish this release's source code. User PCs will also receive public-build updates.",
+"公開版には GPL 系のコンポーネントが入る可能性があり、この配布版のソースを公開する必要が生じることがあります。ユーザー PC も公開版の更新を受け取ります。",
+"公开版可能包含 GPL 类组件，可能需要公开该发行版的源代码。用户电脑也会接收公开版更新。",
+"Die öffentliche Version kann GPL-Komponenten enthalten, daher müssen Sie den Quellcode dieser Version eventuell veröffentlichen. Benutzer-PCs erhalten dann auch Updates der öffentlichen Version."
+],
+"공개로 바꾸기": [
+"Switch to public",
+"公開に切り替える",
+"切换为公开",
+"Auf öffentlich umstellen"
+],
+"배포판 소스 공개 설정": [
+"Release source code setting",
+"配布版のソース公開設定",
+"发行版源代码公开设置",
+"Quellcode-Einstellung der Version"
+],
+"비공개(기본): GPL 계열 구성 요소가 들어오면 빌드를 막고, 사용자 PC는 비공개판만 받습니다. GitHub 저장소의 공개 여부를 바꾸는 기능은 아닙니다.": [
+"Private (default): the build stops if a GPL-family component is added, and user PCs receive private builds only. This does not change whether the GitHub repository is public.",
+"非公開(既定): GPL 系コンポーネントが入るとビルドを止め、ユーザー PC は非公開版だけを受け取ります。GitHub リポジトリの公開設定を変える機能ではありません。",
+"不公开（默认）：一旦加入 GPL 类组件就阻止构建，用户电脑只接收不公开版。此功能不会更改 GitHub 仓库的公开状态。",
+"Privat (Standard): Der Build wird gestoppt, wenn eine GPL-Komponente hinzukommt, und Benutzer-PCs erhalten nur private Versionen. Die Sichtbarkeit des GitHub-Repositorys wird dadurch nicht geändert."
+],
+"비공개": [
+"Private",
+"非公開",
+"不公开",
+"Privat"
+],
+"공개": [
+"Public",
+"公開",
+"公开",
+"Öffentlich"
+],
+"이 관리자 툴은 {0}판입니다.": [
+"This admin tool is a {0} build.",
+"この管理ツールは{0}版です。",
+"此管理工具是{0}版。",
+"Dieses Admin-Tool ist eine {0}-Version."
+],
+"계정당 기본 설치 PC 대수: {0}대": [
+"Default PCs per account: {0}",
+"アカウントごとの既定のインストール PC 台数: {0} 台",
+"每个账号默认可安装电脑数：{0} 台",
+"Standardanzahl PCs pro Konto: {0}"
+],
+"구글 계정 하나로 쓸 수 있는 PC 수입니다. 사람마다 다르게 하려면 아래 계정에서 바꾸세요.": [
+"Number of PCs one Google account can use. To set it per person, change it on the account below.",
+"1 つの Google アカウントで使える PC の台数です。人ごとに変えるには下のアカウントで変更してください。",
+"一个 Google 账号可使用的电脑数量。如需按人设置，请在下方账号中修改。",
+"Anzahl der PCs pro Google-Konto. Um sie pro Person festzulegen, ändern Sie sie unten beim Konto."
+],
+"설치 PC {0}/{1}대": [
+"Installed PCs {0}/{1}",
+"インストール PC {0}/{1} 台",
+"已安装电脑 {0}/{1} 台",
+"Installierte PCs {0}/{1}"
+],
+"대수 줄이기": [
+"Fewer PCs",
+"台数を減らす",
+"减少台数",
+"Weniger PCs"
+],
+"대수 늘리기": [
+"More PCs",
+"台数を増やす",
+"增加台数",
+"Mehr PCs"
+],
+"마지막 사용 {0}": [
+"Last used {0}",
+"最終使用 {0}",
+"最近使用 {0}",
+"Zuletzt verwendet {0}"
+],
+"이 PC를 해제했습니다": [
+"This PC was released",
+"この PC を解除しました",
+"已解除此电脑",
+"Dieser PC wurde freigegeben"
+],
+"정리 완료: 지금 {0}줄": [
+"Tidied: {0} rules now",
+"整理完了: 現在 {0} 行",
+"整理完成：现在 {0} 条",
+"Aufgeräumt: jetzt {0} Regeln"
+],
+" · 중복으로 지운 줄 {0}": [
+" · {0} duplicates removed",
+" · 重複で削除した行 {0}",
+" · 删除重复 {0} 条",
+" · {0} Duplikate entfernt"
+],
+" · 부딪히는 규칙 {0}건(아래에서 고르세요)": [
+" · {0} conflicting rules (choose below)",
+" · 矛盾するルール {0} 件(下で選んでください)",
+" · 冲突规则 {0} 条（请在下方选择）",
+" · {0} widersprüchliche Regeln (unten wählen)"
+],
+" · 정리하면 숫자나 금지어가 빠져서 원문을 그대로 두었습니다": [
+" · Tidying would drop numbers or prohibitions, so the original was kept",
+" · 整理すると数字や禁止語が抜けるため原文のままにしました",
+" · 整理会丢失数字或禁止词，因此保留原文",
+" · Beim Aufräumen gingen Zahlen oder Verbote verloren, daher bleibt der Originaltext"
+],
+"상위 규칙 (ROYALBOSS 전체)": [
+"Upper rules (all of ROYALBOSS)",
+"上位ルール (ROYALBOSS 全体)",
+"上级规则（ROYALBOSS 全局）",
+"Obere Regeln (ganz ROYALBOSS)"
+],
+"하위 규칙 (유료 3사 전용)": [
+"Lower rules (paid AI only)",
+"下位ルール (有料 3 社専用)",
+"下级规则（仅付费三家 AI）",
+"Untere Regeln (nur kostenpflichtige KI)"
+],
+"모든 사용자 PC의 ROYALBOSS가 지키는 규칙입니다. 하위 규칙과 부딪히면 상위 규칙이 우선합니다.": [
+"Rules ROYALBOSS follows on every user PC. If they conflict with lower rules, upper rules win.",
+"すべてのユーザー PC の ROYALBOSS が守るルールです。下位ルールと矛盾する場合は上位ルールが優先します。",
+"所有用户电脑上的 ROYALBOSS 都遵守的规则。与下级规则冲突时以上级规则为准。",
+"Regeln, die ROYALBOSS auf jedem Benutzer-PC einhält. Bei Widerspruch zu unteren Regeln haben obere Regeln Vorrang."
+],
+"ROYALBOSS가 유료 Claude·ChatGPT·Gemini를 부를 때만 앞에 붙는 규칙입니다.": [
+"Rules added in front only when ROYALBOSS calls paid Claude, ChatGPT or Gemini.",
+"ROYALBOSS が有料の Claude・ChatGPT・Gemini を呼ぶときだけ先頭に付くルールです。",
+"仅在 ROYALBOSS 调用付费 Claude·ChatGPT·Gemini 时附加在前面的规则。",
+"Regeln, die nur vorangestellt werden, wenn ROYALBOSS kostenpflichtiges Claude, ChatGPT oder Gemini aufruft."
+],
+"추가할 규칙 (한 줄에 하나, 여러 줄 가능)": [
+"Rules to add (one per line, several lines OK)",
+"追加するルール (1 行に 1 つ、複数行可)",
+"要添加的规则（每行一条，可多行）",
+"Hinzuzufügende Regeln (eine pro Zeile, mehrere möglich)"
+],
+"추가하고 자동 정리": [
+"Add and tidy automatically",
+"追加して自動整理",
+"添加并自动整理",
+"Hinzufügen und automatisch aufräumen"
+],
+"지금 규칙 ({0}줄)": [
+"Current rules ({0})",
+"現在のルール ({0} 行)",
+"当前规则（{0} 条）",
+"Aktuelle Regeln ({0})"
+],
+"아직 규칙이 없습니다.": [
+"No rules yet.",
+"まだルールがありません。",
+"还没有规则。",
+"Noch keine Regeln."
+],
+"이 줄 빼기": [
+"Remove this rule",
+"この行を外す",
+"移除此条",
+"Diese Regel entfernen"
+],
+"부딪히는 규칙 ({0}건) — 자동으로 지우지 않습니다": [
+"Conflicting rules ({0}) — not removed automatically",
+"矛盾するルール ({0} 件) — 自動では削除しません",
+"冲突规则（{0} 条）— 不会自动删除",
+"Widersprüchliche Regeln ({0}) — werden nicht automatisch entfernt"
+],
+"상위 규칙과 부딪힘 → 상위 우선": [
+"Conflicts with an upper rule → upper rule wins",
+"上位ルールと矛盾 → 上位が優先",
+"与上级规则冲突 → 以上级为准",
+"Widerspricht einer oberen Regel → obere Regel hat Vorrang"
+],
+"뜻이 부딪힐 수 있음": [
+"May conflict in meaning",
+"意味が矛盾する可能性",
+"含义可能冲突",
+"Möglicher inhaltlicher Widerspruch"
+],
+"하위 규칙 빼기": [
+"Remove lower rule",
+"下位ルールを外す",
+"移除下级规则",
+"Untere Regel entfernen"
+],
+"A 남기기": [
+"Keep A",
+"A を残す",
+"保留 A",
+"A behalten"
+],
+"B 남기기": [
+"Keep B",
+"B を残す",
+"保留 B",
+"B behalten"
+],
+"이번 정리에서 바뀐 줄": [
+"Lines changed in this tidy-up",
+"今回の整理で変わった行",
+"本次整理中变化的条目",
+"Bei diesem Aufräumen geänderte Zeilen"
+],
+"정리 기록 ({0}개 버전)": [
+"Tidy history ({0} versions)",
+"整理履歴 ({0} 個のバージョン)",
+"整理记录（{0} 个版本）",
+"Verlauf ({0} Versionen)"
+],
+"{0}번 · {1} · {2}줄": [
+"#{0} · {1} · {2} rules",
+"{0} 番 · {1} · {2} 行",
+"第 {0} 版 · {1} · {2} 条",
+"Nr. {0} · {1} · {2} Regeln"
+],
+"지금 버전": [
+"Current version",
+"現在のバージョン",
+"当前版本",
+"Aktuelle Version"
+],
+"{0}번 버전으로 되돌렸습니다": [
+"Reverted to version {0}",
+"{0} 番のバージョンに戻しました",
+"已恢复到第 {0} 版",
+"Auf Version {0} zurückgesetzt"
+],
+"되돌리기": [
+"Revert",
+"元に戻す",
+"恢复",
+"Zurücksetzen"
+],
+"원문 보관 ({0}줄)": [
+"Originals kept ({0})",
+"原文の保管 ({0} 行)",
+"原文存档（{0} 条）",
+"Gespeicherte Originale ({0})"
+],
+"배포판 소스: {0}": [
+"Release source: {0}",
+"配布版ソース: {0}",
+"发行版源代码：{0}",
+"Quellcode der Version: {0}"
+],
+"구글 계정을 확인하지 못했습니다": [
+"Could not verify the Google account",
+"Google アカウントを確認できませんでした",
+"无法确认 Google 账号",
+"Google-Konto konnte nicht bestätigt werden"
+],
+"이 관리자 서버는 다른 구글 계정({0})으로 설치되었습니다": [
+"This admin server was installed with a different Google account ({0})",
+"この管理サーバーは別の Google アカウント ({0}) でインストールされています",
+"此管理服务器是用另一个 Google 账号（{0}）安装的",
+"Dieser Admin-Server wurde mit einem anderen Google-Konto ({0}) eingerichtet"
+],
+"관리자 구글 계정 지정: {0}": [
+"Admin Google account set: {0}",
+"管理者 Google アカウント指定: {0}",
+"已指定管理员 Google 账号：{0}",
+"Admin-Google-Konto festgelegt: {0}"
+],
+"관리자 비밀번호 다시 정함": [
+"Admin password reset",
+"管理者パスワードを再設定",
+"已重设管理员密码",
+"Admin-Passwort neu festgelegt"
+],
+"회사 저장 위치 설정: {0} ({1})": [
+"Company storage set: {0} ({1})",
+"会社の保存先設定: {0} ({1})",
+"公司存储位置设置：{0}（{1}）",
+"Firmenspeicher festgelegt: {0} ({1})"
+],
+"회사 구글 드라이브 연결: {0}": [
+"Company Google Drive connected: {0}",
+"会社の Google ドライブを接続: {0}",
+"已连接公司 Google 云端硬盘：{0}",
+"Firmen-Google-Drive verbunden: {0}"
+],
+"NAS 공유 폴더 경로를 넣어 주세요": [
+"Enter the NAS shared folder path",
+"NAS 共有フォルダーのパスを入力してください",
+"请输入 NAS 共享文件夹路径",
+"Bitte den Pfad des NAS-Freigabeordners eingeben"
+],
+"폴더를 찾지 못했습니다: {0}": [
+"Folder not found: {0}",
+"フォルダーが見つかりません: {0}",
+"找不到文件夹：{0}",
+"Ordner nicht gefunden: {0}"
+],
+"이 폴더에 쓸 수 없습니다: {0}": [
+"Cannot write to this folder: {0}",
+"このフォルダーに書き込めません: {0}",
+"无法写入此文件夹：{0}",
+"In diesen Ordner kann nicht geschrieben werden: {0}"
+],
+"NAS 공유 폴더 쓰기 확인: {0}": [
+"NAS shared folder write check passed: {0}",
+"NAS 共有フォルダーの書き込み確認: {0}",
+"NAS 共享文件夹写入确认：{0}",
+"Schreibtest NAS-Freigabeordner bestanden: {0}"
+],
+"규칙 종류가 맞지 않습니다": [
+"Unknown rule type",
+"ルールの種類が正しくありません",
+"规则类型不正确",
+"Unbekannter Regeltyp"
+],
+"규칙 정리({0}): {1}줄, 지운 줄 {2}": [
+"Rules tidied ({0}): {1} rules, {2} removed",
+"ルール整理({0}): {1} 行、削除 {2} 行",
+"规则整理（{0}）：{1} 条，删除 {2} 条",
+"Regeln aufgeräumt ({0}): {1} Regeln, {2} entfernt"
+],
+"상위": [
+"upper",
+"上位",
+"上级",
+"obere"
+],
+"하위": [
+"lower",
+"下位",
+"下级",
+"untere"
+],
+"추가할 규칙을 입력하세요": [
+"Enter rules to add",
+"追加するルールを入力してください",
+"请输入要添加的规则",
+"Bitte Regeln zum Hinzufügen eingeben"
+],
+"빼기": [
+"Remove",
+"外す",
+"移除",
+"Entfernen"
+],
+"없는 버전입니다": [
+"No such version",
+"存在しないバージョンです",
+"没有该版本",
+"Diese Version gibt es nicht"
+],
+"규칙 되돌리기({0}): {1}번 버전": [
+"Rules reverted ({0}): version {1}",
+"ルールを戻す({0}): {1} 番のバージョン",
+"规则恢复（{0}）：第 {1} 版",
+"Regeln zurückgesetzt ({0}): Version {1}"
+],
+"계정당 기본 설치 PC 대수: {0}": [
+"Default PCs per account: {0}",
+"アカウントごとの既定のインストール PC 台数: {0}",
+"每个账号默认可安装电脑数：{0}",
+"Standardanzahl PCs pro Konto: {0}"
+],
+"설치 PC 대수 {0}대: {1}": [
+"Installed PC limit {0}: {1}",
+"インストール PC 台数 {0} 台: {1}",
+"可安装电脑数 {0} 台：{1}",
+"PC-Limit {0}: {1}"
+],
+"설치 PC 해제: {0} ({1})": [
+"Installed PC released: {0} ({1})",
+"インストール PC 解除: {0} ({1})",
+"已解除安装电脑：{0}（{1}）",
+"Installierter PC freigegeben: {0} ({1})"
+],
+"이 PC로 옮기기: {0} 해제": [
+"Move to this PC: {0} released",
+"この PC へ移す: {0} を解除",
+"迁移到此电脑：已解除 {0}",
+"Auf diesen PC umziehen: {0} freigegeben"
+],
+"구글 로그인(클라이언트 ID)을 먼저 설정하세요": [
+"Set up Google sign-in (client ID) first",
+"先に Google ログイン(クライアント ID)を設定してください",
+"请先设置 Google 登录（客户端 ID）",
+"Bitte zuerst die Google-Anmeldung (Client-ID) einrichten"
+],
+"회사 저장 위치": [
+"Company storage",
+"会社の保存先",
+"公司存储位置",
+"Firmenspeicher"
+],
+"지정한 그룹 사용자의 공유 자료는 개인 드라이브가 아니라 회사 저장소에 모입니다. 회사 계정·NAS 접속 정보는 이 관리자 서버에만 있고 사용자 PC에는 가지 않습니다.": [
+"Shared data of users in the chosen groups goes to company storage instead of personal drives. Company account and NAS credentials stay on this admin server and are never sent to user PCs.",
+"指定したグループのユーザーの共有資料は、個人ドライブではなく会社の保存先に集まります。会社アカウント・NAS の接続情報はこの管理サーバーだけにあり、ユーザー PC には送られません。",
+"所选群组用户的共享资料会存到公司存储，而不是个人云端硬盘。公司账号和 NAS 连接信息只保存在此管理服务器上，不会发送到用户电脑。",
+"Gemeinsame Daten der Benutzer in den gewählten Gruppen landen im Firmenspeicher statt im persönlichen Drive. Firmenkonto- und NAS-Zugangsdaten bleiben auf diesem Admin-Server und gehen nie an Benutzer-PCs."
+],
+"회사 이름": [
+"Company name",
+"会社名",
+"公司名称",
+"Firmenname"
+],
+"사용 안 함": [
+"Off",
+"使用しない",
+"不使用",
+"Aus"
+],
+"회사 구글 드라이브": [
+"Company Google Drive",
+"会社の Google ドライブ",
+"公司 Google 云端硬盘",
+"Firmen-Google-Drive"
+],
+"NAS 공유 폴더": [
+"NAS shared folder",
+"NAS 共有フォルダー",
+"NAS 共享文件夹",
+"NAS-Freigabeordner"
+],
+"회사 구글 계정이 아직 연결되지 않았습니다": [
+"No company Google account connected yet",
+"会社の Google アカウントはまだ接続されていません",
+"尚未连接公司 Google 账号",
+"Noch kein Firmen-Google-Konto verbunden"
+],
+"연결된 회사 계정: {0}": [
+"Connected company account: {0}",
+"接続された会社アカウント: {0}",
+"已连接的公司账号：{0}",
+"Verbundenes Firmenkonto: {0}"
+],
+"회사 구글 드라이브를 연결했습니다": [
+"Company Google Drive connected",
+"会社の Google ドライブを接続しました",
+"已连接公司 Google 云端硬盘",
+"Firmen-Google-Drive verbunden"
+],
+"회사 구글 계정 연결": [
+"Connect company Google account",
+"会社の Google アカウントを接続",
+"连接公司 Google 账号",
+"Firmen-Google-Konto verbinden"
+],
+"다른 계정으로 바꾸기": [
+"Switch to another account",
+"別のアカウントに変更",
+"换成其他账号",
+"Anderes Konto verwenden"
+],
+"NAS 공유 폴더 경로 (예: {0})": [
+"NAS shared folder path (e.g. {0})",
+"NAS 共有フォルダーのパス (例: {0})",
+"NAS 共享文件夹路径（例：{0}）",
+"Pfad des NAS-Freigabeordners (z. B. {0})"
+],
+"이 폴더에 쓸 수 있습니다": [
+"This folder is writable",
+"このフォルダーに書き込めます",
+"可以写入此文件夹",
+"In diesen Ordner kann geschrieben werden"
+],
+"저장하고 쓰기 확인": [
+"Save and test writing",
+"保存して書き込み確認",
+"保存并检查写入",
+"Speichern und Schreiben testen"
+],
+"쓰기 확인됨": [
+"Write check passed",
+"書き込み確認済み",
+"已确认可写入",
+"Schreibtest bestanden"
+],
+"아직 쓰기 확인 전": [
+"Write not checked yet",
+"まだ書き込み未確認",
+"尚未检查写入",
+"Schreiben noch nicht getestet"
+],
+"회사 저장소를 쓸 그룹": [
+"Groups that use company storage",
+"会社の保存先を使うグループ",
+"使用公司存储的群组",
+"Gruppen mit Firmenspeicher"
+],
+"그룹을 먼저 만드세요": [
+"Create a group first",
+"先にグループを作成してください",
+"请先创建群组",
+"Bitte zuerst eine Gruppe erstellen"
+],
+"비밀번호를 새로 정합니다. 예전 비밀번호는 더 쓸 수 없습니다.": [
+"Set a new password. The old password will no longer work.",
+"パスワードを新しく設定します。以前のパスワードは使えなくなります。",
+"将设置新密码。旧密码将无法再使用。",
+"Neues Passwort festlegen. Das alte Passwort funktioniert dann nicht mehr."
+],
+"새 비밀번호를 저장했습니다.": [
+"New password saved.",
+"新しいパスワードを保存しました。",
+"已保存新密码。",
+"Neues Passwort gespeichert."
+],
+"관리자 구글 계정이나 비밀번호를 잃어버리면 웹 콘솔에서 \"메일로 코드 받기\"를 누르세요. 복구 메일로 8자리 숫자가 갑니다.": [
+"If you lose the admin Google account or password, press \"Get code by email\" in the web console. An 8-digit code is sent to the recovery email.",
+"管理者の Google アカウントやパスワードを失ったら、Web コンソールで「メールでコードを受け取る」を押してください。復旧メールに 8 桁の数字が届きます。",
+"如果丢失管理员 Google 账号或密码，请在网页控制台点击“通过邮件获取验证码”。8 位数字会发送到恢复邮箱。",
+"Wenn Sie das Admin-Google-Konto oder Passwort verlieren, klicken Sie in der Web-Konsole auf \"Code per E-Mail\". Ein 8-stelliger Code geht an die Wiederherstellungs-E-Mail."
+],
+"총괄: ROYALBOSS가 나누고 배정": [
+"Lead: ROYALBOSS splits and assigns work",
+"統括: ROYALBOSS が分けて割り当て",
+"总控：由 ROYALBOSS 拆分和分配",
+"Leitung: ROYALBOSS teilt auf und verteilt"
+],
+"로컬 AI: 분류·요약·1차 오류 분석 (토큰 0)": [
+"Local AI: sorting, summaries, first error analysis (0 tokens)",
+"ローカル AI: 分類・要約・一次エラー分析 (トークン 0)",
+"本地 AI：分类·摘要·初步错误分析（0 令牌）",
+"Lokale KI: Einordnen, Zusammenfassen, erste Fehleranalyse (0 Token)"
+],
+"무료 실무: 리서치·문서·간단한 일": [
+"Free worker: research, documents, simple tasks",
+"無料実務: リサーチ・文書・簡単な作業",
+"免费实务：调研·文档·简单任务",
+"Kostenlose Arbeit: Recherche, Dokumente, einfache Aufgaben"
+],
+"코딩 AI: 코드 수정과 위험한 일 (처음부터)": [
+"Coding AI: code changes and risky work (from the start)",
+"コーディング AI: コード修正と危険な作業 (最初から)",
+"编码 AI：代码修改与高风险任务（从一开始）",
+"Coding-KI: Codeänderungen und riskante Aufgaben (von Anfang an)"
+],
+"검수: 다른 계열 AI가 결과 확인": [
+"Review: an AI from a different family checks the result",
+"検収: 別系統の AI が結果を確認",
+"验收：由不同系列的 AI 检查结果",
+"Prüfung: eine KI anderer Herkunft prüft das Ergebnis"
+],
+"이번 일: {0} · 난이도 {1}{2}": [
+"This task: {0} · difficulty {1}{2}",
+"今回の作業: {0} · 難易度 {1}{2}",
+"本次任务：{0} · 难度 {1}{2}",
+"Diese Aufgabe: {0} · Schwierigkeit {1}{2}"
+],
+" · 위험": [
+" · risky",
+" · 危険",
+" · 高风险",
+" · riskant"
+],
+"지금: {0} · {1}": [
+"Now: {0} · {1}",
+"現在: {0} · {1}",
+"当前：{0} · {1}",
+"Jetzt: {0} · {1}"
+],
+"이 PC로 옮기기": [
+"Move to this PC",
+"この PC へ移す",
+"迁移到此电脑",
+"Auf diesen PC umziehen"
+],
+"회사 NAS 공유 폴더": [
+"the company NAS shared folder",
+"会社の NAS 共有フォルダー",
+"公司 NAS 共享文件夹",
+"den NAS-Freigabeordner der Firma"
+],
+"이 계정은 {0} 소속입니다. 공유 자료(리서치·만든 툴 목록 등)는 개인 드라이브가 아니라 {1}에 저장됩니다. 비밀 값과 개인정보는 올리지 않습니다.": [
+"This account belongs to {0}. Shared data (research, list of tools you made, etc.) is saved to {1}, not your personal drive. Secrets and personal data are never uploaded.",
+"このアカウントは {0} 所属です。共有資料(リサーチ・作成したツール一覧など)は個人ドライブではなく {1} に保存されます。秘密の値や個人情報はアップロードしません。",
+"此账号属于 {0}。共享资料（调研、自建工具列表等）将保存到 {1}，而不是个人云端硬盘。机密信息和个人信息不会上传。",
+"Dieses Konto gehört zu {0}. Gemeinsame Daten (Recherche, Liste eigener Tools usw.) werden in {1} statt im persönlichen Drive gespeichert. Geheimnisse und personenbezogene Daten werden nie hochgeladen."
+],
+"확인했습니다": [
+"Got it",
+"確認しました",
+"我已了解",
+"Verstanden"
+],
+"검수": [
+"Review",
+"検収",
+"验收",
+"Prüfung"
+],
+"자동 업데이트 실패: {0}": [
+"Automatic update failed: {0}",
+"自動更新に失敗: {0}",
+"自动更新失败：{0}",
+"Automatisches Update fehlgeschlagen: {0}"
+],
+"따로 떼어 둔 작업 폴더에서 진행합니다(합격하면 원래 폴더에 합침)": [
+"Working in a separate work folder (merged into the original folder if it passes)",
+"別に分けた作業フォルダーで進めます(合格すると元のフォルダーに統合)",
+"在单独的工作文件夹中进行（通过后合并回原文件夹）",
+"Arbeit in einem separaten Arbeitsordner (wird bei Erfolg in den Originalordner übernommen)"
+],
+"무료 AI로 {0}번 막혀 유료 코딩 AI로 넘깁니다(짧은 지시서만 보냄)": [
+"Free AI got stuck {0} times, handing over to the paid coding AI (sending a short brief only)",
+"無料 AI で {0} 回止まったので有料コーディング AI に渡します(短い指示書のみ送信)",
+"免费 AI 卡住了 {0} 次，转交给付费编码 AI（只发送简短说明）",
+"Kostenlose KI ist {0}-mal gescheitert, Übergabe an die kostenpflichtige Coding-KI (nur kurze Anweisung)"
+],
+"검사를 통과해 원래 폴더에 합쳤습니다": [
+"Checks passed and changes were merged into the original folder",
+"検査に合格し元のフォルダーに統合しました",
+"检查通过，已合并到原文件夹",
+"Prüfungen bestanden, Änderungen in den Originalordner übernommen"
+],
+"원래 폴더와 겹치는 변경이 있어 합치지 못했습니다. 결과는 {0} 에 남겨 두었습니다": [
+"Could not merge because of overlapping changes in the original folder. The result was left in {0}",
+"元のフォルダーと重なる変更があり統合できませんでした。結果は {0} に残しました",
+"与原文件夹有重叠修改，无法合并。结果已保留在 {0}",
+"Zusammenführen wegen überlappender Änderungen im Originalordner nicht möglich. Ergebnis liegt in {0}"
+],
+"작업이 통과하지 못해 바뀐 내용을 버렸습니다. 원래 폴더는 그대로입니다": [
+"The task did not pass, so the changes were discarded. The original folder is unchanged",
+"作業が合格しなかったため変更を破棄しました。元のフォルダーはそのままです",
+"任务未通过，已丢弃修改。原文件夹保持不变",
+"Die Aufgabe hat nicht bestanden, Änderungen verworfen. Der Originalordner ist unverändert"
+],
+"검사 통과: {0}": [
+"Check passed: {0}",
+"検査合格: {0}",
+"检查通过：{0}",
+"Prüfung bestanden: {0}"
+],
+"검사 실패({0}): {1}": [
+"Check failed ({0}): {1}",
+"検査失敗({0}): {1}",
+"检查失败（{0}）：{1}",
+"Prüfung fehlgeschlagen ({0}): {1}"
+],
+"오늘 유료 승격 상한({0}번)에 닿아 관리자 승인을 요청했습니다": [
+"Today's paid escalation limit ({0}) was reached, so admin approval was requested",
+"本日の有料昇格上限({0} 回)に達したため管理者の承認を求めました",
+"已达到今日付费升级上限（{0} 次），已请求管理员批准",
+"Tageslimit für kostenpflichtige Eskalation ({0}) erreicht, Admin-Freigabe angefragt"
+],
+"유료 승격이 승인되지 않아 멈췄습니다": [
+"Stopped because paid escalation was not approved",
+"有料昇格が承認されなかったため停止しました",
+"付费升级未获批准，已停止",
+"Angehalten, da die kostenpflichtige Eskalation nicht genehmigt wurde"
+],
+"로컬 AI": [
+"Local AI",
+"ローカル AI",
+"本地 AI",
+"Lokale KI"
+],
+"무료 실무": [
+"Free worker",
+"無料実務",
+"免费实务",
+"Kostenlose Arbeit"
+],
+"코딩 AI": [
+"Coding AI",
+"コーディング AI",
+"编码 AI",
+"Coding-KI"
+],
+"새 버전 {0}을(를) 자동으로 설치합니다": [
+"Installing new version {0} automatically",
+"新しいバージョン {0} を自動でインストールします",
+"正在自动安装新版本 {0}",
+"Neue Version {0} wird automatisch installiert"
+],
+"이 계정은 설치 PC {0}대를 모두 쓰고 있습니다. \"이 PC로 옮기기\"를 누르면 가장 오래 안 쓴 PC를 해제하고 이 PC에서 씁니다. 대수를 늘리려면 관리자에게 문의하세요.": [
+"This account is already using all {0} of its PCs. Press \"Move to this PC\" to release the PC unused the longest and use this one. Ask your admin to allow more PCs.",
+"このアカウントはインストール PC {0} 台をすべて使っています。「この PC へ移す」を押すと、最も長く使っていない PC を解除してこの PC で使えます。台数を増やすには管理者に問い合わせてください。",
+"此账号已用满 {0} 台安装电脑。点击“迁移到此电脑”将解除最久未用的电脑并在此电脑使用。如需增加台数，请联系管理员。",
+"Dieses Konto nutzt bereits alle {0} PCs. Mit \"Auf diesen PC umziehen\" wird der am längsten ungenutzte PC freigegeben und dieser verwendet. Für mehr PCs wenden Sie sich an den Administrator."
+],
+"동작 중": [
+"Running",
+"稼働中",
+"运行中",
+"Läuft"
+],
+"최상위": [
+"Top",
+"最上位",
+"最上层",
+"Oberste Ebene"
+],
+"그 아래 유료·무료 AI에게 나눠 줌": [
+"hands work down to paid/free AI",
+"下の有料・無料AIに振り分け",
+"分配给下层付费/免费 AI",
+"verteilt an bezahlte/kostenlose KI darunter"
+],
+"이 세션 아낀 토큰 {0}": [
+"Saved this session {0}",
+"このセッションの節約 {0}",
+"本会话节省 {0}",
+"In dieser Sitzung gespart {0}"
+],
+"지휘판": [
+"Command board",
+"指揮盤",
+"指挥板",
+"Leitstand"
+],
+"위로 접기 (위로 밀어도 접혀요)": [
+"Fold up (or swipe up)",
+"上に折りたたむ（上にスワイプでも可）",
+"向上折叠（也可上滑）",
+"Nach oben einklappen (oder nach oben wischen)"
+],
+"첫 설정이 끝나면 접을 수 있어요": [
+"You can fold it after first setup",
+"初期設定が終わると折りたためます",
+"完成首次设置后即可折叠",
+"Nach der Ersteinrichtung einklappbar"
+],
+"상위 규칙 {0}개는 모든 AI에, 하위 규칙 {1}개는 유료 3사에만 붙어요": [
+"{0} upper rules apply to every AI, {1} lower rules only to the 3 paid AIs",
+"上位ルール {0} 件はすべてのAIに、下位ルール {1} 件は有料3社だけに適用されます",
+"{0} 条上层规则适用于所有 AI，{1} 条下层规则仅适用于 3 家付费 AI",
+"{0} obere Regeln gelten für alle KIs, {1} untere nur für die 3 bezahlten"
+],
+"규칙 상위 {0} · 하위 {1}": [
+"Rules upper {0} · lower {1}",
+"ルール 上位 {0} · 下位 {1}",
+"规则 上层 {0} · 下层 {1}",
+"Regeln oben {0} · unten {1}"
+],
+"로컬 AI 총괄 {0} · {1}": [
+"Local AI in charge {0} · {1}",
+"ローカルAI統括 {0} · {1}",
+"本地 AI 总控 {0} · {1}",
+"Lokale KI leitet {0} · {1}"
+],
+"아낀 토큰(추정) 이번 달 {0} · 이 세션 {1}": [
+"Tokens saved (est.) this month {0} · this session {1}",
+"節約トークン（推定）今月 {0} · このセッション {1}",
+"节省 token（估算）本月 {0} · 本会话 {1}",
+"Gesparte Tokens (geschätzt) Monat {0} · Sitzung {1}"
+],
+"토큰 절약 표시와 AI 배정": [
+"Token savings and AI assignment",
+"トークン節約表示とAI割り当て",
+"token 节省显示与 AI 分配",
+"Token-Ersparnis und KI-Zuweisung"
+],
+"토큰 절약 표시": [
+"Show token savings",
+"トークン節約を表示",
+"显示 token 节省",
+"Token-Ersparnis anzeigen"
+],
+"이 세션 AI 배정": [
+"AI assignment for this session",
+"このセッションのAI割り当て",
+"本会话的 AI 分配",
+"KI-Zuweisung dieser Sitzung"
+],
+"지휘판 열기": [
+"Open command board",
+"指揮盤を開く",
+"打开指挥板",
+"Leitstand öffnen"
+],
+"펼치기": [
+"Expand",
+"展開",
+"展开",
+"Ausklappen"
+],
+"최상위 · 총괄": [
+"Top · in charge",
+"最上位 · 統括",
+"最上层 · 总控",
+"Oberste Ebene · Leitung"
+],
+"유료 AI · 상위+하위 규칙": [
+"Paid AI · upper + lower rules",
+"有料AI · 上位＋下位ルール",
+"付费 AI · 上层+下层规则",
+"Bezahlte KI · obere + untere Regeln"
+],
+"무료 AI · 상위 규칙": [
+"Free AI · upper rules",
+"無料AI · 上位ルール",
+"免费 AI · 上层规则",
+"Kostenlose KI · obere Regeln"
+],
+"{0} · 규칙 {1}개": [
+"{0} · {1} rules",
+"{0} · ルール {1} 件",
+"{0} · 规则 {1} 条",
+"{0} · {1} Regeln"
+],
+"맡은 일: {0}": [
+"Role: {0}",
+"担当: {0}",
+"负责: {0}",
+"Aufgabe: {0}"
+],
+"상태: {0}": [
+"Status: {0}",
+"状態: {0}",
+"状态: {0}",
+"Status: {0}"
+],
+"적용 규칙: {0}개": [
+"Rules applied: {0}",
+"適用ルール: {0} 件",
+"适用规则: {0} 条",
+"Angewandte Regeln: {0}"
+],
+"방금 일을 맡았어요": [
+"Just handled a task",
+"直前の作業を担当しました",
+"刚刚处理了任务",
+"Hat gerade eine Aufgabe übernommen"
+],
+"로컬 AI 설치": [
+"Install local AI",
+"ローカルAIをインストール",
+"安装本地 AI",
+"Lokale KI installieren"
+],
+"사양·메모리 보기": [
+"View specs and memory",
+"スペック・メモリを見る",
+"查看配置与内存",
+"Ausstattung und Speicher ansehen"
+],
+"이 AI를 유료 메인으로": [
+"Make this the main paid AI",
+"このAIを有料メインに",
+"设为付费主力 AI",
+"Als bezahlte Haupt-KI festlegen"
+],
+"규칙 보기": [
+"View rules",
+"ルールを見る",
+"查看规则",
+"Regeln ansehen"
+],
+"지금 적용 중인 규칙": [
+"Rules in effect now",
+"現在適用中のルール",
+"当前生效的规则",
+"Aktuell geltende Regeln"
+],
+"상위 규칙 (모든 AI)": [
+"Upper rules (all AIs)",
+"上位ルール（すべてのAI）",
+"上层规则（所有 AI）",
+"Obere Regeln (alle KIs)"
+],
+"하위 규칙 (유료 3사에만)": [
+"Lower rules (paid 3 only)",
+"下位ルール（有料3社のみ）",
+"下层规则（仅 3 家付费）",
+"Untere Regeln (nur die 3 bezahlten)"
+],
+"규칙은 관리자 툴의 \"규칙\" 메뉴에서 추가하고, 중복은 자동으로 정리돼요.": [
+"Add rules in the admin tool's \"Rules\" menu; duplicates are tidied automatically.",
+"ルールは管理ツールの「ルール」メニューで追加し、重複は自動で整理されます。",
+"在管理工具的“规则”菜单中添加规则，重复项会自动整理。",
+"Regeln im Menü \"Regeln\" des Admin-Tools hinzufügen; Duplikate werden automatisch bereinigt."
+],
+"자동으로 나누기": [
+"Split automatically",
+"自動で振り分け",
+"自动分配",
+"Automatisch aufteilen"
+],
+"채팅·요약·리서치·문구·이미지·이름은 무료 AI, 간단한 코딩은 로컬 AI, 어려운 일은 유료 AI": [
+"Chat, summaries, research, copy, images and names go to free AI; simple coding to local AI; hard work to paid AI",
+"チャット・要約・リサーチ・文言・画像・名前は無料AI、簡単なコーディングはローカルAI、難しい作業は有料AI",
+"聊天、摘要、调研、文案、图片、命名交给免费 AI，简单编码交给本地 AI，难活交给付费 AI",
+"Chat, Zusammenfassung, Recherche, Texte, Bilder, Namen → kostenlose KI; einfache Programmierung → lokale KI; Schweres → bezahlte KI"
+],
+"자동이어도 기획·중요한 일은 아래에서 고른 AI가 해요": [
+"Even on auto, planning and important work go to the AI chosen below",
+"自動でも企画・重要な作業は下で選んだAIが行います",
+"即使自动，策划和重要工作也由下方所选 AI 负责",
+"Auch automatisch übernimmt Planung und Wichtiges die unten gewählte KI"
+],
+"종류마다 맡길 AI를 고르세요": [
+"Choose an AI for each kind of work",
+"種類ごとに任せるAIを選んでください",
+"为每类工作选择 AI",
+"Wählen Sie für jede Art eine KI"
+],
+"지우기·배포·결제처럼 위험한 일은 어떤 설정에서도 유료 코딩 AI가 해요.": [
+"Risky work such as deleting, deploying or payments always goes to the paid coding AI.",
+"削除・デプロイ・決済など危険な作業は、どの設定でも有料コーディングAIが行います。",
+"删除、部署、支付等高风险工作在任何设置下都由付费编码 AI 处理。",
+"Riskantes wie Löschen, Deployment oder Zahlungen übernimmt immer die bezahlte Programmier-KI."
+],
+"로그인되어 있어요": [
+"Already signed in",
+"ログイン済みです",
+"已登录",
+"Bereits angemeldet"
+],
+"아래 버튼으로 구글 계정에 한 번 로그인해 주세요": [
+"Sign in once with your Google account using the button below",
+"下のボタンでGoogleアカウントに一度ログインしてください",
+"请用下方按钮登录一次 Google 账号",
+"Melden Sie sich einmal mit dem Button unten bei Google an"
+],
+"관리자 서버가 구글 로그인을 켜면 여기서 한 번만 로그인해요": [
+"When the admin server turns on Google sign-in, you sign in here once",
+"管理サーバーがGoogleログインを有効にすると、ここで一度だけログインします",
+"管理服务器开启 Google 登录后，在此登录一次即可",
+"Sobald der Admin-Server Google-Anmeldung aktiviert, melden Sie sich hier einmal an"
+],
+"브라우저에서 로그인하는 중…": [
+"Signing in in the browser…",
+"ブラウザでログイン中…",
+"正在浏览器中登录…",
+"Anmeldung im Browser…"
+],
+"로그인했어요": [
+"Signed in",
+"ログインしました",
+"已登录",
+"Angemeldet"
+],
+"관리자 승인을 기다리는 중이에요. 설정은 계속 진행해요": [
+"Waiting for admin approval. Setup continues",
+"管理者の承認待ちです。設定は続けます",
+"正在等待管理员批准，设置继续进行",
+"Warte auf Admin-Freigabe. Die Einrichtung läuft weiter"
+],
+"로그인하지 못했어요: {0}": [
+"Could not sign in: {0}",
+"ログインできませんでした: {0}",
+"登录失败: {0}",
+"Anmeldung fehlgeschlagen: {0}"
+],
+"이 기기에서는 로컬 AI를 쓰지 않아요": [
+"Local AI is not used on this device",
+"この端末ではローカルAIを使いません",
+"此设备不使用本地 AI",
+"Auf diesem Gerät wird keine lokale KI genutzt"
+],
+"PC 사양을 재는 중…": [
+"Measuring PC specs…",
+"PCスペックを測定中…",
+"正在检测电脑配置…",
+"PC-Ausstattung wird ermittelt…"
+],
+"{0} · 로컬 AI 런타임(Ollama) 설치 중…": [
+"{0} · installing local AI runtime (Ollama)…",
+"{0} · ローカルAIランタイム（Ollama）をインストール中…",
+"{0} · 正在安装本地 AI 运行时（Ollama）…",
+"{0} · Lokale KI-Laufzeit (Ollama) wird installiert…"
+],
+"Ollama 설치 실패": [
+"Ollama install failed",
+"Ollamaのインストールに失敗",
+"Ollama 安装失败",
+"Ollama-Installation fehlgeschlagen"
+],
+"{0} · 추천 {1} 받는 중 {2}%": [
+"{0} · downloading recommended {1} {2}%",
+"{0} · 推奨 {1} をダウンロード中 {2}%",
+"{0} · 正在下载推荐的 {1} {2}%",
+"{0} · Empfohlenes {1} wird geladen {2}%"
+],
+"{0} 받기 실패": [
+"Failed to download {0}",
+"{0} のダウンロードに失敗",
+"{0} 下载失败",
+"Download von {0} fehlgeschlagen"
+],
+"{0} · 총괄 로컬 AI: {1}": [
+"{0} · local AI in charge: {1}",
+"{0} · 統括ローカルAI: {1}",
+"{0} · 总控本地 AI: {1}",
+"{0} · leitende lokale KI: {1}"
+],
+"로컬 AI 설치를 마치지 못했어요: {0}. 나중에 채팅에 \"로컬 AI 설치해줘\"라고 하면 이어서 해요": [
+"Local AI setup did not finish: {0}. Later, type \"로컬 AI 설치해줘\" in chat to continue",
+"ローカルAIの設定が完了しませんでした: {0}。後でチャットに「로컬 AI 설치해줘」と入力すると続きを行います",
+"本地 AI 安装未完成: {0}。之后在聊天中输入“로컬 AI 설치해줘”即可继续",
+"Lokale KI wurde nicht fertig eingerichtet: {0}. Später im Chat \"로컬 AI 설치해줘\" eingeben, um fortzufahren"
+],
+"둘째 로컬 AI {0} 받는 중 {1}%": [
+"Downloading second local AI {0} {1}%",
+"2つ目のローカルAI {0} をダウンロード中 {1}%",
+"正在下载第二个本地 AI {0} {1}%",
+"Zweite lokale KI {0} wird geladen {1}%"
+],
+"쓰던 프로젝트·세션을 찾는 중…": [
+"Finding your projects and sessions…",
+"使っていたプロジェクト・セッションを探しています…",
+"正在查找以前的项目和会话…",
+"Bisherige Projekte und Sitzungen werden gesucht…"
+],
+"둘째 로컬 AI: {0}": [
+"Second local AI: {0}",
+"2つ目のローカルAI: {0}",
+"第二个本地 AI: {0}",
+"Zweite lokale KI: {0}"
+],
+"이 PC에서 쓰던 기록이 없어요": [
+"No history found on this PC",
+"このPCに使用履歴がありません",
+"此电脑上没有使用记录",
+"Auf diesem PC wurde kein Verlauf gefunden"
+],
+"가져옴(프로젝트/세션): {0}": [
+"Imported (projects/sessions): {0}",
+"取り込み（プロジェクト/セッション）: {0}",
+"已导入（项目/会话）: {0}",
+"Importiert (Projekte/Sitzungen): {0}"
+],
+"가져오기를 마치지 못했어요: {0}": [
+"Import did not finish: {0}",
+"取り込みが完了しませんでした: {0}",
+"导入未完成: {0}",
+"Import nicht abgeschlossen: {0}"
+],
+"무료 AI를 찾는 중…": [
+"Looking for free AI…",
+"無料AIを探しています…",
+"正在查找免费 AI…",
+"Kostenlose KI wird gesucht…"
+],
+"FreeLLMapi 연결됨": [
+"FreeLLMapi connected",
+"FreeLLMapi 接続済み",
+"FreeLLMapi 已连接",
+"FreeLLMapi verbunden"
+],
+"FreeLLMapi가 아직 없어요. 아래 \"무료 AI 연결\"을 누르면 설치·키 안내까지 이어서 해요": [
+"FreeLLMapi is not set up yet. Press \"Connect free AI\" below to install it and get key guidance",
+"FreeLLMapiはまだありません。下の「無料AIを接続」を押すとインストールとキー案内まで続けます",
+"尚未安装 FreeLLMapi。点击下方“连接免费 AI”即可安装并获取密钥指引",
+"FreeLLMapi fehlt noch. Unten \"Kostenlose KI verbinden\" drücken, um sie zu installieren und Schlüsselhinweise zu erhalten"
+],
+"구글 로그인 한 번": [
+"One Google sign-in",
+"Googleログイン1回",
+"一次 Google 登录",
+"Einmal Google-Anmeldung"
+],
+"PC 사양 조사 → 로컬 AI 몸체 설치 (총괄)": [
+"Check PC specs → install main local AI (in charge)",
+"PCスペック確認 → ローカルAI本体をインストール（統括）",
+"检测电脑配置 → 安装本地 AI 主体（总控）",
+"PC prüfen → lokale Haupt-KI installieren (Leitung)"
+],
+"둘째 로컬 AI → 쓰던 프로젝트·세션 가져오기": [
+"Second local AI → import your projects and sessions",
+"2つ目のローカルAI → 使っていたプロジェクト・セッションを取り込み",
+"第二个本地 AI → 导入以前的项目和会话",
+"Zweite lokale KI → bisherige Projekte und Sitzungen importieren"
+],
+"무료 API 연결 (반자동)": [
+"Connect free APIs (semi-automatic)",
+"無料API接続（半自動）",
+"连接免费 API（半自动）",
+"Kostenlose APIs verbinden (halbautomatisch)"
+],
+"ROYALBOSS 첫 설정": [
+"ROYALBOSS first setup",
+"ROYALBOSS 初期設定",
+"ROYALBOSS 首次设置",
+"ROYALBOSS Ersteinrichtung"
+],
+"구글 로그인 한 번이면 끝이에요. 나머지는 자동으로 진행돼요.": [
+"One Google sign-in is all you do. The rest runs automatically.",
+"Googleログイン1回で終わりです。残りは自動で進みます。",
+"只需登录一次 Google，其余自动完成。",
+"Nur einmal bei Google anmelden – der Rest läuft automatisch."
+],
+"구글 계정으로 로그인": [
+"Sign in with Google",
+"Googleアカウントでログイン",
+"使用 Google 账号登录",
+"Mit Google anmelden"
+],
+"무료 AI 연결": [
+"Connect free AI",
+"無料AIを接続",
+"连接免费 AI",
+"Kostenlose KI verbinden"
+],
+"시작하기": [
+"Get started",
+"始める",
+"开始使用",
+"Loslegen"
+],
+"나중에 마저 하기 (설치는 뒤에서 계속돼요)": [
+"Finish later (installs continue in the background)",
+"後で続ける（インストールは裏で続きます）",
+"稍后完成（安装在后台继续）",
+"Später abschließen (Installation läuft im Hintergrund weiter)"
+],
+"쓰던 프로젝트·세션": [
+"Your projects and sessions",
+"使っていたプロジェクト・セッション",
+"以前的项目和会话",
+"Bisherige Projekte und Sitzungen"
+],
+"이 PC에서 찾은 Claude Code·Codex·Gemini 기록이 아직 없어요": [
+"No Claude Code, Codex or Gemini history found on this PC yet",
+"このPCでClaude Code・Codex・Geminiの履歴はまだ見つかっていません",
+"此电脑上尚未找到 Claude Code、Codex、Gemini 的记录",
+"Auf diesem PC noch kein Verlauf von Claude Code, Codex oder Gemini gefunden"
+],
+"세션 {0}개 더 있어요": [
+"{0} more sessions",
+"あと {0} 件のセッションがあります",
+"还有 {0} 个会话",
+"{0} weitere Sitzungen"
+],
+"웹 대화 내보내기 파일 넣기": [
+"Add a web chat export file",
+"Web会話のエクスポートファイルを追加",
+"添加网页对话导出文件",
+"Web-Chat-Exportdatei hinzufügen"
+],
+"claude.ai·ChatGPT의 conversations.json": [
+"conversations.json from claude.ai or ChatGPT",
+"claude.ai・ChatGPTの conversations.json",
+"claude.ai、ChatGPT 的 conversations.json",
+"conversations.json von claude.ai oder ChatGPT"
+],
+"이 파일에서 대화 목록을 찾지 못했어요. 내보내기 안의 conversations.json을 골라 주세요.": [
+"No chat list found in this file. Pick conversations.json from the export.",
+"このファイルに会話一覧が見つかりません。エクスポート内の conversations.json を選んでください。",
+"此文件中找不到对话列表。请选择导出中的 conversations.json。",
+"In dieser Datei wurde keine Chatliste gefunden. Wählen Sie conversations.json aus dem Export."
+],
+"웹 대화 {0}개를 왼쪽 메뉴에 넣었어요": [
+"Added {0} web chats to the left menu",
+"Web会話 {0} 件を左メニューに追加しました",
+"已将 {0} 个网页对话加入左侧菜单",
+"{0} Web-Chats zum linken Menü hinzugefügt"
+],
+"이 세션 아낀 토큰(추정) {0}": [
+"Saved this session (est.) {0}",
+"このセッションの節約（推定）{0}",
+"本会话节省（估算）{0}",
+"In dieser Sitzung gespart (geschätzt) {0}"
+],
+"AI 배정: 자동 · 기획 {0}": [
+"AI assignment: auto · planning {0}",
+"AI割り当て: 自動 · 企画 {0}",
+"AI 分配: 自动 · 策划 {0}",
+"KI-Zuweisung: automatisch · Planung {0}"
+],
+"AI 배정: 수동": [
+"AI assignment: manual",
+"AI割り当て: 手動",
+"AI 分配: 手动",
+"KI-Zuweisung: manuell"
+],
+"로컬 AI 설치 전": [
+"Local AI not installed",
+"ローカルAI未インストール",
+"尚未安装本地 AI",
+"Lokale KI nicht installiert"
+],
+"총괄 · 일 나누기 · 대화 요약": [
+"In charge · splits work · summarizes chats",
+"統括 · 作業の振り分け · 会話要約",
+"总控 · 分配任务 · 对话摘要",
+"Leitung · verteilt Arbeit · fasst Chats zusammen"
+],
+"둘째 로컬 AI · 요약·가져오기": [
+"Second local AI · summaries and imports",
+"2つ目のローカルAI · 要約・取り込み",
+"第二个本地 AI · 摘要与导入",
+"Zweite lokale KI · Zusammenfassungen und Importe"
+],
+"코드 수정 · 어려운 일": [
+"Code changes · hard work",
+"コード修正 · 難しい作業",
+"修改代码 · 难活",
+"Codeänderungen · schwere Aufgaben"
+],
+"검수 · 어려운 일": [
+"Review · hard work",
+"検収 · 難しい作業",
+"审查 · 难活",
+"Prüfung · schwere Aufgaben"
+],
+"리서치 · 문구 · 이미지 · 간단한 일": [
+"Research · copy · images · simple work",
+"リサーチ · 文言 · 画像 · 簡単な作業",
+"调研 · 文案 · 图片 · 简单工作",
+"Recherche · Texte · Bilder · einfache Aufgaben"
+],
+"키 연결 업체 {0}곳": [
+"{0} providers with keys",
+"キー接続の事業者 {0} 社",
+"已接入密钥的服务商 {0} 家",
+"{0} Anbieter mit Schlüssel"
+],
+"지금: {0} · 규칙 {1}개 · 연결 {2}/{3}": [
+"Now: {0} · {1} rules · connected {2}/{3}",
+"現在: {0} · ルール {1} 件 · 接続 {2}/{3}",
+"当前: {0} · 规则 {1} 条 · 已连接 {2}/{3}",
+"Jetzt: {0} · {1} Regeln · verbunden {2}/{3}"
+],
+"기획·중요한 일": [
+"Planning and important work",
+"企画・重要な作業",
+"策划与重要工作",
+"Planung und Wichtiges"
+],
+"쉬운 코딩": [
+"Easy coding",
+"簡単なコーディング",
+"简单编码",
+"Einfache Programmierung"
+],
+"어려운 코딩": [
+"Hard coding",
+"難しいコーディング",
+"复杂编码",
+"Schwierige Programmierung"
+],
+"리서치·문구": [
+"Research and copy",
+"リサーチ・文言",
+"调研与文案",
+"Recherche und Texte"
+],
+"무료 AI": [
+"Free AI",
+"無料AI",
+"免费 AI",
+"Kostenlose KI"
+],
+"유료 AI": [
+"Paid AI",
+"有料AI",
+"付费 AI",
+"Bezahlte KI"
+],
+"세션 가져오기 실패: {0}": [
+"Session import failed: {0}",
+"セッションの取り込みに失敗: {0}",
+"会话导入失败: {0}",
+"Sitzungsimport fehlgeschlagen: {0}"
+],
+"ROYALBOSS 대화": [
+"ROYALBOSS chat",
+"ROYALBOSS の会話",
+"ROYALBOSS 对话",
+"ROYALBOSS-Chat"
+],
+"추정치예요. 같은 일을 모두 유료 AI로 했을 때와 비교한 값이에요.": [
+"Estimate: compared with doing the same work entirely on paid AI.",
+"推定値です。同じ作業をすべて有料AIで行った場合との比較です。",
+"估算值：与全部用付费AI完成同样工作相比。",
+"Schätzung: verglichen damit, dieselbe Arbeit komplett mit bezahlter KI zu erledigen."
+],
+"끌어서 다른 칸에 놓으면 이 세션에서 그 AI가 맡아요": [
+"Drag it to another column and that AI takes it in this session",
+"別の列にドラッグすると、このセッションではそのAIが担当します",
+"拖到另一栏，本会话中就由那个AI负责",
+"In eine andere Spalte ziehen – dann übernimmt diese KI in dieser Sitzung"
+],
+"이 세션 일 나누기 — 끌어서 바꿔 보세요": [
+"Split this session's work — drag to try it",
+"このセッションの作業分担 — ドラッグで試してみましょう",
+"本会话的分工 — 拖动试试看",
+"Arbeit dieser Sitzung aufteilen – zum Ausprobieren ziehen"
+],
+"추정치예요. 보통 개발 세션의 일 비중으로 셌고, 같은 일을 모두 유료 AI로 했을 때와 비교해요. 위험한 일은 언제나 유료 AI가 해요.": [
+"Estimate based on a typical development session's mix of work, compared with doing it all on paid AI. Risky tasks always go to paid AI.",
+"一般的な開発セッションの作業比率による推定で、すべて有料AIで行った場合と比較します。危険な作業は常に有料AIが行います。",
+"按一般开发会话的工作比例估算，与全部用付费AI相比。危险操作始终由付费AI执行。",
+"Schätzung anhand der üblichen Arbeitsverteilung einer Entwicklungssitzung, verglichen mit ausschließlich bezahlter KI. Riskante Aufgaben übernimmt immer bezahlte KI."
+],
+"유료 AI 몫": [
+"Paid AI share",
+"有料AIの割合",
+"付费AI占比",
+"Anteil bezahlte KI"
+],
+"유료 {0}% · 아끼는 비율 {1}% (추정)": [
+"Paid {0}% · saving {1}% (est.)",
+"有料 {0}% · 節約 {1}%(推定)",
+"付费 {0}% · 节省 {1}%(估算)",
+"Bezahlt {0}% · Ersparnis {1}% (geschätzt)"
+],
+"아껴 쓰기": [
+"Save",
+"節約",
+"节省",
+"Sparen"
+],
+"품질 우선": [
+"Quality first",
+"品質優先",
+"质量优先",
+"Qualität zuerst"
+],
+"균형(기본)": [
+"Balanced (default)",
+"バランス(既定)",
+"均衡(默认)",
+"Ausgewogen (Standard)"
+],
+"이 PC에 이미 {0}이(가) 있어 새로 설치하지 않았어요. 그 프로그램 연결은 다음 버전에서 해요": [
+"{0} is already on this PC, so nothing new was installed. Connecting to it comes in the next version.",
+"このPCにはすでに{0}があるため、新たにインストールしませんでした。接続は次のバージョンで対応します。",
+"此电脑已有{0}，因此未新安装。连接该程序将在下个版本支持。",
+"{0} ist auf diesem PC bereits vorhanden, daher wurde nichts neu installiert. Die Anbindung folgt in der nächsten Version."
+],
+"{0}이(가) 이미 실행 중이라 로컬 AI를 하나 더 켜지 않았어요. 그 프로그램을 끄면 ROYALBOSS가 켭니다": [
+"{0} is already running, so no second local AI was started. Close it and ROYALBOSS will start its own.",
+"{0}がすでに実行中のため、ローカルAIをもう1つ起動しませんでした。そのプログラムを閉じるとROYALBOSSが起動します。",
+"{0}已在运行，因此没有再启动一个本地AI。关闭该程序后ROYALBOSS会启动。",
+"{0} läuft bereits, daher wurde keine weitere lokale KI gestartet. Schließen Sie das Programm, dann startet ROYALBOSS."
+],
+"이 PC에는 로컬 AI 모델을 {0}개까지만 둬요(지금 {1}: {2}). 여러 개를 함께 돌리면 메모리·그래픽카드에 무리가 가서 막았어요. 쓰지 않는 모델을 지우면 받을 수 있어요": [
+"This PC keeps at most {0} local AI models (now {1}: {2}). Running many strains memory and the graphics card, so this was blocked. Delete an unused model to download another.",
+"このPCに置けるローカルAIモデルは{0}個までです(現在{1}: {2})。複数を動かすとメモリ・グラフィックカードに負担がかかるため止めました。使わないモデルを削除すると取得できます。",
+"此电脑最多保留{0}个本地AI模型(当前{1}: {2})。同时运行多个会加重内存和显卡负担，因此已阻止。删除不用的模型后即可下载。",
+"Auf diesem PC sind höchstens {0} lokale KI-Modelle erlaubt (jetzt {1}: {2}). Mehrere gleichzeitig belasten Speicher und Grafikkarte, daher blockiert. Löschen Sie ein ungenutztes Modell, um ein anderes zu laden."
+],
+"내 구성": [
+"My setup",
+"マイ構成",
+"我的配置",
+"Meine Einstellung"
+],
+"지금 구성을 \"내 구성\"으로 저장": [
+"Save the current setup as \"My setup\"",
+"現在の構成を「マイ構成」として保存",
+"将当前配置保存为\"我的配置\"",
+"Aktuelle Einstellung als „Meine Einstellung“ speichern"
+],
+"방금 {0}%p": [
+"just now {0}%p",
+"今 {0}%p",
+"刚才 {0}%p",
+"eben {0} %-Pkt."
+],
+"이 PC에서 쓰던 프로젝트 ({0})": [
+"Projects used on this PC ({0})",
+"このPCで使っていたプロジェクト({0})",
+"此电脑上用过的项目({0})",
+"Auf diesem PC genutzte Projekte ({0})"
+],
+"Claude Code·Codex·Gemini 기록에서 찾았어요. \"연결\"을 누르면 위 목록에 들어가 여기서 일을 시킬 수 있어요.": [
+"Found in Claude Code, Codex and Gemini history. Press \"Connect\" to add it above and give it work here.",
+"Claude Code・Codex・Geminiの履歴から見つけました。「接続」を押すと上の一覧に入り、ここから作業を指示できます。",
+"从Claude Code、Codex、Gemini记录中找到。点\"连接\"即可加入上方列表并在此派活。",
+"Aus dem Verlauf von Claude Code, Codex und Gemini gefunden. „Verbinden“ fügt es oben hinzu, dann können Sie hier Aufgaben geben."
+],
+"세션 {0}개": [
+"{0} sessions",
+"セッション{0}件",
+"{0}个会话",
+"{0} Sitzungen"
+],
+"FreeLLMapi를 찾았어요. 키만 넣으면 돼요. 아래 \"무료 AI 연결\"을 누르면 키 넣기까지 안내해요": [
+"FreeLLMapi was found; only the key is missing. Press \"Connect free AI\" below and it guides you through adding the key.",
+"FreeLLMapiを見つけました。キーを入れるだけです。下の「無料AI接続」を押すとキーの入力まで案内します。",
+"已找到FreeLLMapi，只差密钥。点下方\"连接免费AI\"会引导填入密钥。",
+"FreeLLMapi gefunden, nur der Schlüssel fehlt. Unten „Kostenlose KI verbinden“ drücken – die Schlüsseleingabe wird erklärt."
+],
+"PC ROYALBOSS 리모트": [
+"PC ROYALBOSS remote",
+"PC ROYALBOSS リモート",
+"PC ROYALBOSS 遥控",
+"PC-ROYALBOSS-Fernbedienung"
+],
+"PC ROYALBOSS → 설정 → 휴대폰 연결 허용을 켜고, 나오는 연결 코드를 여기에 붙여 넣으세요. 연결하면 PC 화면이 그대로 보이고 똑같이 조작할 수 있습니다.": [
+"On the PC, open ROYALBOSS → Settings → turn on Allow phone connection, then paste the pairing code here. Once connected you see the PC screen as is and can operate it the same way.",
+"PCのROYALBOSS → 設定 → スマホ接続を許可をオンにし、表示される接続コードをここに貼り付けてください。接続するとPC画面がそのまま表示され、同じように操作できます。",
+"在 PC 的 ROYALBOSS → 设置 → 打开允许手机连接，把显示的连接码粘贴到这里。连接后会原样显示 PC 画面，并可同样操作。",
+"Am PC in ROYALBOSS → Einstellungen → Handy-Verbindung erlauben einschalten und den angezeigten Verbindungscode hier einfügen. Danach siehst du den PC-Bildschirm unverändert und bedienst ihn genauso."
+],
+"PC {0} 조작 중": [
+"Controlling PC {0}",
+"PC {0} を操作中",
+"正在操作 PC {0}",
+"PC {0} wird bedient"
+],
+"PC에 연결하는 중…": [
+"Connecting to the PC…",
+"PCに接続中…",
+"正在连接 PC…",
+"Verbinde mit dem PC…"
+],
+"PC와 연결이 끊겼습니다. 다시 연결합니다…": [
+"Lost connection to the PC. Reconnecting…",
+"PCとの接続が切れました。再接続します…",
+"与 PC 的连接已断开，正在重新连接…",
+"Verbindung zum PC getrennt. Verbinde neu…"
+],
+"글자 입력": [
+"Type text",
+"文字入力",
+"输入文字",
+"Text eingeben"
+],
+"화면 맞춤": [
+"Fit screen",
+"画面に合わせる",
+"适应屏幕",
+"Bildschirm einpassen"
+],
+"뒤로": [
+"Back",
+"戻る",
+"返回",
+"Zurück"
+],
+"다시 연결": [
+"Reconnect",
+"再接続",
+"重新连接",
+"Neu verbinden"
+],
+"다른 PC에 연결": [
+"Connect to another PC",
+"別のPCに接続",
+"连接其他 PC",
+"Mit anderem PC verbinden"
+],
+"PC 화면을 받는 중…": [
+"Receiving the PC screen…",
+"PC画面を受信中…",
+"正在接收 PC 画面…",
+"PC-Bildschirm wird empfangen…"
+],
+"PC ROYALBOSS가 켜져 있고 같은 와이파이인지 확인하세요": [
+"Check that ROYALBOSS is running on the PC and you are on the same Wi-Fi",
+"PCでROYALBOSSが起動していて同じWi-Fiか確認してください",
+"请确认 PC 上的 ROYALBOSS 已打开且在同一 Wi-Fi",
+"Prüfe, ob ROYALBOSS am PC läuft und du im selben WLAN bist"
+],
+"PC 화면의 글자칸에 그대로 입력됩니다": [
+"Typed straight into the text field on the PC screen",
+"PC画面の入力欄にそのまま入力されます",
+"将直接输入到 PC 画面的文本框",
+"Wird direkt in das Textfeld auf dem PC-Bildschirm getippt"
+],
+"지우기": [
+"Delete",
+"削除",
+"删除",
+"Löschen"
+],
+"휴대폰에서 조작 중": [
+"Phone is controlling",
+"スマホから操作中",
+"手机正在操作",
+"Handy steuert"
+],
+"휴대폰 ROYALBOSS 앱 첫 화면에 이 코드를 붙여 넣으면 이 PC 화면을 휴대폰에서 그대로 보고 똑같이 조작할 수 있습니다.": [
+"Paste this code on the first screen of the ROYALBOSS phone app to see and operate this PC screen from your phone exactly as here.",
+"スマホのROYALBOSSアプリの最初の画面にこのコードを貼り付けると、このPC画面をスマホでそのまま見て同じように操作できます。",
+"在手机 ROYALBOSS 应用首屏粘贴此代码，即可在手机上原样查看并同样操作此 PC 画面。",
+"Füge diesen Code auf dem ersten Bildschirm der ROYALBOSS-Handy-App ein, um diesen PC-Bildschirm vom Handy aus genauso zu sehen und zu bedienen."
+],
+"프로젝트 틀 파일을 만들까요?": [
+"Create the project template files?",
+"プロジェクトのテンプレートファイルを作りますか?",
+"要创建项目模板文件吗?",
+"Projektvorlagen-Dateien anlegen?"
+],
+"{0} 폴더에 아래 파일이 없어요. 만들면 AI가 할 일·결정·버그를 이 파일에 적어 가며 일해요.\n\n{1}": [
+"These files are missing in {0}. If created, the AI keeps tasks, decisions and bugs in them as it works.\n\n{1}",
+"{0} フォルダに次のファイルがありません。作成すると、AIが作業・決定・バグをこれらに記録しながら作業します。\n\n{1}",
+"{0} 文件夹中没有以下文件。创建后AI会在其中记录任务、决定和缺陷。\n\n{1}",
+"In {0} fehlen diese Dateien. Wenn angelegt, notiert die KI darin Aufgaben, Entscheidungen und Fehler.\n\n{1}"
+],
+"만들지 않고 연결": [
+"Connect without creating",
+"作成せずに接続",
+"不创建直接连接",
+"Ohne Anlegen verbinden"
+],
+"만들고 연결": [
+"Create and connect",
+"作成して接続",
+"创建并连接",
+"Anlegen und verbinden"
+],
+"휴대폰 ROYALBOSS 앱 첫 화면에 이 코드를 붙여 넣으면 이 PC의 기능을 휴대폰에서 같은 메뉴로 쓸 수 있습니다. 실행은 이 PC가 합니다.": [
+"Paste this code on the first screen of the ROYALBOSS phone app to use this PC's features from your phone with the same menus. This PC does the work.",
+"スマホのROYALBOSSアプリの最初の画面にこのコードを貼り付けると、このPCの機能をスマホから同じメニューで使えます。実行はこのPCが行います。",
+"在手机 ROYALBOSS 应用首屏粘贴此代码，即可在手机上用相同菜单使用此 PC 的功能。实际执行由此 PC 完成。",
+"Füge diesen Code auf dem ersten Bildschirm der ROYALBOSS-Handy-App ein, um die Funktionen dieses PCs mit denselben Menüs vom Handy aus zu nutzen. Die Arbeit erledigt dieser PC."
+],
+"PC ROYALBOSS → 설정 → 휴대폰 연결 허용을 켜고, 나오는 연결 코드를 여기에 붙여 넣으세요. 연결하면 PC의 기능을 휴대폰에서 그대로 쓸 수 있고, 실행은 PC가 합니다.": [
+"On the PC, open ROYALBOSS → Settings → turn on Allow phone connection, then paste the pairing code here. Once connected you can use the PC's features from your phone; the PC does the work.",
+"PCのROYALBOSS → 設定 → スマホ接続を許可をオンにし、表示される接続コードをここに貼り付けてください。接続するとPCの機能をスマホからそのまま使え、実行はPCが行います。",
+"在 PC 的 ROYALBOSS → 设置 → 打开允许手机连接，把显示的连接码粘贴到这里。连接后可在手机上直接使用 PC 的功能，实际执行由 PC 完成。",
+"Am PC in ROYALBOSS → Einstellungen → Handy-Verbindung erlauben einschalten und den angezeigten Verbindungscode hier einfügen. Danach nutzt du die Funktionen des PCs vom Handy aus; die Arbeit erledigt der PC."
+],
+"PC에 말하기 (명령·질문 모두 PC가 처리)": [
+"Talk to the PC (commands and questions are handled by the PC)",
+"PCに話す（命令も質問もPCが処理）",
+"对 PC 说（命令和问题都由 PC 处理）",
+"Mit dem PC sprechen (Befehle und Fragen erledigt der PC)"
+],
+"PC에 등록된 프로젝트가 없습니다": [
+"No projects registered on the PC",
+"PCに登録されたプロジェクトはありません",
+"PC 上没有已登记的项目",
+"Auf dem PC sind keine Projekte eingetragen"
+],
+"다시 읽기": [
+"Reload",
+"再読み込み",
+"重新读取",
+"Neu laden"
+],
+"메인 AI": [
+"Main AI",
+"メインAI",
+"主 AI",
+"Haupt-KI"
+],
+"PC에서 {0} 연결하기": [
+"Connect {0} on the PC",
+"PCで{0}を接続",
+"在 PC 上连接 {0}",
+"{0} am PC verbinden"
+],
+"이 세션의 AI 배정: 자동": [
+"AI assignment for this session: automatic",
+"このセッションのAI割り当て: 自動",
+"此会话的 AI 分配：自动",
+"KI-Zuweisung für diese Sitzung: automatisch"
+],
+"규칙 위 {0}개 · 아래 {1}개": [
+"Rules: {0} upper · {1} lower",
+"ルール 上位 {0}件 · 下位 {1}件",
+"规则 上层 {0} 条 · 下层 {1} 条",
+"Regeln: {0} oben · {1} unten"
+],
+"PC가 앞의 일을 처리하는 중입니다": [
+"The PC is still working on the previous request",
+"PCが前の作業を処理中です",
+"PC 正在处理上一个请求",
+"Der PC arbeitet noch an der vorigen Anfrage"
+],
+"연결 코드를 가진 휴대폰은 이 PC의 채팅·프로젝트·세션 제목을 보고 조작할 수 있어요. 믿을 수 있는 와이파이에서만 켜고, 코드를 다른 사람에게 주지 마세요.": [
+"A phone with the pairing code can see and operate this PC's chat, projects and session titles. Turn this on only on a Wi-Fi you trust and don't share the code.",
+"接続コードを持つスマホは、このPCのチャット・プロジェクト・セッション名を見て操作できます。信頼できるWi-Fiでのみオンにし、コードを他人に渡さないでください。",
+"持有连接码的手机可以查看并操作此 PC 的聊天、项目和会话标题。请只在可信的 Wi-Fi 上开启，不要把代码交给他人。",
+"Ein Handy mit dem Verbindungscode kann Chat, Projekte und Sitzungstitel dieses PCs sehen und bedienen. Nur in einem vertrauenswürdigen WLAN einschalten und den Code nicht weitergeben."
+],
+"PC에 닿지 않습니다. PC가 켜져 있고 절전 상태가 아닌지, 같은 와이파이인지, 윈도우 방화벽에서 ROYALBOSS가 허용됐는지 확인하세요.": [
+"Can't reach the PC. Check that it is on and not asleep, on the same Wi-Fi, and that Windows Firewall allows ROYALBOSS.",
+"PCに接続できません。PCが起動中でスリープしていないか、同じWi-Fiか、WindowsファイアウォールでROYALBOSSが許可されているか確認してください。",
+"无法连接 PC。请确认 PC 已开机且未休眠、在同一 Wi-Fi，并且 Windows 防火墙已允许 ROYALBOSS。",
+"PC nicht erreichbar. Prüfe, ob er an ist und nicht schläft, im selben WLAN ist und die Windows-Firewall ROYALBOSS erlaubt."
+],
+"PC는 v{0}, 휴대폰은 v{1}입니다. 설정에서 업데이트해 버전을 맞추세요.": [
+"PC is v{0}, phone is v{1}. Update in Settings so the versions match.",
+"PCはv{0}、スマホはv{1}です。設定から更新してバージョンを合わせてください。",
+"PC 为 v{0}，手机为 v{1}。请在设置中更新以统一版本。",
+"PC hat v{0}, Handy hat v{1}. Aktualisiere in den Einstellungen, damit die Versionen gleich sind."
 ]
 }
 JSON*/
 const Map<String, List<String>> kStrings = {
+  '이번 달 아낀 토큰(추정) {0} · 로컬·무료가 처리한 비율 {1}%': ['Tokens saved this month (est.) {0} · handled by local/free {1}%', '今月節約したトークン（推定）{0} · ローカル・無料が処理した割合 {1}%', '本月节省的 token（估算）{0} · 本地/免费处理比例 {1}%', 'Diesen Monat gesparte Tokens (geschätzt) {0} · lokal/kostenlos erledigt {1}%'],
+  '이번 달 아낀 토큰 (추정)': ['Tokens saved this month (estimate)', '今月節約したトークン（推定）', '本月节省的 token（估算）', 'Diesen Monat gesparte Tokens (Schätzung)'],
+  '로컬·무료가 처리한 비율 {0}%': ['Handled by local/free: {0}%', 'ローカル・無料が処理した割合 {0}%', '本地/免费处理比例 {0}%', 'Lokal/kostenlos erledigt: {0}%'],
+  '로컬 AI가 처리': ['Handled by local AI', 'ローカルAIが処理', '本地 AI 处理', 'Von lokaler KI erledigt'],
+  '무료 AI가 처리': ['Handled by free AI', '無料AIが処理', '免费 AI 处理', 'Von kostenloser KI erledigt'],
+  '요약 덕분에 덜 보낸 이전 대화': ['Earlier chat not resent thanks to summaries', '要約のおかげで送らずに済んだ過去の会話', '因摘要而少发送的历史对话', 'Dank Zusammenfassung nicht erneut gesendeter Verlauf'],
+  '유료 AI가 처리': ['Handled by paid AI', '有料AIが処理', '付费 AI 处理', 'Von kostenpflichtiger KI erledigt'],
+  '추정치: 로컬·무료가 처리한 토큰을 유료 AI가 했을 때로 세고, 요약으로 덜 보낸 대화 길이를 더합니다.': ['Estimate: tokens handled by local/free AI are counted as if a paid AI had done them, plus the chat length not resent thanks to summaries.', '推定値: ローカル・無料が処理したトークンを有料AIが行った場合として数え、要約で送らずに済んだ会話の長さを足します。', '估算：把本地/免费处理的 token 按付费 AI 处理计算，再加上因摘要少发送的对话长度。', 'Schätzung: Von lokaler/kostenloser KI erledigte Tokens werden so gezählt, als hätte eine kostenpflichtige KI sie bearbeitet, plus die dank Zusammenfassung nicht erneut gesendete Chatlänge.'],
+  '분류': ['Classify', '分類', '分类', 'Einordnen'],
+  '배정': ['Assign', '割り当て', '分配', 'Zuweisen'],
+  '처리': ['Do', '処理', '处理', 'Ausführen'],
+  '검사': ['Check', '検査', '检查', 'Prüfen'],
+  '작업 흐름판': ['Task flow board', '作業フローボード', '任务流程板', 'Aufgaben-Ablauftafel'],
+  '난이도 {0}{1}': ['Difficulty {0}{1}', '難易度 {0}{1}', '难度 {0}{1}', 'Schwierigkeit {0}{1}'],
+  '프레임 기본': ['Frame default', 'フレーム既定', '框架默认', 'Rahmen-Standard'],
+  '유료': ['Paid', '有料', '付费', 'Kostenpflichtig'],
+  '프로젝트 틀을 만들었습니다: {0}': ['Created project templates: {0}', 'プロジェクトのひな形を作成しました: {0}', '已创建项目模板：{0}', 'Projektvorlagen erstellt: {0}'],
+  '요약 모델을 {0}(으)로 바꿨습니다. 기존 요약본과 채팅은 그대로 남고, 다음 요약부터 새 모델이 씁니다.': ['Summary model changed to {0}. Existing summaries and chats stay as they are; the new model is used from the next summary.', '要約モデルを{0}に変更しました。既存の要約とチャットはそのまま残り、次の要約から新しいモデルを使います。', '已将摘要模型改为{0}。现有摘要和聊天保持不变，从下一次摘要开始使用新模型。', 'Zusammenfassungsmodell auf {0} geändert. Bestehende Zusammenfassungen und Chats bleiben erhalten; das neue Modell gilt ab der nächsten Zusammenfassung.'],
+  '자동(설치된 추천 모델)': ['Auto (installed recommended model)', '自動（インストール済みの推奨モデル）', '自动（已安装的推荐模型）', 'Automatisch (installiertes empfohlenes Modell)'],
+  '요약 모델: {0} · 저장된 요약본 {1}개(마지막: {2})': ['Summary model: {0} · {1} saved summaries (last: {2})', '要約モデル: {0} · 保存済み要約 {1}件（最後: {2}）', '摘要模型：{0} · 已保存摘要 {1} 份（最近：{2}）', 'Zusammenfassungsmodell: {0} · {1} gespeicherte Zusammenfassungen (zuletzt: {2})'],
+  '로컬 AI 메모리 한도를 시스템 {0}% · 그래픽 {1}%로 바꾸고 다시 배분했습니다.': ['Local AI memory limit set to system {0}% · graphics {1}% and reallocated.', 'ローカルAIのメモリ上限をシステム{0}%・グラフィック{1}%に変更し、再配分しました。', '已将本地 AI 内存上限改为系统 {0}% · 显存 {1}% 并重新分配。', 'Speichergrenze der lokalen KI auf System {0}% · Grafik {1}% gesetzt und neu verteilt.'],
+  '로컬 AI 우선순위: {0}': ['Local AI priority: {0}', 'ローカルAIの優先順位: {0}', '本地 AI 优先顺序：{0}', 'Priorität der lokalen KI: {0}'],
+  'Ollama를 설치하는 중…': ['Installing Ollama…', 'Ollamaをインストール中…', '正在安装 Ollama…', 'Ollama wird installiert…'],
+  'Ollama 설치에 실패했습니다. 윈도우 앱 설치 관리자(winget)가 있는지 확인해 주세요.': ['Ollama installation failed. Please check that the Windows app installer (winget) is available.', 'Ollamaのインストールに失敗しました。Windowsのアプリインストーラー（winget）があるか確認してください。', 'Ollama 安装失败。请确认 Windows 应用安装程序（winget）可用。', 'Installation von Ollama fehlgeschlagen. Bitte prüfen Sie, ob der Windows-App-Installer (winget) vorhanden ist.'],
+  '로컬 AI 준비 완료: {0}. ROYALBOSS를 켜고 끌 때 함께 켜지고 꺼집니다.': ['Local AI ready: {0}. It starts and stops together with ROYALBOSS.', 'ローカルAIの準備完了: {0}。ROYALBOSSの起動・終了と一緒にオン・オフします。', '本地 AI 已就绪：{0}。它会随 ROYALBOSS 一起启动和关闭。', 'Lokale KI bereit: {0}. Sie startet und stoppt zusammen mit ROYALBOSS.'],
+  '{0}이(가) 없어 받는 중… (내 PC에서 공식 저장소로 받습니다)': ['{0} is missing, downloading… (from the official registry to this PC)', '{0}がないためダウンロード中…（このPCに公式リポジトリから取得します）', '缺少 {0}，正在下载…（从官方仓库下载到本机）', '{0} fehlt, wird heruntergeladen… (aus der offiziellen Quelle auf diesen PC)'],
+  '받는 중 {0}%': ['Downloading {0}%', 'ダウンロード中 {0}%', '正在下载 {0}%', 'Herunterladen {0}%'],
+  '{0} 받기에 실패했습니다. 인터넷 연결과 남은 디스크를 확인해 주세요.': ['Failed to download {0}. Please check the internet connection and free disk space.', '{0}のダウンロードに失敗しました。インターネット接続と空きディスクを確認してください。', '下载 {0} 失败。请检查网络连接和剩余磁盘空间。', 'Herunterladen von {0} fehlgeschlagen. Bitte Internetverbindung und freien Speicherplatz prüfen.'],
+  '대화를 요약했습니다. 다음부터 AI에게는 요약과 최근 대화만 보냅니다.': ['Chat summarized. From now on only the summary and recent messages are sent to the AI.', '会話を要約しました。今後AIには要約と最近の会話だけを送ります。', '已摘要对话。之后只会把摘要和最近的对话发送给 AI。', 'Chat zusammengefasst. Ab jetzt werden nur die Zusammenfassung und die letzten Nachrichten an die KI gesendet.'],
+  '요약할 로컬 AI 모델이 없습니다. "로컬 AI 설치해줘"라고 말해 주세요.': ['There is no local AI model for summaries. Say "install local AI".', '要約に使うローカルAIモデルがありません。「ローカルAIをインストールして」と言ってください。', '没有可用于摘要的本地 AI 模型。请说"安装本地 AI"。', 'Es gibt kein lokales KI-Modell für Zusammenfassungen. Sagen Sie "lokale KI installieren".'],
+  '요약에 실패해 기존 요약본을 그대로 둡니다.': ['Summarizing failed; the existing summary is kept.', '要約に失敗したため、既存の要約をそのまま残します。', '摘要失败，保留现有摘要。', 'Zusammenfassung fehlgeschlagen; die bestehende Zusammenfassung bleibt.'],
+  '아직 요약할 만큼 대화가 쌓이지 않았습니다.': ['Not enough conversation to summarize yet.', 'まだ要約するほど会話がたまっていません。', '对话还不够多，暂不需要摘要。', 'Noch nicht genug Gesprächsverlauf zum Zusammenfassen.'],
+  '고사양': ['High-end', '高スペック', '高配置', 'Hohe Leistung'],
+  '중사양': ['Mid-range', '中スペック', '中配置', 'Mittlere Leistung'],
+  '저사양': ['Low-end', '低スペック', '低配置', 'Niedrige Leistung'],
+  '내 PC: 시스템 메모리 {0}GB · 그래픽 메모리 {1}GB {2} → {3}': ['This PC: system memory {0}GB · graphics memory {1}GB {2} → {3}', 'このPC: システムメモリ {0}GB · グラフィックメモリ {1}GB {2} → {3}', '本机：系统内存 {0}GB · 显存 {1}GB {2} → {3}', 'Dieser PC: Arbeitsspeicher {0}GB · Grafikspeicher {1}GB {2} → {3}'],
+  '추천 모델(상업 사용 가능): {0}': ['Recommended models (commercial use allowed): {0}', '推奨モデル（商用利用可）: {0}', '推荐模型（可商用）：{0}', 'Empfohlene Modelle (kommerziell nutzbar): {0}'],
+  '설치된 로컬 모델: {0}': ['Installed local models: {0}', 'インストール済みローカルモデル: {0}', '已安装的本地模型：{0}', 'Installierte lokale Modelle: {0}'],
+  '로컬 AI 서버(Ollama)가 꺼져 있습니다. "로컬 AI 설치해줘"라고 하면 설치·실행까지 자동으로 합니다.': ['The local AI server (Ollama) is off. Say "install local AI" and it will be installed and started automatically.', 'ローカルAIサーバー（Ollama）がオフです。「ローカルAIをインストールして」と言えば、インストールから起動まで自動で行います。', '本地 AI 服务器（Ollama）未运行。说"安装本地 AI"即可自动安装并启动。', 'Der lokale KI-Server (Ollama) ist aus. Sagen Sie "lokale KI installieren", dann wird er automatisch installiert und gestartet.'],
+  '메모리 배분(최대 시스템 {0}% · 그래픽 {1}%):': ['Memory allocation (max system {0}% · graphics {1}%):', 'メモリ配分（最大 システム{0}% · グラフィック{1}%）:', '内存分配（最多 系统 {0}% · 显存 {1}%）：', 'Speicheraufteilung (max. System {0}% · Grafik {1}%):'],
+  '메모리에 들어가지 않아 막음': ['Blocked: does not fit in memory', 'メモリに収まらないためブロック', '内存放不下，已阻止', 'Blockiert: passt nicht in den Speicher'],
+  '{0}순위 {1}: 그래픽 {2}GB + 시스템 {3}GB · 문맥 {4}': ['Priority {0} {1}: graphics {2}GB + system {3}GB · context {4}', '優先{0} {1}: グラフィック {2}GB + システム {3}GB · コンテキスト {4}', '第 {0} 位 {1}：显存 {2}GB + 系统 {3}GB · 上下文 {4}', 'Priorität {0} {1}: Grafik {2}GB + System {3}GB · Kontext {4}'],
+  '쓸 때만 올림': ['loaded only when used', '使うときだけ読み込み', '仅在使用时加载', 'nur bei Bedarf geladen'],
+  '이 기능은 PC(허브)에서만 됩니다.': ['This feature works only on the PC (hub).', 'この機能はPC（ハブ）でのみ使えます。', '此功能仅在电脑（中枢）上可用。', 'Diese Funktion gibt es nur auf dem PC (Hub).'],
+  '로컬 AI 시작 실패: {0}': ['Local AI failed to start: {0}', 'ローカルAIの起動に失敗: {0}', '本地 AI 启动失败：{0}', 'Start der lokalen KI fehlgeschlagen: {0}'],
+  '대화 보관함 저장 실패: {0}': ['Failed to save the chat archive: {0}', '会話アーカイブの保存に失敗: {0}', '保存对话存档失败：{0}', 'Speichern des Chat-Archivs fehlgeschlagen: {0}'],
+  '로컬 AI 서버가 멈춰 다시 켰습니다.': ['The local AI server stopped, so it was restarted.', 'ローカルAIサーバーが停止したため再起動しました。', '本地 AI 服务器停止了，已重新启动。', 'Der lokale KI-Server war gestoppt und wurde neu gestartet.'],
+  '메모리가 계속 부족해 로컬 AI를 내렸습니다. 필요하면 다시 올립니다.': ['Memory stayed low, so the local AI was unloaded. It will be loaded again when needed.', 'メモリ不足が続いたためローカルAIを解放しました。必要になれば再び読み込みます。', '内存持续不足，已卸载本地 AI。需要时会重新加载。', 'Der Speicher blieb knapp, daher wurde die lokale KI entladen. Bei Bedarf wird sie wieder geladen.'],
+  '메모리가 부족해 뒤 순서 로컬 AI({0})를 내렸습니다.': ['Memory was low, so the lower-priority local AI ({0}) was unloaded.', 'メモリ不足のため、優先順位の低いローカルAI（{0}）を解放しました。', '内存不足，已卸载优先级较低的本地 AI（{0}）。', 'Speicher knapp, daher wurde die nachrangige lokale KI ({0}) entladen.'],
   '자동': ['Auto', '自動', '自动', 'Auto'],
   '수동': ['Manual', '手動', '手动', 'Manuell'],
   '메인 채팅 AI: {0} · 전환 {1} (설정에서 변경)': ['Main chat AI: {0} · switching {1} (change in Settings)', 'メインチャットAI: {0} · 切替 {1}（設定で変更）', '主聊天 AI：{0} · 切换 {1}（在设置中更改）', 'Haupt-Chat-KI: {0} · Wechsel {1} (in den Einstellungen ändern)'],
@@ -6650,20 +8631,6 @@ const Map<String, List<String>> kStrings = {
   '관리자가 업데이트를 승인하지 않았습니다': ['The admin did not approve the update', '管理者が更新を承認しませんでした', '管理员未批准更新', 'Der Administrator hat das Update nicht freigegeben'],
   '설치할 새 버전이 없습니다': ['There is no new version to install', 'インストールする新しいバージョンがありません', '没有可安装的新版本', 'Keine neue Version zum Installieren'],
   'APK를 내려받습니다. 설치 화면에서 "설치"를 눌러 주세요': ['Downloading the APK. Tap "Install" on the installation screen', 'APKをダウンロードします。インストール画面で「インストール」を押してください', '正在下载 APK。请在安装界面点击“安装”', 'Die APK wird geladen. Im Installationsdialog auf „Installieren“ tippen'],
-  '새 버전 {0}을(를) 자동으로 설치합니다': ['Installing new version {0} automatically', '新しいバージョン {0} を自動でインストールします', '正在自动安装新版本 {0}', 'Neue Version {0} wird automatisch installiert'],
-  '자동 업데이트 실패: {0}': ['Automatic update failed: {0}', '自動アップデートに失敗しました: {0}', '自动更新失败：{0}', 'Automatisches Update fehlgeschlagen: {0}'],
-  '로컬 AI': ['Local AI', 'ローカルAI', '本地 AI', 'Lokale KI'],
-  '무료 실무': ['Free worker', '無料実務', '免费执行', 'Kostenlose Arbeit'],
-  '코딩 AI': ['Coding AI', 'コーディングAI', '编码 AI', 'Coding-KI'],
-  '검수': ['Review', 'レビュー', '审查', 'Prüfung'],
-  '총괄: ROYALBOSS가 나누고 배정': ['Lead: ROYALBOSS splits and assigns work', '統括: ROYALBOSS が分けて割り当て', '统筹：由 ROYALBOSS 拆分并分配', 'Leitung: ROYALBOSS teilt auf und verteilt'],
-  '로컬 AI: 분류·요약·1차 오류 분석 (토큰 0)': ['Local AI: sorting, summaries, first error analysis (0 tokens)', 'ローカルAI: 分類・要約・一次エラー分析 (トークン0)', '本地 AI：分类、摘要、初步错误分析（0 token）', 'Lokale KI: Einordnen, Zusammenfassen, erste Fehleranalyse (0 Token)'],
-  '무료 실무: 리서치·문서·간단한 일': ['Free worker: research, documents, simple tasks', '無料実務: リサーチ・文書・簡単な作業', '免费执行：调研、文档、简单任务', 'Kostenlose Arbeit: Recherche, Dokumente, einfache Aufgaben'],
-  '코딩 AI: 코드 수정과 위험한 일 (처음부터)': ['Coding AI: code changes and risky work (from the start)', 'コーディングAI: コード修正と危険な作業 (最初から)', '编码 AI：代码修改和高风险工作（从一开始）', 'Coding-KI: Codeänderungen und riskante Arbeit (von Anfang an)'],
-  '검수: 다른 계열 AI가 결과 확인': ['Review: an AI from another family checks the result', 'レビュー: 別系統のAIが結果を確認', '审查：由其他系列的 AI 检查结果', 'Prüfung: eine KI einer anderen Familie prüft das Ergebnis'],
-  '이번 일: {0} · 난이도 {1}{2}': ['This task: {0} · difficulty {1}{2}', '今回の作業: {0} · 難易度 {1}{2}', '本次任务：{0} · 难度 {1}{2}', 'Diese Aufgabe: {0} · Schwierigkeit {1}{2}'],
-  ' · 위험': [' · risky', ' · 危険', ' · 有风险', ' · riskant'],
-  '지금: {0} · {1}': ['Now: {0} · {1}', '現在: {0} · {1}', '当前：{0} · {1}', 'Jetzt: {0} · {1}'],
   '업데이트 파일이 없습니다: {0}': ['Update file not found: {0}', '更新ファイルがありません: {0}', '找不到更新文件：{0}', 'Update-Datei nicht gefunden: {0}'],
   '파일 확인 중 (SHA-256)…': ['Verifying the file (SHA-256)…', 'ファイルを確認中（SHA-256）…', '正在校验文件（SHA-256）…', 'Datei wird geprüft (SHA-256)…'],
   '업데이트 파일이 손상되었거나 바뀌었습니다. 설치를 멈췄습니다': ['The update file is damaged or was altered. Installation stopped', '更新ファイルが破損しているか改変されています。インストールを中止しました', '更新文件已损坏或被篡改，已停止安装', 'Die Update-Datei ist beschädigt oder wurde verändert. Installation gestoppt'],
@@ -7152,4 +9119,277 @@ const Map<String, List<String>> kStrings = {
   '저장하고 확인 메일 보내기': ['Save and send a test email', '保存して確認メールを送信', '保存并发送确认邮件', 'Speichern und Test-E-Mail senden'],
   '비밀번호를 잃어버렸을 때 8자리 코드를 받을 메일입니다': ['The email that receives the 8-digit code if you lose the password', 'パスワードをなくしたとき8桁コードを受け取るメールです', '丢失密码时接收8位验证码的邮箱', 'E-Mail, die den 8-stelligen Code erhält, wenn Sie das Passwort verlieren'],
   '복구 메일 주소를 넣어 주세요': ['Please enter a recovery email address', '復旧メールアドレスを入力してください', '请输入恢复邮箱地址', 'Bitte geben Sie eine Wiederherstellungs-E-Mail ein'],
+  '구글 클라이언트 ID를 먼저 넣어 주세요': ['Enter the Google client ID first', '先に Google クライアント ID を入力してください', '请先输入 Google 客户端 ID', 'Bitte zuerst die Google-Client-ID eingeben'],
+  '브라우저에서 구글 계정을 고르세요…': ['Choose your Google account in the browser…', 'ブラウザで Google アカウントを選んでください…', '请在浏览器中选择 Google 账号…', 'Wählen Sie im Browser Ihr Google-Konto…'],
+  '구글 계정으로 로그인하면 그 계정이 이 관리자 서버의 관리자가 됩니다. 관리자 구글 계정에는 2단계 인증을 꼭 켜 두세요.': ['The Google account you sign in with becomes the admin of this server. Be sure to turn on 2-Step Verification for that Google account.', 'ログインした Google アカウントがこの管理サーバーの管理者になります。管理者の Google アカウントでは必ず 2 段階認証を有効にしてください。', '用 Google 账号登录后，该账号即成为此管理服务器的管理员。请务必为管理员 Google 账号开启两步验证。', 'Das Google-Konto, mit dem Sie sich anmelden, wird Administrator dieses Servers. Aktivieren Sie für dieses Konto unbedingt die Bestätigung in zwei Schritten.'],
+  '관리자 계정을 잃어버렸을 때 8자리 코드를 받을 메일입니다': ['Email that receives an 8-digit code if you lose the admin account', '管理者アカウントを失ったときに 8 桁のコードを受け取るメールです', '丢失管理员账号时接收 8 位验证码的邮箱', 'E-Mail, die bei Verlust des Admin-Kontos einen 8-stelligen Code erhält'],
+  '이 설치 파일에는 구글 로그인 정보가 들어 있지 않습니다. 구글 클라우드 콘솔에서 만든 "데스크톱 앱" 클라이언트를 넣어 주세요.': ['This installer has no Google sign-in client built in. Enter a "Desktop app" client created in Google Cloud Console.', 'このインストーラーには Google ログイン情報が入っていません。Google Cloud Console で作成した「デスクトップ アプリ」クライアントを入力してください。', '此安装文件未内置 Google 登录信息。请填写在 Google Cloud 控制台创建的“桌面应用”客户端。', 'Dieses Installationsprogramm enthält keinen Google-Anmeldeclient. Geben Sie einen in der Google Cloud Console erstellten Client vom Typ "Desktop-App" ein.'],
+  '구글 계정으로 시작': ['Start with Google account', 'Google アカウントで開始', '使用 Google 账号开始', 'Mit Google-Konto starten'],
+  '구글 로그인 준비 전: 비밀번호로 임시 시작': ['Before Google sign-in is ready: start with a temporary password', 'Google ログインの準備前: パスワードで仮に開始', 'Google 登录准备好之前：先用密码临时开始', 'Vor der Google-Anmeldung: vorübergehend mit Passwort starten'],
+  '비밀번호로 시작': ['Start with password', 'パスワードで開始', '使用密码开始', 'Mit Passwort starten'],
+  '나중에 관리자 툴의 그룹 화면에서 구글 로그인을 켜면 구글 계정으로 바꿀 수 있습니다.': ['You can switch to a Google account later by turning on Google sign-in in the admin tool\'s Groups screen.', '後で管理ツールのグループ画面で Google ログインを有効にすると Google アカウントに切り替えられます。', '之后在管理工具的群组页面开启 Google 登录，即可改用 Google 账号。', 'Später können Sie im Gruppen-Bildschirm des Admin-Tools die Google-Anmeldung aktivieren und zum Google-Konto wechseln.'],
+  '규칙': ['Rules', 'ルール', '规则', 'Regeln'],
+  '소스 공개로 바꿀까요?': ['Switch to open source?', 'ソース公開に切り替えますか?', '要切换为公开源代码吗？', 'Auf Quellcode-Veröffentlichung umstellen?'],
+  '공개판에는 GPL 계열 구성 요소가 들어갈 수 있어, 이 배포판의 소스를 공개해야 할 수 있습니다. 사용자 PC도 공개판 업데이트를 받게 됩니다.': ['The public build may include GPL-family components, so you may have to publish this release\'s source code. User PCs will also receive public-build updates.', '公開版には GPL 系のコンポーネントが入る可能性があり、この配布版のソースを公開する必要が生じることがあります。ユーザー PC も公開版の更新を受け取ります。', '公开版可能包含 GPL 类组件，可能需要公开该发行版的源代码。用户电脑也会接收公开版更新。', 'Die öffentliche Version kann GPL-Komponenten enthalten, daher müssen Sie den Quellcode dieser Version eventuell veröffentlichen. Benutzer-PCs erhalten dann auch Updates der öffentlichen Version.'],
+  '공개로 바꾸기': ['Switch to public', '公開に切り替える', '切换为公开', 'Auf öffentlich umstellen'],
+  '배포판 소스 공개 설정': ['Release source code setting', '配布版のソース公開設定', '发行版源代码公开设置', 'Quellcode-Einstellung der Version'],
+  '비공개(기본): GPL 계열 구성 요소가 들어오면 빌드를 막고, 사용자 PC는 비공개판만 받습니다. GitHub 저장소의 공개 여부를 바꾸는 기능은 아닙니다.': ['Private (default): the build stops if a GPL-family component is added, and user PCs receive private builds only. This does not change whether the GitHub repository is public.', '非公開(既定): GPL 系コンポーネントが入るとビルドを止め、ユーザー PC は非公開版だけを受け取ります。GitHub リポジトリの公開設定を変える機能ではありません。', '不公开（默认）：一旦加入 GPL 类组件就阻止构建，用户电脑只接收不公开版。此功能不会更改 GitHub 仓库的公开状态。', 'Privat (Standard): Der Build wird gestoppt, wenn eine GPL-Komponente hinzukommt, und Benutzer-PCs erhalten nur private Versionen. Die Sichtbarkeit des GitHub-Repositorys wird dadurch nicht geändert.'],
+  '비공개': ['Private', '非公開', '不公开', 'Privat'],
+  '공개': ['Public', '公開', '公开', 'Öffentlich'],
+  '이 관리자 툴은 {0}판입니다.': ['This admin tool is a {0} build.', 'この管理ツールは{0}版です。', '此管理工具是{0}版。', 'Dieses Admin-Tool ist eine {0}-Version.'],
+  '계정당 기본 설치 PC 대수: {0}대': ['Default PCs per account: {0}', 'アカウントごとの既定のインストール PC 台数: {0} 台', '每个账号默认可安装电脑数：{0} 台', 'Standardanzahl PCs pro Konto: {0}'],
+  '구글 계정 하나로 쓸 수 있는 PC 수입니다. 사람마다 다르게 하려면 아래 계정에서 바꾸세요.': ['Number of PCs one Google account can use. To set it per person, change it on the account below.', '1 つの Google アカウントで使える PC の台数です。人ごとに変えるには下のアカウントで変更してください。', '一个 Google 账号可使用的电脑数量。如需按人设置，请在下方账号中修改。', 'Anzahl der PCs pro Google-Konto. Um sie pro Person festzulegen, ändern Sie sie unten beim Konto.'],
+  '설치 PC {0}/{1}대': ['Installed PCs {0}/{1}', 'インストール PC {0}/{1} 台', '已安装电脑 {0}/{1} 台', 'Installierte PCs {0}/{1}'],
+  '대수 줄이기': ['Fewer PCs', '台数を減らす', '减少台数', 'Weniger PCs'],
+  '대수 늘리기': ['More PCs', '台数を増やす', '增加台数', 'Mehr PCs'],
+  '마지막 사용 {0}': ['Last used {0}', '最終使用 {0}', '最近使用 {0}', 'Zuletzt verwendet {0}'],
+  '이 PC를 해제했습니다': ['This PC was released', 'この PC を解除しました', '已解除此电脑', 'Dieser PC wurde freigegeben'],
+  '정리 완료: 지금 {0}줄': ['Tidied: {0} rules now', '整理完了: 現在 {0} 行', '整理完成：现在 {0} 条', 'Aufgeräumt: jetzt {0} Regeln'],
+  ' · 중복으로 지운 줄 {0}': [' · {0} duplicates removed', ' · 重複で削除した行 {0}', ' · 删除重复 {0} 条', ' · {0} Duplikate entfernt'],
+  ' · 부딪히는 규칙 {0}건(아래에서 고르세요)': [' · {0} conflicting rules (choose below)', ' · 矛盾するルール {0} 件(下で選んでください)', ' · 冲突规则 {0} 条（请在下方选择）', ' · {0} widersprüchliche Regeln (unten wählen)'],
+  ' · 정리하면 숫자나 금지어가 빠져서 원문을 그대로 두었습니다': [' · Tidying would drop numbers or prohibitions, so the original was kept', ' · 整理すると数字や禁止語が抜けるため原文のままにしました', ' · 整理会丢失数字或禁止词，因此保留原文', ' · Beim Aufräumen gingen Zahlen oder Verbote verloren, daher bleibt der Originaltext'],
+  '상위 규칙 (ROYALBOSS 전체)': ['Upper rules (all of ROYALBOSS)', '上位ルール (ROYALBOSS 全体)', '上级规则（ROYALBOSS 全局）', 'Obere Regeln (ganz ROYALBOSS)'],
+  '하위 규칙 (유료 3사 전용)': ['Lower rules (paid AI only)', '下位ルール (有料 3 社専用)', '下级规则（仅付费三家 AI）', 'Untere Regeln (nur kostenpflichtige KI)'],
+  '모든 사용자 PC의 ROYALBOSS가 지키는 규칙입니다. 하위 규칙과 부딪히면 상위 규칙이 우선합니다.': ['Rules ROYALBOSS follows on every user PC. If they conflict with lower rules, upper rules win.', 'すべてのユーザー PC の ROYALBOSS が守るルールです。下位ルールと矛盾する場合は上位ルールが優先します。', '所有用户电脑上的 ROYALBOSS 都遵守的规则。与下级规则冲突时以上级规则为准。', 'Regeln, die ROYALBOSS auf jedem Benutzer-PC einhält. Bei Widerspruch zu unteren Regeln haben obere Regeln Vorrang.'],
+  'ROYALBOSS가 유료 Claude·ChatGPT·Gemini를 부를 때만 앞에 붙는 규칙입니다.': ['Rules added in front only when ROYALBOSS calls paid Claude, ChatGPT or Gemini.', 'ROYALBOSS が有料の Claude・ChatGPT・Gemini を呼ぶときだけ先頭に付くルールです。', '仅在 ROYALBOSS 调用付费 Claude·ChatGPT·Gemini 时附加在前面的规则。', 'Regeln, die nur vorangestellt werden, wenn ROYALBOSS kostenpflichtiges Claude, ChatGPT oder Gemini aufruft.'],
+  '추가할 규칙 (한 줄에 하나, 여러 줄 가능)': ['Rules to add (one per line, several lines OK)', '追加するルール (1 行に 1 つ、複数行可)', '要添加的规则（每行一条，可多行）', 'Hinzuzufügende Regeln (eine pro Zeile, mehrere möglich)'],
+  '추가하고 자동 정리': ['Add and tidy automatically', '追加して自動整理', '添加并自动整理', 'Hinzufügen und automatisch aufräumen'],
+  '지금 규칙 ({0}줄)': ['Current rules ({0})', '現在のルール ({0} 行)', '当前规则（{0} 条）', 'Aktuelle Regeln ({0})'],
+  '아직 규칙이 없습니다.': ['No rules yet.', 'まだルールがありません。', '还没有规则。', 'Noch keine Regeln.'],
+  '이 줄 빼기': ['Remove this rule', 'この行を外す', '移除此条', 'Diese Regel entfernen'],
+  '부딪히는 규칙 ({0}건) — 자동으로 지우지 않습니다': ['Conflicting rules ({0}) — not removed automatically', '矛盾するルール ({0} 件) — 自動では削除しません', '冲突规则（{0} 条）— 不会自动删除', 'Widersprüchliche Regeln ({0}) — werden nicht automatisch entfernt'],
+  '상위 규칙과 부딪힘 → 상위 우선': ['Conflicts with an upper rule → upper rule wins', '上位ルールと矛盾 → 上位が優先', '与上级规则冲突 → 以上级为准', 'Widerspricht einer oberen Regel → obere Regel hat Vorrang'],
+  '뜻이 부딪힐 수 있음': ['May conflict in meaning', '意味が矛盾する可能性', '含义可能冲突', 'Möglicher inhaltlicher Widerspruch'],
+  '하위 규칙 빼기': ['Remove lower rule', '下位ルールを外す', '移除下级规则', 'Untere Regel entfernen'],
+  'A 남기기': ['Keep A', 'A を残す', '保留 A', 'A behalten'],
+  'B 남기기': ['Keep B', 'B を残す', '保留 B', 'B behalten'],
+  '이번 정리에서 바뀐 줄': ['Lines changed in this tidy-up', '今回の整理で変わった行', '本次整理中变化的条目', 'Bei diesem Aufräumen geänderte Zeilen'],
+  '정리 기록 ({0}개 버전)': ['Tidy history ({0} versions)', '整理履歴 ({0} 個のバージョン)', '整理记录（{0} 个版本）', 'Verlauf ({0} Versionen)'],
+  '{0}번 · {1} · {2}줄': ['#{0} · {1} · {2} rules', '{0} 番 · {1} · {2} 行', '第 {0} 版 · {1} · {2} 条', 'Nr. {0} · {1} · {2} Regeln'],
+  '지금 버전': ['Current version', '現在のバージョン', '当前版本', 'Aktuelle Version'],
+  '{0}번 버전으로 되돌렸습니다': ['Reverted to version {0}', '{0} 番のバージョンに戻しました', '已恢复到第 {0} 版', 'Auf Version {0} zurückgesetzt'],
+  '되돌리기': ['Revert', '元に戻す', '恢复', 'Zurücksetzen'],
+  '원문 보관 ({0}줄)': ['Originals kept ({0})', '原文の保管 ({0} 行)', '原文存档（{0} 条）', 'Gespeicherte Originale ({0})'],
+  '배포판 소스: {0}': ['Release source: {0}', '配布版ソース: {0}', '发行版源代码：{0}', 'Quellcode der Version: {0}'],
+  '구글 계정을 확인하지 못했습니다': ['Could not verify the Google account', 'Google アカウントを確認できませんでした', '无法确认 Google 账号', 'Google-Konto konnte nicht bestätigt werden'],
+  '이 관리자 서버는 다른 구글 계정({0})으로 설치되었습니다': ['This admin server was installed with a different Google account ({0})', 'この管理サーバーは別の Google アカウント ({0}) でインストールされています', '此管理服务器是用另一个 Google 账号（{0}）安装的', 'Dieser Admin-Server wurde mit einem anderen Google-Konto ({0}) eingerichtet'],
+  '관리자 구글 계정 지정: {0}': ['Admin Google account set: {0}', '管理者 Google アカウント指定: {0}', '已指定管理员 Google 账号：{0}', 'Admin-Google-Konto festgelegt: {0}'],
+  '관리자 비밀번호 다시 정함': ['Admin password reset', '管理者パスワードを再設定', '已重设管理员密码', 'Admin-Passwort neu festgelegt'],
+  '회사 저장 위치 설정: {0} ({1})': ['Company storage set: {0} ({1})', '会社の保存先設定: {0} ({1})', '公司存储位置设置：{0}（{1}）', 'Firmenspeicher festgelegt: {0} ({1})'],
+  '회사 구글 드라이브 연결: {0}': ['Company Google Drive connected: {0}', '会社の Google ドライブを接続: {0}', '已连接公司 Google 云端硬盘：{0}', 'Firmen-Google-Drive verbunden: {0}'],
+  'NAS 공유 폴더 경로를 넣어 주세요': ['Enter the NAS shared folder path', 'NAS 共有フォルダーのパスを入力してください', '请输入 NAS 共享文件夹路径', 'Bitte den Pfad des NAS-Freigabeordners eingeben'],
+  '폴더를 찾지 못했습니다: {0}': ['Folder not found: {0}', 'フォルダーが見つかりません: {0}', '找不到文件夹：{0}', 'Ordner nicht gefunden: {0}'],
+  '이 폴더에 쓸 수 없습니다: {0}': ['Cannot write to this folder: {0}', 'このフォルダーに書き込めません: {0}', '无法写入此文件夹：{0}', 'In diesen Ordner kann nicht geschrieben werden: {0}'],
+  'NAS 공유 폴더 쓰기 확인: {0}': ['NAS shared folder write check passed: {0}', 'NAS 共有フォルダーの書き込み確認: {0}', 'NAS 共享文件夹写入确认：{0}', 'Schreibtest NAS-Freigabeordner bestanden: {0}'],
+  '규칙 종류가 맞지 않습니다': ['Unknown rule type', 'ルールの種類が正しくありません', '规则类型不正确', 'Unbekannter Regeltyp'],
+  '규칙 정리({0}): {1}줄, 지운 줄 {2}': ['Rules tidied ({0}): {1} rules, {2} removed', 'ルール整理({0}): {1} 行、削除 {2} 行', '规则整理（{0}）：{1} 条，删除 {2} 条', 'Regeln aufgeräumt ({0}): {1} Regeln, {2} entfernt'],
+  '상위': ['upper', '上位', '上级', 'obere'],
+  '하위': ['lower', '下位', '下级', 'untere'],
+  '추가할 규칙을 입력하세요': ['Enter rules to add', '追加するルールを入力してください', '请输入要添加的规则', 'Bitte Regeln zum Hinzufügen eingeben'],
+  '빼기': ['Remove', '外す', '移除', 'Entfernen'],
+  '없는 버전입니다': ['No such version', '存在しないバージョンです', '没有该版本', 'Diese Version gibt es nicht'],
+  '규칙 되돌리기({0}): {1}번 버전': ['Rules reverted ({0}): version {1}', 'ルールを戻す({0}): {1} 番のバージョン', '规则恢复（{0}）：第 {1} 版', 'Regeln zurückgesetzt ({0}): Version {1}'],
+  '계정당 기본 설치 PC 대수: {0}': ['Default PCs per account: {0}', 'アカウントごとの既定のインストール PC 台数: {0}', '每个账号默认可安装电脑数：{0}', 'Standardanzahl PCs pro Konto: {0}'],
+  '설치 PC 대수 {0}대: {1}': ['Installed PC limit {0}: {1}', 'インストール PC 台数 {0} 台: {1}', '可安装电脑数 {0} 台：{1}', 'PC-Limit {0}: {1}'],
+  '설치 PC 해제: {0} ({1})': ['Installed PC released: {0} ({1})', 'インストール PC 解除: {0} ({1})', '已解除安装电脑：{0}（{1}）', 'Installierter PC freigegeben: {0} ({1})'],
+  '이 PC로 옮기기: {0} 해제': ['Move to this PC: {0} released', 'この PC へ移す: {0} を解除', '迁移到此电脑：已解除 {0}', 'Auf diesen PC umziehen: {0} freigegeben'],
+  '구글 로그인(클라이언트 ID)을 먼저 설정하세요': ['Set up Google sign-in (client ID) first', '先に Google ログイン(クライアント ID)を設定してください', '请先设置 Google 登录（客户端 ID）', 'Bitte zuerst die Google-Anmeldung (Client-ID) einrichten'],
+  '회사 저장 위치': ['Company storage', '会社の保存先', '公司存储位置', 'Firmenspeicher'],
+  '지정한 그룹 사용자의 공유 자료는 개인 드라이브가 아니라 회사 저장소에 모입니다. 회사 계정·NAS 접속 정보는 이 관리자 서버에만 있고 사용자 PC에는 가지 않습니다.': ['Shared data of users in the chosen groups goes to company storage instead of personal drives. Company account and NAS credentials stay on this admin server and are never sent to user PCs.', '指定したグループのユーザーの共有資料は、個人ドライブではなく会社の保存先に集まります。会社アカウント・NAS の接続情報はこの管理サーバーだけにあり、ユーザー PC には送られません。', '所选群组用户的共享资料会存到公司存储，而不是个人云端硬盘。公司账号和 NAS 连接信息只保存在此管理服务器上，不会发送到用户电脑。', 'Gemeinsame Daten der Benutzer in den gewählten Gruppen landen im Firmenspeicher statt im persönlichen Drive. Firmenkonto- und NAS-Zugangsdaten bleiben auf diesem Admin-Server und gehen nie an Benutzer-PCs.'],
+  '회사 이름': ['Company name', '会社名', '公司名称', 'Firmenname'],
+  '사용 안 함': ['Off', '使用しない', '不使用', 'Aus'],
+  '회사 구글 드라이브': ['Company Google Drive', '会社の Google ドライブ', '公司 Google 云端硬盘', 'Firmen-Google-Drive'],
+  'NAS 공유 폴더': ['NAS shared folder', 'NAS 共有フォルダー', 'NAS 共享文件夹', 'NAS-Freigabeordner'],
+  '회사 구글 계정이 아직 연결되지 않았습니다': ['No company Google account connected yet', '会社の Google アカウントはまだ接続されていません', '尚未连接公司 Google 账号', 'Noch kein Firmen-Google-Konto verbunden'],
+  '연결된 회사 계정: {0}': ['Connected company account: {0}', '接続された会社アカウント: {0}', '已连接的公司账号：{0}', 'Verbundenes Firmenkonto: {0}'],
+  '회사 구글 드라이브를 연결했습니다': ['Company Google Drive connected', '会社の Google ドライブを接続しました', '已连接公司 Google 云端硬盘', 'Firmen-Google-Drive verbunden'],
+  '회사 구글 계정 연결': ['Connect company Google account', '会社の Google アカウントを接続', '连接公司 Google 账号', 'Firmen-Google-Konto verbinden'],
+  '다른 계정으로 바꾸기': ['Switch to another account', '別のアカウントに変更', '换成其他账号', 'Anderes Konto verwenden'],
+  'NAS 공유 폴더 경로 (예: {0})': ['NAS shared folder path (e.g. {0})', 'NAS 共有フォルダーのパス (例: {0})', 'NAS 共享文件夹路径（例：{0}）', 'Pfad des NAS-Freigabeordners (z. B. {0})'],
+  '이 폴더에 쓸 수 있습니다': ['This folder is writable', 'このフォルダーに書き込めます', '可以写入此文件夹', 'In diesen Ordner kann geschrieben werden'],
+  '저장하고 쓰기 확인': ['Save and test writing', '保存して書き込み確認', '保存并检查写入', 'Speichern und Schreiben testen'],
+  '쓰기 확인됨': ['Write check passed', '書き込み確認済み', '已确认可写入', 'Schreibtest bestanden'],
+  '아직 쓰기 확인 전': ['Write not checked yet', 'まだ書き込み未確認', '尚未检查写入', 'Schreiben noch nicht getestet'],
+  '회사 저장소를 쓸 그룹': ['Groups that use company storage', '会社の保存先を使うグループ', '使用公司存储的群组', 'Gruppen mit Firmenspeicher'],
+  '그룹을 먼저 만드세요': ['Create a group first', '先にグループを作成してください', '请先创建群组', 'Bitte zuerst eine Gruppe erstellen'],
+  '비밀번호를 새로 정합니다. 예전 비밀번호는 더 쓸 수 없습니다.': ['Set a new password. The old password will no longer work.', 'パスワードを新しく設定します。以前のパスワードは使えなくなります。', '将设置新密码。旧密码将无法再使用。', 'Neues Passwort festlegen. Das alte Passwort funktioniert dann nicht mehr.'],
+  '새 비밀번호를 저장했습니다.': ['New password saved.', '新しいパスワードを保存しました。', '已保存新密码。', 'Neues Passwort gespeichert.'],
+  '관리자 구글 계정이나 비밀번호를 잃어버리면 웹 콘솔에서 "메일로 코드 받기"를 누르세요. 복구 메일로 8자리 숫자가 갑니다.': ['If you lose the admin Google account or password, press "Get code by email" in the web console. An 8-digit code is sent to the recovery email.', '管理者の Google アカウントやパスワードを失ったら、Web コンソールで「メールでコードを受け取る」を押してください。復旧メールに 8 桁の数字が届きます。', '如果丢失管理员 Google 账号或密码，请在网页控制台点击“通过邮件获取验证码”。8 位数字会发送到恢复邮箱。', 'Wenn Sie das Admin-Google-Konto oder Passwort verlieren, klicken Sie in der Web-Konsole auf "Code per E-Mail". Ein 8-stelliger Code geht an die Wiederherstellungs-E-Mail.'],
+  '총괄: ROYALBOSS가 나누고 배정': ['Lead: ROYALBOSS splits and assigns work', '統括: ROYALBOSS が分けて割り当て', '总控：由 ROYALBOSS 拆分和分配', 'Leitung: ROYALBOSS teilt auf und verteilt'],
+  '로컬 AI: 분류·요약·1차 오류 분석 (토큰 0)': ['Local AI: sorting, summaries, first error analysis (0 tokens)', 'ローカル AI: 分類・要約・一次エラー分析 (トークン 0)', '本地 AI：分类·摘要·初步错误分析（0 令牌）', 'Lokale KI: Einordnen, Zusammenfassen, erste Fehleranalyse (0 Token)'],
+  '무료 실무: 리서치·문서·간단한 일': ['Free worker: research, documents, simple tasks', '無料実務: リサーチ・文書・簡単な作業', '免费实务：调研·文档·简单任务', 'Kostenlose Arbeit: Recherche, Dokumente, einfache Aufgaben'],
+  '코딩 AI: 코드 수정과 위험한 일 (처음부터)': ['Coding AI: code changes and risky work (from the start)', 'コーディング AI: コード修正と危険な作業 (最初から)', '编码 AI：代码修改与高风险任务（从一开始）', 'Coding-KI: Codeänderungen und riskante Aufgaben (von Anfang an)'],
+  '검수: 다른 계열 AI가 결과 확인': ['Review: an AI from a different family checks the result', '検収: 別系統の AI が結果を確認', '验收：由不同系列的 AI 检查结果', 'Prüfung: eine KI anderer Herkunft prüft das Ergebnis'],
+  '이번 일: {0} · 난이도 {1}{2}': ['This task: {0} · difficulty {1}{2}', '今回の作業: {0} · 難易度 {1}{2}', '本次任务：{0} · 难度 {1}{2}', 'Diese Aufgabe: {0} · Schwierigkeit {1}{2}'],
+  ' · 위험': [' · risky', ' · 危険', ' · 高风险', ' · riskant'],
+  '지금: {0} · {1}': ['Now: {0} · {1}', '現在: {0} · {1}', '当前：{0} · {1}', 'Jetzt: {0} · {1}'],
+  '이 PC로 옮기기': ['Move to this PC', 'この PC へ移す', '迁移到此电脑', 'Auf diesen PC umziehen'],
+  '회사 NAS 공유 폴더': ['the company NAS shared folder', '会社の NAS 共有フォルダー', '公司 NAS 共享文件夹', 'den NAS-Freigabeordner der Firma'],
+  '이 계정은 {0} 소속입니다. 공유 자료(리서치·만든 툴 목록 등)는 개인 드라이브가 아니라 {1}에 저장됩니다. 비밀 값과 개인정보는 올리지 않습니다.': ['This account belongs to {0}. Shared data (research, list of tools you made, etc.) is saved to {1}, not your personal drive. Secrets and personal data are never uploaded.', 'このアカウントは {0} 所属です。共有資料(リサーチ・作成したツール一覧など)は個人ドライブではなく {1} に保存されます。秘密の値や個人情報はアップロードしません。', '此账号属于 {0}。共享资料（调研、自建工具列表等）将保存到 {1}，而不是个人云端硬盘。机密信息和个人信息不会上传。', 'Dieses Konto gehört zu {0}. Gemeinsame Daten (Recherche, Liste eigener Tools usw.) werden in {1} statt im persönlichen Drive gespeichert. Geheimnisse und personenbezogene Daten werden nie hochgeladen.'],
+  '확인했습니다': ['Got it', '確認しました', '我已了解', 'Verstanden'],
+  '검수': ['Review', '検収', '验收', 'Prüfung'],
+  '자동 업데이트 실패: {0}': ['Automatic update failed: {0}', '自動更新に失敗: {0}', '自动更新失败：{0}', 'Automatisches Update fehlgeschlagen: {0}'],
+  '따로 떼어 둔 작업 폴더에서 진행합니다(합격하면 원래 폴더에 합침)': ['Working in a separate work folder (merged into the original folder if it passes)', '別に分けた作業フォルダーで進めます(合格すると元のフォルダーに統合)', '在单独的工作文件夹中进行（通过后合并回原文件夹）', 'Arbeit in einem separaten Arbeitsordner (wird bei Erfolg in den Originalordner übernommen)'],
+  '무료 AI로 {0}번 막혀 유료 코딩 AI로 넘깁니다(짧은 지시서만 보냄)': ['Free AI got stuck {0} times, handing over to the paid coding AI (sending a short brief only)', '無料 AI で {0} 回止まったので有料コーディング AI に渡します(短い指示書のみ送信)', '免费 AI 卡住了 {0} 次，转交给付费编码 AI（只发送简短说明）', 'Kostenlose KI ist {0}-mal gescheitert, Übergabe an die kostenpflichtige Coding-KI (nur kurze Anweisung)'],
+  '검사를 통과해 원래 폴더에 합쳤습니다': ['Checks passed and changes were merged into the original folder', '検査に合格し元のフォルダーに統合しました', '检查通过，已合并到原文件夹', 'Prüfungen bestanden, Änderungen in den Originalordner übernommen'],
+  '원래 폴더와 겹치는 변경이 있어 합치지 못했습니다. 결과는 {0} 에 남겨 두었습니다': ['Could not merge because of overlapping changes in the original folder. The result was left in {0}', '元のフォルダーと重なる変更があり統合できませんでした。結果は {0} に残しました', '与原文件夹有重叠修改，无法合并。结果已保留在 {0}', 'Zusammenführen wegen überlappender Änderungen im Originalordner nicht möglich. Ergebnis liegt in {0}'],
+  '작업이 통과하지 못해 바뀐 내용을 버렸습니다. 원래 폴더는 그대로입니다': ['The task did not pass, so the changes were discarded. The original folder is unchanged', '作業が合格しなかったため変更を破棄しました。元のフォルダーはそのままです', '任务未通过，已丢弃修改。原文件夹保持不变', 'Die Aufgabe hat nicht bestanden, Änderungen verworfen. Der Originalordner ist unverändert'],
+  '검사 통과: {0}': ['Check passed: {0}', '検査合格: {0}', '检查通过：{0}', 'Prüfung bestanden: {0}'],
+  '검사 실패({0}): {1}': ['Check failed ({0}): {1}', '検査失敗({0}): {1}', '检查失败（{0}）：{1}', 'Prüfung fehlgeschlagen ({0}): {1}'],
+  '오늘 유료 승격 상한({0}번)에 닿아 관리자 승인을 요청했습니다': ['Today\'s paid escalation limit ({0}) was reached, so admin approval was requested', '本日の有料昇格上限({0} 回)に達したため管理者の承認を求めました', '已达到今日付费升级上限（{0} 次），已请求管理员批准', 'Tageslimit für kostenpflichtige Eskalation ({0}) erreicht, Admin-Freigabe angefragt'],
+  '유료 승격이 승인되지 않아 멈췄습니다': ['Stopped because paid escalation was not approved', '有料昇格が承認されなかったため停止しました', '付费升级未获批准，已停止', 'Angehalten, da die kostenpflichtige Eskalation nicht genehmigt wurde'],
+  '로컬 AI': ['Local AI', 'ローカル AI', '本地 AI', 'Lokale KI'],
+  '무료 실무': ['Free worker', '無料実務', '免费实务', 'Kostenlose Arbeit'],
+  '코딩 AI': ['Coding AI', 'コーディング AI', '编码 AI', 'Coding-KI'],
+  '새 버전 {0}을(를) 자동으로 설치합니다': ['Installing new version {0} automatically', '新しいバージョン {0} を自動でインストールします', '正在自动安装新版本 {0}', 'Neue Version {0} wird automatisch installiert'],
+  '이 계정은 설치 PC {0}대를 모두 쓰고 있습니다. "이 PC로 옮기기"를 누르면 가장 오래 안 쓴 PC를 해제하고 이 PC에서 씁니다. 대수를 늘리려면 관리자에게 문의하세요.': ['This account is already using all {0} of its PCs. Press "Move to this PC" to release the PC unused the longest and use this one. Ask your admin to allow more PCs.', 'このアカウントはインストール PC {0} 台をすべて使っています。「この PC へ移す」を押すと、最も長く使っていない PC を解除してこの PC で使えます。台数を増やすには管理者に問い合わせてください。', '此账号已用满 {0} 台安装电脑。点击“迁移到此电脑”将解除最久未用的电脑并在此电脑使用。如需增加台数，请联系管理员。', 'Dieses Konto nutzt bereits alle {0} PCs. Mit "Auf diesen PC umziehen" wird der am längsten ungenutzte PC freigegeben und dieser verwendet. Für mehr PCs wenden Sie sich an den Administrator.'],
+  '동작 중': ['Running', '稼働中', '运行中', 'Läuft'],
+  '최상위': ['Top', '最上位', '最上层', 'Oberste Ebene'],
+  '그 아래 유료·무료 AI에게 나눠 줌': ['hands work down to paid/free AI', '下の有料・無料AIに振り分け', '分配给下层付费/免费 AI', 'verteilt an bezahlte/kostenlose KI darunter'],
+  '이 세션 아낀 토큰 {0}': ['Saved this session {0}', 'このセッションの節約 {0}', '本会话节省 {0}', 'In dieser Sitzung gespart {0}'],
+  '지휘판': ['Command board', '指揮盤', '指挥板', 'Leitstand'],
+  '위로 접기 (위로 밀어도 접혀요)': ['Fold up (or swipe up)', '上に折りたたむ（上にスワイプでも可）', '向上折叠（也可上滑）', 'Nach oben einklappen (oder nach oben wischen)'],
+  '첫 설정이 끝나면 접을 수 있어요': ['You can fold it after first setup', '初期設定が終わると折りたためます', '完成首次设置后即可折叠', 'Nach der Ersteinrichtung einklappbar'],
+  '상위 규칙 {0}개는 모든 AI에, 하위 규칙 {1}개는 유료 3사에만 붙어요': ['{0} upper rules apply to every AI, {1} lower rules only to the 3 paid AIs', '上位ルール {0} 件はすべてのAIに、下位ルール {1} 件は有料3社だけに適用されます', '{0} 条上层规则适用于所有 AI，{1} 条下层规则仅适用于 3 家付费 AI', '{0} obere Regeln gelten für alle KIs, {1} untere nur für die 3 bezahlten'],
+  '규칙 상위 {0} · 하위 {1}': ['Rules upper {0} · lower {1}', 'ルール 上位 {0} · 下位 {1}', '规则 上层 {0} · 下层 {1}', 'Regeln oben {0} · unten {1}'],
+  '로컬 AI 총괄 {0} · {1}': ['Local AI in charge {0} · {1}', 'ローカルAI統括 {0} · {1}', '本地 AI 总控 {0} · {1}', 'Lokale KI leitet {0} · {1}'],
+  '아낀 토큰(추정) 이번 달 {0} · 이 세션 {1}': ['Tokens saved (est.) this month {0} · this session {1}', '節約トークン（推定）今月 {0} · このセッション {1}', '节省 token（估算）本月 {0} · 本会话 {1}', 'Gesparte Tokens (geschätzt) Monat {0} · Sitzung {1}'],
+  '토큰 절약 표시와 AI 배정': ['Token savings and AI assignment', 'トークン節約表示とAI割り当て', 'token 节省显示与 AI 分配', 'Token-Ersparnis und KI-Zuweisung'],
+  '토큰 절약 표시': ['Show token savings', 'トークン節約を表示', '显示 token 节省', 'Token-Ersparnis anzeigen'],
+  '이 세션 AI 배정': ['AI assignment for this session', 'このセッションのAI割り当て', '本会话的 AI 分配', 'KI-Zuweisung dieser Sitzung'],
+  '지휘판 열기': ['Open command board', '指揮盤を開く', '打开指挥板', 'Leitstand öffnen'],
+  '펼치기': ['Expand', '展開', '展开', 'Ausklappen'],
+  '최상위 · 총괄': ['Top · in charge', '最上位 · 統括', '最上层 · 总控', 'Oberste Ebene · Leitung'],
+  '유료 AI · 상위+하위 규칙': ['Paid AI · upper + lower rules', '有料AI · 上位＋下位ルール', '付费 AI · 上层+下层规则', 'Bezahlte KI · obere + untere Regeln'],
+  '무료 AI · 상위 규칙': ['Free AI · upper rules', '無料AI · 上位ルール', '免费 AI · 上层规则', 'Kostenlose KI · obere Regeln'],
+  '{0} · 규칙 {1}개': ['{0} · {1} rules', '{0} · ルール {1} 件', '{0} · 规则 {1} 条', '{0} · {1} Regeln'],
+  '맡은 일: {0}': ['Role: {0}', '担当: {0}', '负责: {0}', 'Aufgabe: {0}'],
+  '상태: {0}': ['Status: {0}', '状態: {0}', '状态: {0}', 'Status: {0}'],
+  '적용 규칙: {0}개': ['Rules applied: {0}', '適用ルール: {0} 件', '适用规则: {0} 条', 'Angewandte Regeln: {0}'],
+  '방금 일을 맡았어요': ['Just handled a task', '直前の作業を担当しました', '刚刚处理了任务', 'Hat gerade eine Aufgabe übernommen'],
+  '로컬 AI 설치': ['Install local AI', 'ローカルAIをインストール', '安装本地 AI', 'Lokale KI installieren'],
+  '사양·메모리 보기': ['View specs and memory', 'スペック・メモリを見る', '查看配置与内存', 'Ausstattung und Speicher ansehen'],
+  '이 AI를 유료 메인으로': ['Make this the main paid AI', 'このAIを有料メインに', '设为付费主力 AI', 'Als bezahlte Haupt-KI festlegen'],
+  '규칙 보기': ['View rules', 'ルールを見る', '查看规则', 'Regeln ansehen'],
+  '지금 적용 중인 규칙': ['Rules in effect now', '現在適用中のルール', '当前生效的规则', 'Aktuell geltende Regeln'],
+  '상위 규칙 (모든 AI)': ['Upper rules (all AIs)', '上位ルール（すべてのAI）', '上层规则（所有 AI）', 'Obere Regeln (alle KIs)'],
+  '하위 규칙 (유료 3사에만)': ['Lower rules (paid 3 only)', '下位ルール（有料3社のみ）', '下层规则（仅 3 家付费）', 'Untere Regeln (nur die 3 bezahlten)'],
+  '규칙은 관리자 툴의 "규칙" 메뉴에서 추가하고, 중복은 자동으로 정리돼요.': ['Add rules in the admin tool\'s "Rules" menu; duplicates are tidied automatically.', 'ルールは管理ツールの「ルール」メニューで追加し、重複は自動で整理されます。', '在管理工具的“规则”菜单中添加规则，重复项会自动整理。', 'Regeln im Menü "Regeln" des Admin-Tools hinzufügen; Duplikate werden automatisch bereinigt.'],
+  '자동으로 나누기': ['Split automatically', '自動で振り分け', '自动分配', 'Automatisch aufteilen'],
+  '채팅·요약·리서치·문구·이미지·이름은 무료 AI, 간단한 코딩은 로컬 AI, 어려운 일은 유료 AI': ['Chat, summaries, research, copy, images and names go to free AI; simple coding to local AI; hard work to paid AI', 'チャット・要約・リサーチ・文言・画像・名前は無料AI、簡単なコーディングはローカルAI、難しい作業は有料AI', '聊天、摘要、调研、文案、图片、命名交给免费 AI，简单编码交给本地 AI，难活交给付费 AI', 'Chat, Zusammenfassung, Recherche, Texte, Bilder, Namen → kostenlose KI; einfache Programmierung → lokale KI; Schweres → bezahlte KI'],
+  '자동이어도 기획·중요한 일은 아래에서 고른 AI가 해요': ['Even on auto, planning and important work go to the AI chosen below', '自動でも企画・重要な作業は下で選んだAIが行います', '即使自动，策划和重要工作也由下方所选 AI 负责', 'Auch automatisch übernimmt Planung und Wichtiges die unten gewählte KI'],
+  '종류마다 맡길 AI를 고르세요': ['Choose an AI for each kind of work', '種類ごとに任せるAIを選んでください', '为每类工作选择 AI', 'Wählen Sie für jede Art eine KI'],
+  '지우기·배포·결제처럼 위험한 일은 어떤 설정에서도 유료 코딩 AI가 해요.': ['Risky work such as deleting, deploying or payments always goes to the paid coding AI.', '削除・デプロイ・決済など危険な作業は、どの設定でも有料コーディングAIが行います。', '删除、部署、支付等高风险工作在任何设置下都由付费编码 AI 处理。', 'Riskantes wie Löschen, Deployment oder Zahlungen übernimmt immer die bezahlte Programmier-KI.'],
+  '로그인되어 있어요': ['Already signed in', 'ログイン済みです', '已登录', 'Bereits angemeldet'],
+  '아래 버튼으로 구글 계정에 한 번 로그인해 주세요': ['Sign in once with your Google account using the button below', '下のボタンでGoogleアカウントに一度ログインしてください', '请用下方按钮登录一次 Google 账号', 'Melden Sie sich einmal mit dem Button unten bei Google an'],
+  '관리자 서버가 구글 로그인을 켜면 여기서 한 번만 로그인해요': ['When the admin server turns on Google sign-in, you sign in here once', '管理サーバーがGoogleログインを有効にすると、ここで一度だけログインします', '管理服务器开启 Google 登录后，在此登录一次即可', 'Sobald der Admin-Server Google-Anmeldung aktiviert, melden Sie sich hier einmal an'],
+  '브라우저에서 로그인하는 중…': ['Signing in in the browser…', 'ブラウザでログイン中…', '正在浏览器中登录…', 'Anmeldung im Browser…'],
+  '로그인했어요': ['Signed in', 'ログインしました', '已登录', 'Angemeldet'],
+  '관리자 승인을 기다리는 중이에요. 설정은 계속 진행해요': ['Waiting for admin approval. Setup continues', '管理者の承認待ちです。設定は続けます', '正在等待管理员批准，设置继续进行', 'Warte auf Admin-Freigabe. Die Einrichtung läuft weiter'],
+  '로그인하지 못했어요: {0}': ['Could not sign in: {0}', 'ログインできませんでした: {0}', '登录失败: {0}', 'Anmeldung fehlgeschlagen: {0}'],
+  '이 기기에서는 로컬 AI를 쓰지 않아요': ['Local AI is not used on this device', 'この端末ではローカルAIを使いません', '此设备不使用本地 AI', 'Auf diesem Gerät wird keine lokale KI genutzt'],
+  'PC 사양을 재는 중…': ['Measuring PC specs…', 'PCスペックを測定中…', '正在检测电脑配置…', 'PC-Ausstattung wird ermittelt…'],
+  '{0} · 로컬 AI 런타임(Ollama) 설치 중…': ['{0} · installing local AI runtime (Ollama)…', '{0} · ローカルAIランタイム（Ollama）をインストール中…', '{0} · 正在安装本地 AI 运行时（Ollama）…', '{0} · Lokale KI-Laufzeit (Ollama) wird installiert…'],
+  'Ollama 설치 실패': ['Ollama install failed', 'Ollamaのインストールに失敗', 'Ollama 安装失败', 'Ollama-Installation fehlgeschlagen'],
+  '{0} · 추천 {1} 받는 중 {2}%': ['{0} · downloading recommended {1} {2}%', '{0} · 推奨 {1} をダウンロード中 {2}%', '{0} · 正在下载推荐的 {1} {2}%', '{0} · Empfohlenes {1} wird geladen {2}%'],
+  '{0} 받기 실패': ['Failed to download {0}', '{0} のダウンロードに失敗', '{0} 下载失败', 'Download von {0} fehlgeschlagen'],
+  '{0} · 총괄 로컬 AI: {1}': ['{0} · local AI in charge: {1}', '{0} · 統括ローカルAI: {1}', '{0} · 总控本地 AI: {1}', '{0} · leitende lokale KI: {1}'],
+  '로컬 AI 설치를 마치지 못했어요: {0}. 나중에 채팅에 "로컬 AI 설치해줘"라고 하면 이어서 해요': ['Local AI setup did not finish: {0}. Later, type "로컬 AI 설치해줘" in chat to continue', 'ローカルAIの設定が完了しませんでした: {0}。後でチャットに「로컬 AI 설치해줘」と入力すると続きを行います', '本地 AI 安装未完成: {0}。之后在聊天中输入“로컬 AI 설치해줘”即可继续', 'Lokale KI wurde nicht fertig eingerichtet: {0}. Später im Chat "로컬 AI 설치해줘" eingeben, um fortzufahren'],
+  '둘째 로컬 AI {0} 받는 중 {1}%': ['Downloading second local AI {0} {1}%', '2つ目のローカルAI {0} をダウンロード中 {1}%', '正在下载第二个本地 AI {0} {1}%', 'Zweite lokale KI {0} wird geladen {1}%'],
+  '쓰던 프로젝트·세션을 찾는 중…': ['Finding your projects and sessions…', '使っていたプロジェクト・セッションを探しています…', '正在查找以前的项目和会话…', 'Bisherige Projekte und Sitzungen werden gesucht…'],
+  '둘째 로컬 AI: {0}': ['Second local AI: {0}', '2つ目のローカルAI: {0}', '第二个本地 AI: {0}', 'Zweite lokale KI: {0}'],
+  '이 PC에서 쓰던 기록이 없어요': ['No history found on this PC', 'このPCに使用履歴がありません', '此电脑上没有使用记录', 'Auf diesem PC wurde kein Verlauf gefunden'],
+  '가져옴(프로젝트/세션): {0}': ['Imported (projects/sessions): {0}', '取り込み（プロジェクト/セッション）: {0}', '已导入（项目/会话）: {0}', 'Importiert (Projekte/Sitzungen): {0}'],
+  '가져오기를 마치지 못했어요: {0}': ['Import did not finish: {0}', '取り込みが完了しませんでした: {0}', '导入未完成: {0}', 'Import nicht abgeschlossen: {0}'],
+  '무료 AI를 찾는 중…': ['Looking for free AI…', '無料AIを探しています…', '正在查找免费 AI…', 'Kostenlose KI wird gesucht…'],
+  'FreeLLMapi 연결됨': ['FreeLLMapi connected', 'FreeLLMapi 接続済み', 'FreeLLMapi 已连接', 'FreeLLMapi verbunden'],
+  'FreeLLMapi가 아직 없어요. 아래 "무료 AI 연결"을 누르면 설치·키 안내까지 이어서 해요': ['FreeLLMapi is not set up yet. Press "Connect free AI" below to install it and get key guidance', 'FreeLLMapiはまだありません。下の「無料AIを接続」を押すとインストールとキー案内まで続けます', '尚未安装 FreeLLMapi。点击下方“连接免费 AI”即可安装并获取密钥指引', 'FreeLLMapi fehlt noch. Unten "Kostenlose KI verbinden" drücken, um sie zu installieren und Schlüsselhinweise zu erhalten'],
+  '구글 로그인 한 번': ['One Google sign-in', 'Googleログイン1回', '一次 Google 登录', 'Einmal Google-Anmeldung'],
+  'PC 사양 조사 → 로컬 AI 몸체 설치 (총괄)': ['Check PC specs → install main local AI (in charge)', 'PCスペック確認 → ローカルAI本体をインストール（統括）', '检测电脑配置 → 安装本地 AI 主体（总控）', 'PC prüfen → lokale Haupt-KI installieren (Leitung)'],
+  '둘째 로컬 AI → 쓰던 프로젝트·세션 가져오기': ['Second local AI → import your projects and sessions', '2つ目のローカルAI → 使っていたプロジェクト・セッションを取り込み', '第二个本地 AI → 导入以前的项目和会话', 'Zweite lokale KI → bisherige Projekte und Sitzungen importieren'],
+  '무료 API 연결 (반자동)': ['Connect free APIs (semi-automatic)', '無料API接続（半自動）', '连接免费 API（半自动）', 'Kostenlose APIs verbinden (halbautomatisch)'],
+  'ROYALBOSS 첫 설정': ['ROYALBOSS first setup', 'ROYALBOSS 初期設定', 'ROYALBOSS 首次设置', 'ROYALBOSS Ersteinrichtung'],
+  '구글 로그인 한 번이면 끝이에요. 나머지는 자동으로 진행돼요.': ['One Google sign-in is all you do. The rest runs automatically.', 'Googleログイン1回で終わりです。残りは自動で進みます。', '只需登录一次 Google，其余自动完成。', 'Nur einmal bei Google anmelden – der Rest läuft automatisch.'],
+  '구글 계정으로 로그인': ['Sign in with Google', 'Googleアカウントでログイン', '使用 Google 账号登录', 'Mit Google anmelden'],
+  '무료 AI 연결': ['Connect free AI', '無料AIを接続', '连接免费 AI', 'Kostenlose KI verbinden'],
+  '시작하기': ['Get started', '始める', '开始使用', 'Loslegen'],
+  '나중에 마저 하기 (설치는 뒤에서 계속돼요)': ['Finish later (installs continue in the background)', '後で続ける（インストールは裏で続きます）', '稍后完成（安装在后台继续）', 'Später abschließen (Installation läuft im Hintergrund weiter)'],
+  '쓰던 프로젝트·세션': ['Your projects and sessions', '使っていたプロジェクト・セッション', '以前的项目和会话', 'Bisherige Projekte und Sitzungen'],
+  '이 PC에서 찾은 Claude Code·Codex·Gemini 기록이 아직 없어요': ['No Claude Code, Codex or Gemini history found on this PC yet', 'このPCでClaude Code・Codex・Geminiの履歴はまだ見つかっていません', '此电脑上尚未找到 Claude Code、Codex、Gemini 的记录', 'Auf diesem PC noch kein Verlauf von Claude Code, Codex oder Gemini gefunden'],
+  '세션 {0}개 더 있어요': ['{0} more sessions', 'あと {0} 件のセッションがあります', '还有 {0} 个会话', '{0} weitere Sitzungen'],
+  '웹 대화 내보내기 파일 넣기': ['Add a web chat export file', 'Web会話のエクスポートファイルを追加', '添加网页对话导出文件', 'Web-Chat-Exportdatei hinzufügen'],
+  'claude.ai·ChatGPT의 conversations.json': ['conversations.json from claude.ai or ChatGPT', 'claude.ai・ChatGPTの conversations.json', 'claude.ai、ChatGPT 的 conversations.json', 'conversations.json von claude.ai oder ChatGPT'],
+  '이 파일에서 대화 목록을 찾지 못했어요. 내보내기 안의 conversations.json을 골라 주세요.': ['No chat list found in this file. Pick conversations.json from the export.', 'このファイルに会話一覧が見つかりません。エクスポート内の conversations.json を選んでください。', '此文件中找不到对话列表。请选择导出中的 conversations.json。', 'In dieser Datei wurde keine Chatliste gefunden. Wählen Sie conversations.json aus dem Export.'],
+  '웹 대화 {0}개를 왼쪽 메뉴에 넣었어요': ['Added {0} web chats to the left menu', 'Web会話 {0} 件を左メニューに追加しました', '已将 {0} 个网页对话加入左侧菜单', '{0} Web-Chats zum linken Menü hinzugefügt'],
+  '이 세션 아낀 토큰(추정) {0}': ['Saved this session (est.) {0}', 'このセッションの節約（推定）{0}', '本会话节省（估算）{0}', 'In dieser Sitzung gespart (geschätzt) {0}'],
+  'AI 배정: 자동 · 기획 {0}': ['AI assignment: auto · planning {0}', 'AI割り当て: 自動 · 企画 {0}', 'AI 分配: 自动 · 策划 {0}', 'KI-Zuweisung: automatisch · Planung {0}'],
+  'AI 배정: 수동': ['AI assignment: manual', 'AI割り当て: 手動', 'AI 分配: 手动', 'KI-Zuweisung: manuell'],
+  '로컬 AI 설치 전': ['Local AI not installed', 'ローカルAI未インストール', '尚未安装本地 AI', 'Lokale KI nicht installiert'],
+  '총괄 · 일 나누기 · 대화 요약': ['In charge · splits work · summarizes chats', '統括 · 作業の振り分け · 会話要約', '总控 · 分配任务 · 对话摘要', 'Leitung · verteilt Arbeit · fasst Chats zusammen'],
+  '둘째 로컬 AI · 요약·가져오기': ['Second local AI · summaries and imports', '2つ目のローカルAI · 要約・取り込み', '第二个本地 AI · 摘要与导入', 'Zweite lokale KI · Zusammenfassungen und Importe'],
+  '코드 수정 · 어려운 일': ['Code changes · hard work', 'コード修正 · 難しい作業', '修改代码 · 难活', 'Codeänderungen · schwere Aufgaben'],
+  '검수 · 어려운 일': ['Review · hard work', '検収 · 難しい作業', '审查 · 难活', 'Prüfung · schwere Aufgaben'],
+  '리서치 · 문구 · 이미지 · 간단한 일': ['Research · copy · images · simple work', 'リサーチ · 文言 · 画像 · 簡単な作業', '调研 · 文案 · 图片 · 简单工作', 'Recherche · Texte · Bilder · einfache Aufgaben'],
+  '키 연결 업체 {0}곳': ['{0} providers with keys', 'キー接続の事業者 {0} 社', '已接入密钥的服务商 {0} 家', '{0} Anbieter mit Schlüssel'],
+  '지금: {0} · 규칙 {1}개 · 연결 {2}/{3}': ['Now: {0} · {1} rules · connected {2}/{3}', '現在: {0} · ルール {1} 件 · 接続 {2}/{3}', '当前: {0} · 规则 {1} 条 · 已连接 {2}/{3}', 'Jetzt: {0} · {1} Regeln · verbunden {2}/{3}'],
+  '기획·중요한 일': ['Planning and important work', '企画・重要な作業', '策划与重要工作', 'Planung und Wichtiges'],
+  '쉬운 코딩': ['Easy coding', '簡単なコーディング', '简单编码', 'Einfache Programmierung'],
+  '어려운 코딩': ['Hard coding', '難しいコーディング', '复杂编码', 'Schwierige Programmierung'],
+  '리서치·문구': ['Research and copy', 'リサーチ・文言', '调研与文案', 'Recherche und Texte'],
+  '무료 AI': ['Free AI', '無料AI', '免费 AI', 'Kostenlose KI'],
+  '유료 AI': ['Paid AI', '有料AI', '付费 AI', 'Bezahlte KI'],
+  '세션 가져오기 실패: {0}': ['Session import failed: {0}', 'セッションの取り込みに失敗: {0}', '会话导入失败: {0}', 'Sitzungsimport fehlgeschlagen: {0}'],
+  'ROYALBOSS 대화': ['ROYALBOSS chat', 'ROYALBOSS の会話', 'ROYALBOSS 对话', 'ROYALBOSS-Chat'],
+  '추정치예요. 같은 일을 모두 유료 AI로 했을 때와 비교한 값이에요.': ['Estimate: compared with doing the same work entirely on paid AI.', '推定値です。同じ作業をすべて有料AIで行った場合との比較です。', '估算值：与全部用付费AI完成同样工作相比。', 'Schätzung: verglichen damit, dieselbe Arbeit komplett mit bezahlter KI zu erledigen.'],
+  '끌어서 다른 칸에 놓으면 이 세션에서 그 AI가 맡아요': ['Drag it to another column and that AI takes it in this session', '別の列にドラッグすると、このセッションではそのAIが担当します', '拖到另一栏，本会话中就由那个AI负责', 'In eine andere Spalte ziehen – dann übernimmt diese KI in dieser Sitzung'],
+  '이 세션 일 나누기 — 끌어서 바꿔 보세요': ['Split this session\'s work — drag to try it', 'このセッションの作業分担 — ドラッグで試してみましょう', '本会话的分工 — 拖动试试看', 'Arbeit dieser Sitzung aufteilen – zum Ausprobieren ziehen'],
+  '추정치예요. 보통 개발 세션의 일 비중으로 셌고, 같은 일을 모두 유료 AI로 했을 때와 비교해요. 위험한 일은 언제나 유료 AI가 해요.': ['Estimate based on a typical development session\'s mix of work, compared with doing it all on paid AI. Risky tasks always go to paid AI.', '一般的な開発セッションの作業比率による推定で、すべて有料AIで行った場合と比較します。危険な作業は常に有料AIが行います。', '按一般开发会话的工作比例估算，与全部用付费AI相比。危险操作始终由付费AI执行。', 'Schätzung anhand der üblichen Arbeitsverteilung einer Entwicklungssitzung, verglichen mit ausschließlich bezahlter KI. Riskante Aufgaben übernimmt immer bezahlte KI.'],
+  '유료 AI 몫': ['Paid AI share', '有料AIの割合', '付费AI占比', 'Anteil bezahlte KI'],
+  '유료 {0}% · 아끼는 비율 {1}% (추정)': ['Paid {0}% · saving {1}% (est.)', '有料 {0}% · 節約 {1}%(推定)', '付费 {0}% · 节省 {1}%(估算)', 'Bezahlt {0}% · Ersparnis {1}% (geschätzt)'],
+  '아껴 쓰기': ['Save', '節約', '节省', 'Sparen'],
+  '품질 우선': ['Quality first', '品質優先', '质量优先', 'Qualität zuerst'],
+  '균형(기본)': ['Balanced (default)', 'バランス(既定)', '均衡(默认)', 'Ausgewogen (Standard)'],
+  '이 PC에 이미 {0}이(가) 있어 새로 설치하지 않았어요. 그 프로그램 연결은 다음 버전에서 해요': ['{0} is already on this PC, so nothing new was installed. Connecting to it comes in the next version.', 'このPCにはすでに{0}があるため、新たにインストールしませんでした。接続は次のバージョンで対応します。', '此电脑已有{0}，因此未新安装。连接该程序将在下个版本支持。', '{0} ist auf diesem PC bereits vorhanden, daher wurde nichts neu installiert. Die Anbindung folgt in der nächsten Version.'],
+  '{0}이(가) 이미 실행 중이라 로컬 AI를 하나 더 켜지 않았어요. 그 프로그램을 끄면 ROYALBOSS가 켭니다': ['{0} is already running, so no second local AI was started. Close it and ROYALBOSS will start its own.', '{0}がすでに実行中のため、ローカルAIをもう1つ起動しませんでした。そのプログラムを閉じるとROYALBOSSが起動します。', '{0}已在运行，因此没有再启动一个本地AI。关闭该程序后ROYALBOSS会启动。', '{0} läuft bereits, daher wurde keine weitere lokale KI gestartet. Schließen Sie das Programm, dann startet ROYALBOSS.'],
+  '이 PC에는 로컬 AI 모델을 {0}개까지만 둬요(지금 {1}: {2}). 여러 개를 함께 돌리면 메모리·그래픽카드에 무리가 가서 막았어요. 쓰지 않는 모델을 지우면 받을 수 있어요': ['This PC keeps at most {0} local AI models (now {1}: {2}). Running many strains memory and the graphics card, so this was blocked. Delete an unused model to download another.', 'このPCに置けるローカルAIモデルは{0}個までです(現在{1}: {2})。複数を動かすとメモリ・グラフィックカードに負担がかかるため止めました。使わないモデルを削除すると取得できます。', '此电脑最多保留{0}个本地AI模型(当前{1}: {2})。同时运行多个会加重内存和显卡负担，因此已阻止。删除不用的模型后即可下载。', 'Auf diesem PC sind höchstens {0} lokale KI-Modelle erlaubt (jetzt {1}: {2}). Mehrere gleichzeitig belasten Speicher und Grafikkarte, daher blockiert. Löschen Sie ein ungenutztes Modell, um ein anderes zu laden.'],
+  '내 구성': ['My setup', 'マイ構成', '我的配置', 'Meine Einstellung'],
+  '지금 구성을 "내 구성"으로 저장': ['Save the current setup as "My setup"', '現在の構成を「マイ構成」として保存', '将当前配置保存为"我的配置"', 'Aktuelle Einstellung als „Meine Einstellung“ speichern'],
+  '방금 {0}%p': ['just now {0}%p', '今 {0}%p', '刚才 {0}%p', 'eben {0} %-Pkt.'],
+  '이 PC에서 쓰던 프로젝트 ({0})': ['Projects used on this PC ({0})', 'このPCで使っていたプロジェクト({0})', '此电脑上用过的项目({0})', 'Auf diesem PC genutzte Projekte ({0})'],
+  'Claude Code·Codex·Gemini 기록에서 찾았어요. "연결"을 누르면 위 목록에 들어가 여기서 일을 시킬 수 있어요.': ['Found in Claude Code, Codex and Gemini history. Press "Connect" to add it above and give it work here.', 'Claude Code・Codex・Geminiの履歴から見つけました。「接続」を押すと上の一覧に入り、ここから作業を指示できます。', '从Claude Code、Codex、Gemini记录中找到。点"连接"即可加入上方列表并在此派活。', 'Aus dem Verlauf von Claude Code, Codex und Gemini gefunden. „Verbinden“ fügt es oben hinzu, dann können Sie hier Aufgaben geben.'],
+  '세션 {0}개': ['{0} sessions', 'セッション{0}件', '{0}个会话', '{0} Sitzungen'],
+  'FreeLLMapi를 찾았어요. 키만 넣으면 돼요. 아래 "무료 AI 연결"을 누르면 키 넣기까지 안내해요': ['FreeLLMapi was found; only the key is missing. Press "Connect free AI" below and it guides you through adding the key.', 'FreeLLMapiを見つけました。キーを入れるだけです。下の「無料AI接続」を押すとキーの入力まで案内します。', '已找到FreeLLMapi，只差密钥。点下方"连接免费AI"会引导填入密钥。', 'FreeLLMapi gefunden, nur der Schlüssel fehlt. Unten „Kostenlose KI verbinden“ drücken – die Schlüsseleingabe wird erklärt.'],
+  'PC ROYALBOSS 리모트': ['PC ROYALBOSS remote', 'PC ROYALBOSS リモート', 'PC ROYALBOSS 遥控', 'PC-ROYALBOSS-Fernbedienung'],
+  'PC ROYALBOSS → 설정 → 휴대폰 연결 허용을 켜고, 나오는 연결 코드를 여기에 붙여 넣으세요. 연결하면 PC 화면이 그대로 보이고 똑같이 조작할 수 있습니다.': ['On the PC, open ROYALBOSS → Settings → turn on Allow phone connection, then paste the pairing code here. Once connected you see the PC screen as is and can operate it the same way.', 'PCのROYALBOSS → 設定 → スマホ接続を許可をオンにし、表示される接続コードをここに貼り付けてください。接続するとPC画面がそのまま表示され、同じように操作できます。', '在 PC 的 ROYALBOSS → 设置 → 打开允许手机连接，把显示的连接码粘贴到这里。连接后会原样显示 PC 画面，并可同样操作。', 'Am PC in ROYALBOSS → Einstellungen → Handy-Verbindung erlauben einschalten und den angezeigten Verbindungscode hier einfügen. Danach siehst du den PC-Bildschirm unverändert und bedienst ihn genauso.'],
+  'PC {0} 조작 중': ['Controlling PC {0}', 'PC {0} を操作中', '正在操作 PC {0}', 'PC {0} wird bedient'],
+  'PC에 연결하는 중…': ['Connecting to the PC…', 'PCに接続中…', '正在连接 PC…', 'Verbinde mit dem PC…'],
+  'PC와 연결이 끊겼습니다. 다시 연결합니다…': ['Lost connection to the PC. Reconnecting…', 'PCとの接続が切れました。再接続します…', '与 PC 的连接已断开，正在重新连接…', 'Verbindung zum PC getrennt. Verbinde neu…'],
+  '글자 입력': ['Type text', '文字入力', '输入文字', 'Text eingeben'],
+  '화면 맞춤': ['Fit screen', '画面に合わせる', '适应屏幕', 'Bildschirm einpassen'],
+  '뒤로': ['Back', '戻る', '返回', 'Zurück'],
+  '다시 연결': ['Reconnect', '再接続', '重新连接', 'Neu verbinden'],
+  '다른 PC에 연결': ['Connect to another PC', '別のPCに接続', '连接其他 PC', 'Mit anderem PC verbinden'],
+  'PC 화면을 받는 중…': ['Receiving the PC screen…', 'PC画面を受信中…', '正在接收 PC 画面…', 'PC-Bildschirm wird empfangen…'],
+  'PC ROYALBOSS가 켜져 있고 같은 와이파이인지 확인하세요': ['Check that ROYALBOSS is running on the PC and you are on the same Wi-Fi', 'PCでROYALBOSSが起動していて同じWi-Fiか確認してください', '请确认 PC 上的 ROYALBOSS 已打开且在同一 Wi-Fi', 'Prüfe, ob ROYALBOSS am PC läuft und du im selben WLAN bist'],
+  'PC 화면의 글자칸에 그대로 입력됩니다': ['Typed straight into the text field on the PC screen', 'PC画面の入力欄にそのまま入力されます', '将直接输入到 PC 画面的文本框', 'Wird direkt in das Textfeld auf dem PC-Bildschirm getippt'],
+  '지우기': ['Delete', '削除', '删除', 'Löschen'],
+  '휴대폰에서 조작 중': ['Phone is controlling', 'スマホから操作中', '手机正在操作', 'Handy steuert'],
+  '휴대폰 ROYALBOSS 앱 첫 화면에 이 코드를 붙여 넣으면 이 PC 화면을 휴대폰에서 그대로 보고 똑같이 조작할 수 있습니다.': ['Paste this code on the first screen of the ROYALBOSS phone app to see and operate this PC screen from your phone exactly as here.', 'スマホのROYALBOSSアプリの最初の画面にこのコードを貼り付けると、このPC画面をスマホでそのまま見て同じように操作できます。', '在手机 ROYALBOSS 应用首屏粘贴此代码，即可在手机上原样查看并同样操作此 PC 画面。', 'Füge diesen Code auf dem ersten Bildschirm der ROYALBOSS-Handy-App ein, um diesen PC-Bildschirm vom Handy aus genauso zu sehen und zu bedienen.'],
+  '프로젝트 틀 파일을 만들까요?': ['Create the project template files?', 'プロジェクトのテンプレートファイルを作りますか?', '要创建项目模板文件吗?', 'Projektvorlagen-Dateien anlegen?'],
+  '{0} 폴더에 아래 파일이 없어요. 만들면 AI가 할 일·결정·버그를 이 파일에 적어 가며 일해요.\n\n{1}': ['These files are missing in {0}. If created, the AI keeps tasks, decisions and bugs in them as it works.\n\n{1}', '{0} フォルダに次のファイルがありません。作成すると、AIが作業・決定・バグをこれらに記録しながら作業します。\n\n{1}', '{0} 文件夹中没有以下文件。创建后AI会在其中记录任务、决定和缺陷。\n\n{1}', 'In {0} fehlen diese Dateien. Wenn angelegt, notiert die KI darin Aufgaben, Entscheidungen und Fehler.\n\n{1}'],
+  '만들지 않고 연결': ['Connect without creating', '作成せずに接続', '不创建直接连接', 'Ohne Anlegen verbinden'],
+  '만들고 연결': ['Create and connect', '作成して接続', '创建并连接', 'Anlegen und verbinden'],
+  '휴대폰 ROYALBOSS 앱 첫 화면에 이 코드를 붙여 넣으면 이 PC의 기능을 휴대폰에서 같은 메뉴로 쓸 수 있습니다. 실행은 이 PC가 합니다.': ['Paste this code on the first screen of the ROYALBOSS phone app to use this PC\'s features from your phone with the same menus. This PC does the work.', 'スマホのROYALBOSSアプリの最初の画面にこのコードを貼り付けると、このPCの機能をスマホから同じメニューで使えます。実行はこのPCが行います。', '在手机 ROYALBOSS 应用首屏粘贴此代码，即可在手机上用相同菜单使用此 PC 的功能。实际执行由此 PC 完成。', 'Füge diesen Code auf dem ersten Bildschirm der ROYALBOSS-Handy-App ein, um die Funktionen dieses PCs mit denselben Menüs vom Handy aus zu nutzen. Die Arbeit erledigt dieser PC.'],
+  'PC ROYALBOSS → 설정 → 휴대폰 연결 허용을 켜고, 나오는 연결 코드를 여기에 붙여 넣으세요. 연결하면 PC의 기능을 휴대폰에서 그대로 쓸 수 있고, 실행은 PC가 합니다.': ['On the PC, open ROYALBOSS → Settings → turn on Allow phone connection, then paste the pairing code here. Once connected you can use the PC\'s features from your phone; the PC does the work.', 'PCのROYALBOSS → 設定 → スマホ接続を許可をオンにし、表示される接続コードをここに貼り付けてください。接続するとPCの機能をスマホからそのまま使え、実行はPCが行います。', '在 PC 的 ROYALBOSS → 设置 → 打开允许手机连接，把显示的连接码粘贴到这里。连接后可在手机上直接使用 PC 的功能，实际执行由 PC 完成。', 'Am PC in ROYALBOSS → Einstellungen → Handy-Verbindung erlauben einschalten und den angezeigten Verbindungscode hier einfügen. Danach nutzt du die Funktionen des PCs vom Handy aus; die Arbeit erledigt der PC.'],
+  'PC에 말하기 (명령·질문 모두 PC가 처리)': ['Talk to the PC (commands and questions are handled by the PC)', 'PCに話す（命令も質問もPCが処理）', '对 PC 说（命令和问题都由 PC 处理）', 'Mit dem PC sprechen (Befehle und Fragen erledigt der PC)'],
+  'PC에 등록된 프로젝트가 없습니다': ['No projects registered on the PC', 'PCに登録されたプロジェクトはありません', 'PC 上没有已登记的项目', 'Auf dem PC sind keine Projekte eingetragen'],
+  '다시 읽기': ['Reload', '再読み込み', '重新读取', 'Neu laden'],
+  '메인 AI': ['Main AI', 'メインAI', '主 AI', 'Haupt-KI'],
+  'PC에서 {0} 연결하기': ['Connect {0} on the PC', 'PCで{0}を接続', '在 PC 上连接 {0}', '{0} am PC verbinden'],
+  '이 세션의 AI 배정: 자동': ['AI assignment for this session: automatic', 'このセッションのAI割り当て: 自動', '此会话的 AI 分配：自动', 'KI-Zuweisung für diese Sitzung: automatisch'],
+  '규칙 위 {0}개 · 아래 {1}개': ['Rules: {0} upper · {1} lower', 'ルール 上位 {0}件 · 下位 {1}件', '规则 上层 {0} 条 · 下层 {1} 条', 'Regeln: {0} oben · {1} unten'],
+  'PC가 앞의 일을 처리하는 중입니다': ['The PC is still working on the previous request', 'PCが前の作業を処理中です', 'PC 正在处理上一个请求', 'Der PC arbeitet noch an der vorigen Anfrage'],
+  '연결 코드를 가진 휴대폰은 이 PC의 채팅·프로젝트·세션 제목을 보고 조작할 수 있어요. 믿을 수 있는 와이파이에서만 켜고, 코드를 다른 사람에게 주지 마세요.': ['A phone with the pairing code can see and operate this PC\'s chat, projects and session titles. Turn this on only on a Wi-Fi you trust and don\'t share the code.', '接続コードを持つスマホは、このPCのチャット・プロジェクト・セッション名を見て操作できます。信頼できるWi-Fiでのみオンにし、コードを他人に渡さないでください。', '持有连接码的手机可以查看并操作此 PC 的聊天、项目和会话标题。请只在可信的 Wi-Fi 上开启，不要把代码交给他人。', 'Ein Handy mit dem Verbindungscode kann Chat, Projekte und Sitzungstitel dieses PCs sehen und bedienen. Nur in einem vertrauenswürdigen WLAN einschalten und den Code nicht weitergeben.'],
+  'PC에 닿지 않습니다. PC가 켜져 있고 절전 상태가 아닌지, 같은 와이파이인지, 윈도우 방화벽에서 ROYALBOSS가 허용됐는지 확인하세요.': ['Can\'t reach the PC. Check that it is on and not asleep, on the same Wi-Fi, and that Windows Firewall allows ROYALBOSS.', 'PCに接続できません。PCが起動中でスリープしていないか、同じWi-Fiか、WindowsファイアウォールでROYALBOSSが許可されているか確認してください。', '无法连接 PC。请确认 PC 已开机且未休眠、在同一 Wi-Fi，并且 Windows 防火墙已允许 ROYALBOSS。', 'PC nicht erreichbar. Prüfe, ob er an ist und nicht schläft, im selben WLAN ist und die Windows-Firewall ROYALBOSS erlaubt.'],
+  'PC는 v{0}, 휴대폰은 v{1}입니다. 설정에서 업데이트해 버전을 맞추세요.': ['PC is v{0}, phone is v{1}. Update in Settings so the versions match.', 'PCはv{0}、スマホはv{1}です。設定から更新してバージョンを合わせてください。', 'PC 为 v{0}，手机为 v{1}。请在设置中更新以统一版本。', 'PC hat v{0}, Handy hat v{1}. Aktualisiere in den Einstellungen, damit die Versionen gleich sind.'],
 };

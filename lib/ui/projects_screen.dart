@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/app_state.dart';
 import '../core/i18n.dart';
+import '../core/project_templates.dart';
 import '../hub/cli.dart';
+import 'savings_view.dart';
 
 /// 프로젝트: Claude Code · Gemini CLI · Codex CLI 연동 상태 + 연결된 프로젝트 + 명령·기록.
 class ProjectsScreen extends StatefulWidget {
@@ -40,6 +42,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       );
     }
     return ListView(padding: const EdgeInsets.all(16), children: [
+      FlowBoardView(app),
       Text(T.s('코딩 AI 연동'), style: th.textTheme.titleSmall),
       const SizedBox(height: 8),
       Wrap(spacing: 8, runSpacing: 8, children: [
@@ -57,7 +60,63 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       if (app.projects.isEmpty)
         Padding(padding: const EdgeInsets.all(16), child: Text(T.s('아직 연결된 프로젝트가 없습니다. "자동으로 찾기"를 누르세요.'), style: TextStyle(color: th.hintColor))),
       for (final p in app.projects) _project(p, th),
+      ..._imported(th),
     ]);
+  }
+
+  /// 가져온 프로젝트 연결: 그 폴더에 새 파일을 만들기 전에 이름을 보여 주고 묻는다.
+  Future<void> _link(String path, String name) async {
+    final miss = ProjectTemplates.missing(path, name);
+    var make = false;
+    if (miss.isNotEmpty) {
+      make = await showDialog<bool>(
+            context: context,
+            builder: (c) => AlertDialog(
+              title: Text(T.s('프로젝트 틀 파일을 만들까요?')),
+              content: Text(T.s('{0} 폴더에 아래 파일이 없어요. 만들면 AI가 할 일·결정·버그를 이 파일에 적어 가며 일해요.\n\n{1}', [path, miss.join('\n')])),
+              actions: [
+                TextButton(key: const Key('projects.tpl.no'), onPressed: () => Navigator.pop(c, false), child: Text(T.s('만들지 않고 연결'))),
+                FilledButton(key: const Key('projects.tpl.yes'), onPressed: () => Navigator.pop(c, true), child: Text(T.s('만들고 연결'))),
+              ],
+            ),
+          ) ??
+          false;
+    }
+    if (!mounted) return;
+    setState(() => app.importProject(path, templates: make));
+  }
+
+  /// 이 PC의 Claude Code·Codex·Gemini 기록에서 찾은 프로젝트. 누르면 위 목록에 연결된다.
+  List<Widget> _imported(ThemeData th) {
+    final linked = {for (final p in app.projects) p.path.toLowerCase().replaceAll('\\', '/')};
+    final list = [
+      for (final p in app.imported)
+        if (p.path.isNotEmpty && !p.source.endsWith('-web')) p
+    ];
+    if (list.isEmpty) return const [];
+    return [
+      const SizedBox(height: 20),
+      Text(T.s('이 PC에서 쓰던 프로젝트 ({0})', [list.length]), key: const Key('projects.imported'), style: th.textTheme.titleSmall),
+      Padding(
+        padding: const EdgeInsets.only(top: 2, bottom: 6),
+        child: Text(T.s('Claude Code·Codex·Gemini 기록에서 찾았어요. "연결"을 누르면 위 목록에 들어가 여기서 일을 시킬 수 있어요.'),
+            style: TextStyle(fontSize: 12, color: th.hintColor)),
+      ),
+      for (final p in list)
+        ListTile(
+          dense: true,
+          leading: const Icon(Icons.history, size: 20),
+          title: Text('${p.name} · ${T.s('세션 {0}개', [p.sessions.length])}'),
+          subtitle: Text(p.path, maxLines: 1, overflow: TextOverflow.ellipsis),
+          trailing: linked.contains(p.path.toLowerCase().replaceAll('\\', '/'))
+              ? const Icon(Icons.check, size: 18, color: Color(0xFF3DDC84))
+              : TextButton(
+                  key: Key('projects.link.${p.name}'),
+                  onPressed: () => _link(p.path, p.name),
+                  child: Text(T.s('연결')),
+                ),
+        ),
+    ];
   }
 
   Widget _project(Project p, ThemeData th) {

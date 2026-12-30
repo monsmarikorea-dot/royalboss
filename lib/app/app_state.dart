@@ -19,8 +19,15 @@ import '../core/guard.dart';
 import '../core/heartbeat.dart';
 import '../core/key_expiry.dart';
 import '../core/keys.dart';
+import '../core/rules.dart';
 import '../core/links.dart';
 import '../core/localai.dart';
+import '../core/chat_memory.dart';
+import '../core/flow.dart';
+import '../core/project_templates.dart';
+import '../core/savings.dart';
+import '../core/local_center.dart';
+import 'local_runtime.dart';
 import '../core/qwen.dart';
 import '../core/media.dart';
 import '../core/models.dart';
@@ -31,6 +38,9 @@ import '../core/policy.dart';
 import '../core/unreal.dart';
 import 'unreal_session.dart';
 import '../core/router.dart';
+import '../core/roles.dart';
+import '../core/ai_board.dart';
+import '../core/session_import.dart';
 import '../core/settings.dart';
 import '../core/totp.dart';
 import '../core/updates.dart';
@@ -38,7 +48,9 @@ import '../core/discovery.dart';
 import '../hub/cli.dart';
 import '../hub/gateway.dart';
 import '../hub/limits.dart';
+import 'remote_api.dart';
 import 'commands.dart';
+import 'verify.dart';
 import '../core/i18n.dart';
 
 /// 앱 전체 상태. 화면은 이것만 보고 그린다.
@@ -47,6 +59,7 @@ class AppState extends ChangeNotifier {
       : catalog = Catalog(settings),
         policy = Policy(settings) {
     router = LlmRouter(catalog, settings);
+    router.planOverride = (p, text) => assignFor().apply(p, text);
     links = LinkResolver(catalog);
     updates = Updates(settings, policy);
     commands = Commands(this);
@@ -69,8 +82,14 @@ class AppState extends ChangeNotifier {
   String get chatLockReason => groupAuth.lockReason;
 
   /// 구글 로그인 → 그룹 이용 신청. 허용 상태면 받은 토큰으로 바로 관리 서버에 붙는다.
-  Future<String> groupEnroll(String groupName) async {
-    final st = await groupAuth.signInAndEnroll(groupName, device: Platform.localHostname, hw: await hardwareCode());
+  Future<String> groupEnroll(String groupName, {bool moveHere = false}) async {
+    final st = await groupAuth.signInAndEnroll(groupName, device: Platform.localHostname, hw: await hardwareCode(), moveHere: moveHere);
+    // 드라이브 앱 폴더(PC 간 공유) 갱신 토큰은 기기 보안 저장소에만 둔다(다음 단계 공유 기능이 쓴다).
+    final g = groupAuth.google;
+    if (g is LoopbackGoogleSignIn && g.refreshToken.isNotEmpty) {
+      await KeyStore.put('google.drive', g.refreshToken);
+      g.refreshToken = '';
+    }
     await _afterGroupStatus();
     return st;
   }
@@ -252,7 +271,8 @@ class AppState extends ChangeNotifier {
   /// 구독 CLI로 답 한 번 받기. 로그인 문제면 기억해 두고 화면에 알린다.
   Future<String> askCli(String cliId, String prompt) async {
     try {
-      final text = await (cliAsker ?? cli.ask)(cliId, prompt);
+      // 유료 3사(구독 CLI)에는 관리자가 정한 상위·하위 규칙을 앞에 붙인다(규칙이 없으면 아무것도 붙이지 않음).
+      final text = await (cliAsker ?? cli.ask)(cliId, RuleBook.preamble(settings.rulesUpper, settings.rulesLower) + prompt);
       // 답이 왔으면 그 CLI는 지금 쓸 수 있다 → 앞선 실패로 걸린 대기를 풀어 바로 다시 쓴다(로그인 직후 등).
       router.usageOf('cli-$cliId')
         ..cooldownUntil = null
@@ -457,6 +477,30 @@ class AppState extends ChangeNotifier {
 
   final List<ChatMessage> chat = [];
   final List<Project> projects = [];
+
+  // v1.5.3 로컬 AI 센터·대화 요약 보관함
+  late final LocalRuntime local = LocalRuntime(settings)..onNotice = _localNotice;
+  final ChatMemory memory = ChatMemory();
+
+  // v1.5.4 작업 흐름판·아낀 토큰
+  final FlowBoard flows = FlowBoard();
+
+  /// 유료로 치는 업체: 메이저 3사(구독 CLI·API)와 유료 등급.
+  bool isPaidProvider(String id) {
+    if (id.startsWith('local-')) return false;
+    if (AiFrame.providersOf.values.any((l) => l.contains(id))) return true;
+    return catalog.byId(id)?.tier == Tier.premium;
+  }
+
+  /// 이번 달 아낀 토큰(추정).
+  SavingsReport savings({DateTime? now}) {
+    final t = now ?? DateTime.now();
+    return Savings.compute(router.records, isPaidProvider, now: t, summarySaved: Savings.readMonthly(settings.getString('summarySaved'), t));
+  }
+  bool _summarizing = false;
+  Timer? _summaryTimer;
+  final List<Timer> _timers = []; // start()가 건 타이머(종료 때 모두 해제)
+  bool _shutDown = false;
   final Map<String, List<JobEvent>> jobLog = {};
   bool busy = false;
   bool locked = false;
@@ -488,20 +532,50 @@ class AppState extends ChangeNotifier {
   }
 
   // ───── 시작 ─────
+  Timer _every(Duration d, void Function(Timer) f) {
+    final t = Timer.periodic(d, f);
+    _timers.add(t);
+    return t;
+  }
+
+  Timer _after(Duration d, void Function() f) {
+    final t = Timer(d, f);
+    _timers.add(t);
+    return t;
+  }
+
   Future<void> start() async {
     // 지난 실행이 시작 20초를 못 버티고 꺼졌으면 비정상 종료로 기록(관리자 보고).
     if (settings.crashCount >= 1) IncidentLog.record('crash', T.s('지난 실행이 시작 직후 비정상 종료됨'));
     await settings.markStarting();
     final hang = HangWatch();
-    Timer.periodic(hang.period, (_) {
+    _every(hang.period, (_) {
       final sec = hang.tick();
       if (sec != null) IncidentLog.record('hang', '화면 멈춤 ${sec}s');
     });
+    // 휴대폰은 PC 설치판의 리모컨: 자기 AI·키·로컬 AI·보고는 돌리지 않고 PC를 찾고 앱 업데이트만 확인한다.
+    if (!isHub) {
+      if (settings.hubUrl.isNotEmpty) unawaited(findHub());
+      if (await updates.check()) notifyListeners();
+      return;
+    }
     unawaited(refreshFrame());
-    Timer.periodic(const Duration(minutes: 1), (_) => unawaited(refreshFrame()));
+    _every(const Duration(minutes: 1), (_) => unawaited(refreshFrame()));
+    // v1.5.6: 쓰던 프로젝트·세션 가져오기 + 지휘판의 로컬 AI 상태
+    unawaited(refreshImported());
+    unawaited(refreshLocalBoard());
+    _every(const Duration(seconds: 20), (_) => unawaited(refreshLocalBoard())); // 꺼졌는데 초록으로 남지 않게
+    _every(const Duration(minutes: 10), (_) => unawaited(refreshImported()));
     await Guard.I.rememberSelf();
     if (Guard.I.debuggerPresent) notice = T.s('보안: 디버거가 감지되었습니다. 키·프로젝트 실행이 잠깁니다.');
     catalog.startAutoRefresh(notifyListeners); // 최초 실행 1분 안 + 하루 1회
+    // v1.5.3 로컬 AI 센터: ROYALBOSS와 함께 켠다(서버 → 사양 → 메모리 배분 → 감시)
+    if (isHub && LocalRuntime.supported() && settings.localWithApp) {
+      unawaited(local.startAll().then((r) {
+        if (r == 'other_running' && local.lastBlocked != null) notice = local.lastBlocked!;
+        if (r == 'ok' || r == 'other_running') notifyListeners();
+      }).catchError((Object e) => ErrorLog.add(T.s('로컬 AI 시작 실패: {0}', [e]))));
+    }
     if (isHub) {
       JobLimits.instance.registerRestart();
       JobLimits.instance.configure(cpuPercent: settings.cpuLimitPercent, memGb: settings.memLimitGb);
@@ -520,14 +594,14 @@ class AppState extends ChangeNotifier {
     // 그룹 인증: 시작할 때와 1분마다 허용 여부·그룹 업데이트 신호를 확인(실패는 조용히 다음 주기에).
     if (settings.adminUrl.isNotEmpty) unawaited(groupRefresh().catchError((_) => ''));
     if (autoFindVerifyServer) unawaited(findVerifyServer().catchError((_) {}));
-    Timer.periodic(const Duration(minutes: 1), (_) {
+    _every(const Duration(minutes: 1), (_) {
       if (settings.adminUrl.isNotEmpty) unawaited(groupRefresh().catchError((_) => ''));
     });
     if (await updates.check()) notifyListeners();
     // 주기적 키 상태 점검 (시작 1분 뒤 + 6시간마다)
-    Timer(const Duration(minutes: 1), () => router.healthCheck().then((_) => notifyListeners()));
-    Timer.periodic(const Duration(hours: 6), (_) => router.healthCheck().then((_) => notifyListeners()));
-    Timer(const Duration(seconds: 20), () {
+    _after(const Duration(minutes: 1), () => router.healthCheck().then((_) => notifyListeners()));
+    _every(const Duration(hours: 6), (_) => router.healthCheck().then((_) => notifyListeners()));
+    _after(const Duration(seconds: 20), () {
       settings.markStarted(); // 20초 버티면 정상 시작으로 봄
       if (!Platform.isAndroid) Updates.markHealthy(); // 업데이트 직후였다면 롤백 대기 해제
     });
@@ -541,8 +615,8 @@ class AppState extends ChangeNotifier {
       ErrorLog.add(T.s('자동 업데이트 실패: {0}', [e]));
       return false;
     }));
-    Timer(const Duration(minutes: 2), autoUpdate);
-    Timer.periodic(const Duration(hours: 1), (_) => autoUpdate());
+    _after(const Duration(minutes: 2), autoUpdate);
+    _every(const Duration(hours: 1), (_) => autoUpdate());
   }
 
   Future<void> startGateway() async {
@@ -556,7 +630,9 @@ class AppState extends ChangeNotifier {
       gateway = Gateway(router, cli, () => projects, () => unifiedKey, updateInfo: updates.infoForHub)
         ..runProject = ((p, prompt, sink) => runProject(p, prompt, sink: sink))
         ..runCommand = commands.handleCollect
-        ..frameSync = _frameForPhone;
+        ..frameSync = _frameForPhone
+        ..remoteState = this.remoteState
+        ..remoteCall = this.remoteCall;
       // 기본 포트가 다른 프로그램에 잡혀 있으면 다음 포트로 옮겨 연다(휴대폰은 같은 망 탐색으로 새 포트를 찾는다).
       // 단, 그 포트의 주인이 이미 실행 중인 이 ROYALBOSS면 중복 실행이므로 열지 않는다.
       Object? last;
@@ -668,6 +744,10 @@ class AppState extends ChangeNotifier {
       chat
         ..clear()
         ..addAll(cj.map((e) => ChatMessage.fromJson((e as Map).cast<String, dynamic>())));
+      memory.decode(settings.getString('summaries'));
+      try {
+        flows.items.addAll((jsonDecode(settings.getString('flows') ?? '[]') as List).map((e) => TaskFlow.fromJson(e as Map)));
+      } catch (_) {}
     } catch (e) {
       ErrorLog.add(T.s('저장된 대화·프로젝트 복구 실패: {0}', [e]));
     }
@@ -675,14 +755,210 @@ class AppState extends ChangeNotifier {
 
   Future<void> saveLocal() async {
     await settings.setString('projects', jsonEncode(projects.map((p) => p.toJson()).toList()));
+    // 앱 메모리도 무한히 늘지 않게: 600개를 넘으면 오래된 것을 파일 보관함으로 넘기고 비운다.
+    if (chat.length > 600) {
+      final old = chat.sublist(0, chat.length - 400);
+      chat.removeRange(0, chat.length - 400);
+      await _archive('chat-archive.jsonl', old.map((m) => m.toJson()));
+    }
     final keep = chat.length > 400 ? chat.sublist(chat.length - 400) : chat;
     await settings.setString('chat', jsonEncode(keep.map((m) => m.toJson()).toList()));
+    final over = memory.archiveOverflow();
+    if (over.isNotEmpty) await _archive('summary-archive.jsonl', over.map((x) => x.toJson()));
+    await settings.setString('summaries', memory.encode());
+    await settings.setString('flows', jsonEncode([for (final f in flows.items) f.toJson()]));
+  }
+
+  /// 원문 보관함(앱 폴더): 지우지 않고 덧붙이기만 한다. 모델과 상관없는 JSON 한 줄씩.
+  Future<void> _archive(String name, Iterable<Map<String, dynamic>> rows) async {
+    try {
+      final dir = Directory('${Platform.environment['APPDATA'] ?? Directory.systemTemp.path}${Platform.pathSeparator}ROYALBOSS');
+      await dir.create(recursive: true);
+      await File('${dir.path}${Platform.pathSeparator}$name')
+          .writeAsString(rows.map((r) => '${jsonEncode(r)}\n').join(), mode: FileMode.append, flush: true);
+    } catch (e) {
+      ErrorLog.add(T.s('대화 보관함 저장 실패: {0}', [e]));
+    }
+  }
+
+  // ───── v1.5.3 대화 요약(로컬 AI) ─────
+  /// 요약할 때가 됐으면 한가할 때(답이 끝나고 20초 동안 새 요청이 없을 때) 요약한다.
+  void _summarizeWhenIdle() {
+    if (!memory.due(chat)) return;
+    _summaryTimer?.cancel();
+    _summaryTimer = Timer(const Duration(seconds: 20), () {
+      if (!busy) unawaited(summarizeNow());
+    });
+  }
+
+  /// 지금 요약. 요약 모델은 로컬 AI만 쓴다(대화에 개인정보가 있을 수 있어 무료 AI로 보내지 않음).
+  /// 결과: 'ok' | 'none'(로컬 모델 없음) | 'nothing'(요약할 것 없음) | 'fail'
+  Future<String> summarizeNow() async {
+    if (_summarizing || remoteMode) return 'nothing';
+    _summarizing = true;
+    try {
+      if (local.spec == null) await local.readSpec();
+      final model = local.summaryModelFor(await local.installed());
+      if (model == null) return 'none';
+      final alloc = local.plan.where((a) => a.model == model).firstOrNull;
+      final ctx = alloc?.ctx ?? LocalCenter.info(model).ctx;
+      final lowSpec = (local.spec?.tier ?? SpecTier.low) == SpecTier.low;
+      final s = await ChatMemory.build(
+        all: chat,
+        previous: memory.latest,
+        model: 'local:$model',
+        ctx: ctx,
+        run: (p, {required int ctx}) => local.summarize(model, p, ctx: ctx),
+        localCheck: lowSpec ? null : (src, sum) => local.crossCheck(model, src, sum, ctx: ctx),
+      );
+      if (s == null) return memory.due(chat) ? 'fail' : 'nothing';
+      memory.summaries.add(s);
+      await saveLocal();
+      return 'ok';
+    } finally {
+      _summarizing = false;
+    }
+  }
+
+  void _localNotice(String code) {
+    if (code == 'local_restart') {
+      notice = T.s('로컬 AI 서버가 멈춰 다시 켰습니다.');
+    } else if (code == 'local_stop') {
+      notice = T.s('메모리가 계속 부족해 로컬 AI를 내렸습니다. 필요하면 다시 올립니다.');
+    } else if (code.startsWith('local_unload:')) {
+      notice = T.s('메모리가 부족해 뒤 순서 로컬 AI({0})를 내렸습니다.', [code.substring(13)]);
+    }
+    IncidentLog.record('local_ai', code);
+    notifyListeners();
+  }
+
+  /// ROYALBOSS 종료: 로컬 AI 모두 끄기 + 타이머·연결 정리 + 저장.
+  Future<void> shutdown() async {
+    if (_shutDown) return;
+    _shutDown = true;
+    for (final t in _timers) {
+      t.cancel();
+    }
+    _timers.clear();
+    _summaryTimer?.cancel();
+    heartbeat?.stop();
+    try {
+      await local.close().timeout(const Duration(seconds: 8));
+    } catch (_) {}
+    await saveLocal();
   }
 
   void refresh() => notifyListeners();
 
   void say(String text) {
     chat.add(ChatMessage('assistant', text, system: true));
+    notifyListeners();
+  }
+
+  // ───── v1.5.6: 가져온 프로젝트·세션, 세션별 AI 배정, 상단 AI 지휘판 ─────
+  /// 이 PC에서 쓰던 Claude Code·Codex·Gemini 프로젝트·세션(+ 넣어 준 웹 내보내기 파일).
+  List<ImportedProject> imported = [];
+
+  /// 지금 고른 세션 키: '' = ROYALBOSS 새 세션, '<출처>:<세션 id>' = 가져온 세션.
+  String sessionKey = '';
+  String sessionTitle = '';
+  int _sessionSavedStart = 0;
+
+  /// 로컬 AI(Ollama)에 설치된 모델(지휘판 표시용, 1분마다 갱신).
+  List<String> localInstalled = [];
+  bool localUp = false;
+
+  /// 가져온 목록을 다시 읽는다(CLI 기록은 자동, 웹 내보내기는 저장된 것 유지).
+  Future<void> refreshImported({String? homeDir}) async {
+    if (!isHub) return;
+    // 테스트에서는 실행하는 컴퓨터의 진짜 기록을 읽지 않는다(경로를 준 경우만).
+    if (homeDir == null && Platform.environment.containsKey('FLUTTER_TEST')) return;
+    try {
+      final cliProjects = await SessionImport.scanAll(homeDir: homeDir);
+      final web = SessionImport.decode(settings.getString('import.web'));
+      imported = [...cliProjects, ...web];
+      notifyListeners();
+    } catch (e) {
+      ErrorLog.add(T.s('세션 가져오기 실패: {0}', [e]));
+    }
+  }
+
+  /// claude.ai·ChatGPT "데이터 내보내기"의 conversations.json(+ claude.ai의 projects.json)을 넣는다.
+  Future<int> importExport(String conversationsJson, {String? projectsJson}) async {
+    final ps = SessionImport.parseExport(conversationsJson,
+        claudeProjects: projectsJson == null ? const {} : SessionImport.parseClaudeProjects(projectsJson));
+    if (ps.isEmpty) return 0;
+    final src = ps.first.source;
+    final keep = SessionImport.decode(settings.getString('import.web')).where((p) => p.source != src);
+    final web = [...keep, ...ps];
+    await settings.setString('import.web', SessionImport.encode(web));
+    imported = [...imported.where((p) => p.source != src), ...ps];
+    notifyListeners();
+    return ps.fold<int>(0, (a, p) => a + p.sessions.length);
+  }
+
+  /// 왼쪽 메뉴에서 세션을 고른다(빈 키 = 새 세션).
+  void openSession(String key, String title) {
+    sessionKey = key;
+    sessionTitle = title;
+    _sessionSavedStart = savings().saved;
+    notifyListeners();
+  }
+
+  /// 이 세션을 연 뒤로 아낀 토큰(추정).
+  int get sessionSaved {
+    final n = savings().saved - _sessionSavedStart;
+    return n < 0 ? 0 : n;
+  }
+
+  SessionAssign assignFor([String? key]) => SessionAssign.decode(settings.getString('assign.${key ?? sessionKey}'));
+
+  Future<void> setAssign(SessionAssign a, [String? key]) async {
+    await settings.setString('assign.${key ?? sessionKey}', a.encode());
+    notifyListeners();
+  }
+
+  /// 상단 지휘판 입력.
+  BoardInput boardInput() {
+    final slots = local.slots(localInstalled);
+    bool inst(String id) => cli.installed[id] ?? false;
+    return BoardInput(
+      localMain: slots.isNotEmpty
+          ? slots.first.model
+          : (localInstalled.isNotEmpty ? localInstalled.first : (settings.localPriority.isNotEmpty ? settings.localPriority.first : null)),
+      localSecond: slots.length > 1 ? slots[1].model : null,
+      localUp: localUp,
+      cli: {
+        'claude': (inst('claude'), frameConnected('claude')),
+        'codex': (inst('codex'), frameConnected('openai')),
+        'gemini': (inst('gemini'), frameConnected('gemini')),
+      },
+      freeLlmApi: frameConnected('freellmapi'),
+      directKeys: frame.freeApiActive ? catalog.providers.where((p) => p.needsKey && KeyStore.has(p.id)).length : 0,
+      upperRules: settings.rulesUpper.length,
+      lowerRules: settings.rulesLower.length,
+      lastRole: router.lastPlan?.role,
+      lastProvider: router.records.isEmpty ? '' : router.records.last.provider,
+    );
+  }
+
+  Future<void> refreshLocalBoard() async {
+    if (!isHub || !LocalRuntime.supported()) return;
+    final up = await local.up();
+    // 서버가 잠깐 꺼져도(다시 켜는 중) 마지막으로 본 모델 목록은 유지한다 → "설치 전"으로 잘못 보이지 않게.
+    final inst = up ? await local.installed() : localInstalled;
+    if (up != localUp || inst.join(',') != localInstalled.join(',')) {
+      localUp = up;
+      localInstalled = inst;
+      notifyListeners();
+    }
+  }
+
+  /// 첫 실행 설정을 마쳤는가(마친 뒤에만 상단을 접을 수 있다).
+  bool get setupDone => (settings.getString('setup.done') ?? '').isNotEmpty;
+
+  Future<void> finishSetup() async {
+    await settings.setString('setup.done', DateTime.now().toIso8601String());
     notifyListeners();
   }
 
@@ -727,12 +1003,20 @@ class AppState extends ChangeNotifier {
       chat.add(ChatMessage('assistant', '${j['text']}', via: '${j['via']}'));
       return;
     }
-    final hist = chat.where((m) => !m.system).toList();
+    // 요약본이 있으면 [요약 + 원문 고정 구역 + 그 뒤 대화]만 보낸다(이전 대화 다시 읽는 토큰 절약).
+    final full = chat.where((m) => !m.system).toList();
+    final hist = memory.context(full);
     final r = strategy == 'fusion' ? await router.fusion(hist) : await router.chat(hist, strategy: strategy);
+    // v1.5.4 아낀 토큰: 요약 덕분에 유료 AI에 보내지 않은 이전 대화(원래 길이 − 보낸 길이)
+    if (hist.length != full.length && isPaidProvider(r.provider.id)) {
+      int len(List<ChatMessage> l) => l.fold(0, (n, m) => n + ChatMemory.estimateTokens(m.content));
+      await settings.setString('summarySaved', Savings.addMonthly(settings.getString('summarySaved'), DateTime.now(), len(full) - len(hist)));
+    }
     if (r.masked.isNotEmpty) {
       say(T.s('개인정보 {0}건({1})을 가리고 {2}에 보냈습니다.', [r.masked.length, r.masked.map((f) => f.kind).toSet().join(', '), r.provider.name]));
     }
     chat.add(ChatMessage('assistant', r.text, via: T.s('{0} · {1} · {2}초', [r.provider.name, r.model, (r.ms / 1000).toStringAsFixed(1)])));
+    _summarizeWhenIdle();
   }
 
   /// 코딩 도구가 ROYALBOSS를 쓰도록 설정하는 방법 (FreeLLMAPI의 setup 명령 대응).
@@ -911,11 +1195,58 @@ class AppState extends ChangeNotifier {
     }
     final log = jobLog.putIfAbsent(p.name, () => []);
     final maxFix = settings.autoRecover ? settings.autoFixAttempts : 0;
+    // v1.5.2: 작업마다 따로 떼어 둔 폴더(git worktree)에서 일한다. 새 폴더라 새 대화로 시작한다(긴 대화 다시 읽기 없음).
+    final id = 't${DateTime.now().millisecondsSinceEpoch}';
+    final wt = settings.useWorktree ? await Worktree.create(p.path, id, cmd: verifyCmd) : null;
+    final work = wt == null ? p : (Project(p.name, wt.path, order: p.order));
+    if (wt != null) sink?.call(JobEvent(T.s('따로 떼어 둔 작업 폴더에서 진행합니다(합격하면 원래 폴더에 합침)'), kind: 'info'));
+    // 무료 먼저, 처음부터 어렵거나 위험한 일은 유료 코딩 AI로(v1.5.1 분류).
+    final (frameOrder, _) = frameJobPlan();
+    final freeOrder = [...?frameOrder?.where((c) => c.endsWith('@free'))];
+    final paidOrder = frameOrder?.where((c) => !c.endsWith('@free')).toList();
+    final plan = RoleClassifier.classify(prompt);
+    final hard = plan.risky || plan.difficulty >= 3;
+    final flow = flows.start(p.name, prompt)
+      ..set('classify', FlowState.done, T.s('난이도 {0}{1}', [plan.difficulty, plan.risky ? T.s(' · 위험') : '']));
+    notifyListeners();
+    final hasFree = freeOrder.isNotEmpty && paidOrder != null && paidOrder.isNotEmpty && maxFix > 0;
     var attempt = 0;
     var curPrompt = prompt;
+    var ok = false;
+    var escalated = false;
     while (true) {
-      final v = await _consumeRun(p, curPrompt, sink, log);
-      if (v.kind == 'ok' || !v.retryable) break;
+      final free = Escalation.useFree(attempt: attempt, hasFree: hasFree, hardFromStart: hard);
+      if (hasFree && !free && !escalated && attempt > 0) {
+        // 무료로 2번 막힘 → 유료로 승격(하루 상한 넘으면 관리자 승인)
+        if (!await _allowPaidEscalation(p, sink)) break;
+        escalated = true;
+        final (stat, _) = wt == null ? ('', '') : await wt.changes(cmd: verifyCmd);
+        final lastErr = log.where((e) => e.kind == 'error' || e.kind == 'out').map((e) => e.text).toList();
+        curPrompt = Escalation.brief(task: prompt, changed: stat, error: lastErr.skip(lastErr.length > 30 ? lastErr.length - 30 : 0).join('\n'));
+        sink?.call(JobEvent(T.s('무료 AI로 {0}번 막혀 유료 코딩 AI로 넘깁니다(짧은 지시서만 보냄)', [Escalation.freeTries]), kind: 'switch'));
+      }
+      final order = !hasFree ? null : (free ? freeOrder : paidOrder);
+      flow
+        ..set('assign', FlowState.done, !hasFree ? T.s('프레임 기본') : (free ? T.s('무료') : T.s('유료')))
+        ..set('run', FlowState.active)
+        ..set('check', FlowState.waiting)
+        ..set('review', FlowState.waiting);
+      notifyListeners();
+      Checkpoint.save(p.path, id, {'task': prompt, 'attempt': attempt, 'stage': 'run', 'free': free, 'worktree': wt?.path});
+      var v = await _consumeRun(work, curPrompt, sink, log, order: order);
+      flow.set('run', v.kind == 'ok' ? FlowState.done : FlowState.failed, v.kind == 'ok' ? null : v.reason);
+      if (v.kind == 'ok' && settings.verifyChecks) v = await _verify(work, wt, prompt, sink, id, flow: flow);
+      if (v.kind == 'ok') {
+        for (final st in ['check', 'review']) {
+          if (flow.state[st] == FlowState.waiting) flow.set(st, FlowState.skipped);
+        }
+      }
+      notifyListeners();
+      if (v.kind == 'ok') {
+        ok = true;
+        break;
+      }
+      if (!v.retryable) break;
       if (attempt >= maxFix) {
         // 자가수리 상한 초과: 묻지 않고, 멈춘 뒤 '무엇이·왜 막혔는지' 사후 보고.
         if (attempt > 0) {
@@ -927,25 +1258,122 @@ class AppState extends ChangeNotifier {
       }
       attempt++;
       sink?.call(JobEvent(T.s('문제 감지({0}: {1}) → 원인 분석 후 접근을 바꿔 자동 재시도 {2}/{3}', [v.kind == 'looped' ? T.s('무한루프') : T.s('반복 실패'), v.reason, attempt, maxFix]), kind: 'info'));
-      final fix = await _autoDiagnoseFix(p, log, v);
+      if (escalated) {
+        curPrompt = '$curPrompt\n\n[다시 시도 $attempt/$maxFix] 직전 시도가 "${v.reason}"(으)로 막혔습니다. 원인을 고쳐 다시 검사하세요.';
+        continue;
+      }
+      // 같은 지시를 되풀이하지 않는다: 원인 한 줄을 붙여 지시를 고친다.
+      final fix = await _autoDiagnoseFix(p, log, v, rotate: !hasFree);
       curPrompt = '$prompt\n\n[자동 복구 $attempt/$maxFix] 직전 시도가 "${v.reason}"(으)로 막혔습니다. '
           '같은 방식을 반복하지 말고 접근을 바꿔 이어가세요: $fix';
     }
+    if (wt != null) {
+      if (ok && await wt.mergeBack('ROYALBOSS: ${prompt.length > 60 ? prompt.substring(0, 60) : prompt}', cmd: verifyCmd)) {
+        sink?.call(JobEvent(T.s('검사를 통과해 원래 폴더에 합쳤습니다'), kind: 'info'));
+      } else if (ok) {
+        sink?.call(JobEvent(T.s('원래 폴더와 겹치는 변경이 있어 합치지 못했습니다. 결과는 {0} 에 남겨 두었습니다', [wt.path]), kind: 'error'));
+      } else {
+        await wt.discard(cmd: verifyCmd); // 실패하면 원래 폴더는 처음 그대로
+        sink?.call(JobEvent(T.s('작업이 통과하지 못해 바뀐 내용을 버렸습니다. 원래 폴더는 그대로입니다'), kind: 'info'));
+      }
+    }
+    if (ok || wt != null) Checkpoint.clear(p.path, id);
     await saveLocal();
+  }
+
+  /// 테스트 주입점: 프로젝트를 추가할 때 틀 파일을 만들지(기본 켬).
+  bool autoProjectTemplates = true;
+
+  /// 테스트 주입점: 검사·git 명령 실행기.
+  CmdRunner verifyCmd = runCmd;
+
+  /// 테스트 확인용: 각 시도에서 쓴 AI 순서(null = 프레임 기본).
+  @visibleForTesting
+  final runOrders = <List<String>?>[];
+
+  /// 검사 4단. 실패하면 다시 시도할 수 있는 실패로 돌려준다.
+  Future<_JobVerdict> _verify(Project work, Worktree? wt, String task, void Function(JobEvent)? sink, String id, {TaskFlow? flow}) async {
+    final checks = Checks.detect(work.path);
+    final res = await Checks.run(work.path, checks,
+        cmd: verifyCmd,
+        judge: wt == null ? null : () => _judge(task, wt),
+        onStage: (s) {
+          flow?.set(FlowBoard.stepOfCheck(s), FlowState.active);
+          notifyListeners();
+          Checkpoint.save(work.path == wt?.path ? wt!.repo : work.path, id, {'task': task, 'stage': s});
+        });
+    if (flow != null) {
+      for (final st in ['check', 'review']) {
+        final mine = res.where((r) => FlowBoard.stepOfCheck(r.stage) == st).toList();
+        final failed = mine.where((r) => !r.ok).firstOrNull;
+        flow.set(st, failed != null ? FlowState.failed : (mine.every((r) => r.skipped) ? FlowState.skipped : FlowState.done), failed?.detail);
+      }
+    }
+    final bad = res.where((r) => !r.ok).toList();
+    final done = res.where((r) => !r.skipped).map((r) => r.stage).join(', ');
+    if (bad.isEmpty) {
+      if (done.isNotEmpty) sink?.call(JobEvent(T.s('검사 통과: {0}', [done]), kind: 'info'));
+      return _JobVerdict('ok', '', retryable: false);
+    }
+    final b = bad.first;
+    sink?.call(JobEvent(T.s('검사 실패({0}): {1}', [b.stage, b.detail]), kind: 'error'));
+    return _JobVerdict('failed', '${b.stage}: ${b.detail}', retryable: true);
+  }
+
+  /// 다른 계열 판정: 무료 쪽(다른 계열) AI가 요청과 바뀐 내용이 맞는지 PASS/FAIL. 판정할 AI가 없으면 null(건너뜀).
+  Future<bool?> _judge(String task, Worktree wt) async {
+    try {
+      final (stat, diff) = await wt.changes(cmd: verifyCmd);
+      if (stat.trim().isEmpty) return null;
+      final q = 'You are a strict reviewer. Does this change do what the request asks? Answer PASS or FAIL on the first line.\n\n'
+          'Request:\n${task.length > 1500 ? task.substring(0, 1500) : task}\n\nChanged files:\n$stat\n\nDiff (partial):\n${diff.length > 6000 ? diff.substring(0, 6000) : diff}';
+      final r = await router.chat([ChatMessage('user', q)], strategy: frame.active ? 'frame:light' : 'auto:free');
+      final first = r.text.trim().toUpperCase();
+      if (first.startsWith('PASS')) return true;
+      if (first.startsWith('FAIL')) return false;
+      return null;
+    } catch (_) {
+      return null; // 코드 보호·AI 없음: 판정은 건너뛰고 다른 검사로 판단
+    }
+  }
+
+  /// 무료→유료 승격 하루 상한. 넘으면 관리자 승인을 받는다.
+  Future<bool> _allowPaidEscalation(Project p, void Function(JobEvent)? sink) async {
+    final day = DateTime.now().toIso8601String().substring(0, 10);
+    final raw = settings.getString('paidEscalations') ?? '';
+    var n = raw.startsWith('$day:') ? int.tryParse(raw.substring(11)) ?? 0 : 0;
+    if (settings.paidEscalationsPerDay > 0 && n >= settings.paidEscalationsPerDay) {
+      sink?.call(JobEvent(T.s('오늘 유료 승격 상한({0}번)에 닿아 관리자 승인을 요청했습니다', [settings.paidEscalationsPerDay]), kind: 'info'));
+      var approved = false;
+      try {
+        approved = await policy.requestAndWait('paid_escalation', p.name, onStatus: (s) => sink?.call(JobEvent(s, kind: 'info')));
+      } catch (e) {
+        sink?.call(JobEvent(ErrorLog.redact('$e'), kind: 'info')); // 관리 서버 없음 → 승인 못 받음
+      }
+      if (!approved) {
+        sink?.call(JobEvent(T.s('유료 승격이 승인되지 않아 멈췄습니다'), kind: 'error'));
+        return false;
+      }
+    }
+    n++;
+    await settings.setString('paidEscalations', '$day:$n');
+    return true;
   }
 
   /// 테스트·확장용 주입점: 한 번의 프로젝트 실행 스트림(기본은 CLI 실행).
   Stream<JobEvent> Function(Project p, String prompt)? projectRunner;
-  Stream<JobEvent> _runOnceStream(Project p, String prompt) =>
-      (projectRunner ??
-          (pp, s) {
-            final (order, env) = frameJobPlan();
-            return cli.run(pp, s, permission: settings.permissionMode, switchAt: settings.switchAtPercent, order: order, env: env);
-          })(p, prompt);
+  Stream<JobEvent> _runOnceStream(Project p, String prompt, {List<String>? order}) {
+    runOrders.add(order);
+    return (projectRunner ??
+        (pp, s) {
+          final (frameOrder, env) = frameJobPlan();
+          return cli.run(pp, s, permission: settings.permissionMode, switchAt: settings.switchAtPercent, order: order ?? frameOrder, env: env);
+        })(p, prompt);
+  }
 
   /// 한 번 실행하며 무한루프·반복실패를 감지한다. done으로 끝나면 ok, 에러로 끝나면 failed,
   /// 같은 출력이 계속 반복되거나 이벤트가 폭주하면 looped(둘 다 자동 복구 대상).
-  Future<_JobVerdict> _consumeRun(Project p, String prompt, void Function(JobEvent)? sink, List<JobEvent> log) async {
+  Future<_JobVerdict> _consumeRun(Project p, String prompt, void Function(JobEvent)? sink, List<JobEvent> log, {List<String>? order}) async {
     String? lastLine;
     var repeat = 0;
     var n = 0;
@@ -953,7 +1381,7 @@ class AppState extends ChangeNotifier {
     var sawError = false;
     var errText = '';
     var looped = false;
-    await for (final e in _runOnceStream(p, prompt)) {
+    await for (final e in _runOnceStream(p, prompt, order: order)) {
       log.add(e);
       if (log.length > 2000) log.removeAt(0);
       sink?.call(e);
@@ -992,8 +1420,8 @@ class AppState extends ChangeNotifier {
   }
 
   /// 묻지 않고 스스로: 접근을 바꾼다(다음 AI가 먼저 오게 순서 회전) + 가능하면 원인 한 줄 분석.
-  Future<String> _autoDiagnoseFix(Project p, List<JobEvent> log, _JobVerdict v) async {
-    if (p.order.length > 1) p.order.add(p.order.removeAt(0)); // 다른 AI로 바꿔 접근 전환
+  Future<String> _autoDiagnoseFix(Project p, List<JobEvent> log, _JobVerdict v, {bool rotate = true}) async {
+    if (rotate && p.order.length > 1) p.order.add(p.order.removeAt(0)); // 다른 AI로 바꿔 접근 전환
     var note = T.s('다른 AI({0})로 바꾸고, 막혔던 단계를 건너뛰거나 더 작게 쪼개 진행합니다.', [p.order.first]);
     try {
       final recent = log.where((e) => e.kind == 'out' || e.kind == 'error').map((e) => e.text).toList();
@@ -1008,7 +1436,8 @@ class AppState extends ChangeNotifier {
     return note;
   }
 
-  Project addProject(String path) {
+  /// [templates]가 false면 틀 파일을 만들지 않는다(가져온 프로젝트 연결은 화면에서 먼저 묻는다).
+  Project addProject(String path, {bool templates = true}) {
     final norm = path.replaceAll(RegExp(r'[\\/]+$'), '');
     for (final p in projects) {
       if (p.path.toLowerCase() == norm.toLowerCase()) return p;
@@ -1020,6 +1449,11 @@ class AppState extends ChangeNotifier {
     ];
     final p = Project(name, norm, order: order.isEmpty ? ['claude', 'gemini', 'codex'] : order);
     projects.add(p);
+    // v1.5.4: 프로젝트 틀(GDD·TASKS·DECISIONS·BUGS·CHANGELOG·CLAUDE.md) — 없는 것만 만든다
+    if (isHub && autoProjectTemplates && templates) {
+      final made = ProjectTemplates.ensure(norm, name);
+      if (made.isNotEmpty) say(T.s('프로젝트 틀을 만들었습니다: {0}', [made.join(', ')]));
+    }
     saveLocal();
     notifyListeners();
     return p;
@@ -1036,7 +1470,7 @@ class AppState extends ChangeNotifier {
   // 채팅·버튼·프로젝트 메뉴·원격(관리자)에서 모두 이 하나의 표면을 쓴다.
 
   /// 프로젝트 가져오기(폴더 import). 이미 있으면 그 프로젝트를 돌려준다.
-  Project importProject(String path) => addProject(path);
+  Project importProject(String path, {bool templates = true}) => addProject(path, templates: templates);
 
   Project? projectByName(String name) {
     final n = name.trim().toLowerCase();
