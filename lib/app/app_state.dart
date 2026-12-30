@@ -22,6 +22,9 @@ import '../core/keys.dart';
 import '../core/links.dart';
 import '../core/localai.dart';
 import '../core/chat_memory.dart';
+import '../core/flow.dart';
+import '../core/project_templates.dart';
+import '../core/savings.dart';
 import '../core/local_center.dart';
 import 'local_runtime.dart';
 import '../core/qwen.dart';
@@ -466,6 +469,22 @@ class AppState extends ChangeNotifier {
   // v1.5.3 로컬 AI 센터·대화 요약 보관함
   late final LocalRuntime local = LocalRuntime(settings)..onNotice = _localNotice;
   final ChatMemory memory = ChatMemory();
+
+  // v1.5.4 작업 흐름판·아낀 토큰
+  final FlowBoard flows = FlowBoard();
+
+  /// 유료로 치는 업체: 메이저 3사(구독 CLI·API)와 유료 등급.
+  bool isPaidProvider(String id) {
+    if (id.startsWith('local-')) return false;
+    if (AiFrame.providersOf.values.any((l) => l.contains(id))) return true;
+    return catalog.byId(id)?.tier == Tier.premium;
+  }
+
+  /// 이번 달 아낀 토큰(추정).
+  SavingsReport savings({DateTime? now}) {
+    final t = now ?? DateTime.now();
+    return Savings.compute(router.records, isPaidProvider, now: t, summarySaved: Savings.readMonthly(settings.getString('summarySaved'), t));
+  }
   bool _summarizing = false;
   Timer? _summaryTimer;
   final List<Timer> _timers = []; // start()가 건 타이머(종료 때 모두 해제)
@@ -700,6 +719,9 @@ class AppState extends ChangeNotifier {
         ..clear()
         ..addAll(cj.map((e) => ChatMessage.fromJson((e as Map).cast<String, dynamic>())));
       memory.decode(settings.getString('summaries'));
+      try {
+        flows.items.addAll((jsonDecode(settings.getString('flows') ?? '[]') as List).map((e) => TaskFlow.fromJson(e as Map)));
+      } catch (_) {}
     } catch (e) {
       ErrorLog.add(T.s('저장된 대화·프로젝트 복구 실패: {0}', [e]));
     }
@@ -718,6 +740,7 @@ class AppState extends ChangeNotifier {
     final over = memory.archiveOverflow();
     if (over.isNotEmpty) await _archive('summary-archive.jsonl', over.map((x) => x.toJson()));
     await settings.setString('summaries', memory.encode());
+    await settings.setString('flows', jsonEncode([for (final f in flows.items) f.toJson()]));
   }
 
   /// 원문 보관함(앱 폴더): 지우지 않고 덧붙이기만 한다. 모델과 상관없는 JSON 한 줄씩.
@@ -848,8 +871,14 @@ class AppState extends ChangeNotifier {
       return;
     }
     // 요약본이 있으면 [요약 + 원문 고정 구역 + 그 뒤 대화]만 보낸다(이전 대화 다시 읽는 토큰 절약).
-    final hist = memory.context(chat.where((m) => !m.system).toList());
+    final full = chat.where((m) => !m.system).toList();
+    final hist = memory.context(full);
     final r = strategy == 'fusion' ? await router.fusion(hist) : await router.chat(hist, strategy: strategy);
+    // v1.5.4 아낀 토큰: 요약 덕분에 유료 AI에 보내지 않은 이전 대화(원래 길이 − 보낸 길이)
+    if (hist.length != full.length && isPaidProvider(r.provider.id)) {
+      int len(List<ChatMessage> l) => l.fold(0, (n, m) => n + ChatMemory.estimateTokens(m.content));
+      await settings.setString('summarySaved', Savings.addMonthly(settings.getString('summarySaved'), DateTime.now(), len(full) - len(hist)));
+    }
     if (r.masked.isNotEmpty) {
       say(T.s('개인정보 {0}건({1})을 가리고 {2}에 보냈습니다.', [r.masked.length, r.masked.map((f) => f.kind).toSet().join(', '), r.provider.name]));
     }
@@ -1044,6 +1073,9 @@ class AppState extends ChangeNotifier {
     final paidOrder = frameOrder?.where((c) => !c.endsWith('@free')).toList();
     final plan = RoleClassifier.classify(prompt);
     final hard = plan.risky || plan.difficulty >= 3;
+    final flow = flows.start(p.name, prompt)
+      ..set('classify', FlowState.done, T.s('난이도 {0}{1}', [plan.difficulty, plan.risky ? T.s(' · 위험') : '']));
+    notifyListeners();
     final hasFree = freeOrder.isNotEmpty && paidOrder != null && paidOrder.isNotEmpty && maxFix > 0;
     var attempt = 0;
     var curPrompt = prompt;
@@ -1061,9 +1093,22 @@ class AppState extends ChangeNotifier {
         sink?.call(JobEvent(T.s('무료 AI로 {0}번 막혀 유료 코딩 AI로 넘깁니다(짧은 지시서만 보냄)', [Escalation.freeTries]), kind: 'switch'));
       }
       final order = !hasFree ? null : (free ? freeOrder : paidOrder);
+      flow
+        ..set('assign', FlowState.done, !hasFree ? T.s('프레임 기본') : (free ? T.s('무료') : T.s('유료')))
+        ..set('run', FlowState.active)
+        ..set('check', FlowState.waiting)
+        ..set('review', FlowState.waiting);
+      notifyListeners();
       Checkpoint.save(p.path, id, {'task': prompt, 'attempt': attempt, 'stage': 'run', 'free': free, 'worktree': wt?.path});
       var v = await _consumeRun(work, curPrompt, sink, log, order: order);
-      if (v.kind == 'ok' && settings.verifyChecks) v = await _verify(work, wt, prompt, sink, id);
+      flow.set('run', v.kind == 'ok' ? FlowState.done : FlowState.failed, v.kind == 'ok' ? null : v.reason);
+      if (v.kind == 'ok' && settings.verifyChecks) v = await _verify(work, wt, prompt, sink, id, flow: flow);
+      if (v.kind == 'ok') {
+        for (final st in ['check', 'review']) {
+          if (flow.state[st] == FlowState.waiting) flow.set(st, FlowState.skipped);
+        }
+      }
+      notifyListeners();
       if (v.kind == 'ok') {
         ok = true;
         break;
@@ -1103,6 +1148,9 @@ class AppState extends ChangeNotifier {
     await saveLocal();
   }
 
+  /// 테스트 주입점: 프로젝트를 추가할 때 틀 파일을 만들지(기본 켬).
+  bool autoProjectTemplates = true;
+
   /// 테스트 주입점: 검사·git 명령 실행기.
   CmdRunner verifyCmd = runCmd;
 
@@ -1111,12 +1159,23 @@ class AppState extends ChangeNotifier {
   final runOrders = <List<String>?>[];
 
   /// 검사 4단. 실패하면 다시 시도할 수 있는 실패로 돌려준다.
-  Future<_JobVerdict> _verify(Project work, Worktree? wt, String task, void Function(JobEvent)? sink, String id) async {
+  Future<_JobVerdict> _verify(Project work, Worktree? wt, String task, void Function(JobEvent)? sink, String id, {TaskFlow? flow}) async {
     final checks = Checks.detect(work.path);
     final res = await Checks.run(work.path, checks,
         cmd: verifyCmd,
         judge: wt == null ? null : () => _judge(task, wt),
-        onStage: (s) => Checkpoint.save(work.path == wt?.path ? wt!.repo : work.path, id, {'task': task, 'stage': s}));
+        onStage: (s) {
+          flow?.set(FlowBoard.stepOfCheck(s), FlowState.active);
+          notifyListeners();
+          Checkpoint.save(work.path == wt?.path ? wt!.repo : work.path, id, {'task': task, 'stage': s});
+        });
+    if (flow != null) {
+      for (final st in ['check', 'review']) {
+        final mine = res.where((r) => FlowBoard.stepOfCheck(r.stage) == st).toList();
+        final failed = mine.where((r) => !r.ok).firstOrNull;
+        flow.set(st, failed != null ? FlowState.failed : (mine.every((r) => r.skipped) ? FlowState.skipped : FlowState.done), failed?.detail);
+      }
+    }
     final bad = res.where((r) => !r.ok).toList();
     final done = res.where((r) => !r.skipped).map((r) => r.stage).join(', ');
     if (bad.isEmpty) {
@@ -1256,6 +1315,11 @@ class AppState extends ChangeNotifier {
     ];
     final p = Project(name, norm, order: order.isEmpty ? ['claude', 'gemini', 'codex'] : order);
     projects.add(p);
+    // v1.5.4: 프로젝트 틀(GDD·TASKS·DECISIONS·BUGS·CHANGELOG·CLAUDE.md) — 없는 것만 만든다
+    if (isHub && autoProjectTemplates) {
+      final made = ProjectTemplates.ensure(norm, name);
+      if (made.isNotEmpty) say(T.s('프로젝트 틀을 만들었습니다: {0}', [made.join(', ')]));
+    }
     saveLocal();
     notifyListeners();
     return p;

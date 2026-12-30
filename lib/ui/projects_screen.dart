@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app/app_state.dart';
 import '../core/i18n.dart';
 import '../hub/cli.dart';
+import 'savings_view.dart';
 
 /// 프로젝트: Claude Code · Gemini CLI · Codex CLI 연동 상태 + 연결된 프로젝트 + 명령·기록.
 class ProjectsScreen extends StatefulWidget {
@@ -40,6 +41,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       );
     }
     return ListView(padding: const EdgeInsets.all(16), children: [
+      FlowBoardView(app),
       Text(T.s('코딩 AI 연동'), style: th.textTheme.titleSmall),
       const SizedBox(height: 8),
       Wrap(spacing: 8, runSpacing: 8, children: [
