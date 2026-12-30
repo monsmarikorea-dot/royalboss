@@ -59,7 +59,41 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       if (app.projects.isEmpty)
         Padding(padding: const EdgeInsets.all(16), child: Text(T.s('아직 연결된 프로젝트가 없습니다. "자동으로 찾기"를 누르세요.'), style: TextStyle(color: th.hintColor))),
       for (final p in app.projects) _project(p, th),
+      ..._imported(th),
     ]);
+  }
+
+  /// 이 PC의 Claude Code·Codex·Gemini 기록에서 찾은 프로젝트. 누르면 위 목록에 연결된다.
+  List<Widget> _imported(ThemeData th) {
+    final linked = {for (final p in app.projects) p.path.toLowerCase().replaceAll('\\', '/')};
+    final list = [
+      for (final p in app.imported)
+        if (p.path.isNotEmpty && !p.source.endsWith('-web')) p
+    ];
+    if (list.isEmpty) return const [];
+    return [
+      const SizedBox(height: 20),
+      Text(T.s('이 PC에서 쓰던 프로젝트 ({0})', [list.length]), key: const Key('projects.imported'), style: th.textTheme.titleSmall),
+      Padding(
+        padding: const EdgeInsets.only(top: 2, bottom: 6),
+        child: Text(T.s('Claude Code·Codex·Gemini 기록에서 찾았어요. "연결"을 누르면 위 목록에 들어가 여기서 일을 시킬 수 있어요.'),
+            style: TextStyle(fontSize: 12, color: th.hintColor)),
+      ),
+      for (final p in list)
+        ListTile(
+          dense: true,
+          leading: const Icon(Icons.history, size: 20),
+          title: Text('${p.name} · ${T.s('세션 {0}개', [p.sessions.length])}'),
+          subtitle: Text(p.path, maxLines: 1, overflow: TextOverflow.ellipsis),
+          trailing: linked.contains(p.path.toLowerCase().replaceAll('\\', '/'))
+              ? const Icon(Icons.check, size: 18, color: Color(0xFF3DDC84))
+              : TextButton(
+                  key: Key('projects.link.${p.name}'),
+                  onPressed: () => setState(() => app.importProject(p.path)),
+                  child: Text(T.s('연결')),
+                ),
+        ),
+    ];
   }
 
   Widget _project(Project p, ThemeData th) {

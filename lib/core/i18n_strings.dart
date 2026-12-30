@@ -7825,6 +7825,30 @@
 "今 {0}%p",
 "刚才 {0}%p",
 "eben {0} %-Pkt."
+],
+"이 PC에서 쓰던 프로젝트 ({0})": [
+"Projects used on this PC ({0})",
+"このPCで使っていたプロジェクト({0})",
+"此电脑上用过的项目({0})",
+"Auf diesem PC genutzte Projekte ({0})"
+],
+"Claude Code·Codex·Gemini 기록에서 찾았어요. \"연결\"을 누르면 위 목록에 들어가 여기서 일을 시킬 수 있어요.": [
+"Found in Claude Code, Codex and Gemini history. Press \"Connect\" to add it above and give it work here.",
+"Claude Code・Codex・Geminiの履歴から見つけました。「接続」を押すと上の一覧に入り、ここから作業を指示できます。",
+"从Claude Code、Codex、Gemini记录中找到。点\"连接\"即可加入上方列表并在此派活。",
+"Aus dem Verlauf von Claude Code, Codex und Gemini gefunden. „Verbinden“ fügt es oben hinzu, dann können Sie hier Aufgaben geben."
+],
+"세션 {0}개": [
+"{0} sessions",
+"セッション{0}件",
+"{0}个会话",
+"{0} Sitzungen"
+],
+"FreeLLMapi를 찾았어요. 키만 넣으면 돼요. 아래 \"무료 AI 연결\"을 누르면 키 넣기까지 안내해요": [
+"FreeLLMapi was found; only the key is missing. Press \"Connect free AI\" below and it guides you through adding the key.",
+"FreeLLMapiを見つけました。キーを入れるだけです。下の「無料AI接続」を押すとキーの入力まで案内します。",
+"已找到FreeLLMapi，只差密钥。点下方\"连接免费AI\"会引导填入密钥。",
+"FreeLLMapi gefunden, nur der Schlüssel fehlt. Unten „Kostenlose KI verbinden“ drücken – die Schlüsseleingabe wird erklärt."
 ]
 }
 JSON*/
@@ -9133,4 +9157,8 @@ const Map<String, List<String>> kStrings = {
   '내 구성': ['My setup', 'マイ構成', '我的配置', 'Meine Einstellung'],
   '지금 구성을 "내 구성"으로 저장': ['Save the current setup as "My setup"', '現在の構成を「マイ構成」として保存', '将当前配置保存为"我的配置"', 'Aktuelle Einstellung als „Meine Einstellung“ speichern'],
   '방금 {0}%p': ['just now {0}%p', '今 {0}%p', '刚才 {0}%p', 'eben {0} %-Pkt.'],
+  '이 PC에서 쓰던 프로젝트 ({0})': ['Projects used on this PC ({0})', 'このPCで使っていたプロジェクト({0})', '此电脑上用过的项目({0})', 'Auf diesem PC genutzte Projekte ({0})'],
+  'Claude Code·Codex·Gemini 기록에서 찾았어요. "연결"을 누르면 위 목록에 들어가 여기서 일을 시킬 수 있어요.': ['Found in Claude Code, Codex and Gemini history. Press "Connect" to add it above and give it work here.', 'Claude Code・Codex・Geminiの履歴から見つけました。「接続」を押すと上の一覧に入り、ここから作業を指示できます。', '从Claude Code、Codex、Gemini记录中找到。点"连接"即可加入上方列表并在此派活。', 'Aus dem Verlauf von Claude Code, Codex und Gemini gefunden. „Verbinden“ fügt es oben hinzu, dann können Sie hier Aufgaben geben.'],
+  '세션 {0}개': ['{0} sessions', 'セッション{0}件', '{0}个会话', '{0} Sitzungen'],
+  'FreeLLMapi를 찾았어요. 키만 넣으면 돼요. 아래 "무료 AI 연결"을 누르면 키 넣기까지 안내해요': ['FreeLLMapi was found; only the key is missing. Press "Connect free AI" below and it guides you through adding the key.', 'FreeLLMapiを見つけました。キーを入れるだけです。下の「無料AI接続」を押すとキーの入力まで案内します。', '已找到FreeLLMapi，只差密钥。点下方"连接免费AI"会引导填入密钥。', 'FreeLLMapi gefunden, nur der Schlüssel fehlt. Unten „Kostenlose KI verbinden“ drücken – die Schlüsseleingabe wird erklärt.'],
 };

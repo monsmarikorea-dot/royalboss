@@ -56,6 +56,10 @@ void main() {
         await t.tap(find.text(T.s('공개')).first);
         await t.pumpAndSettle();
         await act(t, find.byKey(const Key('src.confirm')));
+        for (var i = 0; i < 50 && s.sourceMode != 'public'; i++) {
+          await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+          await t.pump();
+        }
         expect(s.sourceMode, 'public');
         await t.enterText(find.byKey(const Key('company.name')), 'ACME');
         await t.tap(find.text(T.s('NAS 공유 폴더')));
@@ -65,6 +69,11 @@ void main() {
         await t.pumpAndSettle();
         await t.ensureVisible(find.byKey(const Key('company.nasTest')));
         await act(t, find.byKey(const Key('company.nasTest')));
+        // 쓰기 확인은 디스크 작업이라 느린 CI에서 150ms를 넘길 수 있다 → 끝날 때까지 기다린다(최대 5초).
+        for (var i = 0; i < 50 && !s.companyReady; i++) {
+          await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+          await t.pump();
+        }
         expect(s.companyReady, true);
         expect(t.takeException(), isNull);
       });

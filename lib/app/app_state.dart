@@ -557,7 +557,7 @@ class AppState extends ChangeNotifier {
     // v1.5.6: 쓰던 프로젝트·세션 가져오기 + 지휘판의 로컬 AI 상태
     unawaited(refreshImported());
     unawaited(refreshLocalBoard());
-    _every(const Duration(minutes: 1), (_) => unawaited(refreshLocalBoard()));
+    _every(const Duration(seconds: 20), (_) => unawaited(refreshLocalBoard())); // 꺼졌는데 초록으로 남지 않게
     _every(const Duration(minutes: 10), (_) => unawaited(refreshImported()));
     await Guard.I.rememberSelf();
     if (Guard.I.debuggerPresent) notice = T.s('보안: 디버거가 감지되었습니다. 키·프로젝트 실행이 잠깁니다.');

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/app_state.dart';
 import '../app/local_runtime.dart';
+import '../core/free_ai.dart';
 import '../core/i18n.dart';
 import '../core/local_center.dart';
 import '../core/session_import.dart';
@@ -153,6 +154,9 @@ class _FirstRunState extends State<FirstRun> {
     await app.refreshFrame();
     if (app.frameConnected('freellmapi')) {
       _set(3, _St.ok, T.s('FreeLLMapi 연결됨'));
+    } else if (app.freeHub.freeLlmApi.state == FreeState.needsKey) {
+      // 실행은 찾았고 통합 키만 없다(키 없이도 목록은 응답한다).
+      _set(3, _St.run, T.s('FreeLLMapi를 찾았어요. 키만 넣으면 돼요. 아래 "무료 AI 연결"을 누르면 키 넣기까지 안내해요'));
     } else {
       _set(3, _St.skip, T.s('FreeLLMapi가 아직 없어요. 아래 "무료 AI 연결"을 누르면 설치·키 안내까지 이어서 해요'));
     }
