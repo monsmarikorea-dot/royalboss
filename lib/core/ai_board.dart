@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'i18n.dart';
+import 'openclaw.dart';
 import 'roles.dart';
 
 /// v1.5.6 상단 "AI 지휘판": 지금 어떤 규칙·설정으로 어느 AI를 쓰는지 한눈에 보이는 구조.
@@ -23,6 +24,7 @@ class BoardNode {
     this.active = false,
     this.rules = 0,
     this.detail = '',
+    this.commander = false,
   });
   final String id;
   final String name;
@@ -36,6 +38,9 @@ class BoardNode {
   /// 이 AI에 적용되는 규칙 수.
   final int rules;
   final String detail;
+
+  /// v1.5.8 지금 맨 위에서 지휘하는 칸(OpenClaw 또는 로컬 AI 하나).
+  final bool commander;
 }
 
 /// 지휘판을 그리는 데 필요한 값만 모은 입력(AppState에서 채움).
@@ -51,6 +56,9 @@ class BoardInput {
     this.lowerRules = 0,
     this.lastRole,
     this.lastProvider = '',
+    this.openclaw = OpenClawState.missing,
+    this.openclawCommands = false,
+    this.openclawBrain = '',
   });
 
   /// 총괄 로컬 모델 이름(없으면 아직 설치 전).
@@ -66,6 +74,11 @@ class BoardInput {
   final int lowerRules;
   final TaskRole? lastRole;
   final String lastProvider;
+
+  /// v1.5.8 OpenClaw 게이트웨이 상태·최상위 지휘 여부·두뇌 모델.
+  final OpenClawState openclaw;
+  final bool openclawCommands;
+  final String openclawBrain;
 }
 
 class AiBoard {
@@ -75,14 +88,34 @@ class AiBoard {
   static List<BoardNode> build(BoardInput i) {
     final lp = i.lastProvider.toLowerCase();
     bool hit(String id) => lp.isNotEmpty && lp.contains(id);
+    final oc = i.openclawCommands;
     final nodes = <BoardNode>[
+      // v1.5.8: 로컬 모델 고르는 줄 맨 앞 = OpenClaw. 고르면 최상위 지휘, 로컬 모델은 그 아래 두뇌·요약.
+      BoardNode(
+        id: 'openclaw',
+        name: 'OpenClaw',
+        tier: BoardTier.top,
+        role: oc
+            ? T.s('최상위 지휘 · 일 나누기 (두뇌: {0})', [i.openclawBrain.isEmpty ? '?' : i.openclawBrain])
+            : T.s('누르면 최상위 지휘로 쓸 수 있어요'),
+        state: switch (i.openclaw) {
+          OpenClawState.up => oc ? NodeState.on : NodeState.idle,
+          OpenClawState.missing => NodeState.off,
+          _ => NodeState.idle,
+        },
+        active: oc && lp == OpenClaw.id,
+        rules: i.upperRules,
+        detail: i.openclaw.name,
+        commander: oc,
+      ),
       BoardNode(
         id: 'local',
         name: i.localMain ?? T.s('로컬 AI 설치 전'),
         tier: BoardTier.top,
-        role: T.s('총괄 · 일 나누기 · 대화 요약'),
+        role: oc ? T.s('OpenClaw 아래 · 대화 요약 · 쉬운 일') : T.s('총괄 · 일 나누기 · 대화 요약'),
+        commander: !oc,
         state: i.localMain == null ? NodeState.off : (i.localUp ? NodeState.on : NodeState.idle),
-        active: i.lastRole == TaskRole.local || lp.startsWith('local-'),
+        active: (i.lastRole == TaskRole.local || lp.startsWith('local-')) && lp != OpenClaw.id,
         rules: i.upperRules,
       ),
       if (i.localSecond != null)
@@ -127,6 +160,9 @@ class AiBoard {
     ];
     return nodes;
   }
+
+  /// 지금 맨 위에서 지휘하는 칸.
+  static BoardNode commander(List<BoardNode> nodes) => nodes.firstWhere((n) => n.commander, orElse: () => nodes.first);
 
   /// 접었을 때 한 줄: "지금: X · 규칙 N · 연결 a/b".
   static String summary(List<BoardNode> nodes) {

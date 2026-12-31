@@ -14,13 +14,24 @@ import '../core/local_center.dart';
 import 'app_state.dart';
 import 'local_runtime.dart';
 
-enum LocalCmd { info, install, memory, priority, summaryModel, summarizeNow }
+enum LocalCmd { info, install, memory, priority, summaryModel, summarizeNow, openclawOn, openclawOff, openclawHttp, openclawStatus }
 
 class LocalCommands {
   static final _tag = RegExp(r'([a-z][\w.\-]*:[\w.\-]+)', caseSensitive: false);
   static final _localAi = RegExp(r'로컬\s*ai|local\s*ai', caseSensitive: false);
 
+  static final _openclaw = RegExp(r'open\s*claw|오픈\s*클로', caseSensitive: false);
+
   static LocalCmd? match(String low) {
+    // v1.5.8 OpenClaw 최상위 지휘: "OpenClaw 지휘" / "OpenClaw 지휘 끄기" / "OpenClaw 창구 켜줘" / "OpenClaw 상태"
+    if (_openclaw.hasMatch(low)) {
+      if (RegExp(r'창구|http|endpoint|api', caseSensitive: false).hasMatch(low)) return LocalCmd.openclawHttp;
+      if (RegExp(r'끄|해제|되돌|그만|off|disable|stop', caseSensitive: false).hasMatch(low)) return LocalCmd.openclawOff;
+      if (RegExp(r'지휘|총괄|최상위|맨\s*위|연결|켜|써|사용|command|lead|top|connect|on\b|use', caseSensitive: false).hasMatch(low)) {
+        return LocalCmd.openclawOn;
+      }
+      return LocalCmd.openclawStatus;
+    }
     if (RegExp(r'요약\s*모델|summary\s*model', caseSensitive: false).hasMatch(low)) return LocalCmd.summaryModel;
     if (RegExp(r'^(지금\s*)?(대화\s*)?요약\s*(해\s*줘|해|하기|지금)|^summari[sz]e\s*(now|chat)', caseSensitive: false).hasMatch(low)) {
       return LocalCmd.summarizeNow;
@@ -46,6 +57,22 @@ class LocalCommands {
     final s = app.settings;
     final rt = app.local;
     switch (cmd) {
+      case LocalCmd.openclawOn:
+        out(await app.setCommander(true));
+        return true;
+      case LocalCmd.openclawOff:
+        out(await app.setCommander(false));
+        return true;
+      case LocalCmd.openclawHttp:
+        out(await app.enableOpenClawHttp());
+        return true;
+      case LocalCmd.openclawStatus:
+        final st = await app.refreshOpenClaw();
+        out([
+          app.openclawHelp(st),
+          T.s('최상위 지휘: {0}', [s.commander == 'openclaw' ? 'OpenClaw' : T.s('로컬 AI')]),
+        ].join('\n'));
+        return true;
       case LocalCmd.summarizeNow:
         out(_summaryResult(await app.summarizeNow()));
         return true;

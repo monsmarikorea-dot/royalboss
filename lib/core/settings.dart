@@ -143,6 +143,10 @@ class Settings extends ChangeNotifier {
   int localMaxRamPercent = 60; // 로컬 AI가 쓸 시스템 메모리 최대(전체 대비 %)
   int localMaxVramPercent = 90; // 로컬 AI가 쓸 그래픽 메모리 최대(%)
   List<String> localPriority = []; // 메모리를 먼저 받을 순서(모델 태그). 비면 요약 모델 하나만
+  // v1.5.8 최상위 지휘: ''=로컬 AI가 총괄, 'openclaw'=OpenClaw가 맨 위에서 지휘
+  String commander = '';
+  int openclawPort = 18789;
+  bool openclawBrainLocal = false; // OpenClaw 두뇌가 PC 안 모델일 때만 개인정보·코드를 넘긴다
   String summaryModel = ''; // 요약 저장·정리·사용 모델(''= 자동: 설치된 추천 모델). 바꿔도 기존 요약·채팅 유지
 
   // 개인정보: 관리 서버가 허용한 업체 id 목록 (서버 승인으로만 바뀜)
@@ -199,6 +203,7 @@ class Settings extends ChangeNotifier {
         'freeApiEnabled': freeApiEnabled,
         'localWithApp': localWithApp, 'localMaxRamPercent': localMaxRamPercent, 'localMaxVramPercent': localMaxVramPercent,
         'localPriority': localPriority, 'summaryModel': summaryModel,
+        'commander': commander, 'openclawPort': openclawPort, 'openclawBrainLocal': openclawBrainLocal,
       };
 
   void _apply(Map<String, dynamic> j) {
@@ -282,6 +287,9 @@ class Settings extends ChangeNotifier {
     localMaxVramPercent = j['localMaxVramPercent'] as int? ?? localMaxVramPercent;
     localPriority = (j['localPriority'] as List?)?.cast<String>() ?? localPriority;
     summaryModel = j['summaryModel'] as String? ?? summaryModel;
+    commander = j['commander'] as String? ?? commander;
+    openclawPort = j['openclawPort'] as int? ?? openclawPort;
+    openclawBrainLocal = j['openclawBrainLocal'] as bool? ?? openclawBrainLocal;
     thinkingEffort = j['thinkingEffort'] as String? ?? thinkingEffort;
     jsonMode = j['jsonMode'] as bool? ?? jsonMode;
     frameMain = j['frameMain'] as String? ?? frameMain;
