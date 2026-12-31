@@ -8,6 +8,7 @@ import 'keys.dart';
 import 'frame.dart';
 import 'roles.dart';
 import 'models.dart';
+import 'openclaw.dart';
 import 'pii.dart';
 import 'settings.dart';
 import 'i18n.dart';
@@ -265,15 +266,24 @@ class LlmRouter {
   Future<String?> Function(String prompt)? askLocal;
 
   /// 지금 쓸 수 있는 로컬 AI(텍스트) 하나. 없으면 null.
+  /// v1.5.8: OpenClaw가 최상위 지휘로 골라져 있으면 OpenClaw가 먼저 판단한다.
   Provider? localTextProvider() {
-    for (final p in candidates()) {
-      if (p.modality == 'text' && p.id.startsWith('local-') && skipReason(p) == null) return p;
-    }
-    return null;
+    final all = candidates().where((p) => p.modality == 'text' && _isLocal(p) && skipReason(p) == null).toList();
+    return all.where((p) => p.id == OpenClaw.id).firstOrNull ?? all.firstOrNull;
   }
 
+  bool get openclawCommands => settings.commander == 'openclaw';
+
+  /// 로컬 칸에 드는 업체. OpenClaw는 최상위 지휘로 골랐을 때만 든다.
+  bool _isLocal(Provider p) => p.id.startsWith('local-') && (p.id != OpenClaw.id || openclawCommands);
+
+  /// PC 안에서 끝나는 업체(개인정보·코드 허용). OpenClaw는 두뇌가 PC 안 모델일 때만.
+  bool _onDevice(Provider p) => p.id.startsWith('local-') && (p.id != OpenClaw.id || settings.openclawBrainLocal);
+
   Future<String?> _askLocal(Provider p, String prompt) async {
-    final r = await chat([ChatMessage('user', prompt)], strategy: 'auto:${p.id}').timeout(const Duration(seconds: 8));
+    // OpenClaw는 에이전트 한 번을 돌리므로 모델 직접 호출보다 느리다.
+    final wait = Duration(seconds: p.id == OpenClaw.id ? 25 : 8);
+    final r = await chat([ChatMessage('user', prompt)], strategy: 'auto:${p.id}').timeout(wait);
     return r.text;
   }
 
@@ -281,7 +291,11 @@ class LlmRouter {
     final all = candidates(frame: true).where((p) => p.modality == 'text').toList();
     final out = <Provider>[];
     // 로컬 칸: PC의 로컬 AI 먼저(토큰 0), 안 되면 무료 쪽으로 이어 간다.
-    if (role == 'local') out.addAll(all.where((p) => p.id.startsWith('local-')));
+    // v1.5.8: OpenClaw가 최상위 지휘면 맨 앞(그 두뇌인 로컬 모델은 그 다음).
+    if (role == 'local') {
+      out.addAll(all.where((p) => p.id == OpenClaw.id && openclawCommands));
+      out.addAll(all.where((p) => _isLocal(p) && !out.contains(p)));
+    }
     // 검수 칸: 작업한 메인과 다른 계열의 메이저 AI가 먼저 본다(연결된 것만).
     if (role == 'review' && frame.isMajor) {
       for (final e in AiFrame.providersOf.entries) {
@@ -384,12 +398,12 @@ class LlmRouter {
   bool _adminApproved(Provider p) => settings.piiAllowed.contains(p.id);
 
   /// 개인정보 원문이 그대로 가도 되는 곳: 내 기기 안, 내 구독 CLI, 관리자가 허용한 메이저.
-  bool _piiSafe(Provider p) => p.id.startsWith('local-') || p.kind == ApiKind.cli || piiAllowed(p);
+  bool _piiSafe(Provider p) => _onDevice(p) || p.kind == ApiKind.cli || piiAllowed(p);
 
   /// 믿을 수 있는 업체: 내 기기에서 도는 로컬 AI, 또는 관리 서버가 승인한 업체.
   /// 이들에게는 개인정보·코드가 그대로 가도 된다(기기 안 또는 승인됨).
   /// 내 구독으로 도는 코딩 CLI(Claude Code·Gemini CLI·Codex CLI)도 여기에 든다(개인정보·코드 허용 대상).
-  bool _codeSafe(Provider p) => p.id.startsWith('local-') || p.kind == ApiKind.cli || _adminApproved(p);
+  bool _codeSafe(Provider p) => _onDevice(p) || p.kind == ApiKind.cli || _adminApproved(p);
 
   /// 메이저 3개사(Claude·ChatGPT·Gemini) 직결인지. 개인정보 차단을 꺼도 이 3곳만 허용,
   /// 켜면 이 3곳도 매번 동의를 받아야 원문이 나간다.

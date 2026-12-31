@@ -22,6 +22,7 @@ import '../core/keys.dart';
 import '../core/rules.dart';
 import '../core/links.dart';
 import '../core/localai.dart';
+import '../core/openclaw.dart';
 import '../core/chat_memory.dart';
 import '../core/flow.dart';
 import '../core/project_templates.dart';
@@ -868,6 +869,85 @@ class AppState extends ChangeNotifier {
   List<String> localInstalled = [];
   bool localUp = false;
 
+  /// v1.5.8 OpenClaw(최상위 지휘) 게이트웨이 상태·설정. 1분마다 지휘판과 함께 갱신.
+  OpenClawState openclawState = OpenClawState.missing;
+  OpenClawConfig? openclawCfg;
+
+  /// 테스트 주입점.
+  Future<OpenClawConfig?> Function()? openclawReader;
+  OpenClawProbe Function()? openclawProbe;
+
+  /// OpenClaw를 찾아 상태를 갱신하고, 쓸 수 있으면 업체 목록에 넣고 게이트웨이 키를 저장한다.
+  Future<OpenClawState> refreshOpenClaw() async {
+    if (!isHub) return openclawState;
+    final cfg = await (openclawReader ?? () => OpenClawConfig.read())();
+    final probe = (openclawProbe ?? OpenClawProbe.new)();
+    final st = await probe.check(cfg);
+    probe.close();
+    final changed = st != openclawState || cfg?.primary != openclawCfg?.primary;
+    openclawState = st;
+    openclawCfg = cfg;
+    if (st == OpenClawState.up && cfg != null) {
+      if ((cfg.token).isNotEmpty && KeyStore.get(OpenClaw.id) != cfg.token) await KeyStore.put(OpenClaw.id, cfg.token);
+      if (catalog.byId(OpenClaw.id)?.baseUrl != OpenClaw.provider(cfg.port).baseUrl) {
+        await catalog.addProviders([OpenClaw.provider(cfg.port)]);
+      }
+      if (settings.openclawPort != cfg.port || settings.openclawBrainLocal != cfg.brainLocal) {
+        settings.openclawPort = cfg.port;
+        settings.openclawBrainLocal = cfg.brainLocal;
+        await settings.save();
+      }
+    }
+    if (changed) notifyListeners();
+    return st;
+  }
+
+  /// OpenClaw를 최상위 지휘로 켜고 끈다. 켤 때 게이트웨이가 준비 안 됐으면 무엇이 필요한지 돌려준다.
+  Future<String> setCommander(bool openclaw) async {
+    if (!openclaw) {
+      settings.commander = '';
+      await settings.save();
+      notifyListeners();
+      return T.s('최상위 지휘를 로컬 AI로 되돌렸습니다. OpenClaw는 켜진 채로 두고 일만 맡기지 않아요.');
+    }
+    final st = await refreshOpenClaw();
+    if (st != OpenClawState.up) return openclawHelp(st);
+    settings.commander = 'openclaw';
+    await settings.save();
+    notifyListeners();
+    final brain = openclawCfg?.primary ?? '';
+    return [
+      T.s('OpenClaw를 최상위 지휘로 바꿨습니다. 애매한 일 나누기와 로컬 칸 일은 OpenClaw가 먼저 맡아요.'),
+      T.s('두뇌 모델: {0}', [brain.isEmpty ? '?' : brain]),
+      if (!settings.openclawBrainLocal)
+        T.s('두뇌가 PC 밖(클라우드) 모델이라 개인정보·프로젝트 코드는 OpenClaw에 넘기지 않아요. OpenClaw 두뇌를 ollama/… 로컬 모델로 바꾸면 풀려요.'),
+      T.s('위험한 일(지우기·배포·결제)은 그대로 유료 코딩 AI가, 개인정보 차단·호출 상한은 OpenClaw보다 위에서 계속 지켜요.'),
+    ].join('\n');
+  }
+
+  /// OpenClaw가 준비 안 됐을 때 사용자에게 보일 안내.
+  String openclawHelp(OpenClawState st) => switch (st) {
+        OpenClawState.missing => T.s('OpenClaw가 이 PC에서 실행 중이 아니에요. OpenClaw(무료, MIT)를 설치·실행한 뒤 다시 눌러 주세요.\n윈도우: OpenClaw Windows Hub 설치 또는 PowerShell에서 `iwr -useb https://openclaw.ai/install.ps1 | iex`\n두뇌 모델은 이미 있는 로컬 모델(ollama/…)로 고르면 토큰 0이고 개인정보도 PC 밖으로 안 나가요.'),
+        OpenClawState.httpOff => T.s('OpenClaw는 실행 중이지만 ROYALBOSS가 일을 맡길 창구(OpenAI 호환)가 꺼져 있어요. 채팅에 "OpenClaw 창구 켜줘"라고 하면 OpenClaw 명령으로 켜요.\n직접 하려면: `openclaw config set gateway.http.endpoints.chatCompletions.enabled true`'),
+        OpenClawState.needsToken => T.s(
+            'OpenClaw 게이트웨이 키를 읽지 못했어요. OpenClaw 설정(~/.openclaw/openclaw.json)의 gateway.auth.token을 확인하거나 OPENCLAW_GATEWAY_TOKEN 환경 변수를 넣어 주세요.'),
+        OpenClawState.up => T.s('OpenClaw 연결됨'),
+      };
+
+  /// 사용자가 요청하면 OpenClaw 자체 명령으로 OpenAI 호환 창구를 켠다(설정 파일을 직접 고치지 않음).
+  Future<String> enableOpenClawHttp() async {
+    if (!isHub) return T.s('PC에서만 할 수 있어요.');
+    try {
+      final r = await Process.run(Platform.isWindows ? 'openclaw.cmd' : 'openclaw', enableCommand, runInShell: Platform.isWindows);
+      if (r.exitCode != 0) return T.s('OpenClaw 명령이 실패했어요: {0}', ['${r.stderr}'.trim()]);
+    } catch (e) {
+      return T.s('OpenClaw 명령을 찾지 못했어요({0}). OpenClaw가 설치됐는지 확인해 주세요.', [e]);
+    }
+    await Future<void>.delayed(const Duration(seconds: 2)); // 게이트웨이가 설정을 다시 읽는 시간
+    final st = await refreshOpenClaw();
+    return st == OpenClawState.up ? T.s('OpenClaw 창구를 켰어요. 이제 "OpenClaw 지휘"라고 하면 최상위 지휘로 바뀌어요.') : openclawHelp(st);
+  }
+
   /// 가져온 목록을 다시 읽는다(CLI 기록은 자동, 웹 내보내기는 저장된 것 유지).
   Future<void> refreshImported({String? homeDir}) async {
     if (!isHub) return;
@@ -939,11 +1019,15 @@ class AppState extends ChangeNotifier {
       lowerRules: settings.rulesLower.length,
       lastRole: router.lastPlan?.role,
       lastProvider: router.records.isEmpty ? '' : router.records.last.provider,
+      openclaw: openclawState,
+      openclawCommands: settings.commander == 'openclaw',
+      openclawBrain: openclawCfg?.primary ?? '',
     );
   }
 
   Future<void> refreshLocalBoard() async {
     if (!isHub || !LocalRuntime.supported()) return;
+    if (!Platform.environment.containsKey('FLUTTER_TEST') || openclawProbe != null) unawaited(refreshOpenClaw());
     final up = await local.up();
     // 서버가 잠깐 꺼져도(다시 켜는 중) 마지막으로 본 모델 목록은 유지한다 → "설치 전"으로 잘못 보이지 않게.
     final inst = up ? await local.installed() : localInstalled;

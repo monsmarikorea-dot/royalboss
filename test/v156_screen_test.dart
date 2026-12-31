@@ -112,9 +112,9 @@ void main() {
       lastRole: TaskRole.code,
       lastProvider: 'cli-claude',
     ));
-    expect(n.first.id, 'local');
-    expect(n.first.tier, BoardTier.top);
-    expect(n.where((x) => x.tier == BoardTier.top).length, 2);
+    expect(n.first.id, 'openclaw', reason: 'v1.5.8: 로컬 모델 줄 맨 위는 OpenClaw');
+    expect(AiBoard.commander(n).id, 'local', reason: 'OpenClaw를 고르기 전엔 로컬 AI가 총괄');
+    expect(n.where((x) => x.tier == BoardTier.top).length, 3);
     expect(n.firstWhere((x) => x.id == 'claude').rules, 5);
     expect(n.firstWhere((x) => x.id == 'freellmapi').rules, 3);
     expect(n.firstWhere((x) => x.id == 'claude').active, isTrue);
@@ -122,7 +122,7 @@ void main() {
     expect(n.firstWhere((x) => x.id == 'gemini').state, NodeState.off);
     expect(AiBoard.summary(n), contains('Claude Code'));
     final none = AiBoard.build(const BoardInput());
-    expect(none.first.state, NodeState.off, reason: '로컬 AI 설치 전');
+    expect(none.firstWhere((x) => x.id == 'local').state, NodeState.off, reason: '로컬 AI 설치 전');
   });
 
   test('세션 AI 배정: 자동은 분류 그대로(기획만 고른 곳), 수동은 고른 곳, 위험한 일은 절대 내리지 않음', () {

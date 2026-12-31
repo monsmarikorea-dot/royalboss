@@ -192,7 +192,7 @@ class _CommandBarState extends State<CommandBar> {
   Widget _foldedBar(List<BoardNode> nodes) {
     final fs = app.settings.fontScale;
     final r = app.savings();
-    final local = nodes.first;
+    final local = AiBoard.commander(nodes);
     return Material(
       color: top,
       child: Container(
@@ -205,7 +205,10 @@ class _CommandBarState extends State<CommandBar> {
           Container(width: 8, height: 8, decoration: BoxDecoration(color: _dot(local.state), shape: BoxShape.circle)),
           const SizedBox(width: 6),
           Flexible(
-            child: Text(T.s('로컬 AI 총괄 {0} · {1}', [local.name, AiBoard.summary(nodes)]),
+            child: Text(
+                local.id == 'openclaw'
+                    ? T.s('최상위 지휘 OpenClaw · {0}', [AiBoard.summary(nodes)])
+                    : T.s('로컬 AI 총괄 {0} · {1}', [local.name, AiBoard.summary(nodes)]),
                 maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: onBand, fontSize: 12 * fs)),
           ),
           const SizedBox(width: 12),
@@ -496,7 +499,26 @@ class _CommandBarState extends State<CommandBar> {
           if (n.active) Text(T.s('방금 일을 맡았어요')),
         ]),
         actions: [
-          if (n.tier == BoardTier.top && n.state == NodeState.off)
+          // v1.5.8 OpenClaw: 맨 위 지휘로 쓰기 / 로컬 AI로 되돌리기 / 창구 켜기
+          if (n.id == 'openclaw' && n.detail == 'httpOff')
+            TextButton(
+              key: const Key('cmd.act.openclawHttp'),
+              onPressed: () {
+                Navigator.pop(c);
+                app.send('OpenClaw 창구 켜줘');
+              },
+              child: Text(T.s('창구 켜기')),
+            ),
+          if (n.id == 'openclaw')
+            TextButton(
+              key: const Key('cmd.act.openclawCommand'),
+              onPressed: () {
+                Navigator.pop(c);
+                app.send(n.commander ? 'OpenClaw 지휘 끄기' : 'OpenClaw 지휘');
+              },
+              child: Text(n.commander ? T.s('로컬 AI 총괄로 되돌리기') : T.s('최상위 지휘로 쓰기')),
+            ),
+          if (n.tier == BoardTier.top && n.state == NodeState.off && n.id != 'openclaw')
             TextButton(
               key: const Key('cmd.act.installLocal'),
               onPressed: () {
@@ -505,7 +527,7 @@ class _CommandBarState extends State<CommandBar> {
               },
               child: Text(T.s('로컬 AI 설치')),
             ),
-          if (n.tier == BoardTier.top && n.state != NodeState.off)
+          if (n.tier == BoardTier.top && n.state != NodeState.off && n.id != 'openclaw')
             TextButton(
               onPressed: () {
                 Navigator.pop(c);

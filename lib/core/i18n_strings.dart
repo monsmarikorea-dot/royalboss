@@ -8047,6 +8047,132 @@
 "PCはv{0}、スマホはv{1}です。設定から更新してバージョンを合わせてください。",
 "PC 为 v{0}，手机为 v{1}。请在设置中更新以统一版本。",
 "PC hat v{0}, Handy hat v{1}. Aktualisiere in den Einstellungen, damit die Versionen gleich sind."
+],
+"최상위 지휘 OpenClaw · {0}": [
+"Top command: OpenClaw · {0}",
+"最上位の指揮 OpenClaw · {0}",
+"最高指挥 OpenClaw · {0}",
+"Oberste Leitung: OpenClaw · {0}"
+],
+"창구 켜기": [
+"Turn on endpoint",
+"窓口をオン",
+"开启接口",
+"Endpunkt einschalten"
+],
+"로컬 AI 총괄로 되돌리기": [
+"Return command to local AI",
+"ローカルAIの統括に戻す",
+"交还给本地 AI 统筹",
+"Leitung an lokale KI zurückgeben"
+],
+"최상위 지휘로 쓰기": [
+"Use as top command",
+"最上位の指揮に使う",
+"设为最高指挥",
+"Als oberste Leitung nutzen"
+],
+"최상위 지휘: {0}": [
+"Top command: {0}",
+"最上位の指揮: {0}",
+"最高指挥：{0}",
+"Oberste Leitung: {0}"
+],
+"최상위 지휘를 로컬 AI로 되돌렸습니다. OpenClaw는 켜진 채로 두고 일만 맡기지 않아요.": [
+"Top command is back with the local AI. OpenClaw stays running but gets no work.",
+"最上位の指揮をローカルAIに戻しました。OpenClawは起動したままで、仕事は任せません。",
+"最高指挥已交还本地 AI。OpenClaw 保持运行，但不再分配任务。",
+"Die oberste Leitung liegt wieder bei der lokalen KI. OpenClaw läuft weiter, bekommt aber keine Aufgaben."
+],
+"OpenClaw를 최상위 지휘로 바꿨습니다. 애매한 일 나누기와 로컬 칸 일은 OpenClaw가 먼저 맡아요.": [
+"OpenClaw is now the top command. It decides unclear task splits first and takes local-slot work.",
+"OpenClawを最上位の指揮にしました。曖昧な仕事の振り分けとローカル枠の仕事はOpenClawが先に担当します。",
+"已将 OpenClaw 设为最高指挥。模糊任务的分配和本地栏的工作由 OpenClaw 先处理。",
+"OpenClaw ist jetzt die oberste Leitung. Unklare Aufgabenverteilung und Arbeit im lokalen Feld übernimmt zuerst OpenClaw."
+],
+"두뇌 모델: {0}": [
+"Brain model: {0}",
+"頭脳モデル: {0}",
+"大脑模型：{0}",
+"Gehirn-Modell: {0}"
+],
+"두뇌가 PC 밖(클라우드) 모델이라 개인정보·프로젝트 코드는 OpenClaw에 넘기지 않아요. OpenClaw 두뇌를 ollama/… 로컬 모델로 바꾸면 풀려요.": [
+"Its brain is a cloud model outside this PC, so personal data and project code are not passed to OpenClaw. Switch OpenClaw's brain to a local ollama/… model to lift this.",
+"頭脳がPC外（クラウド）のモデルなので、個人情報とプロジェクトコードはOpenClawに渡しません。OpenClawの頭脳をollama/…のローカルモデルにすると解除されます。",
+"其大脑是 PC 之外（云端）的模型，因此不会把个人信息和项目代码交给 OpenClaw。把 OpenClaw 的大脑换成 ollama/… 本地模型即可解除。",
+"Das Gehirn ist ein Cloud-Modell außerhalb dieses PCs, daher gehen persönliche Daten und Projektcode nicht an OpenClaw. Mit einem lokalen ollama/…-Modell als Gehirn wird das aufgehoben."
+],
+"위험한 일(지우기·배포·결제)은 그대로 유료 코딩 AI가, 개인정보 차단·호출 상한은 OpenClaw보다 위에서 계속 지켜요.": [
+"Risky work (deleting, deploying, payments) still goes to the paid coding AI, and the personal-data block and call limits stay above OpenClaw.",
+"危険な作業（削除・デプロイ・決済）は引き続き有料コーディングAIが担当し、個人情報ブロックと呼び出し上限はOpenClawより上で守り続けます。",
+"危险操作（删除、部署、支付）仍由付费编程 AI 处理，个人信息拦截和调用上限继续位于 OpenClaw 之上。",
+"Riskante Arbeit (Löschen, Deployen, Zahlungen) bleibt bei der bezahlten Coding-KI; Datenschutzsperre und Aufruflimits stehen weiter über OpenClaw."
+],
+"OpenClaw가 이 PC에서 실행 중이 아니에요. OpenClaw(무료, MIT)를 설치·실행한 뒤 다시 눌러 주세요.\n윈도우: OpenClaw Windows Hub 설치 또는 PowerShell에서 `iwr -useb https://openclaw.ai/install.ps1 | iex`\n두뇌 모델은 이미 있는 로컬 모델(ollama/…)로 고르면 토큰 0이고 개인정보도 PC 밖으로 안 나가요.": [
+"OpenClaw isn't running on this PC. Install and start OpenClaw (free, MIT), then press again.\nWindows: install OpenClaw Windows Hub, or in PowerShell run `iwr -useb https://openclaw.ai/install.ps1 | iex`\nPick a local model you already have (ollama/…) as its brain: zero tokens, and personal data stays on the PC.",
+"このPCでOpenClawが動いていません。OpenClaw（無料・MIT）をインストールして起動してから、もう一度押してください。\nWindows: OpenClaw Windows Hubをインストール、またはPowerShellで `iwr -useb https://openclaw.ai/install.ps1 | iex`\n頭脳モデルに既存のローカルモデル（ollama/…）を選べばトークン0で、個人情報もPCの外に出ません。",
+"此 PC 上没有运行 OpenClaw。请安装并启动 OpenClaw（免费，MIT）后再点一次。\nWindows：安装 OpenClaw Windows Hub，或在 PowerShell 运行 `iwr -useb https://openclaw.ai/install.ps1 | iex`\n大脑模型选已有的本地模型（ollama/…）即可零 token，个人信息也不会离开 PC。",
+"OpenClaw läuft auf diesem PC nicht. Installiere und starte OpenClaw (kostenlos, MIT) und drücke dann erneut.\nWindows: OpenClaw Windows Hub installieren oder in PowerShell `iwr -useb https://openclaw.ai/install.ps1 | iex` ausführen\nWähle als Gehirn ein vorhandenes lokales Modell (ollama/…): null Tokens, und persönliche Daten bleiben auf dem PC."
+],
+"OpenClaw는 실행 중이지만 ROYALBOSS가 일을 맡길 창구(OpenAI 호환)가 꺼져 있어요. 채팅에 \"OpenClaw 창구 켜줘\"라고 하면 OpenClaw 명령으로 켜요.\n직접 하려면: `openclaw config set gateway.http.endpoints.chatCompletions.enabled true`": [
+"OpenClaw is running, but the endpoint ROYALBOSS uses to hand it work (OpenAI-compatible) is off. Say \"OpenClaw 창구 켜줘\" in chat and it will be turned on with an OpenClaw command.\nTo do it yourself: `openclaw config set gateway.http.endpoints.chatCompletions.enabled true`",
+"OpenClawは起動中ですが、ROYALBOSSが仕事を渡す窓口（OpenAI互換）がオフです。チャットで「OpenClaw 창구 켜줘」と言えばOpenClawのコマンドでオンにします。\n自分で行う場合: `openclaw config set gateway.http.endpoints.chatCompletions.enabled true`",
+"OpenClaw 正在运行，但 ROYALBOSS 用来派活的接口（OpenAI 兼容）是关闭的。在聊天里说“OpenClaw 창구 켜줘”即可用 OpenClaw 命令开启。\n手动开启：`openclaw config set gateway.http.endpoints.chatCompletions.enabled true`",
+"OpenClaw läuft, aber der Endpunkt, über den ROYALBOSS Aufgaben übergibt (OpenAI-kompatibel), ist aus. Sag im Chat „OpenClaw 창구 켜줘“, dann wird er per OpenClaw-Befehl eingeschaltet.\nSelbst machen: `openclaw config set gateway.http.endpoints.chatCompletions.enabled true`"
+],
+"OpenClaw 게이트웨이 키를 읽지 못했어요. OpenClaw 설정(~/.openclaw/openclaw.json)의 gateway.auth.token을 확인하거나 OPENCLAW_GATEWAY_TOKEN 환경 변수를 넣어 주세요.": [
+"Couldn't read the OpenClaw gateway key. Check gateway.auth.token in the OpenClaw config (~/.openclaw/openclaw.json) or set the OPENCLAW_GATEWAY_TOKEN environment variable.",
+"OpenClawゲートウェイのキーを読み取れませんでした。OpenClaw設定（~/.openclaw/openclaw.json）のgateway.auth.tokenを確認するか、環境変数OPENCLAW_GATEWAY_TOKENを設定してください。",
+"无法读取 OpenClaw 网关密钥。请检查 OpenClaw 配置（~/.openclaw/openclaw.json）中的 gateway.auth.token，或设置环境变量 OPENCLAW_GATEWAY_TOKEN。",
+"Der OpenClaw-Gateway-Schlüssel konnte nicht gelesen werden. Prüfe gateway.auth.token in der OpenClaw-Konfiguration (~/.openclaw/openclaw.json) oder setze die Umgebungsvariable OPENCLAW_GATEWAY_TOKEN."
+],
+"OpenClaw 연결됨": [
+"OpenClaw connected",
+"OpenClaw 接続済み",
+"OpenClaw 已连接",
+"OpenClaw verbunden"
+],
+"PC에서만 할 수 있어요.": [
+"This can only be done on the PC.",
+"PCでのみ行えます。",
+"只能在 PC 上操作。",
+"Das geht nur am PC."
+],
+"OpenClaw 명령이 실패했어요: {0}": [
+"The OpenClaw command failed: {0}",
+"OpenClawのコマンドが失敗しました: {0}",
+"OpenClaw 命令失败：{0}",
+"Der OpenClaw-Befehl ist fehlgeschlagen: {0}"
+],
+"OpenClaw 명령을 찾지 못했어요({0}). OpenClaw가 설치됐는지 확인해 주세요.": [
+"Couldn't find the OpenClaw command ({0}). Check that OpenClaw is installed.",
+"OpenClawのコマンドが見つかりません（{0}）。OpenClawがインストールされているか確認してください。",
+"找不到 OpenClaw 命令（{0}）。请确认已安装 OpenClaw。",
+"OpenClaw-Befehl nicht gefunden ({0}). Prüfe, ob OpenClaw installiert ist."
+],
+"OpenClaw 창구를 켰어요. 이제 \"OpenClaw 지휘\"라고 하면 최상위 지휘로 바뀌어요.": [
+"The OpenClaw endpoint is on. Now say \"OpenClaw 지휘\" to make it the top command.",
+"OpenClawの窓口をオンにしました。「OpenClaw 지휘」と言えば最上位の指揮に切り替わります。",
+"已开启 OpenClaw 接口。现在说“OpenClaw 지휘”即可设为最高指挥。",
+"Der OpenClaw-Endpunkt ist an. Sag jetzt „OpenClaw 지휘“, um es zur obersten Leitung zu machen."
+],
+"최상위 지휘 · 일 나누기 (두뇌: {0})": [
+"Top command · splits work (brain: {0})",
+"最上位の指揮 · 仕事の振り分け（頭脳: {0}）",
+"最高指挥 · 分配任务（大脑：{0}）",
+"Oberste Leitung · verteilt Arbeit (Gehirn: {0})"
+],
+"누르면 최상위 지휘로 쓸 수 있어요": [
+"Tap to use as top command",
+"押すと最上位の指揮にできます",
+"点击可设为最高指挥",
+"Antippen, um es als oberste Leitung zu nutzen"
+],
+"OpenClaw 아래 · 대화 요약 · 쉬운 일": [
+"Under OpenClaw · chat summaries · easy work",
+"OpenClawの下 · 会話要約 · 簡単な作業",
+"OpenClaw 之下 · 对话摘要 · 简单任务",
+"Unter OpenClaw · Chat-Zusammenfassungen · einfache Arbeit"
 ]
 }
 JSON*/
@@ -9392,4 +9518,25 @@ const Map<String, List<String>> kStrings = {
   '연결 코드를 가진 휴대폰은 이 PC의 채팅·프로젝트·세션 제목을 보고 조작할 수 있어요. 믿을 수 있는 와이파이에서만 켜고, 코드를 다른 사람에게 주지 마세요.': ['A phone with the pairing code can see and operate this PC\'s chat, projects and session titles. Turn this on only on a Wi-Fi you trust and don\'t share the code.', '接続コードを持つスマホは、このPCのチャット・プロジェクト・セッション名を見て操作できます。信頼できるWi-Fiでのみオンにし、コードを他人に渡さないでください。', '持有连接码的手机可以查看并操作此 PC 的聊天、项目和会话标题。请只在可信的 Wi-Fi 上开启，不要把代码交给他人。', 'Ein Handy mit dem Verbindungscode kann Chat, Projekte und Sitzungstitel dieses PCs sehen und bedienen. Nur in einem vertrauenswürdigen WLAN einschalten und den Code nicht weitergeben.'],
   'PC에 닿지 않습니다. PC가 켜져 있고 절전 상태가 아닌지, 같은 와이파이인지, 윈도우 방화벽에서 ROYALBOSS가 허용됐는지 확인하세요.': ['Can\'t reach the PC. Check that it is on and not asleep, on the same Wi-Fi, and that Windows Firewall allows ROYALBOSS.', 'PCに接続できません。PCが起動中でスリープしていないか、同じWi-Fiか、WindowsファイアウォールでROYALBOSSが許可されているか確認してください。', '无法连接 PC。请确认 PC 已开机且未休眠、在同一 Wi-Fi，并且 Windows 防火墙已允许 ROYALBOSS。', 'PC nicht erreichbar. Prüfe, ob er an ist und nicht schläft, im selben WLAN ist und die Windows-Firewall ROYALBOSS erlaubt.'],
   'PC는 v{0}, 휴대폰은 v{1}입니다. 설정에서 업데이트해 버전을 맞추세요.': ['PC is v{0}, phone is v{1}. Update in Settings so the versions match.', 'PCはv{0}、スマホはv{1}です。設定から更新してバージョンを合わせてください。', 'PC 为 v{0}，手机为 v{1}。请在设置中更新以统一版本。', 'PC hat v{0}, Handy hat v{1}. Aktualisiere in den Einstellungen, damit die Versionen gleich sind.'],
+  '최상위 지휘 OpenClaw · {0}': ['Top command: OpenClaw · {0}', '最上位の指揮 OpenClaw · {0}', '最高指挥 OpenClaw · {0}', 'Oberste Leitung: OpenClaw · {0}'],
+  '창구 켜기': ['Turn on endpoint', '窓口をオン', '开启接口', 'Endpunkt einschalten'],
+  '로컬 AI 총괄로 되돌리기': ['Return command to local AI', 'ローカルAIの統括に戻す', '交还给本地 AI 统筹', 'Leitung an lokale KI zurückgeben'],
+  '최상위 지휘로 쓰기': ['Use as top command', '最上位の指揮に使う', '设为最高指挥', 'Als oberste Leitung nutzen'],
+  '최상위 지휘: {0}': ['Top command: {0}', '最上位の指揮: {0}', '最高指挥：{0}', 'Oberste Leitung: {0}'],
+  '최상위 지휘를 로컬 AI로 되돌렸습니다. OpenClaw는 켜진 채로 두고 일만 맡기지 않아요.': ['Top command is back with the local AI. OpenClaw stays running but gets no work.', '最上位の指揮をローカルAIに戻しました。OpenClawは起動したままで、仕事は任せません。', '最高指挥已交还本地 AI。OpenClaw 保持运行，但不再分配任务。', 'Die oberste Leitung liegt wieder bei der lokalen KI. OpenClaw läuft weiter, bekommt aber keine Aufgaben.'],
+  'OpenClaw를 최상위 지휘로 바꿨습니다. 애매한 일 나누기와 로컬 칸 일은 OpenClaw가 먼저 맡아요.': ['OpenClaw is now the top command. It decides unclear task splits first and takes local-slot work.', 'OpenClawを最上位の指揮にしました。曖昧な仕事の振り分けとローカル枠の仕事はOpenClawが先に担当します。', '已将 OpenClaw 设为最高指挥。模糊任务的分配和本地栏的工作由 OpenClaw 先处理。', 'OpenClaw ist jetzt die oberste Leitung. Unklare Aufgabenverteilung und Arbeit im lokalen Feld übernimmt zuerst OpenClaw.'],
+  '두뇌 모델: {0}': ['Brain model: {0}', '頭脳モデル: {0}', '大脑模型：{0}', 'Gehirn-Modell: {0}'],
+  '두뇌가 PC 밖(클라우드) 모델이라 개인정보·프로젝트 코드는 OpenClaw에 넘기지 않아요. OpenClaw 두뇌를 ollama/… 로컬 모델로 바꾸면 풀려요.': ['Its brain is a cloud model outside this PC, so personal data and project code are not passed to OpenClaw. Switch OpenClaw\'s brain to a local ollama/… model to lift this.', '頭脳がPC外（クラウド）のモデルなので、個人情報とプロジェクトコードはOpenClawに渡しません。OpenClawの頭脳をollama/…のローカルモデルにすると解除されます。', '其大脑是 PC 之外（云端）的模型，因此不会把个人信息和项目代码交给 OpenClaw。把 OpenClaw 的大脑换成 ollama/… 本地模型即可解除。', 'Das Gehirn ist ein Cloud-Modell außerhalb dieses PCs, daher gehen persönliche Daten und Projektcode nicht an OpenClaw. Mit einem lokalen ollama/…-Modell als Gehirn wird das aufgehoben.'],
+  '위험한 일(지우기·배포·결제)은 그대로 유료 코딩 AI가, 개인정보 차단·호출 상한은 OpenClaw보다 위에서 계속 지켜요.': ['Risky work (deleting, deploying, payments) still goes to the paid coding AI, and the personal-data block and call limits stay above OpenClaw.', '危険な作業（削除・デプロイ・決済）は引き続き有料コーディングAIが担当し、個人情報ブロックと呼び出し上限はOpenClawより上で守り続けます。', '危险操作（删除、部署、支付）仍由付费编程 AI 处理，个人信息拦截和调用上限继续位于 OpenClaw 之上。', 'Riskante Arbeit (Löschen, Deployen, Zahlungen) bleibt bei der bezahlten Coding-KI; Datenschutzsperre und Aufruflimits stehen weiter über OpenClaw.'],
+  'OpenClaw가 이 PC에서 실행 중이 아니에요. OpenClaw(무료, MIT)를 설치·실행한 뒤 다시 눌러 주세요.\n윈도우: OpenClaw Windows Hub 설치 또는 PowerShell에서 `iwr -useb https://openclaw.ai/install.ps1 | iex`\n두뇌 모델은 이미 있는 로컬 모델(ollama/…)로 고르면 토큰 0이고 개인정보도 PC 밖으로 안 나가요.': ['OpenClaw isn\'t running on this PC. Install and start OpenClaw (free, MIT), then press again.\nWindows: install OpenClaw Windows Hub, or in PowerShell run `iwr -useb https://openclaw.ai/install.ps1 | iex`\nPick a local model you already have (ollama/…) as its brain: zero tokens, and personal data stays on the PC.', 'このPCでOpenClawが動いていません。OpenClaw（無料・MIT）をインストールして起動してから、もう一度押してください。\nWindows: OpenClaw Windows Hubをインストール、またはPowerShellで `iwr -useb https://openclaw.ai/install.ps1 | iex`\n頭脳モデルに既存のローカルモデル（ollama/…）を選べばトークン0で、個人情報もPCの外に出ません。', '此 PC 上没有运行 OpenClaw。请安装并启动 OpenClaw（免费，MIT）后再点一次。\nWindows：安装 OpenClaw Windows Hub，或在 PowerShell 运行 `iwr -useb https://openclaw.ai/install.ps1 | iex`\n大脑模型选已有的本地模型（ollama/…）即可零 token，个人信息也不会离开 PC。', 'OpenClaw läuft auf diesem PC nicht. Installiere und starte OpenClaw (kostenlos, MIT) und drücke dann erneut.\nWindows: OpenClaw Windows Hub installieren oder in PowerShell `iwr -useb https://openclaw.ai/install.ps1 | iex` ausführen\nWähle als Gehirn ein vorhandenes lokales Modell (ollama/…): null Tokens, und persönliche Daten bleiben auf dem PC.'],
+  'OpenClaw는 실행 중이지만 ROYALBOSS가 일을 맡길 창구(OpenAI 호환)가 꺼져 있어요. 채팅에 "OpenClaw 창구 켜줘"라고 하면 OpenClaw 명령으로 켜요.\n직접 하려면: `openclaw config set gateway.http.endpoints.chatCompletions.enabled true`': ['OpenClaw is running, but the endpoint ROYALBOSS uses to hand it work (OpenAI-compatible) is off. Say "OpenClaw 창구 켜줘" in chat and it will be turned on with an OpenClaw command.\nTo do it yourself: `openclaw config set gateway.http.endpoints.chatCompletions.enabled true`', 'OpenClawは起動中ですが、ROYALBOSSが仕事を渡す窓口（OpenAI互換）がオフです。チャットで「OpenClaw 창구 켜줘」と言えばOpenClawのコマンドでオンにします。\n自分で行う場合: `openclaw config set gateway.http.endpoints.chatCompletions.enabled true`', 'OpenClaw 正在运行，但 ROYALBOSS 用来派活的接口（OpenAI 兼容）是关闭的。在聊天里说“OpenClaw 창구 켜줘”即可用 OpenClaw 命令开启。\n手动开启：`openclaw config set gateway.http.endpoints.chatCompletions.enabled true`', 'OpenClaw läuft, aber der Endpunkt, über den ROYALBOSS Aufgaben übergibt (OpenAI-kompatibel), ist aus. Sag im Chat „OpenClaw 창구 켜줘“, dann wird er per OpenClaw-Befehl eingeschaltet.\nSelbst machen: `openclaw config set gateway.http.endpoints.chatCompletions.enabled true`'],
+  'OpenClaw 게이트웨이 키를 읽지 못했어요. OpenClaw 설정(~/.openclaw/openclaw.json)의 gateway.auth.token을 확인하거나 OPENCLAW_GATEWAY_TOKEN 환경 변수를 넣어 주세요.': ['Couldn\'t read the OpenClaw gateway key. Check gateway.auth.token in the OpenClaw config (~/.openclaw/openclaw.json) or set the OPENCLAW_GATEWAY_TOKEN environment variable.', 'OpenClawゲートウェイのキーを読み取れませんでした。OpenClaw設定（~/.openclaw/openclaw.json）のgateway.auth.tokenを確認するか、環境変数OPENCLAW_GATEWAY_TOKENを設定してください。', '无法读取 OpenClaw 网关密钥。请检查 OpenClaw 配置（~/.openclaw/openclaw.json）中的 gateway.auth.token，或设置环境变量 OPENCLAW_GATEWAY_TOKEN。', 'Der OpenClaw-Gateway-Schlüssel konnte nicht gelesen werden. Prüfe gateway.auth.token in der OpenClaw-Konfiguration (~/.openclaw/openclaw.json) oder setze die Umgebungsvariable OPENCLAW_GATEWAY_TOKEN.'],
+  'OpenClaw 연결됨': ['OpenClaw connected', 'OpenClaw 接続済み', 'OpenClaw 已连接', 'OpenClaw verbunden'],
+  'PC에서만 할 수 있어요.': ['This can only be done on the PC.', 'PCでのみ行えます。', '只能在 PC 上操作。', 'Das geht nur am PC.'],
+  'OpenClaw 명령이 실패했어요: {0}': ['The OpenClaw command failed: {0}', 'OpenClawのコマンドが失敗しました: {0}', 'OpenClaw 命令失败：{0}', 'Der OpenClaw-Befehl ist fehlgeschlagen: {0}'],
+  'OpenClaw 명령을 찾지 못했어요({0}). OpenClaw가 설치됐는지 확인해 주세요.': ['Couldn\'t find the OpenClaw command ({0}). Check that OpenClaw is installed.', 'OpenClawのコマンドが見つかりません（{0}）。OpenClawがインストールされているか確認してください。', '找不到 OpenClaw 命令（{0}）。请确认已安装 OpenClaw。', 'OpenClaw-Befehl nicht gefunden ({0}). Prüfe, ob OpenClaw installiert ist.'],
+  'OpenClaw 창구를 켰어요. 이제 "OpenClaw 지휘"라고 하면 최상위 지휘로 바뀌어요.': ['The OpenClaw endpoint is on. Now say "OpenClaw 지휘" to make it the top command.', 'OpenClawの窓口をオンにしました。「OpenClaw 지휘」と言えば最上位の指揮に切り替わります。', '已开启 OpenClaw 接口。现在说“OpenClaw 지휘”即可设为最高指挥。', 'Der OpenClaw-Endpunkt ist an. Sag jetzt „OpenClaw 지휘“, um es zur obersten Leitung zu machen.'],
+  '최상위 지휘 · 일 나누기 (두뇌: {0})': ['Top command · splits work (brain: {0})', '最上位の指揮 · 仕事の振り分け（頭脳: {0}）', '最高指挥 · 分配任务（大脑：{0}）', 'Oberste Leitung · verteilt Arbeit (Gehirn: {0})'],
+  '누르면 최상위 지휘로 쓸 수 있어요': ['Tap to use as top command', '押すと最上位の指揮にできます', '点击可设为最高指挥', 'Antippen, um es als oberste Leitung zu nutzen'],
+  'OpenClaw 아래 · 대화 요약 · 쉬운 일': ['Under OpenClaw · chat summaries · easy work', 'OpenClawの下 · 会話要約 · 簡単な作業', 'OpenClaw 之下 · 对话摘要 · 简单任务', 'Unter OpenClaw · Chat-Zusammenfassungen · einfache Arbeit'],
 };
