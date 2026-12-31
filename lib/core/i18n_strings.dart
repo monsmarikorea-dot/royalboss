@@ -8173,6 +8173,36 @@
 "OpenClawの下 · 会話要約 · 簡単な作業",
 "OpenClaw 之下 · 对话摘要 · 简单任务",
 "Unter OpenClaw · Chat-Zusammenfassungen · einfache Arbeit"
+],
+"OpenClaw 게이트웨이가 이 PC 밖으로도 열려 있어(bind: {0}) 최상위 지휘로 쓰지 않았어요. `openclaw config set gateway.bind loopback` 후 다시 해 주세요.": [
+"The OpenClaw gateway is open beyond this PC (bind: {0}), so it was not made the top command. Run `openclaw config set gateway.bind loopback` and try again.",
+"OpenClawゲートウェイがこのPCの外にも開いているため（bind: {0}）、最上位の指揮にしませんでした。`openclaw config set gateway.bind loopback` の後にもう一度お試しください。",
+"OpenClaw 网关对本机以外也开放（bind：{0}），因此未设为最高指挥。请执行 `openclaw config set gateway.bind loopback` 后重试。",
+"Das OpenClaw-Gateway ist auch außerhalb dieses PCs offen (bind: {0}), daher wurde es nicht zur obersten Leitung. Führe `openclaw config set gateway.bind loopback` aus und versuche es erneut."
+],
+"OpenClaw 버전({0})을 확인하지 못했거나 {1}보다 낮아요. 다른 세션 대화가 보이는 보안 문제(CVE-2026-27004)가 있어 업데이트 후 다시 해 주세요.": [
+"Couldn't confirm the OpenClaw version ({0}), or it is older than {1}. That version has a security issue where other sessions' chats are visible (CVE-2026-27004); update and try again.",
+"OpenClawのバージョン（{0}）を確認できないか、{1}より古いです。他のセッションの会話が見えるセキュリティ問題（CVE-2026-27004）があるため、更新してからもう一度お試しください。",
+"无法确认 OpenClaw 版本（{0}），或低于 {1}。该版本存在可看到其他会话对话的安全问题（CVE-2026-27004），请更新后重试。",
+"Die OpenClaw-Version ({0}) ließ sich nicht prüfen oder ist älter als {1}. Dort gibt es eine Sicherheitslücke, durch die Chats anderer Sitzungen sichtbar sind (CVE-2026-27004); bitte aktualisieren und erneut versuchen."
+],
+"OpenClaw가 멈추거나 꺼지면 바로 로컬 AI 총괄이 이어받아요.": [
+"If OpenClaw stops or is turned off, the local AI takes over command right away.",
+"OpenClawが止まったりオフになったりすると、すぐにローカルAIの統括が引き継ぎます。",
+"若 OpenClaw 停止或关闭，本地 AI 统筹会立即接手。",
+"Wenn OpenClaw stoppt oder aus ist, übernimmt sofort wieder die lokale KI die Leitung."
+],
+"권장: OpenClaw 세션 보기 범위가 넓어요({0}). `openclaw config set tools.sessions.visibility self`로 좁혀 주세요.": [
+"Recommended: OpenClaw's session visibility is wide ({0}). Narrow it with `openclaw config set tools.sessions.visibility self`.",
+"推奨: OpenClawのセッション表示範囲が広いです（{0}）。`openclaw config set tools.sessions.visibility self` で狭めてください。",
+"建议：OpenClaw 会话可见范围过宽（{0}）。请用 `openclaw config set tools.sessions.visibility self` 收窄。",
+"Empfohlen: Die Sitzungssichtbarkeit von OpenClaw ist weit ({0}). Mit `openclaw config set tools.sessions.visibility self` einschränken."
+],
+"{0}: 건너뜀 (개인정보 — 두뇌가 PC 밖 모델)": [
+"{0}: skipped (personal data — its brain is a model outside this PC)",
+"{0}: スキップ（個人情報 — 頭脳がPC外のモデル）",
+"{0}：已跳过（个人信息 — 大脑是 PC 外的模型）",
+"{0}: übersprungen (persönliche Daten – Gehirn ist ein Modell außerhalb dieses PCs)"
 ]
 }
 JSON*/
@@ -9539,4 +9569,9 @@ const Map<String, List<String>> kStrings = {
   '최상위 지휘 · 일 나누기 (두뇌: {0})': ['Top command · splits work (brain: {0})', '最上位の指揮 · 仕事の振り分け（頭脳: {0}）', '最高指挥 · 分配任务（大脑：{0}）', 'Oberste Leitung · verteilt Arbeit (Gehirn: {0})'],
   '누르면 최상위 지휘로 쓸 수 있어요': ['Tap to use as top command', '押すと最上位の指揮にできます', '点击可设为最高指挥', 'Antippen, um es als oberste Leitung zu nutzen'],
   'OpenClaw 아래 · 대화 요약 · 쉬운 일': ['Under OpenClaw · chat summaries · easy work', 'OpenClawの下 · 会話要約 · 簡単な作業', 'OpenClaw 之下 · 对话摘要 · 简单任务', 'Unter OpenClaw · Chat-Zusammenfassungen · einfache Arbeit'],
+  'OpenClaw 게이트웨이가 이 PC 밖으로도 열려 있어(bind: {0}) 최상위 지휘로 쓰지 않았어요. `openclaw config set gateway.bind loopback` 후 다시 해 주세요.': ['The OpenClaw gateway is open beyond this PC (bind: {0}), so it was not made the top command. Run `openclaw config set gateway.bind loopback` and try again.', 'OpenClawゲートウェイがこのPCの外にも開いているため（bind: {0}）、最上位の指揮にしませんでした。`openclaw config set gateway.bind loopback` の後にもう一度お試しください。', 'OpenClaw 网关对本机以外也开放（bind：{0}），因此未设为最高指挥。请执行 `openclaw config set gateway.bind loopback` 后重试。', 'Das OpenClaw-Gateway ist auch außerhalb dieses PCs offen (bind: {0}), daher wurde es nicht zur obersten Leitung. Führe `openclaw config set gateway.bind loopback` aus und versuche es erneut.'],
+  'OpenClaw 버전({0})을 확인하지 못했거나 {1}보다 낮아요. 다른 세션 대화가 보이는 보안 문제(CVE-2026-27004)가 있어 업데이트 후 다시 해 주세요.': ['Couldn\'t confirm the OpenClaw version ({0}), or it is older than {1}. That version has a security issue where other sessions\' chats are visible (CVE-2026-27004); update and try again.', 'OpenClawのバージョン（{0}）を確認できないか、{1}より古いです。他のセッションの会話が見えるセキュリティ問題（CVE-2026-27004）があるため、更新してからもう一度お試しください。', '无法确认 OpenClaw 版本（{0}），或低于 {1}。该版本存在可看到其他会话对话的安全问题（CVE-2026-27004），请更新后重试。', 'Die OpenClaw-Version ({0}) ließ sich nicht prüfen oder ist älter als {1}. Dort gibt es eine Sicherheitslücke, durch die Chats anderer Sitzungen sichtbar sind (CVE-2026-27004); bitte aktualisieren und erneut versuchen.'],
+  'OpenClaw가 멈추거나 꺼지면 바로 로컬 AI 총괄이 이어받아요.': ['If OpenClaw stops or is turned off, the local AI takes over command right away.', 'OpenClawが止まったりオフになったりすると、すぐにローカルAIの統括が引き継ぎます。', '若 OpenClaw 停止或关闭，本地 AI 统筹会立即接手。', 'Wenn OpenClaw stoppt oder aus ist, übernimmt sofort wieder die lokale KI die Leitung.'],
+  '권장: OpenClaw 세션 보기 범위가 넓어요({0}). `openclaw config set tools.sessions.visibility self`로 좁혀 주세요.': ['Recommended: OpenClaw\'s session visibility is wide ({0}). Narrow it with `openclaw config set tools.sessions.visibility self`.', '推奨: OpenClawのセッション表示範囲が広いです（{0}）。`openclaw config set tools.sessions.visibility self` で狭めてください。', '建议：OpenClaw 会话可见范围过宽（{0}）。请用 `openclaw config set tools.sessions.visibility self` 收窄。', 'Empfohlen: Die Sitzungssichtbarkeit von OpenClaw ist weit ({0}). Mit `openclaw config set tools.sessions.visibility self` einschränken.'],
+  '{0}: 건너뜀 (개인정보 — 두뇌가 PC 밖 모델)': ['{0}: skipped (personal data — its brain is a model outside this PC)', '{0}: スキップ（個人情報 — 頭脳がPC外のモデル）', '{0}：已跳过（个人信息 — 大脑是 PC 外的模型）', '{0}: übersprungen (persönliche Daten – Gehirn ist ein Modell außerhalb dieses PCs)'],
 };

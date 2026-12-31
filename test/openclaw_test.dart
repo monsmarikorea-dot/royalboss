@@ -58,6 +58,24 @@ void main() {
     });
   });
 
+  group('안전 점검', () {
+    test('127.0.0.1 밖으로 열렸거나 오래된 버전이면 막는다', () {
+      expect(OpenClawSafety.blocking(const OpenClawConfig(), '2026.12.24'), isEmpty);
+      expect(OpenClawSafety.blocking(const OpenClawConfig(bind: 'lan'), '2026.12.24'), ['bind']);
+      expect(OpenClawSafety.blocking(const OpenClawConfig(), 'openclaw 2026.2.14'), ['version']);
+      expect(OpenClawSafety.blocking(const OpenClawConfig(), null), ['version'], reason: '버전을 못 읽으면 막음');
+      expect(OpenClawSafety.versionOk('2026.2.15'), isTrue);
+      expect(OpenClawSafety.versionOk('2027.1.1'), isTrue);
+    });
+    test('bind·세션 보기 범위를 설정에서 읽는다', () {
+      final c = OpenClawConfig.parse('{ gateway: { bind: "lan" }, tools: { sessions: { visibility: "self" } } }');
+      expect(c.bind, 'lan');
+      expect(c.sessionsVisibility, 'self');
+      expect(OpenClawSafety.wideSessions(c), isFalse);
+      expect(OpenClawSafety.wideSessions(OpenClawConfig.parse('{}')), isTrue, reason: '기본값 all');
+    });
+  });
+
   group('게이트웨이 찾기', () {
     Future<OpenClawState> probe(int code, [String body = '']) =>
         OpenClawProbe(client: MockClient((_) async => http.Response(body, code))).check(const OpenClawConfig(token: 't'));
@@ -165,11 +183,36 @@ void main() {
       expect(reqs.any((q) => q.url.port == 18789), isFalse);
     });
 
-    test('두뇌가 클라우드면 개인정보를 가려서 넘긴다', () async {
+    test('두뇌가 클라우드면 개인정보가 든 대화는 OpenClaw에 아예 보내지 않는다(가리지도 않고 건너뜀)', () async {
       final (a, reqs) = await setup(commander: true, brainLocal: false);
-      await a.router.chat([ChatMessage('user', '이 로그 요약해줘 고객 010-1234-5678')]);
-      final hit = reqs.firstWhere((q) => q.url.port == 18789);
-      expect(hit.body, isNot(contains('1234-5678')));
+      final r = await a.router.chat([ChatMessage('user', '이 로그 요약해줘 고객 010-1234-5678')]);
+      expect(reqs.any((q) => q.url.port == 18789), isFalse);
+      expect(r.provider.id, 'local-ollama');
+      expect(a.router.auditLog.any((e) => e['action'] == 'pii_skipped'), isTrue);
+    });
+
+    test('OpenClaw가 멈추면 로컬 AI 총괄이 이어받는다', () async {
+      final (a, reqs) = await setup(commander: true);
+      a.router.openclawUp = false;
+      expect(a.router.localTextProvider()!.id, 'local-ollama');
+      final r = await a.router.chat([ChatMessage('user', '이 로그 요약해줘')]);
+      expect(r.provider.id, 'local-ollama');
+      expect(reqs.any((q) => q.url.port == 18789), isFalse);
+    });
+
+    test('OpenClaw 호출이 실패하면 같은 요청을 다음 로컬 AI가 받고, 감사 기록이 남는다', () async {
+      final (a, reqs) = await setup(commander: true);
+      a.router.client = MockClient((req) async {
+        reqs.add(req);
+        return req.url.port == 18789 ? http.Response('down', 500) : reply('ollama');
+      });
+      final r = await a.router.chat([ChatMessage('user', '이 로그 요약해줘')]);
+      expect(r.provider.id, 'local-ollama');
+      expect(reqs.any((q) => q.url.port == 18789), isTrue);
+
+      final (b, _) = await setup(commander: true);
+      await b.router.chat([ChatMessage('user', '이 로그 요약해줘')]);
+      expect(b.router.auditLog.where((e) => e['action'] == 'openclaw_task'), isNotEmpty);
     });
 
     test('두뇌가 로컬이면 원문 그대로(PC 밖으로 안 나감)', () async {
@@ -184,6 +227,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final a = await AppState.create();
     var up = false;
+    var ver = '2026.1.9';
+    a.openclawVersion = () async => ver;
     a.openclawReader = () async => const OpenClawConfig(token: 'gw', primary: 'ollama/gemma4:12b');
     a.openclawProbe = () => OpenClawProbe(client: MockClient((_) async => up ? http.Response('{"data":[{"id":"openclaw/default"}]}', 200) : throw const SocketException('x')));
     await a.send('OpenClaw 지휘');
@@ -191,7 +236,12 @@ void main() {
     expect(a.chat.last.content, contains('install.ps1'));
     up = true;
     await a.send('OpenClaw 지휘');
+    expect(a.settings.commander, '', reason: '오래된 버전은 막음');
+    expect(a.chat.last.content, contains('CVE-2026-27004'));
+    ver = '2026.12.24';
+    await a.send('OpenClaw 지휘');
     expect(a.settings.commander, 'openclaw');
+    expect(a.chat.last.content, contains('visibility self'), reason: '세션 범위 기본값 all → 좁히기 권장');
     expect(a.settings.openclawBrainLocal, isTrue);
     expect(a.catalog.byId(OpenClaw.id), isNotNull);
     expect(a.boardInput().openclawCommands, isTrue);

@@ -49,12 +49,25 @@ class OpenClaw {
 
 /// OpenClaw 설정(JSON5)에서 필요한 값만 읽는다. JSON5 해석기를 들이지 않고 너그럽게 찾는다.
 class OpenClawConfig {
-  const OpenClawConfig({this.port = OpenClaw.defaultPort, this.token = '', this.httpEnabled = false, this.primary = ''});
+  const OpenClawConfig({
+    this.port = OpenClaw.defaultPort,
+    this.token = '',
+    this.httpEnabled = false,
+    this.primary = '',
+    this.bind = 'loopback',
+    this.sessionsVisibility = 'all',
+  });
 
   final int port;
   final String token;
   final bool httpEnabled;
   final String primary;
+
+  /// gateway.bind (기본 loopback). loopback이 아니면 지휘로 쓰지 않는다.
+  final String bind;
+
+  /// tools.sessions.visibility (기본 all = 다른 세션 대화까지 보임).
+  final String sessionsVisibility;
 
   bool get brainLocal => OpenClaw.brainIsLocal(primary);
 
@@ -78,6 +91,10 @@ class OpenClawConfig {
     // model: "ollama/x" 처럼 문자열 한 줄로 쓴 경우
     primary ??= str('model', 'defaults');
 
+    final bindM = RegExp(r'''["']?bind["']?\s*:\s*["']([^"']+)["']''').firstMatch(gw);
+    final sess = _block(_block(t, 'tools') ?? '', 'sessions') ?? '';
+    final visM = RegExp(r'''["']?visibility["']?\s*:\s*["']([^"']+)["']''').firstMatch(sess);
+
     final envPort = int.tryParse(env['OPENCLAW_GATEWAY_PORT'] ?? '');
     final envTok = env['OPENCLAW_GATEWAY_TOKEN'] ?? env['OPENCLAW_GATEWAY_PASSWORD'] ?? '';
     return OpenClawConfig(
@@ -85,6 +102,8 @@ class OpenClawConfig {
       token: envTok.isNotEmpty ? envTok : (tokM?.group(1) ?? ''),
       httpEnabled: enabled,
       primary: primary ?? '',
+      bind: bindM?.group(1) ?? 'loopback',
+      sessionsVisibility: visM?.group(1) ?? 'all',
     );
   }
 
@@ -114,6 +133,36 @@ class OpenClawConfig {
       return null;
     }
   }
+}
+
+/// 지휘로 쓰기 전 안전 점검(12/31 검증 스레드 결론).
+///  - 막음: 게이트웨이가 127.0.0.1(loopback) 밖으로 열림, 버전이 [minVersion] 미만(CVE-2026-27004 세션 도구 노출)
+///  - 알림: 세션 보기 범위가 넓음(all/agent) → self로 좁히기 권장
+class OpenClawSafety {
+  static const minVersion = '2026.2.15';
+
+  /// "2026.12.24" / "openclaw 2026.9.2-1" → (2026, 9, 2). 못 읽으면 null.
+  static List<int>? parseVersion(String? s) {
+    final m = RegExp(r'(\d{4})\.(\d{1,2})\.(\d{1,2})').firstMatch(s ?? '');
+    return m == null ? null : [for (var i = 1; i <= 3; i++) int.parse(m.group(i)!)];
+  }
+
+  static bool versionOk(String? v) {
+    final a = parseVersion(v), b = parseVersion(minVersion)!;
+    if (a == null) return false;
+    for (var i = 0; i < 3; i++) {
+      if (a[i] != b[i]) return a[i] > b[i];
+    }
+    return true;
+  }
+
+  /// 막는 문제(한국어 키). 비면 지휘로 써도 된다.
+  static List<String> blocking(OpenClawConfig c, String? version) => [
+        if (c.bind != 'loopback') 'bind',
+        if (!versionOk(version)) 'version',
+      ];
+
+  static bool wideSessions(OpenClawConfig c) => c.sessionsVisibility == 'all' || c.sessionsVisibility == 'agent';
 }
 
 enum OpenClawState { missing, httpOff, needsToken, up }

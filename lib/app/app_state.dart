@@ -887,6 +887,7 @@ class AppState extends ChangeNotifier {
     final changed = st != openclawState || cfg?.primary != openclawCfg?.primary;
     openclawState = st;
     openclawCfg = cfg;
+    router.openclawUp = st == OpenClawState.up;
     if (st == OpenClawState.up && cfg != null) {
       if ((cfg.token).isNotEmpty && KeyStore.get(OpenClaw.id) != cfg.token) await KeyStore.put(OpenClaw.id, cfg.token);
       if (catalog.byId(OpenClaw.id)?.baseUrl != OpenClaw.provider(cfg.port).baseUrl) {
@@ -912,6 +913,15 @@ class AppState extends ChangeNotifier {
     }
     final st = await refreshOpenClaw();
     if (st != OpenClawState.up) return openclawHelp(st);
+    // 안전 점검: 127.0.0.1 밖으로 열렸거나 오래된 버전(CVE-2026-27004)이면 지휘로 쓰지 않는다.
+    final version = await (openclawVersion ?? _openclawVersion)();
+    final block = OpenClawSafety.blocking(openclawCfg!, version);
+    if (block.contains('bind')) {
+      return T.s('OpenClaw 게이트웨이가 이 PC 밖으로도 열려 있어(bind: {0}) 최상위 지휘로 쓰지 않았어요. `openclaw config set gateway.bind loopback` 후 다시 해 주세요.', [openclawCfg!.bind]);
+    }
+    if (block.contains('version')) {
+      return T.s('OpenClaw 버전({0})을 확인하지 못했거나 {1}보다 낮아요. 다른 세션 대화가 보이는 보안 문제(CVE-2026-27004)가 있어 업데이트 후 다시 해 주세요.', [version ?? '?', OpenClawSafety.minVersion]);
+    }
     settings.commander = 'openclaw';
     await settings.save();
     notifyListeners();
@@ -922,7 +932,23 @@ class AppState extends ChangeNotifier {
       if (!settings.openclawBrainLocal)
         T.s('두뇌가 PC 밖(클라우드) 모델이라 개인정보·프로젝트 코드는 OpenClaw에 넘기지 않아요. OpenClaw 두뇌를 ollama/… 로컬 모델로 바꾸면 풀려요.'),
       T.s('위험한 일(지우기·배포·결제)은 그대로 유료 코딩 AI가, 개인정보 차단·호출 상한은 OpenClaw보다 위에서 계속 지켜요.'),
+      T.s('OpenClaw가 멈추거나 꺼지면 바로 로컬 AI 총괄이 이어받아요.'),
+      if (OpenClawSafety.wideSessions(openclawCfg!))
+        T.s('권장: OpenClaw 세션 보기 범위가 넓어요({0}). `openclaw config set tools.sessions.visibility self`로 좁혀 주세요.', [openclawCfg!.sessionsVisibility]),
     ].join('\n');
+  }
+
+  /// 테스트 주입점: OpenClaw 버전 읽기.
+  Future<String?> Function()? openclawVersion;
+
+  Future<String?> _openclawVersion() async {
+    try {
+      final r = await Process.run(Platform.isWindows ? 'openclaw.cmd' : 'openclaw', ['--version'], runInShell: Platform.isWindows)
+          .timeout(const Duration(seconds: 10));
+      return r.exitCode == 0 ? '${r.stdout}'.trim() : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// OpenClaw가 준비 안 됐을 때 사용자에게 보일 안내.

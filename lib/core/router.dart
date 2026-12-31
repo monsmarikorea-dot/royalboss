@@ -272,13 +272,29 @@ class LlmRouter {
     return all.where((p) => p.id == OpenClaw.id).firstOrNull ?? all.firstOrNull;
   }
 
-  bool get openclawCommands => settings.commander == 'openclaw';
+  /// OpenClaw가 지휘로 골라져 있고 지금 살아 있을 때만 OpenClaw에 일을 준다.
+  /// 멈추거나 없으면 바로 기존 로컬 AI 총괄로 이어받는다(단일 장애점 금지).
+  bool openclawUp = true;
+  bool get openclawCommands => settings.commander == 'openclaw' && openclawUp;
 
   /// 로컬 칸에 드는 업체. OpenClaw는 최상위 지휘로 골랐을 때만 든다.
   bool _isLocal(Provider p) => p.id.startsWith('local-') && (p.id != OpenClaw.id || openclawCommands);
 
   /// PC 안에서 끝나는 업체(개인정보·코드 허용). OpenClaw는 두뇌가 PC 안 모델일 때만.
   bool _onDevice(Provider p) => p.id.startsWith('local-') && (p.id != OpenClaw.id || settings.openclawBrainLocal);
+
+  /// OpenClaw가 실패하면 다음 로컬 AI에게 묻는다.
+  Future<String?> _askLocalChain(String prompt) async {
+    final all = candidates().where((p) => p.modality == 'text' && _isLocal(p) && skipReason(p) == null).toList()
+      ..sort((a, b) => (a.id == OpenClaw.id ? 0 : 1).compareTo(b.id == OpenClaw.id ? 0 : 1));
+    for (final p in all.take(2)) {
+      try {
+        final r = await _askLocal(p, prompt);
+        if (r != null && r.trim().isNotEmpty) return r;
+      } catch (_) {}
+    }
+    return null;
+  }
 
   Future<String?> _askLocal(Provider p, String prompt) async {
     // OpenClaw는 에이전트 한 번을 돌리므로 모델 직접 호출보다 느리다.
@@ -518,7 +534,7 @@ class LlmRouter {
       // v1.5.1: 처음부터 난이도·위험도로 나눠 맡긴다(규칙 먼저, 애매한 것만 로컬 AI).
       final local = localTextProvider();
       var plan = RoleClassifier.classify(lastUser.content, hasLocal: local != null);
-      plan = await RoleClassifier.refine(plan, lastUser.content, local == null ? null : (askLocal ?? (q) => _askLocal(local, q)));
+      plan = await RoleClassifier.refine(plan, lastUser.content, local == null ? null : (askLocal ?? (q) => _askLocalChain(q)));
       // v1.5.6: 이 세션의 AI 배정(자동/수동). 위험한 일은 SessionAssign이 낮추지 않는다.
       if (planOverride != null) plan = planOverride!(plan, lastUser.content);
       lastPlan = plan;
@@ -582,6 +598,12 @@ class LlmRouter {
             log.add(T.s('{0}: 개인정보 동의 {1}', [p.name, allowRaw ? T.s('승인 → 원문 전송') : T.s('없음 → 가림')]));
           }
         }
+        // OpenClaw(두뇌가 클라우드)에는 개인정보가 든 대화를 가려서도 보내지 않는다(다음 AI로).
+        if (found.isNotEmpty && p.id == OpenClaw.id) {
+          _audit('pii_skipped', p.id, found);
+          log.add(T.s('{0}: 건너뜀 (개인정보 — 두뇌가 PC 밖 모델)', [p.name]));
+          continue;
+        }
         if (!allowRaw) {
           masked.addAll(found);
           msgs = msgs.map((m) => ChatMessage(m.role, PiiGuard.mask(m.content), via: m.via, at: m.at,
@@ -612,6 +634,8 @@ class LlmRouter {
           final (text, tools) = await _call(p, model, _trim(msgs), handoff, extra);
           lastProviderId = p.id;
           lastAt = DateTime.now();
+          // 감사 기록: 최상위 지휘(OpenClaw)에 무엇을 맡겼는지(내용은 남기지 않고 종류만).
+          if (p.id == OpenClaw.id) _audit('openclaw_task', p.id, masked);
           usageOf(p.id)
             ..consecutiveFailures = 0
             ..circuitUntil = null; // 성공하면 서킷 복구
